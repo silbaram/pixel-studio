@@ -1,8 +1,8 @@
 @echo off
-cd /d "%~dp0studio-v05"
+cd /d "%~dp0"
 where node >nul 2>nul
 if errorlevel 1 (
- echo Node.js 22 LTS or later is required. Install from https://nodejs.org/
+ echo Node.js 20 or later is required. Install from https://nodejs.org/
  pause
  exit /b 1
 )

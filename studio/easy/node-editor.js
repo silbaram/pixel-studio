@@ -1,0 +1,148 @@
+import {particleCatalog,particleOptionSpecs,createParticleLabEmitter,createParticleLabPreview} from '../../src/effects/particle-lab.js';
+import {uniqueEmitterId,removeEmitterFromDocument} from '../particles/particles-model.js';
+import {createRenderClient} from '../../src/core/worker-client.js';
+
+const $=id=>document.querySelector('#'+id);
+function el(tag,text,cls){
+ const node=document.createElement(tag);
+ if(text!==undefined)node.textContent=text;
+ if(cls)node.className=cls;
+ return node;
+}
+function action(label,fn,cls){
+ const button=el('button',label,cls);button.type='button';button.onclick=fn;return button;
+}
+const labels={volume:'공간',ground:'바닥',upright:'수직면',burst:'한 번',stream:'연속',native:'원본 색상',tint:'착색'};
+
+export function createNodeEditor(){
+ const dialog=$('node-editor');
+ let session=null,selected=null,project=null,client=null,epoch=0,pending=false,dirty=false;
+ function layer(){return session.particle?session.draft.emitters.find(e=>e.id===selected):session.draft;}
+ function status(text){$('node-status').textContent=text;}
+ function refresh(){
+  project=session.build(session.draft);epoch++;dirty=true;
+  const time=$('node-time');
+  time.max=project.duration;time.value=Math.min(Number(time.value),project.duration);
+  $('node-clock').textContent=Number(time.value).toFixed(2)+'초';
+ }
+ function change(fn,redraw=true,message=''){
+  const previous=structuredClone(session.draft),previousId=selected;
+  try{fn();refresh();if(redraw)draw();status(message);}
+  catch(error){session.draft=previous;selected=previousId;refresh();draw();status(error.message);}
+ }
+ function connect(id){
+  selected=id;
+  change(()=>{layer().enabled=true;});
+ }
+ function drawNetwork(){
+  const root=$('node-network');root.replaceChildren();
+  const nodes=session.particle?session.draft.emitters:[session.draft];
+  const last=nodes.reduce((end,n,i)=>n.enabled?i:end,-1);
+  for(const [i,node] of nodes.entries()){
+   const row=el('div',undefined,'node-row');row.dataset.connected=String(node.enabled);
+   const label=session.particle?(node.name??particleCatalog.find(p=>p.id===node.preset).label):session.name;
+   const pick=action(label,()=>{selected=node.id;draw();},'source-node');
+   pick.setAttribute('aria-pressed',String(node.id===selected));pick.dataset.nodeId=node.id;
+   const port=action('●',()=>{selected=node.id;draw();$('mix-input').focus();status('합성 입력을 눌러 연결하세요.');},'node-port');
+   port.setAttribute('aria-label',label+' 출력 선택');port.title='출력을 누르거나 합성 입력으로 끌어 연결';
+   port.draggable=true;port.ondragstart=event=>{event.dataTransfer.setData('text/plain',node.id);event.dataTransfer.effectAllowed='link';};
+   const box=el('div',undefined,'source-box');box.append(pick,port);
+   const wire=el('span',undefined,'node-wire'+(node.enabled?' connected':'')+(i<last?' trunk':'')+(i>0&&i<=last?' trunk-up':''));
+   row.append(box,wire);
+   if(i===0){
+    const mix=action('● 합성 입력',()=>connect(selected),'mix-node');mix.id='mix-input';
+    mix.ondragover=event=>{event.preventDefault();event.dataTransfer.dropEffect='link';};
+    mix.ondrop=event=>{event.preventDefault();const id=event.dataTransfer.getData('text/plain');if(nodes.some(n=>n.id===id))connect(id);};
+    row.append(mix,el('span','출력','output-node'));
+   }
+   root.append(row);
+  }
+ }
+ function drawTools(){
+  const root=$('node-tools');root.replaceChildren();
+  const item=layer();
+  const disconnect=action('연결 끊기',()=>change(()=>{item.enabled=false;}));
+  disconnect.disabled=!item.enabled;root.append(disconnect);
+  if(!session.particle)return;
+  const items=session.draft.emitters,index=items.indexOf(item);
+  for(const [label,delta] of [['앞으로',-1],['뒤로',1]]){
+   const move=action(label,()=>change(()=>{[items[index],items[index+delta]]=[items[index+delta],items[index]];}));
+   move.disabled=index+delta<0||index+delta>=items.length;root.append(move);
+  }
+  const remove=action('노드 삭제',()=>change(()=>{removeEmitterFromDocument(session.draft,item.id);selected=session.draft.emitters[0].id;}));
+  remove.disabled=items.length===1;root.append(remove);
+  const select=el('select');select.setAttribute('aria-label','추가할 파티클 노드');
+  for(const preset of particleCatalog.filter(p=>p.origin.type==='material'))select.add(new Option(preset.label,preset.id));
+  select.value='native-spark';
+  const add=action('노드 추가',()=>change(()=>{
+   const emitter=createParticleLabEmitter(select.value,uniqueEmitterId(session.draft));
+   items.push(emitter);selected=emitter.id;
+  },true,'새 레이어를 추가하고 합성 입력에 연결했습니다.'));
+  add.disabled=items.length>=12;root.append(select,add);
+ }
+ function drawControls(){
+  const root=$('node-controls');root.replaceChildren();const item=layer();
+  root.append(el('small','레이어 ID · '+item.id));
+  const specs=session.particle?particleOptionSpecs:session.options;
+  for(const spec of specs){
+   const label=el('label',spec.label);
+   const input=el(spec.type==='select'?'select':'input');input.dataset.nodeOption=spec.key;input.setAttribute('data-node-option',spec.key);
+   if(spec.type==='select'){
+    for(const val of spec.values)input.add(new Option(labels[val]??val,val));
+   }else if(spec.type==='number'){
+    input.type='number';input.min=spec.min;input.max=spec.max;
+    input.step=spec.integer||spec.key==='count'?'1':'any';
+   }else input.type=spec.type==='boolean'?'checkbox':spec.type==='color'?'color':'text';
+   const value=item.options[spec.key];
+   if(spec.type==='boolean')input.checked=value;else input.value=Array.isArray(value)?value.join(', '):value;
+   input.onchange=()=>change(()=>{
+    if(spec.type==='number'&&(!input.value.trim()||!input.checkValidity())){
+     throw Error(spec.label+'에 '+spec.min+'~'+spec.max+' 사이의 '+(input.step==='1'?'정수':'숫자')+'를 입력하세요.');
+    }
+    const next=spec.type==='number'?Number(input.value):spec.type==='boolean'?input.checked:spec.type==='palette'?input.value.split(',').map(x=>x.trim()):input.value;
+    item.options[spec.key]=next;
+    if(session.particle&&spec.key==='color'){
+     item.options.colorMode='tint';
+     root.querySelector('[data-node-option="colorMode"]').value='tint';
+    }
+   },false);
+   label.append(input);root.append(label);
+  }
+ }
+ function draw(){drawNetwork();drawTools();drawControls();}
+ function close(){session=null;epoch++;client?.dispose();client=null;dirty=false;dialog.close();}
+ function apply(local){
+  try{session.apply(session.draft,local);close();}catch(error){status(error.message);}
+ }
+ $('node-apply').onclick=()=>apply(false);$('node-local').onclick=()=>apply(true);
+ $('node-close').onclick=close;dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
+ $('node-time').oninput=()=>{epoch++;dirty=true;$('node-clock').textContent=Number($('node-time').value).toFixed(2)+'초';};
+ return {
+  open(options){
+   session={...options,draft:structuredClone(options.value)};
+   selected=options.particle?session.draft.emitters[0].id:session.draft.id;
+   session.build=options.particle?createParticleLabPreview:options.build;
+   $('node-title').textContent=options.name+' · 노드 편집';
+   $('node-scope').textContent=options.particle?'새 레이어는 합성 입력에 자동으로 연결됩니다. 이 원본을 쓰는 구간 효과는 '+options.uses+'개입니다.':'완성 효과 원본의 옵션과 출력 연결을 조절하세요.';
+   $('node-local').hidden=options.uses<2;$('node-apply').textContent=options.uses>1?'공유 원본에 적용':'적용';
+   $('node-time').value=.3;refresh();draw();status('');dialog.showModal();
+  },
+  async render(){
+   if(!session||!dirty||pending)return;
+   const version=epoch;pending=true;dirty=false;
+   try{
+    if(!session.particle&&!session.draft.enabled){
+     const canvas=$('node-canvas');canvas.width=project.width;canvas.height=project.height;
+     canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);return;
+    }
+    client??=createRenderClient({timeoutMs:5000});
+    const canvas=$('node-canvas'),res=await client.render(project,Number($('node-time').value),{background:'#101722'});
+    if(epoch!==version)return;
+    canvas.width=res.width;canvas.height=res.height;
+    canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(res.rgba),res.width,res.height),0,0);
+   }catch(error){if(epoch===version)status(error.message);}finally{pending=false;}
+  },
+  get openNow(){return !!session;},
+  dispose(){client?.dispose();client=null;dirty=!!session;}
+ };
+}
