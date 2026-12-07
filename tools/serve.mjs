@@ -6,9 +6,17 @@ import {spawn} from 'node:child_process';
 // fileURLToPath handles Windows drive letters, spaces, and non-ASCII folder names.
 const root=resolve(fileURLToPath(new URL('..',import.meta.url))),port=Number(process.env.PORT??4173),host=process.env.HOST??'127.0.0.1';
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.md':'text/plain; charset=utf-8'};
+const legacyPages=new Set(['/advanced.html','/components.html','/easy.html','/guided.html','/particles.html','/recipe.html']);
 const server=http.createServer(async(req,res)=>{
  try {
-  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname),file=resolve(root,'.'+(pathname==='/'?'/particles.html':pathname));
+  const url=new URL(req.url,'http://localhost');
+  const pathname=decodeURIComponent(url.pathname);
+  if(legacyPages.has(pathname)){
+   res.writeHead(308,{'Location':'/pages'+pathname+url.search});
+   res.end();
+   return;
+  }
+  const file=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
   if(!file.startsWith(root+sep)||file.split(sep).some(part=>part.startsWith('.'))) {res.writeHead(403);res.end('Forbidden');return;}
   if(!(await stat(file)).isFile())throw new Error('Not a file');
   res.writeHead(200,{'Content-Type':types[extname(file)]??'application/octet-stream','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"});res.end(await readFile(file));

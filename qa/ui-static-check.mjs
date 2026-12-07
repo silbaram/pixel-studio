@@ -1,18 +1,28 @@
 import assert from 'node:assert/strict';
 import {readFile,stat,writeFile} from 'node:fs/promises';
 import {zipBlob} from '../studio/export/download.js';
-const assetPattern = /<(?:script|link)\b[^>]*\b(?:src|href)="((?:\.\/)?studio\/[^\"]+)"/g;
-for (const page of ['index', 'easy', 'guided', 'particles', 'recipe', 'components']) {
-  const pageUrl = new URL(`../${page}.html`, import.meta.url);
+const assetPattern = /<(?:script|link|img)\b[^>]*\b(?:src|href)="([^"]+)"/g;
+const workspaces = ['particles', 'easy', 'advanced', 'guided', 'recipe', 'components'];
+const home = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+for (const page of ['index', ...workspaces]) {
+  const path = page === 'index' ? 'index.html' : `pages/${page}.html`;
+  const pageUrl = new URL('../' + path, import.meta.url);
   const markup = await readFile(pageUrl, 'utf8');
   const assets = Array.from(markup.matchAll(assetPattern), match => match[1]);
-  assert.ok(assets.some(asset => asset.endsWith('.js')), `${page}.html module entry`);
+  if (page !== 'index') {
+    assert.ok(assets.some(asset => asset.endsWith('.js')), `${page}.html module entry`);
+    assert.ok(home.includes(`href="${path}"`), `Home opens ${page}`);
+    assert.ok(markup.includes('href="../index.html"'), `${page} links back to home`);
+  }
   assert.ok(assets.some(asset => asset.endsWith('.css')), `${page}.html stylesheet`);
   for (const asset of assets) {
     assert.ok((await stat(new URL(asset, pageUrl))).isFile(), `${page}.html references ${asset}`);
   }
+  for (const [,href] of markup.matchAll(/<a\b[^>]*\bhref="([^"]+\.html)"/g)) {
+    assert.ok((await stat(new URL(href, pageUrl))).isFile(), `${path} links to ${href}`);
+  }
 }
-const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
+const html=await readFile(new URL('../pages/advanced.html',import.meta.url),'utf8');
 const main=await readFile(new URL('../studio/advanced/main.js',import.meta.url),'utf8');
 const ids=[...html.matchAll(/\bid="([^"\s]+)"/g)].map(m=>m[1]);
 assert.equal(ids.length,new Set(ids).size,'Every HTML id must be unique');
@@ -27,7 +37,7 @@ assert.match(main,/Save the last applied version/);assert.match(main,/Export the
 assert.doesNotMatch(main,/clip\.style\.left=`Math/,'Timeline start must interpolate');
 console.log(`PASS: ${ids.length} unique DOM ids, all static control bindings, ZIP structure, interrupted-flow guards.`);
 
-const recipeHtml=await readFile(new URL('../recipe.html',import.meta.url),'utf8'),recipeMain=await readFile(new URL('../studio/recipe/recipe-editor.js',import.meta.url),'utf8');
+const recipeHtml=await readFile(new URL('../pages/recipe.html',import.meta.url),'utf8'),recipeMain=await readFile(new URL('../studio/recipe/recipe-editor.js',import.meta.url),'utf8');
 const recipeIds=[...recipeHtml.matchAll(/\bid="([^"\s]+)"/g)].map(m=>m[1]);
 assert.equal(recipeIds.length,new Set(recipeIds).size,'Recipe IDs must be unique');
 for(const [,id] of recipeMain.matchAll(/\$\('#([a-zA-Z0-9_-]+)'\)/g))assert.ok(recipeIds.includes(id),`Missing Recipe DOM id: ${id}`);

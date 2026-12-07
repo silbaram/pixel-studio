@@ -12,9 +12,9 @@ with sync_playwright() as p:
  browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
  page=browser.new_page(viewport={'width':1536,'height':1100},device_scale_factor=1)
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto(BASE,wait_until='networkidle');page.wait_for_function('window.vfxStudio?.layers.length > 0')
+ page.goto(BASE+'/pages/advanced.html',wait_until='networkidle');page.wait_for_function('window.vfxStudio?.layers.length > 0')
  original=page.evaluate('vfxStudio.project')
- page.locator('#open-skill-recipe').click();page.wait_for_url('**/recipe.html');page.wait_for_function('window.vfxRecipe?.stats?.colorPixels > 0')
+ page.locator('#open-skill-recipe').click();page.wait_for_url('**/pages/recipe.html');page.wait_for_function('window.vfxRecipe?.stats?.colorPixels > 0')
  check('Effect editor opens Recipe workspace', page.locator('h1').inner_text().startswith('연결'))
  def seek(t):
   page.locator('#scenario-seek').evaluate('(el,t)=>{el.value=t;el.dispatchEvent(new Event("input",{bubbles:true}));}',t)

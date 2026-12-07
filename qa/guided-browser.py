@@ -5,7 +5,7 @@ out=Path('/tmp/guided-vfx-ui-qa');out.mkdir(exist_ok=True)
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
  page=b.new_page(viewport={'width':1440,'height':1000});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto('http://127.0.0.1:4173/guided.html');page.wait_for_function('vfxGuided.stats?.colorPixels>0')
+ page.goto('http://127.0.0.1:4173/pages/guided.html');page.wait_for_function('vfxGuided.stats?.colorPixels>0')
  def seek(t):
   page.locator('#scenario-seek').evaluate('(el,t)=>{el.value=t;el.dispatchEvent(new Event("input"));}',t)
   page.wait_for_function('(t)=>Math.abs(vfxGuided.state?.time-t)<.00001',arg=t)

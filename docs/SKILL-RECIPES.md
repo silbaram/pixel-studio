@@ -4,7 +4,7 @@ Multi-cue Recipe @2 is documented in [CUE-ASSEMBLY.md](CUE-ASSEMBLY.md). The sec
 
 # Skill Recipe / Scenario v0.4
 
-2D 독립 authoring의 첫 수직 기능입니다. Effect Project를 바꾸거나 엔진에 의존하지 않습니다. 메인 Effect editor의 **Skill Recipe** 버튼으로 들어가거나 `/recipe.html`을 엽니다.
+2D 독립 authoring의 첫 수직 기능입니다. Effect Project를 바꾸거나 엔진에 의존하지 않습니다. 메인 Effect editor의 **Skill Recipe** 버튼으로 들어가거나 `/pages/recipe.html`을 엽니다.
 
 ## 사용 순서
 

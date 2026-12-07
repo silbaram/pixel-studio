@@ -15,7 +15,50 @@ test('16 cue cap forbids additions but allows replacement and every catalog item
 test('old guided docs and custom timing round-trip without silently remapping',()=>{const d=createDefaultGuidedDocument();d.cues[0].phase='impact';d.cues[1].trigger='move';d.cues[1].attachment='detached';d.cues[2].trigger='end';d.cues[2].reason='expired';d.cues[2].attachment='snapshot';const copy=parseGuidedDocument(serializeGuidedDocument(d));compileGuidedDocument(copy);assert.deepEqual(copy,d);assert.equal(stageOf(copy.cues[0]),'travel');assert.equal(copy.cues[0].phase,'impact');assert.equal(stageOf(copy.cues[1]),'custom');assert.equal(stageOf(copy.cues[2]),'custom');assert.equal(cueFocusTime(copy.cues[2],compileGuidedDocument(copy).scenario),null);});
 test('editing after timeline end focuses live event time and detects impossible delayed body',()=>{const d=createEasyDocument();d.cues=addEffect(d,'flash','impact').document.cues;const o=compileGuidedDocument(d);assert.ok(cueFocusTime(d.cues[1],o.scenario)>1.2);assert.ok(cueFocusTime(d.cues[1],o.scenario)<1.6);d.cues[0].delay=2;assert.equal(cueFocusTime(d.cues[0],compileGuidedDocument(d).scenario),null);});
 test('easy controls are supported options and size/color visibly change Fireball pixels',()=>{for(const effect of catalog.effects)for(const option of [...easyOptions(effect),...paletteOptions(effect)])assert.ok(effect.options.includes(option));const d=createEasyDocument(),base=digest(draw(d,.3).rgba);d.cues[0].options.studioScale=1.8;assert.notEqual(digest(draw(d,.3).rgba),base);d.cues[0].options.studioScale=1;d.cues[0].options.palette=['#001a33','#009aff','#b9fcff'];assert.notEqual(digest(draw(d,.3).rgba),base);});
-test('server uses URL-safe Windows root, particle landing and separate storage key',async()=>{const server=await readFile(new URL('../tools/serve.mjs',import.meta.url),'utf8'),editor=await readFile(new URL('../studio/easy/easy-editor.js',import.meta.url),'utf8');assert.match(server,/fileURLToPath\(new URL\('\.\.',import\.meta\.url\)\)/);assert.match(server,/pathname==='\/'\?'\/particles.html'/);assert.match(editor,/KEY='pixel-vfx-studio.easy.v1'/);assert.doesNotMatch(editor,/localStorage\.setItem\(LEGACY/);});
-test('HTTP server opens particle landing, serves worker modules and preserves advanced pages',async()=>{const{spawn}=await import('node:child_process');const child=spawn(process.execPath,['tools/serve.mjs'],{cwd:new URL('..',import.meta.url),env:{...process.env,PORT:'0',HOST:'127.0.0.1'},stdio:['ignore','pipe','pipe']});try{const url=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('server startup timeout')),10000);child.stdout.once('data',chunk=>{clearTimeout(timer);const url=String(chunk).match(/http:\/\/127\.0\.0\.1:\d+\//)?.[0];url?resolve(url):reject(Error('URL missing'));});child.once('error',reject);});const root=await fetch(url);assert.equal(root.status,200);assert.match(await root.text(),/studio\/particles\/particles-editor\.js/);const legacyEasy=await fetch(url+'easy.html');assert.equal(legacyEasy.status,200);assert.match(await legacyEasy.text(),/studio\/easy\/easy-editor\.js/);for(const file of ['guided.html','recipe.html','index.html','studio/particles/particles-editor.js','studio/easy/easy-editor.js','studio/easy/easy-model.js','src/core/render-worker.js','studio/thumbnails/pixelfx-fireball.png'])assert.equal((await fetch(url+file)).status,200,file);assert.equal((await fetch(url+'.git/config')).status,403);}finally{child.kill();}});
+test('server uses URL-safe Windows root, studio home and separate storage key',async()=>{const server=await readFile(new URL('../tools/serve.mjs',import.meta.url),'utf8'),editor=await readFile(new URL('../studio/easy/easy-editor.js',import.meta.url),'utf8');assert.match(server,/fileURLToPath\(new URL\('\.\.',import\.meta\.url\)\)/);assert.match(server,/pathname==='\/'\?'\/index\.html'/);assert.match(editor,/KEY='pixel-vfx-studio.easy.v1'/);assert.doesNotMatch(editor,/localStorage\.setItem\(LEGACY/);});
+test('HTTP server opens the workspace selector and serves its editors and assets', async () => {
+ const {spawn}=await import('node:child_process');
+ const child=spawn(process.execPath,['tools/serve.mjs'],{
+  cwd:new URL('..',import.meta.url),env:{...process.env,PORT:'0',HOST:'127.0.0.1'},stdio:['ignore','pipe','pipe'],
+ });
+ try {
+  const url=await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(Error('server startup timeout')),10000);
+   let output='',errors='';
+   child.stderr.on('data',chunk=>{errors+=chunk;});
+   child.stdout.on('data',chunk=>{
+    output+=chunk;
+    const address=output.match(/http:\/\/127\.0\.0\.1:\d+\//)?.[0];
+    if(address){clearTimeout(timer);resolve(address);}
+   });
+   child.once('error',error=>{clearTimeout(timer);reject(error);});
+   child.once('close',code=>{clearTimeout(timer);reject(Error(errors.trim()||`server exited with code ${code}`));});
+  });
+  const root=await fetch(url);
+  assert.equal(root.status,200);
+  const home=await root.text();
+  assert.equal(home,await (await fetch(url+'index.html')).text());
+  for(const [page,script] of [
+   ['particles','particles/particles-editor.js'],['easy','easy/easy-editor.js'],
+   ['advanced','advanced/main.js'],['guided','guided/guided-editor.js'],
+   ['recipe','recipe/recipe-editor.js'],['components','components/components-page.js'],
+  ]){
+   const pagePath=`pages/${page}.html`;
+   assert.ok(home.includes(`href="${pagePath}"`));
+   const legacy=await fetch(url+page+'.html?component=trail',{redirect:'manual'});
+   assert.equal(legacy.status,308,page);
+   assert.equal(legacy.headers.get('location'),'/'+pagePath+'?component=trail');
+   const response=await fetch(url+pagePath);
+   assert.equal(response.status,200,page);
+   const scriptPath='../studio/'+script;
+   assert.ok((await response.text()).includes(`src="${scriptPath}"`),page);
+   assert.equal((await fetch(new URL(scriptPath,response.url))).status,200,script);
+  }
+  for(const path of ['studio/home.css','studio/easy/easy-model.js','src/core/render-worker.js','studio/thumbnails/pixelfx-fireball.png']){
+   assert.equal((await fetch(url+path)).status,200,path);
+  }
+  assert.equal((await fetch(url+'.git/config')).status,403);
+ } finally {child.kill();}
+});
 
 test('default whole preview replays without an unnecessary long empty tail',()=>{const d=createEasyDocument(),out=compileGuidedDocument(d);assert.ok(Math.abs(previewEndTime(d,out.scenario)-1.55)<1e-9);const next=addEffect(d,'smoke','residual').document,o=compileGuidedDocument(next);assert.ok(previewEndTime(next,o.scenario)>=2.7);});

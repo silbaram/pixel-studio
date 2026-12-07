@@ -35,7 +35,7 @@ class Element {
  setRangeText(value,start,end){this.value=this.value.slice(0,start)+value+this.value.slice(end);}
 }
 function all(root){return [root,...root.children.flatMap(all)]}
-const document=new Element('document'),stack=[document],html=await readFile(new URL('../particles.html',import.meta.url),'utf8');
+const document=new Element('document'),stack=[document],html=await readFile(new URL('../pages/particles.html',import.meta.url),'utf8');
 for(const token of html.match(/<[^>]+>|[^<]+/g)??[]){if(token.startsWith('</')){stack.pop();continue;}if(token.startsWith('<!'))continue;if(token.startsWith('<')){const tag=token.match(/^<([\w-]+)/)?.[1];if(!tag)continue;const attrs={};for(const match of token.slice(tag.length+1,-1).matchAll(/([\w-]+)(?:="([^"]*)")?/g))attrs[match[1]]=match[2]??'';const el=new Element(tag,attrs);stack.at(-1).append(el);if(!['input','meta','link','br','hr','img'].includes(tag))stack.push(el);}else stack.at(-1).textContent+=token;}
 for(const select of document.querySelectorAll('select')){const selected=select.options.find(o=>'selected'in o.attrs)??select.options[0];for(const option of select.options)if(!option.value)option.value=option.textContent.trim();select.value=selected?.value??'';}
 document.createElement=tag=>new Element(tag);document.createTextNode=text=>Object.assign(new Element('#text'),{textContent:text});document.body=document.querySelector('body');globalThis.document=document;

@@ -2,13 +2,22 @@
 
 Ferrum2D와 **별개로 실행되는 코드 기반 2D 픽셀 VFX 제작 도구**입니다. Ferrum2D는 결과물을 적용할 수 있는 선택적 export 대상입니다. 엔진 저장소를 수정하거나 실행에 의존하지 않습니다.
 
+## 빠른 시작
+
+1. Node.js 20 이상을 준비하세요. 프로젝트를 ZIP으로 받았다면 새 폴더에 압축을 모두 풉니다.
+2. 프로젝트 폴더에서 운영체제에 맞는 시작 파일을 실행하세요. Windows는 `01-START-WINDOWS.cmd`, macOS는 `01-START-MAC.command`, Linux는 `./01-START-LINUX.sh`입니다. 브라우저에 **작업실 선택** 화면이 열립니다. 파티클을 직접 만들려면 **파티클 작업실**을 선택하세요.
+3. 시작 화면에서 **구간별 효과 조립**을 열고 **쏠 때**, **날아갈 때**, **맞았을 때**, **사라질 때** 중 원하는 구간의 **＋ 효과 추가**를 누르세요. 시작 파일로 실행했다면 `http://127.0.0.1:4181/pages/easy.html`로 바로 열 수도 있습니다.
+4. **이 구간 추천**에서 카드를 골라 미리 본 뒤 적용하세요. 원하는 효과가 없으면 **모든 구간 효과 보기**를 선택하세요. 주요 종류, 포함 요소, 속성·테마 필터는 함께 적용됩니다. 결과가 0개면 **필터 초기화 · 전체 보기**로 돌아갈 수 있습니다. 카드를 적용하면 선택한 효과 전체가 구간에 추가됩니다.
+
+터미널에서는 프로젝트 폴더에서 `npm run dev` 또는 `node tools/serve.mjs`를 실행하고 `http://127.0.0.1:4173/`을 여세요. 브라우저는 4173과 4181의 작업을 따로 자동 저장합니다. 실행 방식을 바꿀 때는 기존 화면에서 **작업 저장**으로 JSON을 받은 뒤 새 화면에서 **열기**로 불러오세요.
+
 ## v0.14 개발 환경
 
 Node.js 20 이상에서 패키지 루트를 열고 아래 명령을 실행합니다. 작업실 실행과 테스트에 npm 의존성 설치가 필요하지 않습니다.
 
 | 명령 | 용도 |
 | --- | --- |
-| `npm run dev` | `http://127.0.0.1:4173`에서 작업실 실행. 완성 효과 조립은 `/easy.html` |
+| `npm run dev` | `http://127.0.0.1:4173`에서 작업실 선택. 파티클은 `/pages/particles.html`, 구간 조립은 `/pages/easy.html`, 코드 편집은 `/pages/advanced.html` |
 | `npm run test:picker` | 효과 분류와 선택기 동작 검사. UI는 모의 DOM과 Node Worker로 검사 |
 | `npm test` | 렌더러, 이벤트, 저장, 내보내기 코어 회귀 검사 |
 | `npm run check` | 코어 검사 후 기본 프리셋의 렌더링, 아틀라스, Ferrum 내보내기 검사 |
@@ -17,11 +26,12 @@ Node.js 20 이상에서 패키지 루트를 열고 아래 명령을 실행합니
 | `npm run test:particles` | 파티클 모델, 조합, 카탈로그 검사 |
 | `npm run test:upstream` | 연결 효과의 기본값, 옵션, 프레임을 원본과 대조 |
 
-위 명령의 입력 파일과 출력 폴더는 저장소 루트를 기준으로 지정합니다. Windows·Mac·Linux 시작 스크립트는 포트 4181을 사용합니다. 4173과 4181은 브라우저 자동 저장 공간이 분리되므로 작업을 옮길 때 프로젝트 JSON을 사용하세요.
+위 명령의 입력 파일과 출력 폴더는 저장소 루트를 기준으로 지정합니다. 개발 서버에서 기존 편집기 주소를 열면 새 주소로 이동합니다. 예를 들어 `/easy.html?component=trail`은 `/pages/easy.html?component=trail`로 연결됩니다.
 
 | 수정하려는 부분 | 위치 |
 | --- | --- |
-| 페이지 진입점 | `index.html`, `easy.html`, `guided.html`, `particles.html`, `recipe.html`, `components.html` |
+| 작업실 선택 화면 | `index.html` |
+| 각 편집기 및 구성요소 안내 화면 | `pages/` |
 | 고급 편집기의 타임라인, 곡선, 이벤트 미리보기 | `studio/advanced/` |
 | 완성 효과 조립과 선택기 상태 | `studio/easy/` |
 | 효과 분류와 구성요소 안내 | `studio/components/` |
@@ -86,15 +96,15 @@ npm run render -- --project docs/examples/blue-fire-impact.particles.json --out 
 
 ## v0.9 순차 검증·연결
 
-미연결 독립형을 순차 검사해 원본171종을 연결했습니다. 전체244종 확보와 개별 동작 시각검수는 다른 상태입니다. 원본 보관함에서 단계별 결과와73종의 보류 이유를 확인할 수 있습니다. 구간 분류는 원본 내부 타임라인을 자동 분할하지 않습니다. 현재 버전은 [시작 안내](00-START-HERE-KO.txt)와 [예제 파일](docs/examples/)을 참고하세요.
+미연결 독립형을 순차 검사해 원본171종을 연결했습니다. 전체244종 확보와 개별 동작 시각검수는 다른 상태입니다. 원본 보관함에서 단계별 결과와73종의 보류 이유를 확인할 수 있습니다. 구간 분류는 원본 내부 타임라인을 자동 분할하지 않습니다. 현재 버전은 [빠른 시작](#빠른-시작)과 [예제 파일](docs/examples/)을 참고하세요.
 
 ## v0.8 전체 원본 보관함
 
-pixelfx 원본244종과 의존성을 모두 확보했습니다. Guided 화면의 전체 원본 보관함에서 검색·분류·기본값·출처를 확인할 수 있습니다. 확보만 된 원본은 읽기 전용이며, 실제 연결된 효과와 별도로 표시합니다. 원본 확보/편집기 연결/자동검사/개별 시각검수는 서로 다른 상태입니다. 전체244종 지원 또는 검수완료를 뜻하지 않습니다. v0.14의 검사 결과는 [검증 기록](V014-TEST-RESULTS.txt)에서 확인하세요.
+pixelfx 원본244종과 의존성을 모두 확보했습니다. Guided 화면의 전체 원본 보관함에서 검색·분류·기본값·출처를 확인할 수 있습니다. 확보만 된 원본은 읽기 전용이며, 실제 연결된 효과와 별도로 표시합니다. 원본 확보/편집기 연결/자동검사/개별 시각검수는 서로 다른 상태입니다. 전체244종 지원 또는 검수완료를 뜻하지 않습니다. 연결된 효과의 기본값·옵션·프레임은 `npm run test:upstream`으로 원본과 대조할 수 있습니다.
 
 ## v0.7 원본 옵션 확장
 
-Guided 화면 (`/guided.html`)에서 원본 pixelfx 8종과 효과별 선언 옵션 28개 조합을 지원합니다. 원본 기본값과 Studio 안전 범위, 원본 고유 옵션과 Studio 변환을 구별합니다. 전체 244종은 조사 목록이며 모두 지원한다는 뜻이 아닙니다. 기존 v0.6 문서도 그대로 읽습니다. 사용법은 [안내형 조립기 문서](docs/GUIDED-AUTHORING-KO.md)를 참고하세요. 게임/Ferrum은 변경하지 않았으며 실제 브라우저 QA는 환경 제약으로 미완료입니다.
+Guided 화면 (`/pages/guided.html`)에서 원본 pixelfx 8종과 효과별 선언 옵션 28개 조합을 지원합니다. 원본 기본값과 Studio 안전 범위, 원본 고유 옵션과 Studio 변환을 구별합니다. 전체 244종은 조사 목록이며 모두 지원한다는 뜻이 아닙니다. 기존 v0.6 문서도 그대로 읽습니다. 사용법은 [안내형 조립기 문서](docs/GUIDED-AUTHORING-KO.md)를 참고하세요. 게임/Ferrum은 변경하지 않았으며 실제 브라우저 QA는 환경 제약으로 미완료입니다.
 
 ## v0.5 편집 확장
 
@@ -117,7 +127,7 @@ npm run benchmark
 npm run render:event-kit
 ```
 
-UI에서 프리셋을 선택하고, 코드를 수정한 뒤 Apply code으로 확인합니다. 재생/일시정지/스크럽, seed, 크기, 강도, 캔버스, fps, 레이어 활성/불투명도/시간 범위·순서·위치/회전/크기·source clock을 조절할 수 있습니다. 타임라인 이동/양끝 trim, 프레임 맞춤, undo/redo도 제공합니다. 프로젝트 JSON은 원본 코드를 보존합니다. 에셋 export는 원본 프로젝트, 합성/색/빛 PNG atlas, JSON 메타데이터, Ferrum components/독립 미리보기 씬을 제공합니다.
+시작 화면에서 **고급 효과 편집기**를 열고 프리셋을 선택한 뒤 코드를 수정합니다. **Apply code**로 결과를 확인하세요. 재생/일시정지/스크럽, seed, 크기, 강도, 캔버스, fps, 레이어 활성/불투명도/시간 범위·순서·위치/회전/크기·source clock을 조절할 수 있습니다. 타임라인 이동/양끝 trim, 프레임 맞춤, undo/redo도 제공합니다. 프로젝트 JSON은 원본 코드를 보존합니다. 에셋 export는 원본 프로젝트, 합성/색/빛 PNG atlas, JSON 메타데이터, Ferrum components/독립 미리보기 씬을 제공합니다.
 
 ## 실제로 생성하는 것
 
@@ -193,6 +203,6 @@ npm run review:candidate -- --project candidates/example.vfx.json --out artifact
 
 ## v0.4 Skill Recipe · Scenario
 
-메인 화면의 **Skill Recipe** 버튼에서 자체 Effect Project를 body/trail/contact/end 사유별 source로 선택해 연결하고, 원본과 시나리오를 함께 저장/복원합니다. Cinder Bolt·관통2회·보호막3회→정상 만료/파괴 예제가 포함됩니다. contact는 비종료, 기존 hit는 여전히 terminal입니다. 선택적 binding만 사용하며 고정된 단계 pipeline을 강제하지 않습니다.
+고급 편집기의 **Skill Recipe** 버튼에서 자체 Effect Project를 body/trail/contact/end 사유별 source로 선택해 연결하고, 원본과 시나리오를 함께 저장/복원합니다. Cinder Bolt·관통2회·보호막3회→정상 만료/파괴 예제가 포함됩니다. contact는 비종료, 기존 hit는 여전히 terminal입니다. 선택적 binding만 사용하며 고정된 단계 pipeline을 강제하지 않습니다.
 
 자세한 사용법·사건 계약·수명·검증 한계는 [SKILL-RECIPES.md](docs/SKILL-RECIPES.md)를 확인하세요. `npm run render:recipes`로 원본 recipe와 4시나리오 snapshot을 생성합니다. Ferrum recipe export 및 실제 게임 연결은 아직 없고, 현재 환경의 Chromium socket 제한으로 실제 브라우저 재생은 검증하지 못했습니다.

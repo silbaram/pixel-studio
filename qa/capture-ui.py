@@ -5,7 +5,7 @@ with sync_playwright() as p:
  page=browser.new_page(viewport={'width':1440,'height':1100},device_scale_factor=1)
  errors=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto('http://127.0.0.1:4173',wait_until='networkidle')
+ page.goto('http://127.0.0.1:4173/pages/advanced.html',wait_until='networkidle')
  page.wait_for_timeout(1500)
  print('errors',errors)
  print('state',page.evaluate('({ project: window.vfxStudio?.project.name, layers: window.vfxStudio?.layers.length, stats: window.vfxStudio?.currentStats })'))

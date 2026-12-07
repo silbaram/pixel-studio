@@ -1,6 +1,6 @@
 # UI verification · v0.3
 
-Implementation: `index.html` and `studio/` modules. The app is standalone; Ferrum2D is an optional export target.
+Implementation: `pages/advanced.html` and `studio/` modules. The app is standalone; Ferrum2D is an optional export target.
 
 ## Passed
 

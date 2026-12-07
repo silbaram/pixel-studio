@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-const html=await readFile(new URL('../particles.html',import.meta.url),'utf8');
+const html=await readFile(new URL('../pages/particles.html',import.meta.url),'utf8');
 const css=await readFile(new URL('../studio/particles/particles.css',import.meta.url),'utf8');
 const js=await readFile(new URL('../studio/particles/particles-editor.js',import.meta.url),'utf8');
 const ids=[...html.matchAll(/\bid="([^"\s]+)"/g)].map(m=>m[1]);

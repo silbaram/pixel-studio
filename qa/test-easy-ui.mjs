@@ -42,7 +42,7 @@ class Element {
  setRangeText(value,start,end){this.value=this.value.slice(0,start)+value+this.value.slice(end);}
 }
 function all(root){return [root,...root.children.flatMap(all)]}
-const document=new Element('document'),stack=[document],html=await readFile(new URL('../easy.html',import.meta.url),'utf8');
+const document=new Element('document'),stack=[document],html=await readFile(new URL('../pages/easy.html',import.meta.url),'utf8');
 for(const token of html.match(/<[^>]+>|[^<]+/g)??[]){if(token.startsWith('</')){stack.pop();continue;}if(token.startsWith('<!'))continue;if(token.startsWith('<')){const tag=token.match(/^<([\w-]+)/)?.[1];if(!tag)continue;const attrs={};for(const match of token.slice(tag.length+1,-1).matchAll(/([\w-]+)(?:="([^"]*)")?/g))attrs[match[1]]=match[2]??'';const el=new Element(tag,attrs);stack.at(-1).append(el);if(!['input','meta','link','br','hr','img'].includes(tag))stack.push(el);}else stack.at(-1).textContent+=token;}
 for(const select of document.querySelectorAll('select')){const selected=select.options.find(o=>'selected'in o.attrs)??select.options[0];for(const option of select.options)if(!option.value)option.value=option.textContent.trim();select.value=selected?.value??'';}
 document.createElement=tag=>new Element(tag);document.createTextNode=text=>Object.assign(new Element('#text'),{textContent:text});document.body=document.querySelector('body');globalThis.document=document;
@@ -57,7 +57,8 @@ const graphTest=process.argv.includes('--stage-graph');
 if(graphTest){
  const tickets=new Map();globalThis.sessionStorage={getItem:k=>tickets.get(k),setItem:(k,v)=>tickets.set(k,v),removeItem:k=>tickets.delete(k)};
  const effect=createParticleComposition('fire-impact');effect.viewElevation=45;
- const url=new URL(prepareStageTransfer(sessionStorage,effect,'impact'),'http://localhost/');
+ const url=new URL(prepareStageTransfer(sessionStorage,effect,'impact'),'http://localhost/pages/particles.html');
+ assert.equal(url.pathname,'/pages/easy.html');
  globalThis.location=url;window.location=url;
  window.history={state:null,replaceState(state,title,url){globalThis.location=url;window.location=url;}};
 }
@@ -191,6 +192,8 @@ assert.equal($('#effect-scope').value,'recommended');
 assert.match($('#effect-results').textContent,/현재 \d+개 \/ 전체 175개/);
 assert.equal(JSON.stringify(state()),initial);
 await change('#effect-scope','all');await change('#effect-component','trail');assert.ok(labelled('파이어볼 미리보기'));
+assert.equal(labelled('파이어볼 미리보기').querySelector('img').src,
+ new URL('../studio/thumbnails/pixelfx-fireball.png',import.meta.url).href);
 await change('#effect-search','not-an-effect','input');assert.match($('#effect-results').textContent,/현재 0개/);
 await textButton('필터 초기화 · 전체 보기').click();assert.equal($('#effect-grid').querySelectorAll('button').length,175);
 await change('#effect-kind','melee');assert.ok($('#effect-grid').querySelectorAll('button').length>0);assert.equal(labelled('파이어볼 미리보기'),undefined);

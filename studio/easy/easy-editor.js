@@ -19,7 +19,7 @@ const effectById=id=>guidedEffect(doc,id);
 const titleOf=e=>e.id==='pixelfx-fireball'?'파이어볼':e.id==='flash'?'섬광':e.id==='embers'?'불티':e.id==='smoke'?'연기':e.label.replace(/^pixelfx · /,'');
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function button(text,fn,cls){const b=el('button',text,cls);b.onclick=fn;return b;}
-function thumb(effect){if(effect.particle)return el('span','✦','particle-thumb');const img=el('img');img.src='studio/thumbnails/'+effect.id+'.png';img.alt='';img.loading='lazy';return img;}
+function thumb(effect){if(effect.particle)return el('span','✦','particle-thumb');const img=el('img');img.src=new URL('../thumbnails/'+effect.id+'.png',import.meta.url).href;img.alt='';img.loading='lazy';return img;}
 function notice(message){clearTimeout(noticeTimer);$('#notice').textContent=message;$('#notice').hidden=false;noticeTimer=setTimeout(()=>$('#notice').hidden=true,6000);}
 function persist(candidate){
  if(localStorage.getItem(KEY)!==restoredText)throw Error('다른 탭에서 작업이 바뀌었습니다. 작업 저장으로 현재 편집본을 보관하세요.');

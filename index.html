@@ -1,78 +1,66 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101316">
-  <title>Pixel VFX Studio · Standalone effect editor</title>
-  <link rel="stylesheet" href="./studio/advanced/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101419">
+  <title>Pixel Studio · 작업실 선택</title>
+  <link rel="stylesheet" href="studio/home.css">
 </head>
 <body>
-  <div id="app">
-    <header class="app-header">
-      <a class="brand" href="./" aria-label="Pixel VFX Studio home"><span class="brand-mark" aria-hidden="true">✳</span><span>PIXEL<span class="brand-light"> VFX STUDIO</span><small>INDEPENDENT EFFECT WORKSPACE</small></span></a>
-      <div class="project-heading"><span class="file-icon">◇</span><input id="project-name" aria-label="Project name" maxlength="80" value="Untitled effect"><span id="save-state" class="save-state">Local workspace</span></div>
-      <div class="header-actions"><div class="history-actions"><button id="undo-project" class="icon-button" aria-label="Undo project change" title="Undo project change (Ctrl Z)" disabled>↶</button><button id="redo-project" class="icon-button" aria-label="Redo project change" title="Redo project change (Ctrl Shift Z)" disabled>↷</button></div><a class="button quiet" href="./guided.html">용어로 조립</a><button id="open-skill-recipe" class="button quiet">◇ Skill Recipe</button><button id="open-project" class="button quiet">↥ Open</button><button id="save-project" class="button quiet">↓ Save project</button><button id="export-open" class="button primary">Export assets <span>↗</span></button></div>
-      <input id="project-file" type="file" accept="application/json,.json" hidden>
-    <a href="components.html" style="color:inherit;padding:8px">8종 구성요소 안내 ↗</a></header>
-    <div class="workspace">
-      <aside class="library-panel panel">
-        <div class="section-heading"><h2>Effect library</h2><span id="preset-count" class="count">0</span></div>
-        <p class="panel-caption">Start with a recipe. Make it yours.</p>
-        <label class="search-box"><span>⌕</span><input id="preset-search" placeholder="Find an effect…" aria-label="Search effects"><kbd>/</kbd></label>
-        <div id="preset-filters" class="filter-row" aria-label="Effect categories"></div>
-        <div id="preset-list" class="preset-list"></div>
-        <div class="library-footer"><span class="tiny-dot"></span><div>Code-driven. Pixel-perfect.<small>No engine or account required.</small></div></div>
-      </aside>
-      <main class="main-panel">
-        <div class="preview-toolbar"><div class="tool-title"><span class="tiny-dot live"></span> Preview <span class="pill">LIVE</span></div><div class="tool-actions"><div class="segmented" id="pass-selector" aria-label="Render pass"><button class="active" data-pass="composite">Composite</button><button data-pass="color">Color</button><button data-pass="light">Light</button></div><span class="toolbar-divider"></span><select id="preview-zoom" aria-label="Preview zoom"><option value="fit">Fit</option><option value="2">200%</option><option value="3">300%</option><option value="4">400%</option></select><button id="move-layer-toggle" class="icon-button" aria-label="Move selected layer on canvas" aria-pressed="false" title="Move selected layer on canvas">✥</button><button id="grid-toggle" class="icon-button active" aria-label="Toggle pixel grid" title="Toggle grid">▦</button></div></div>
-        <section id="preview-stage" class="preview-stage grid-on" aria-label="Live effect preview">
-          <div class="stage-label"><span id="canvas-dimensions">192 × 128</span><span class="stage-label-divider">/</span><span id="stage-mode-label">EFFECT CANVAS</span></div>
-          <canvas id="preview-canvas" width="192" height="128" aria-label="Rendered effect"></canvas>
-          <canvas id="arena-canvas" width="384" height="216" aria-label="Preview-only event test arena" hidden></canvas>
-          <div id="preview-empty" class="preview-empty" hidden>Loading renderer…</div>
-          <div class="origin-cross" aria-hidden="true"></div><div id="layer-pivot" class="layer-pivot" aria-hidden="true" hidden></div>
-          <div class="stage-footer"><div class="background-picker"><span>BG</span><button data-bg="checker" class="bg-swatch checker active" aria-label="Transparent background"></button><button data-bg="#141b22" class="bg-swatch" style="--swatch:#141b22" aria-label="Dark background"></button><button data-bg="#7e8b8e" class="bg-swatch" style="--swatch:#7e8b8e" aria-label="Gray background"></button><button data-bg="#e8eee7" class="bg-swatch" style="--swatch:#e8eee7" aria-label="Light background"></button></div><span class="pixel-badge">NEAREST NEIGHBOR · RGBA</span></div>
-        </section>
-        <div class="transport"><div class="transport-controls"><button id="restart" class="icon-button" aria-label="Restart preview" title="Restart (R)">↶</button><button id="play-pause" class="play-button" aria-label="Pause preview" title="Play / pause (Space)">Ⅱ</button><button id="step-frame" class="icon-button" aria-label="Next frame" title="Next frame (→)">▹|</button><button id="loop-toggle" class="icon-button active" aria-label="Loop preview" aria-pressed="true" title="Loop preview">↻</button></div><span id="time-readout" class="time-readout">0.00 <span>/ 1.20 s</span></span><div class="transport-right"><select id="playback-speed" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1× speed</option><option value="2">2×</option></select><span id="frame-readout">F 00 / 36</span></div></div>
-        <section class="timeline-panel" aria-label="Effect timeline"><div class="timeline-heading"><div><h2>Timeline</h2><span id="layer-count">0 layers</span></div><div class="timeline-options"><label class="check-label" title="Moving a time window also shifts source playback by the same amount"><input id="timeline-retime" type="checkbox" checked> Link source clock</label><label class="check-label"><input id="timeline-snap" type="checkbox" checked> Frame snap</label></div></div><div class="timeline-ruler"><span>LAYERS</span><div class="ruler-track"><div id="ruler-labels"></div><input id="timeline-seek" type="range" min="0" max="1.2" step="0.001" value="0" aria-label="Timeline position"></div></div><div id="timeline-layers"></div><div class="timeline-hint">Drag a bar to move its window. Drag edges to trim. Focus a layer: ← → move, Shift + ← → trim end. Property keys stay on global time.</div><div class="timeline-bottom"><span id="render-stats">Seed 42 · Ready</span><span id="render-status"><i class="tiny-dot"></i> Renderer ready</span></div></section>
-        <section class="workbench"><div class="workbench-tabs"><button data-tab="code" class="active">&lt;/&gt; Effect code</button><button data-tab="animation">◆ Keyframes</button><button data-tab="composition">⊕ Compose</button><button data-tab="arena">◎ Event test</button><button data-tab="export">↗ Export</button><span class="workbench-spacer"></span><span id="code-state" class="code-state">Saved source</span></div>
-          <div id="code-panel" class="tab-panel"><div class="code-toolbar"><span>JavaScript <span class="muted">· draw(p, t, ctx)</span></span><div><button id="reset-code" class="text-button">Reset recipe</button><button id="apply-code" class="button small">Apply code <kbd>Ctrl ↵</kbd></button></div></div><div class="code-editor"><pre id="line-numbers" aria-hidden="true">1</pre><textarea id="source-code" aria-label="Effect source code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div><div id="code-error" class="error-box" role="alert" hidden></div><div class="code-footnote">Edits run in a time-limited worker, not a security sandbox. Only open project code you trust.</div></div>
-          <div id="animation-panel" class="tab-panel animation-panel" hidden>
-            <div class="animation-toolbar"><div><h3>Animate a layer property.</h3><p id="animation-layer-label">Select a timeline layer to begin.</p></div><label class="check-label"><input id="animation-auto-key" type="checkbox"> Auto-key new tracks</label></div>
-            <div class="animation-controls"><label>Property<select id="animation-property"><option value="opacity">Opacity</option><option value="x">X position</option><option value="y">Y position</option><option value="scale">Scale</option><option value="angle">Rotation</option><option value="timeOffset">Source offset</option><option value="timeScale">Source rate</option></select></label><button id="animation-add-key" class="button small">＋ Key at playhead</button><button id="animation-delete-key" class="button small" disabled>Delete key</button><button id="animation-clear-track" class="text-button" disabled>Remove animation</button><span id="animation-track-info" class="small-text muted">Static property</span></div>
-            <canvas id="curve-canvas" width="900" height="260" tabindex="0" aria-label="Property keyframe graph. Drag keys to edit time and value. Use left and right arrows to move the selected key by a frame."></canvas>
-            <div class="keyframe-details"><label>Key time (s)<input id="animation-key-time" type="number" min="0" step="0.033333333" disabled></label><label>Value<input id="animation-key-value" type="number" step="0.01" disabled></label><label>Outgoing easing<select id="animation-key-easing" disabled><option value="linear">Linear</option><option value="hold">Hold / step</option><option value="ease-in">Ease in</option><option value="ease-out">Ease out</option><option value="ease-in-out">Ease in-out</option><option value="bezier">Cubic Bézier</option></select></label><div class="keyframe-navigation"><button id="animation-prev-key" class="icon-button" aria-label="Previous keyframe">◀</button><button id="animation-next-key" class="icon-button" aria-label="Next keyframe">▶</button></div></div>
-            <div id="bezier-controls" class="bezier-controls" hidden><span>Bézier handles</span><label>X₁<input id="bezier-x1" type="number" min="0" max="1" step="0.01" value="0.25"></label><label>Y₁<input id="bezier-y1" type="number" min="0" max="1" step="0.01" value="0.1"></label><label>X₂<input id="bezier-x2" type="number" min="0" max="1" step="0.01" value="0.25"></label><label>Y₂<input id="bezier-y2" type="number" min="0" max="1" step="0.01" value="1"></label></div>
-            <div class="animation-footer"><span>Drag keys or Bézier handles. Easing belongs to the starting key. Animated inspector edits update a key at the playhead.</span><div><button id="animation-fade-preset" class="text-button">Fade out</button><button id="animation-pop-preset" class="text-button">Scale pop</button></div></div>
-          </div>
-          <div id="composition-panel" class="tab-panel composition-panel" hidden>
-            <div class="composition-heading"><h3>Combine code-driven effects.</h3><p>Each source becomes one editable group layer. Original projects, seeds, and internal layers are preserved. Edit a group's transform, timing, or keyframes on the main timeline.</p></div>
-            <div class="composition-controls"><label>Recipe<select id="composition-preset"></select></label><label>Start (s)<input id="composition-start" type="number" min="0" max="30" step="0.05" value="0"></label><button id="composition-add-preset" class="button primary">＋ Add recipe</button><button id="composition-add-file" class="button">↥ Add project</button></div><input id="composition-file" type="file" accept="application/json,.json" hidden>
-            <div id="composition-summary" class="small-text muted">The current effect becomes the first group when another effect is added.</div><div id="composition-list" class="composition-list"></div><p class="composition-note">Imported group source files contain JavaScript and run only after trust confirmation. Built-in recipes are trusted. To edit a group's internal layers, download and open its source project separately. Adding/removing groups rebuilds generated composition code.</p>
-          </div>
-          <div id="arena-panel" class="tab-panel arena-panel" hidden>
-            <div class="event-panel-heading"><div><h3>Explicit events. Independent lifetimes.</h3><p>The current effect plays on a supplied hit. Body, detached trail, and impact are rendered from the same code-driven assets used by Event kit. Events do not perform gameplay collision.</p></div><span class="preview-origin">ORIGIN: PREVIEW</span></div>
-            <div class="event-counters"><div><strong id="event-body-count">0</strong><span>Body · visual lifetime</span></div><div><strong id="event-trail-count">0</strong><span>Trail · fades independently</span></div><div><strong id="event-impact-count">0</strong><span>Impact · only after hit</span></div></div>
-            <div class="arena-actions event-actions"><button id="arena-shot" class="button primary">↗ Shot</button><button id="arena-move" class="button" disabled>→ Move +32px</button><button id="arena-trigger" class="button" disabled>✳ Confirm hit <kbd>H</kbd></button><button id="arena-cancel" class="button" disabled>Cancel</button><button id="arena-expire" class="button" disabled>Expire</button></div>
-            <div class="event-tools"><button id="arena-script" class="text-button">▶ Run scripted preview hit</button><button id="arena-reset" class="text-button">Reset events</button><label class="check-label"><input id="arena-pause" type="checkbox"> Pause clock</label><label class="check-label"><input id="arena-shake" type="checkbox" checked> Hit shake</label></div>
-            <div id="event-status" class="event-status" role="status">Send a shot, then move, hit, cancel, or expire it. Time alone never creates a hit.</div><ol id="event-log" class="event-log" aria-label="Preview event log"></ol>
-            <p class="muted small-text">All inputs here are labelled preview. The clock pauses off this tab. After four seconds the visual body disappears, but a late terminal event is still accepted. A timeout never creates a hit. The dummy, scenery, and event log are not exported.</p>
-          </div>
-          <div id="export-panel" class="tab-panel export-panel" hidden><div class="export-copy"><h3>One effect. Any engine.</h3><p>Export transparent assets and metadata. Ferrum2D is an optional adapter, not a dependency.</p></div><div class="export-settings"><label>Columns<select id="export-columns"><option value="4">4</option><option value="6" selected>6</option><option value="8">8</option><option value="12">12</option></select></label><label>Padding<input id="export-padding" type="number" min="0" max="8" value="1"></label><span id="export-estimate">36 frames · RGBA PNG</span><label class="check-label export-loop"><input id="export-loop" type="checkbox"> Loop animation</label></div><div class="export-buttons"><button id="export-frame" class="button">↓ Current frame PNG</button><button id="export-atlas" class="button">↓ Sprite atlas + JSON</button><button id="export-ferrum" class="button">↓ Ferrum2D effect</button><button id="export-event-kit" class="button primary">↓ Event kit · 3 roles</button></div><button id="export-cancel" class="text-button export-cancel" hidden>Cancel export</button><p class="export-kit-note">Event kit adds the built-in flight body and detached trail to your current effect as the impact, plus the executable Ferrum adapter.</p><div id="export-feedback" class="small-text muted" role="status">Color and light can be exported independently with the render-pass selector.</div></div>
-        </section>
-      </main>
-      <aside class="inspector-panel panel"><div class="section-heading"><h2>Inspector</h2><span class="inspector-icon">☷</span></div><div class="inspector-section effect-details"><div class="eyebrow">ACTIVE EFFECT</div><h1 id="effect-name">Loading effect</h1><p id="effect-description">Code-driven pixel effects with reproducible playback.</p><div class="effect-tags"><span>CODE-DRIVEN</span><span>SEEDED RECIPES</span></div></div>
-        <div class="inspector-section"><div class="property-heading"><h3>Effect parameters</h3><button id="reset-params" class="text-button">Reset</button></div><label class="range-label" for="intensity">Intensity <output id="intensity-value">1.00</output></label><input id="intensity" type="range" min="0.1" max="2.5" step="0.05" value="1"><label class="range-label" for="effect-scale">Scale <output id="scale-value">1.00</output></label><input id="effect-scale" type="range" min="0.25" max="2" step="0.05" value="1"><label class="range-label" for="seed">Random seed <button id="randomize-seed" class="text-button" type="button" title="New random seed">⤨ New seed</button></label><input id="seed" type="number" value="42" min="0" max="4294967295" step="1"><p class="control-note">Seeded recipes reproduce the same pixels.</p></div>
-        <div class="inspector-section"><h3>Canvas & timing</h3><div class="two-col"><label>Width<input id="canvas-width" type="number" value="192" min="8" max="512" step="1"></label><label>Height<input id="canvas-height" type="number" value="128" min="8" max="512" step="1"></label></div><div class="two-col"><label>Duration (s)<input id="duration" type="number" value="1.2" min="0.1" max="30" step="0.1"></label><label>Frame rate<select id="fps"><option>12</option><option>15</option><option>24</option><option selected>30</option><option>60</option></select></label></div><div class="info-row"><span>Export length</span><strong id="export-length">36 frames</strong></div></div>
-        <div class="inspector-section layer-inspector"><div class="property-heading"><h3>Selected layer</h3><span id="selected-layer-index" class="count">01</span></div><div class="selected-layer-row"><div id="selected-layer-name" class="selected-layer-name">All layers</div><button id="open-layer-animation" class="icon-button" aria-label="Edit selected layer keyframes" title="Edit keyframes">◆</button><button id="layer-order-up" class="icon-button" aria-label="Draw selected layer earlier" title="Draw selected layer earlier">↑</button><button id="layer-order-down" class="icon-button" aria-label="Draw selected layer later" title="Draw selected layer later">↓</button></div><label class="check-label solo-label"><input id="layer-solo" type="checkbox"> Solo this layer (preview only)</label><label class="range-label" for="layer-opacity">Opacity <output id="layer-opacity-value">100%</output></label><input id="layer-opacity" type="range" min="0" max="1" step="0.01" value="1"><label class="check-label"><input id="layer-enabled" type="checkbox" checked> Visible in preview & export</label><p class="control-note">In/out gates visibility. Source offset and rate retime draw code. Trimming never stretches it.</p><div class="two-col layer-timing"><label>In (s)<input id="layer-start" type="number" min="0" step="0.05" value="0"></label><label>Out (s)<input id="layer-end" type="number" min="0" step="0.05" value="1.2"></label></div><div class="two-col layer-source-time"><label>Source offset (s)<input id="layer-timeOffset" type="number" min="-30" max="30" step="0.033333333" value="0"></label><label>Source rate<input id="layer-timeScale" type="number" min="0.1" max="4" step="0.05" value="1"></label></div><button id="reset-layer-timing" class="text-button timing-reset">Reset to source timing</button><div class="transform-heading"><h3>Layer transform</h3><button id="reset-layer-transform" class="text-button">Reset</button></div><div class="two-col"><label>X offset (px)<input id="layer-x" type="number" min="-2048" max="2048" step="1" value="0"></label><label>Y offset (px)<input id="layer-y" type="number" min="-2048" max="2048" step="1" value="0"></label></div><div class="two-col"><label>Rotation (°)<input id="layer-angle" type="number" min="-36000" max="36000" step="5" value="0"></label><label>Local scale<input id="layer-scale" type="number" min="0.1" max="3" step="0.05" value="1"></label></div><p class="control-note">Use ✥ above the canvas to drag the selected layer.</p></div>
-        <div class="inspector-footer"><span class="keyboard-icon">⌨</span><div><strong>Stay in the flow</strong><span><kbd>Space</kbd> play <kbd>R</kbd> restart <kbd>H</kbd> hit</span></div></div>
-      </aside>
+  <header class="masthead">
+    <div class="bar">
+      <span class="brand" lang="en"><span class="brand-mark" aria-hidden="true">✳</span>Pixel Studio</span>
+      <a class="guide" href="pages/components.html">구성요소 안내 <span aria-hidden="true">→</span></a>
     </div>
-    <footer class="statusbar"><span><i class="tiny-dot live"></i> Standalone workspace <span class="muted">/</span> <span id="status-project">Local only</span></span><span>No engine connection required <span class="muted">·</span> Pixel VFX Studio v0.4</span></footer>
-  </div>
-  <div id="toast" class="toast" role="status" hidden></div>
-  <dialog id="confirm-dialog"><h2 id="confirm-title">Open effect?</h2><p id="confirm-message"></p><div class="dialog-actions"><button id="confirm-cancel" class="button">Cancel</button><button id="confirm-ok" class="button primary">Continue</button></div></dialog>
-  <script type="module" src="./studio/advanced/main.js"></script>
+  </header>
+  <main>
+    <h1>작업실 선택</h1>
+    <div class="workspaces">
+      <a class="workspace" href="pages/particles.html">
+        <div class="preview fire" aria-hidden="true">
+          <img src="studio/thumbnails/pixelfx-fire-fire-tornado.png" width="160" height="100" alt="">
+        </div>
+        <div class="caption">
+          <h2>파티클 작업실</h2>
+          <p>불꽃과 연기 레이어를 쌓고 입자의 색과 움직임을 조절하세요.</p>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </div>
+      </a>
+      <a class="workspace" href="pages/easy.html">
+        <div class="preview assembly" aria-hidden="true">
+          <img src="studio/thumbnails/pixelfx-fireball.png" width="160" height="100" alt="">
+          <span class="trajectory"></span>
+          <img src="studio/thumbnails/pixelfx-ice-frost-nova.png" width="160" height="100" alt="">
+        </div>
+        <div class="caption">
+          <h2>구간별 효과 조립</h2>
+          <p>발사부터 명중까지 효과를 배치하고 노드로 연결하세요.</p>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </div>
+      </a>
+    </div>
+    <section class="tools" aria-labelledby="tools-title">
+      <h2 id="tools-title">편집 도구</h2>
+      <div class="tools-grid">
+        <a href="pages/advanced.html">
+          <strong>고급 효과 편집기</strong><span class="open" aria-hidden="true">↗</span>
+          <p>소스 코드, 레이어, 키프레임 편집</p>
+        </a>
+        <a href="pages/guided.html">
+          <strong>안내형 조립기</strong><span class="open" aria-hidden="true">↗</span>
+          <p>원본 효과 탐색과 단계별 옵션 조립</p>
+        </a>
+        <a href="pages/recipe.html">
+          <strong>스킬 레시피</strong><span class="open" aria-hidden="true">↗</span>
+          <p>게임 이벤트별 효과 연결과 재생</p>
+        </a>
+        <div class="planned">
+          <strong>뼈대 편집기</strong><span class="status">개발 예정</span>
+          <p>관절 움직임과 효과 부착</p>
+        </div>
+      </div>
+    </section>
+  </main>
 </body>
 </html>
