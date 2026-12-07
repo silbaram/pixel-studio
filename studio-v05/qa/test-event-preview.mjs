@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {createEventPreview} from '../studio/advanced/event-preview.js';
+const preview=createEventPreview();
+preview.event('shot',{seed:7});preview.advance(.12);assert.equal(preview.snapshot().impacts.length,0,'Elapsed time must not imply a hit');
+preview.event('move',{x:180,y:133});assert.equal(preview.snapshot().trails.length,1);
+preview.event('cancel');let state=preview.snapshot();assert.equal(state.bodies.length,0);assert.equal(state.impacts.length,0);assert.equal(state.trails.length,1,'Trail outlives cancelled body');
+preview.advance(.46);assert.equal(preview.snapshot().trails.length,0);
+preview.event('shot');preview.event('move',{x:264,y:133});preview.event('hit',{impactLifetime:1.2});state=preview.snapshot();assert.equal(state.bodies.length,0);assert.equal(state.impacts.length,1);preview.advance(.5);assert.equal(preview.snapshot().trails.length,0);assert.equal(preview.snapshot().impacts.length,1);preview.advance(.71);assert.equal(preview.snapshot().impacts.length,0);
+preview.event('shot');preview.event('expire');assert.equal(preview.snapshot().impacts.length,0);
+preview.event('shot');preview.advance(4.01);assert.equal(preview.snapshot().bodies.length,0);assert.equal(preview.snapshot().impacts.length,0);assert.ok(preview.snapshot().pending);preview.event('hit',{impactLifetime:.2});assert.equal(preview.snapshot().impacts.length,1,'Late confirmed hit survives visual body timeout');preview.advance(.21);
+preview.runScript({seed:99,duration:.9});preview.advance(.35);assert.equal(preview.snapshot().impacts.length,0);preview.advance(.36);assert.equal(preview.snapshot().impacts.length,1);assert.equal(preview.scriptRunning,false);assert.ok(preview.snapshot().events.every(event=>!event.origin||event.origin==='preview'));
+preview.runScript();preview.event('cancel');preview.advance(1);assert.equal(preview.snapshot().bodies.length,0);assert.equal(preview.snapshot().impacts.length,0);
+preview.reset();assert.equal(preview.snapshot().trails.length,0);assert.equal(preview.snapshot().stats.activeBodies,0);
+console.log('PASS: preview events are explicit; no automatic hit; cancel/expire/timeout create no impact; trails and impacts have independent lifetimes; scripted hits are preview-labelled and cancellable.');

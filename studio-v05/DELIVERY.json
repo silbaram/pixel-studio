@@ -1,0 +1,1600 @@
+{
+  "name": "Pixel VFX Studio",
+  "version": "0.4.0",
+  "createdAt": "2026-11-05T22:24:38.016006+00:00",
+  "basedOn": "Recovered v0.3.0 source archive; no git checkout, remote push, engine edit or Space edit",
+  "run": "Node.js 20+: npm run dev; open http://127.0.0.1:4173 and choose Skill Recipe, or /recipe.html",
+  "verified": {
+    "automatedTests": 100,
+    "npmTest": "passed",
+    "npmTestUi": "passed; simulated DOM with real Node workers",
+    "npmCheck": "passed",
+    "sourceSyntax": "passed for src/studio/tools/qa/tests JS modules",
+    "cpuScenarioSnapshots": 24,
+    "cpuContactSheetInspected": true,
+    "actualBrowserAssertions": 0,
+    "browserBlocker": "Chromium process singleton socket EPERM in default and approved escalated execution",
+    "actualEngineRun": false
+  },
+  "limitations": [
+    "2D optional single-source route bindings only",
+    "Snapshot and detached are both fixed-position independent one-shots in this first version",
+    "Particle StopEmitting is not implemented",
+    "Skill Recipe Ferrum export not implemented; old event adapter explicitly rejects contact/end",
+    "Actual browser playback, layout, downloads and engine rendering unverified"
+  ],
+  "keyArtifacts": [
+    "recipe.html",
+    "docs/SKILL-RECIPES.md",
+    "artifacts/skill-recipes/cinder-bolt-recipe.skill.json",
+    "artifacts/skill-recipes/ward-recipe.skill.json",
+    "artifacts/skill-recipes/contact.png",
+    "artifacts/skill-recipes/report.json",
+    "artifacts/recipe-qa/test.log",
+    "artifacts/recipe-qa/ui-model.log",
+    "artifacts/recipe-qa/check.log",
+    "artifacts/recipe-qa/browser-blocker.json"
+  ],
+  "files": [
+    {
+      "path": ".agents/skills/pixel-vfx-authoring/SKILL.md",
+      "bytes": 6892,
+      "sha256": "a25143f4193a5aa6b99681f58d25733a949a4504335c77f2019b85f206c2425f"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 35,
+      "sha256": "29083e4405b36165cbf0eee261a311d7b65382c36bced279d778e4bcda9c223e"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 2450,
+      "sha256": "56dc6e48ab76fefaae88402ed6cdfbd70c8c817074c1d149940e593046f7a564"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1093,
+      "sha256": "0a77565a50c3462831244452f129c38d2adc4fd07897cbeba8adc943f958604e"
+    },
+    {
+      "path": "README.md",
+      "bytes": 8947,
+      "sha256": "f26a826f1b2ee3315b1098bbdd612209df10b715fa27edebfacbe87d52e034d0"
+    },
+    {
+      "path": "artifacts/arcane-seal/LICENSE.txt",
+      "bytes": 1093,
+      "sha256": "0a77565a50c3462831244452f129c38d2adc4fd07897cbeba8adc943f958604e"
+    },
+    {
+      "path": "artifacts/arcane-seal/arcane-seal.color.json",
+      "bytes": 26419,
+      "sha256": "e851fea304dec3c88e4607f1809a034c19e47a62a3d7aebd87518f0846f6380b"
+    },
+    {
+      "path": "artifacts/arcane-seal/arcane-seal.color.png",
+      "bytes": 37711,
+      "sha256": "b9292eed8acdcec8592b2b417fc6bf3de195f3e7dddf14aa7469c844db87384c"
+    },
+    {
+      "path": "artifacts/arcane-seal/arcane-seal.composite.json",
+      "bytes": 26427,
+      "sha256": "0d0b57128b6b0f510165097bd8610900b0cd18987371d066a1382b4249377ccd"
+    },
+    {
+      "path": "artifacts/arcane-seal/arcane-seal.composite.png",
+      "bytes": 558861,
+      "sha256": "b27a8d2434813392dd23302f44f2119b60d90bcf07cbb9b0a8e0e2dfa418d033"
+    },
+    {
+      "path": "artifacts/arcane-seal/arcane-seal.contact.png",
+      "bytes": 115963,
+      "sha256": "9e9c1124ae10aa0e699c99473b8a942a7bf4b02ac6ca1aab1e45b82f6526a4ba"
+    },
+    {
+      "path": "artifacts/arcane-seal/arcane-seal.ferrum.json",
+      "bytes": 33783,
+      "sha256": "ae6cc12473f37139ad65fe7732ff5f3582ec99e674659f607ae20283d640e158"
+    },
+    {
+      "path": "artifacts/arcane-seal/arcane-seal.light.json",
+      "bytes": 26459,
+      "sha256": "e1de68eaa330a3fd8f3292e67304f428b5c0da3f780c9c03f7dd6e2720515850"
+    },
+    {
+      "path": "artifacts/arcane-seal/arcane-seal.light.png",
+      "bytes": 465341,
+      "sha256": "eb36acf9629ec1b74ecc4ef7572a0913c8323b40720eddf045945e62ac765f61"
+    },
+    {
+      "path": "artifacts/arcane-seal/arcane-seal.vfx.json",
+      "bytes": 1650,
+      "sha256": "8c5088dfa74e03189bba9f35c620e1c7042013f6b61f1b804362b00be5e2b309"
+    },
+    {
+      "path": "artifacts/arcane-seal/docs/EVENTS.md",
+      "bytes": 6907,
+      "sha256": "b9d3d08c194afa0edac95d0232b92200cbb15902c86a9e62614905bc5ef5c2e9"
+    },
+    {
+      "path": "artifacts/arcane-seal/docs/FERRUM.md",
+      "bytes": 8622,
+      "sha256": "179d10e615d2b6107293353d7e3195bd666418f897a263aa5ec0678415179e9c"
+    },
+    {
+      "path": "artifacts/arcane-seal/ferrum-integration.js",
+      "bytes": 930,
+      "sha256": "ef256314ac40380aa00ef80d5c77ea4b511b608982d6f8c039468fe67860c75f"
+    },
+    {
+      "path": "artifacts/arcane-seal/report.json",
+      "bytes": 621,
+      "sha256": "511b5fe6457a9e0c6af9ee2178c33cc98789c20b5887702c65716af9adbffec0"
+    },
+    {
+      "path": "artifacts/arcane-seal/third-party/pixelfx-LICENSE.txt",
+      "bytes": 1093,
+      "sha256": "0a77565a50c3462831244452f129c38d2adc4fd07897cbeba8adc943f958604e"
+    },
+    {
+      "path": "artifacts/arcane-seal/third-party/pixelfx-NOTICE.md",
+      "bytes": 620,
+      "sha256": "d12932473f98b1a3f0b5820ae23d568b52e39294ba7c2d60c0649a93a808af3b"
+    },
+    {
+      "path": "artifacts/arcane-seal/vfx-runtime/adapters/ferrum-events.js",
+      "bytes": 4575,
+      "sha256": "1dffb121c0500247b9d685488bdf58c444b790b8dafd7c461b19fc9826276577"
+    },
+    {
+      "path": "artifacts/arcane-seal/vfx-runtime/adapters/ferrum.js",
+      "bytes": 6144,
+      "sha256": "8e11d630a2cfe351305c27ea304764edbdb6b7985786a03d42b18d927e9dd917"
+    },
+    {
+      "path": "artifacts/arcane-seal/vfx-runtime/core/event-runtime.js",
+      "bytes": 8948,
+      "sha256": "8940431c397cf4d0dfdb7b6da42dff306a1dac0725d44d3ac88c7ddd9d6a3d2d"
+    },
+    {
+      "path": "artifacts/arcane-seal-v03-render.log",
+      "bytes": 706,
+      "sha256": "aac6e3af352dbdaea32369adc3d0eb495917a00b7b5a0fc1fbd327baee996303"
+    },
+    {
+      "path": "artifacts/authoring-demo/atlas.png",
+      "bytes": 349925,
+      "sha256": "9977254e617026efb2e70b0c1aaeb4a4e8354c4a815ad46a260a1d20aea01c90"
+    },
+    {
+      "path": "artifacts/authoring-demo/contact.png",
+      "bytes": 52343,
+      "sha256": "0602cefd5b19ce02a807f2976b0710c4bc49ebc628b1cffaecbf55013f9ffe6f"
+    },
+    {
+      "path": "artifacts/authoring-demo/manifest.json",
+      "bytes": 2425,
+      "sha256": "9833d5a89f85e4b34eba6ed7bda614cddab758b64b49b2743eca528608386769"
+    },
+    {
+      "path": "artifacts/authoring-demo/project.vfx.json",
+      "bytes": 13053,
+      "sha256": "856771600f0b5d60d97bdf0d9433bf6a46e016b27153e61ac26d3286aa3e68c5"
+    },
+    {
+      "path": "artifacts/azure-slash/LICENSE.txt",
+      "bytes": 1093,
+      "sha256": "0a77565a50c3462831244452f129c38d2adc4fd07897cbeba8adc943f958604e"
+    },
+    {
+      "path": "artifacts/azure-slash/azure-slash.color.json",
+      "bytes": 18079,
+      "sha256": "598d2401e4a6d263ee33208ab3009511d5957c37675c44dfede77f48f65de679"
+    },
+    {
+      "path": "artifacts/azure-slash/azure-slash.color.png",
+      "bytes": 25531,
+      "sha256": "ef76d1ce4bcd40ede59c7aba3e39a44ee25a2f02d1763af133c12c75c7766dc7"
+    },
+    {
+      "path": "artifacts/azure-slash/azure-slash.composite.json",
+      "bytes": 18087,
+      "sha256": "f2df83a26ce91234d8de2efaa65f8aec3820f78359d4603e4b914d6f904dba20"
+    },
+    {
+      "path": "artifacts/azure-slash/azure-slash.composite.png",
+      "bytes": 227462,
+      "sha256": "457c38032347617a3d1937ba41e5f227d2603e69e644ebb8ee75fae65e123b4d"
+    },
+    {
+      "path": "artifacts/azure-slash/azure-slash.contact.png",
+      "bytes": 79534,
+      "sha256": "ce5fb4e5ba0869a46876d0376e3e79e3bef68521416768807d7e7abd0c341e8c"
+    },
+    {
+      "path": "artifacts/azure-slash/azure-slash.ferrum.json",
+      "bytes": 23587,
+      "sha256": "1224e37b10b00aa8d02b6559b87430b3569d8ef5753e7621ca7e70dabce757ed"
+    },
+    {
+      "path": "artifacts/azure-slash/azure-slash.light.json",
+      "bytes": 18119,
+      "sha256": "eda47f5387093565a928f10938bdab49c1f559deabd395749cfc46c47b7d9cfb"
+    },
+    {
+      "path": "artifacts/azure-slash/azure-slash.light.png",
+      "bytes": 197637,
+      "sha256": "b24548d0b84ebdfa869893399662ff83692adf3d233eb9f3e6ba392878ee48f2"
+    },
+    {
+      "path": "artifacts/azure-slash/azure-slash.vfx.json",
+      "bytes": 3186,
+      "sha256": "9eb979810fc56be76ab15100d0b50e3329b77bfc73ee268f886517a2bea18699"
+    },
+    {
+      "path": "artifacts/azure-slash/docs/EVENTS.md",
+      "bytes": 6907,
+      "sha256": "b9d3d08c194afa0edac95d0232b92200cbb15902c86a9e62614905bc5ef5c2e9"
+    },
+    {
+      "path": "artifacts/azure-slash/docs/FERRUM.md",
+      "bytes": 8622,
+      "sha256": "179d10e615d2b6107293353d7e3195bd666418f897a263aa5ec0678415179e9c"
+    },
+    {
+      "path": "artifacts/azure-slash/ferrum-integration.js",
+      "bytes": 930,
+      "sha256": "ef256314ac40380aa00ef80d5c77ea4b511b608982d6f8c039468fe67860c75f"
+    },
+    {
+      "path": "artifacts/azure-slash/report.json",
+      "bytes": 620,
+      "sha256": "8bd22a5f6ba2609e7ec2711df10c0ce9e5b75cecddec47314de063136bbc1f1a"
+    },
+    {
+      "path": "artifacts/azure-slash/third-party/pixelfx-LICENSE.txt",
+      "bytes": 1093,
+      "sha256": "0a77565a50c3462831244452f129c38d2adc4fd07897cbeba8adc943f958604e"
+    },
+    {
+      "path": "artifacts/azure-slash/third-party/pixelfx-NOTICE.md",
+      "bytes": 620,
+      "sha256": "d12932473f98b1a3f0b5820ae23d568b52e39294ba7c2d60c0649a93a808af3b"
+    },
+    {
+      "path": "artifacts/azure-slash/vfx-runtime/adapters/ferrum-events.js",
+      "bytes": 4575,
+      "sha256": "1dffb121c0500247b9d685488bdf58c444b790b8dafd7c461b19fc9826276577"
+    },
+    {
+      "path": "artifacts/azure-slash/vfx-runtime/adapters/ferrum.js",
+      "bytes": 6144,
+      "sha256": "8e11d630a2cfe351305c27ea304764edbdb6b7985786a03d42b18d927e9dd917"
+    },
+    {
+      "path": "artifacts/azure-slash/vfx-runtime/core/event-runtime.js",
+      "bytes": 8948,
+      "sha256": "8940431c397cf4d0dfdb7b6da42dff306a1dac0725d44d3ac88c7ddd9d6a3d2d"
+    },
+    {
+      "path": "artifacts/azure-slash-v03-render.log",
+      "bytes": 705,
+      "sha256": "249759b64e1114a27dd7a93b2870b4c91f7e97f1c0c75beed64d89f37f0448cf"
+    },
+    {
+      "path": "artifacts/benchmark.json",
+      "bytes": 800,
+      "sha256": "fc585e1fff6d903716ce90891c0f88e0e6b17a44dfbe8f7cc98a0db50bb28329"
+    },
+    {
+      "path": "artifacts/candidate-demo/azure-slash.vfx.json",
+      "bytes": 3186,
+      "sha256": "9eb979810fc56be76ab15100d0b50e3329b77bfc73ee268f886517a2bea18699"
+    },
+    {
+      "path": "artifacts/candidate-demo/azure-slash.visual-notes.json",
+      "bytes": 2266,
+      "sha256": "4174c0aafa5f905720bf815dbb4690eacfdb20de727dbf9fee2d4e1f58a9a5f6"
+    },
+    {
+      "path": "artifacts/candidate-demo/composition-release/cinder-keyframe-composition.color.json",
+      "bytes": 40433,
+      "sha256": "169537c103a11ee205dd66fea6b98c0f9bd8d5c94e03b757340e03885edd3f3c"
+    },
+    {
+      "path": "artifacts/candidate-demo/composition-release/cinder-keyframe-composition.color.png",
+      "bytes": 108794,
+      "sha256": "dcae6fe49008e1380542fa0884dcd84ff274c7a19a87c44639af3cb3efe01fd1"
+    },
+    {
+      "path": "artifacts/candidate-demo/composition-release/cinder-keyframe-composition.composite.json",
+      "bytes": 40441,
+      "sha256": "57cd15d40c3f88b0e7a0892f1f89a436377b2e3454d17d96643d4be10a80f40b"
+    },
+    {
+      "path": "artifacts/candidate-demo/composition-release/cinder-keyframe-composition.composite.png",
+      "bytes": 314644,
+      "sha256": "9904b127caa02bfedb27bde73356742937d3ecad0572b76e2d542a0f95377eb9"
+    },
+    {
+      "path": "artifacts/candidate-demo/composition-release/cinder-keyframe-composition.contact.png",
+      "bytes": 130925,
+      "sha256": "d1a0c26e05ffacb7e468e2ee87364b0d4b43bc6cfad6bb8524cd64c2c3894348"
+    },
+    {
+      "path": "artifacts/candidate-demo/composition-release/cinder-keyframe-composition.light.json",
+      "bytes": 40473,
+      "sha256": "c62364d54b09ed1a31fd6d5688e83bee97d1e223ee1b07755d1baf5beab13c64"
+    },
+    {
+      "path": "artifacts/candidate-demo/composition-release/cinder-keyframe-composition.light.png",
+      "bytes": 253026,
+      "sha256": "402d33673629aa6a43a14c5a06dbb61064619bddc86a28da3d40d7e6596c27d7"
+    },
+    {
+      "path": "artifacts/candidate-demo/composition-release/cinder-keyframe-composition.source.js",
+      "bytes": 3423,
+      "sha256": "64e036c552ea52b74356b618503d69592ec9408cc800b62b31f7eccf851f3875"
+    },
+    {
+      "path": "artifacts/candidate-demo/composition-release/cinder-keyframe-composition.vfx.json",
+      "bytes": 9334,
+      "sha256": "92ed1388cc87959c822287854a465122cc82e16ed3ddc87ed2efb04fa5e4aea7"
+    },
+    {
+      "path": "artifacts/candidate-demo/composition-release/manifest.json",
+      "bytes": 4253,
+      "sha256": "34482770b72b433c9e5068884192ebeda93ed59cf4a3cca4954e0e19a6a88645"
+    },
+    {
+      "path": "artifacts/candidate-demo/composition-release/report.json",
+      "bytes": 53668,
+      "sha256": "32206c2ace2ddbf867567e32b5a525aa52f7f8cfe0b9c02894bdb2ac7f866e2a"
+    },
+    {
+      "path": "artifacts/candidate-demo/composition-release/review-template.json",
+      "bytes": 1199,
+      "sha256": "66e101298ba9346889fbf499eb685a47537de28b517e0301987f4fc46d87278d"
+    },
+    {
+      "path": "artifacts/candidate-demo/composition-release.log",
+      "bytes": 567,
+      "sha256": "11285c5989985875d554bcec1a19325da4e6752c7c3ddd30140841bb812cb4bf"
+    },
+    {
+      "path": "artifacts/candidate-demo/composition-release.visual-notes.json",
+      "bytes": 1563,
+      "sha256": "6044231b1dd8c2053597de5b729728f76e94a96441b62d9342c0a2e2e05b006c"
+    },
+    {
+      "path": "artifacts/candidate-demo/render-r1/azure-slash.color.json",
+      "bytes": 18080,
+      "sha256": "0b18e8bfb3b703ec6c3c789b636d9bcf74ee2eeb3a7c0ef65538e708aba0259d"
+    },
+    {
+      "path": "artifacts/candidate-demo/render-r1/azure-slash.color.png",
+      "bytes": 25531,
+      "sha256": "ef76d1ce4bcd40ede59c7aba3e39a44ee25a2f02d1763af133c12c75c7766dc7"
+    },
+    {
+      "path": "artifacts/candidate-demo/render-r1/azure-slash.composite.json",
+      "bytes": 18088,
+      "sha256": "3bdfe2852fb89d41140c63ce297f5708cac585ba6e4b7663808a373b3eeb01c6"
+    },
+    {
+      "path": "artifacts/candidate-demo/render-r1/azure-slash.composite.png",
+      "bytes": 227462,
+      "sha256": "457c38032347617a3d1937ba41e5f227d2603e69e644ebb8ee75fae65e123b4d"
+    },
+    {
+      "path": "artifacts/candidate-demo/render-r1/azure-slash.contact.png",
+      "bytes": 143864,
+      "sha256": "89d9200c4cd6db3c218cca0d50c9e608d298561975e4dad8a94b79c3246f0e46"
+    },
+    {
+      "path": "artifacts/candidate-demo/render-r1/azure-slash.light.json",
+      "bytes": 18120,
+      "sha256": "fa0106aa25a990c538c3361a4ee6f5b6167d4c05d84809d5b56ef98b8904cb18"
+    },
+    {
+      "path": "artifacts/candidate-demo/render-r1/azure-slash.light.png",
+      "bytes": 197637,
+      "sha256": "b24548d0b84ebdfa869893399662ff83692adf3d233eb9f3e6ba392878ee48f2"
+    },
+    {
+      "path": "artifacts/candidate-demo/render-r1/azure-slash.source.js",
+      "bytes": 2854,
+      "sha256": "f625a4f1874fb209987156aed44f316b1e417322dc371a5d40d33b79835196e2"
+    },
+    {
+      "path": "artifacts/candidate-demo/render-r1/azure-slash.vfx.json",
+      "bytes": 3187,
+      "sha256": "9691f91e031f80690446700a6e309e251520187be8043e7d4ffb31c39f303db7"
+    },
+    {
+      "path": "artifacts/candidate-demo/render-r1/manifest.json",
+      "bytes": 3958,
+      "sha256": "5ba74c9eba56e1016ef65ca9bdba7e8ad28e1e43cbe32d7616adb7795ced78ea"
+    },
+    {
+      "path": "artifacts/candidate-demo/render-r1/report.json",
+      "bytes": 27510,
+      "sha256": "8de19620d3dc79521530619f98040ba4fa9f25968c3411cad59a26b31697c0ab"
+    },
+    {
+      "path": "artifacts/candidate-demo/render-r1/review-template.json",
+      "bytes": 1183,
+      "sha256": "b56762ff4b9ecbb0a8f9a95cf591e2d6f035719a4927c64a37737267b807f58b"
+    },
+    {
+      "path": "artifacts/candidate-demo/source-review/azure-slash.source.js",
+      "bytes": 2854,
+      "sha256": "f625a4f1874fb209987156aed44f316b1e417322dc371a5d40d33b79835196e2"
+    },
+    {
+      "path": "artifacts/candidate-demo/source-review/azure-slash.vfx.json",
+      "bytes": 3187,
+      "sha256": "9691f91e031f80690446700a6e309e251520187be8043e7d4ffb31c39f303db7"
+    },
+    {
+      "path": "artifacts/candidate-demo/source-review/manifest.json",
+      "bytes": 2598,
+      "sha256": "a7a665c43e966ef08a1c8b213fdb74f8636215bf97065f1def48abca40fd571b"
+    },
+    {
+      "path": "artifacts/candidate-demo/source-review/report.json",
+      "bytes": 1454,
+      "sha256": "f473c006780c03b2d6b0fab3eba91d8d91d1e4a1bb51fb564285c83e1ca67424"
+    },
+    {
+      "path": "artifacts/candidate-demo/source-review/review-template.json",
+      "bytes": 1062,
+      "sha256": "fd0831ca9ab132640e11aaf260ee6b34fc7e1f5f60527f0c6701eb0f7ff1e51a"
+    },
+    {
+      "path": "artifacts/check-v03.log",
+      "bytes": 8777,
+      "sha256": "b899f3f431359d8ce9db348f2ada1163ea56df0cb8cd8d5e73152ed5e30dc88b"
+    },
+    {
+      "path": "artifacts/compatibility/ferrum-beta8.json",
+      "bytes": 3109,
+      "sha256": "1775c8f71c74eaffa53a0b5650e660dabec49c2a9507f465c5a8d2271b5052e1"
+    },
+    {
+      "path": "artifacts/composition/cinder-keyframe-composition.composite.json",
+      "bytes": 40350,
+      "sha256": "e4f83cbd7ec1ae7935f1a0e23b771e93f0dd7c1efe50931710f893cfbd95fcd0"
+    },
+    {
+      "path": "artifacts/composition/cinder-keyframe-composition.composite.png",
+      "bytes": 314644,
+      "sha256": "9904b127caa02bfedb27bde73356742937d3ecad0572b76e2d542a0f95377eb9"
+    },
+    {
+      "path": "artifacts/composition/cinder-keyframe-composition.ferrum.json",
+      "bytes": 47563,
+      "sha256": "fff911adf2ba725b0a982cb3b9a83832c07fd56fe60a3c0c9ec8da0edcb7579b"
+    },
+    {
+      "path": "artifacts/composition/cinder-keyframe-composition.vfx.json",
+      "bytes": 9333,
+      "sha256": "08646fe0f72915da6bd0490fbf717ec3e86532920b3baa7bac94d550cb0f6a35"
+    },
+    {
+      "path": "artifacts/composition/contact.png",
+      "bytes": 31481,
+      "sha256": "d6c9b7169f38f910c670dc7490b699a1401b8c05ec6cc9e79151a8e135487a0f"
+    },
+    {
+      "path": "artifacts/electric-impact/LICENSE.txt",
+      "bytes": 1093,
+      "sha256": "0a77565a50c3462831244452f129c38d2adc4fd07897cbeba8adc943f958604e"
+    },
+    {
+      "path": "artifacts/electric-impact/docs/EVENTS.md",
+      "bytes": 6907,
+      "sha256": "b9d3d08c194afa0edac95d0232b92200cbb15902c86a9e62614905bc5ef5c2e9"
+    },
+    {
+      "path": "artifacts/electric-impact/docs/FERRUM.md",
+      "bytes": 8622,
+      "sha256": "179d10e615d2b6107293353d7e3195bd666418f897a263aa5ec0678415179e9c"
+    },
+    {
+      "path": "artifacts/electric-impact/electric-impact.color.json",
+      "bytes": 12632,
+      "sha256": "0cffc29601473e27a461a65525aafe5825717aab136271bdfa548fbda43dfe05"
+    },
+    {
+      "path": "artifacts/electric-impact/electric-impact.color.png",
+      "bytes": 15680,
+      "sha256": "73a5d9d5ee0595102e392f29295cc147ec21f47e1788093fcb3802f809bdb9e9"
+    },
+    {
+      "path": "artifacts/electric-impact/electric-impact.composite.json",
+      "bytes": 12640,
+      "sha256": "a3fceda604c4de44d979ce1558ddaec93f2b0502c6bcc6cf3c107144d68e2b85"
+    },
+    {
+      "path": "artifacts/electric-impact/electric-impact.composite.png",
+      "bytes": 178810,
+      "sha256": "240863971f380d8211241fdcfa27b8e15ee1b4b6aa71c84cf4ffd62a1befc510"
+    },
+    {
+      "path": "artifacts/electric-impact/electric-impact.contact.png",
+      "bytes": 93272,
+      "sha256": "b03937a73e729bce256f270047d8a42e21e1dc6d660119697b55058609ffeefc"
+    },
+    {
+      "path": "artifacts/electric-impact/electric-impact.ferrum.json",
+      "bytes": 16735,
+      "sha256": "3418373a814d2425bb8080ed28586e8a2440cac024cee82e4ed077698070da6a"
+    },
+    {
+      "path": "artifacts/electric-impact/electric-impact.light.json",
+      "bytes": 12672,
+      "sha256": "1209c0fc9a18de6acc07fcf2212762df0db1ab06bb2d72d8ff9d075c5e9481bf"
+    },
+    {
+      "path": "artifacts/electric-impact/electric-impact.light.png",
+      "bytes": 162147,
+      "sha256": "313ebfb72a9ac8ba19ff48f9b3c8c3f0800e628a35da183e124b7eb8fc41c4fb"
+    },
+    {
+      "path": "artifacts/electric-impact/electric-impact.vfx.json",
+      "bytes": 1881,
+      "sha256": "c92d2bd90657ee4e3fa5f999d5d6ed54e6ab9f23b3368549fa3886f26fb2f0f4"
+    },
+    {
+      "path": "artifacts/electric-impact/ferrum-integration.js",
+      "bytes": 930,
+      "sha256": "ef256314ac40380aa00ef80d5c77ea4b511b608982d6f8c039468fe67860c75f"
+    },
+    {
+      "path": "artifacts/electric-impact/report.json",
+      "bytes": 660,
+      "sha256": "18c857007b9aaa3238ce44595702b9733344a21a7d92bfcedf3998b78f610124"
+    },
+    {
+      "path": "artifacts/electric-impact/third-party/pixelfx-LICENSE.txt",
+      "bytes": 1093,
+      "sha256": "0a77565a50c3462831244452f129c38d2adc4fd07897cbeba8adc943f958604e"
+    },
+    {
+      "path": "artifacts/electric-impact/third-party/pixelfx-NOTICE.md",
+      "bytes": 620,
+      "sha256": "d12932473f98b1a3f0b5820ae23d568b52e39294ba7c2d60c0649a93a808af3b"
+    },
+    {
+      "path": "artifacts/electric-impact/vfx-runtime/adapters/ferrum-events.js",
+      "bytes": 4575,
+      "sha256": "1dffb121c0500247b9d685488bdf58c444b790b8dafd7c461b19fc9826276577"
+    },
+    {
+      "path": "artifacts/electric-impact/vfx-runtime/adapters/ferrum.js",
+      "bytes": 6144,
+      "sha256": "8e11d630a2cfe351305c27ea304764edbdb6b7985786a03d42b18d927e9dd917"
+    },
+    {
+      "path": "artifacts/electric-impact/vfx-runtime/core/event-runtime.js",
+      "bytes": 8948,
+      "sha256": "8940431c397cf4d0dfdb7b6da42dff306a1dac0725d44d3ac88c7ddd9d6a3d2d"
+    },
+    {
+      "path": "artifacts/electric-impact-v03-render.log",
+      "bytes": 749,
+      "sha256": "f151039714c661ea2329d8f3c0650e76457338fe94c06da06d5ee82f82a2bc7e"
+    },
+    {
+      "path": "artifacts/ember-bloom/LICENSE.txt",
+      "bytes": 1093,
+      "sha256": "0a77565a50c3462831244452f129c38d2adc4fd07897cbeba8adc943f958604e"
+    },
+    {
+      "path": "artifacts/ember-bloom/docs/EVENTS.md",
+      "bytes": 6907,
+      "sha256": "b9d3d08c194afa0edac95d0232b92200cbb15902c86a9e62614905bc5ef5c2e9"
+    },
+    {
+      "path": "artifacts/ember-bloom/docs/FERRUM.md",
+      "bytes": 8622,
+      "sha256": "179d10e615d2b6107293353d7e3195bd666418f897a263aa5ec0678415179e9c"
+    },
+    {
+      "path": "artifacts/ember-bloom/ember-bloom.color.json",
+      "bytes": 16690,
+      "sha256": "7474d7ce3ad2271e7d694ddf5eaa763f899bfbb352db7c98e72b6e3705297ec5"
+    },
+    {
+      "path": "artifacts/ember-bloom/ember-bloom.color.png",
+      "bytes": 57874,
+      "sha256": "cce87fcb74a9f0e1124128f80017369803af974467f6d80cede443f56e16c2fb"
+    },
+    {
+      "path": "artifacts/ember-bloom/ember-bloom.composite.json",
+      "bytes": 16698,
+      "sha256": "4ebb1a4ccba48aaf7845b77453925db17172eb59e8c670fe5fc1eab7e43ab332"
+    },
+    {
+      "path": "artifacts/ember-bloom/ember-bloom.composite.png",
+      "bytes": 139277,
+      "sha256": "fdb6757bf7b4b123e18a7a5554f8c55974c3dfd0bfe70c7e613b3423a353ee88"
+    },
+    {
+      "path": "artifacts/ember-bloom/ember-bloom.contact.png",
+      "bytes": 61212,
+      "sha256": "ece54c3e03209c2d26b8b9fa8bc306608bdc5dbe78b6a81ab905885c6122ea33"
+    },
+    {
+      "path": "artifacts/ember-bloom/ember-bloom.ferrum.json",
+      "bytes": 21877,
+      "sha256": "9d229699244ecd05b6cf721cc9f4272cb2e334646de955e947550a6a9c430ada"
+    },
+    {
+      "path": "artifacts/ember-bloom/ember-bloom.light.json",
+      "bytes": 16730,
+      "sha256": "2dee723046886d1414eb2f256ec4a207deb53865518809294c64c56e43d7473d"
+    },
+    {
+      "path": "artifacts/ember-bloom/ember-bloom.light.png",
+      "bytes": 82063,
+      "sha256": "8b9f63d6d033832b0f229aac1034f557433314a02ecd06ca2e6d71db11972d82"
+    },
+    {
+      "path": "artifacts/ember-bloom/ember-bloom.vfx.json",
+      "bytes": 1520,
+      "sha256": "0ba1870934838d74180a9c35178251d8f22cf84f6c91fbf9d6b13377e7543e80"
+    },
+    {
+      "path": "artifacts/ember-bloom/ferrum-integration.js",
+      "bytes": 930,
+      "sha256": "ef256314ac40380aa00ef80d5c77ea4b511b608982d6f8c039468fe67860c75f"
+    },
+    {
+      "path": "artifacts/ember-bloom/report.json",
+      "bytes": 621,
+      "sha256": "9553594c7c1e3bb5f147164f7d2337098b2d14f92617db289262a1592c96706b"
+    },
+    {
+      "path": "artifacts/ember-bloom/third-party/pixelfx-LICENSE.txt",
+      "bytes": 1093,
+      "sha256": "0a77565a50c3462831244452f129c38d2adc4fd07897cbeba8adc943f958604e"
+    },
+    {
+      "path": "artifacts/ember-bloom/third-party/pixelfx-NOTICE.md",
+      "bytes": 620,
+      "sha256": "d12932473f98b1a3f0b5820ae23d568b52e39294ba7c2d60c0649a93a808af3b"
+    },
+    {
+      "path": "artifacts/ember-bloom/vfx-runtime/adapters/ferrum-events.js",
+      "bytes": 4575,
+      "sha256": "1dffb121c0500247b9d685488bdf58c444b790b8dafd7c461b19fc9826276577"
+    },
+    {
+      "path": "artifacts/ember-bloom/vfx-runtime/adapters/ferrum.js",
+      "bytes": 6144,
+      "sha256": "8e11d630a2cfe351305c27ea304764edbdb6b7985786a03d42b18d927e9dd917"
+    },
+    {
+      "path": "artifacts/ember-bloom/vfx-runtime/core/event-runtime.js",
+      "bytes": 8948,
+      "sha256": "8940431c397cf4d0dfdb7b6da42dff306a1dac0725d44d3ac88c7ddd9d6a3d2d"
+    },
+    {
+      "path": "artifacts/ember-bloom-v03-render.log",
+      "bytes": 706,
+      "sha256": "06c623280c58d1ab4bca8cfbf7d3f7f03aff75a0ce2db1efe18759debe696fe1"
+    },
+    {
+      "path": "artifacts/event-kit/LICENSE.txt",
+      "bytes": 1093,
+      "sha256": "0a77565a50c3462831244452f129c38d2adc4fd07897cbeba8adc943f958604e"
+    },
+    {
+      "path": "artifacts/event-kit/azure-detached-trail.color.json",
+      "bytes": 6565,
+      "sha256": "dab5c2ccbfcc9efbf8e8eccb3bde323e80cc642b614ea735bf56ce7a80432e67"
+    },
+    {
+      "path": "artifacts/event-kit/azure-detached-trail.color.png",
+      "bytes": 590,
+      "sha256": "06c30e6ca353cb873511cf4657d7aab738f95f6f1be55b7e34f4628469045ae4"
+    },
+    {
+      "path": "artifacts/event-kit/azure-detached-trail.composite.json",
+      "bytes": 6573,
+      "sha256": "2325d89a3b784513a2b00f10739c59799f3c4ca336379340bde62c84061359bb"
+    },
+    {
+      "path": "artifacts/event-kit/azure-detached-trail.composite.png",
+      "bytes": 1723,
+      "sha256": "bf7bbb94f9617172943122c07afe49dea18f85d179b1876d72c52893ec9d9620"
+    },
+    {
+      "path": "artifacts/event-kit/azure-detached-trail.light.json",
+      "bytes": 6605,
+      "sha256": "871d9edc6de9710966beb65a4b3bacc058b6aef98005ae255bb7b06c833985f9"
+    },
+    {
+      "path": "artifacts/event-kit/azure-detached-trail.light.png",
+      "bytes": 1219,
+      "sha256": "c7b11be41b9a1df9f2932368c4aaf3c9dc38c62a942fd85a23503673e18b0235"
+    },
+    {
+      "path": "artifacts/event-kit/azure-detached-trail.vfx.json",
+      "bytes": 578,
+      "sha256": "1abcd3ddfe2307a102e44a9c36d7be16b3016daaaf8391216a3a4f72369f43c6"
+    },
+    {
+      "path": "artifacts/event-kit/azure-flight-body.color.json",
+      "bytes": 6988,
+      "sha256": "49b1a1d1e17c5b740602e75f379fa869122ab71bf03438d6f52bcd3337257cbc"
+    },
+    {
+      "path": "artifacts/event-kit/azure-flight-body.color.png",
+      "bytes": 2393,
+      "sha256": "c5d2a85f8e2049d7e5263eee6463fd4afa0ca364fe3f4f21d0eb9ea64661f42b"
+    },
+    {
+      "path": "artifacts/event-kit/azure-flight-body.composite.json",
+      "bytes": 6996,
+      "sha256": "563c1fcbc8277e72facdc86e38d337d18d1e73c51feb912de03ed5e6c1b2779f"
+    },
+    {
+      "path": "artifacts/event-kit/azure-flight-body.composite.png",
+      "bytes": 23007,
+      "sha256": "39c3c35acf6cdc518812a8819dd1ae20148fa031a010e13958c8ee0663f17061"
+    },
+    {
+      "path": "artifacts/event-kit/azure-flight-body.light.json",
+      "bytes": 7028,
+      "sha256": "f8c7770c87119ec7775df1606d08b5c5494cdff8f5b6ba50e0bce79543c73cac"
+    },
+    {
+      "path": "artifacts/event-kit/azure-flight-body.light.png",
+      "bytes": 24723,
+      "sha256": "0e01d5875060db85e4d83a8a066ee63497f6b51031037d2ed3b45bdce682f160"
+    },
+    {
+      "path": "artifacts/event-kit/azure-flight-body.vfx.json",
+      "bytes": 1001,
+      "sha256": "27f173c774acd5c8c9d6f4d4c7ade55b6ccaa0daa3d411e518822497ee22487d"
+    },
+    {
+      "path": "artifacts/event-kit/docs/EVENTS.md",
+      "bytes": 6907,
+      "sha256": "b9d3d08c194afa0edac95d0232b92200cbb15902c86a9e62614905bc5ef5c2e9"
+    },
+    {
+      "path": "artifacts/event-kit/docs/FERRUM.md",
+      "bytes": 8622,
+      "sha256": "179d10e615d2b6107293353d7e3195bd666418f897a263aa5ec0678415179e9c"
+    },
+    {
+      "path": "artifacts/event-kit/electric-impact.color.json",
+      "bytes": 12632,
+      "sha256": "0cffc29601473e27a461a65525aafe5825717aab136271bdfa548fbda43dfe05"
+    },
+    {
+      "path": "artifacts/event-kit/electric-impact.color.png",
+      "bytes": 15680,
+      "sha256": "73a5d9d5ee0595102e392f29295cc147ec21f47e1788093fcb3802f809bdb9e9"
+    },
+    {
+      "path": "artifacts/event-kit/electric-impact.composite.json",
+      "bytes": 12640,
+      "sha256": "a3fceda604c4de44d979ce1558ddaec93f2b0502c6bcc6cf3c107144d68e2b85"
+    },
+    {
+      "path": "artifacts/event-kit/electric-impact.composite.png",
+      "bytes": 178810,
+      "sha256": "240863971f380d8211241fdcfa27b8e15ee1b4b6aa71c84cf4ffd62a1befc510"
+    },
+    {
+      "path": "artifacts/event-kit/electric-impact.light.json",
+      "bytes": 12672,
+      "sha256": "1209c0fc9a18de6acc07fcf2212762df0db1ab06bb2d72d8ff9d075c5e9481bf"
+    },
+    {
+      "path": "artifacts/event-kit/electric-impact.light.png",
+      "bytes": 162147,
+      "sha256": "313ebfb72a9ac8ba19ff48f9b3c8c3f0800e628a35da183e124b7eb8fc41c4fb"
+    },
+    {
+      "path": "artifacts/event-kit/electric-impact.vfx.json",
+      "bytes": 1881,
+      "sha256": "c92d2bd90657ee4e3fa5f999d5d6ed54e6ab9f23b3368549fa3886f26fb2f0f4"
+    },
+    {
+      "path": "artifacts/event-kit/event-kit.ferrum.json",
+      "bytes": 39955,
+      "sha256": "0e5e45d466191d0fddcb7a9f17b201c6e12a21615c43636b04e7aab415532fca"
+    },
+    {
+      "path": "artifacts/event-kit/ferrum-integration.js",
+      "bytes": 930,
+      "sha256": "ef256314ac40380aa00ef80d5c77ea4b511b608982d6f8c039468fe67860c75f"
+    },
+    {
+      "path": "artifacts/event-kit/third-party/pixelfx-LICENSE.txt",
+      "bytes": 1093,
+      "sha256": "0a77565a50c3462831244452f129c38d2adc4fd07897cbeba8adc943f958604e"
+    },
+    {
+      "path": "artifacts/event-kit/third-party/pixelfx-NOTICE.md",
+      "bytes": 620,
+      "sha256": "d12932473f98b1a3f0b5820ae23d568b52e39294ba7c2d60c0649a93a808af3b"
+    },
+    {
+      "path": "artifacts/event-kit/vfx-runtime/adapters/ferrum-events.js",
+      "bytes": 4575,
+      "sha256": "1dffb121c0500247b9d685488bdf58c444b790b8dafd7c461b19fc9826276577"
+    },
+    {
+      "path": "artifacts/event-kit/vfx-runtime/adapters/ferrum.js",
+      "bytes": 6144,
+      "sha256": "8e11d630a2cfe351305c27ea304764edbdb6b7985786a03d42b18d927e9dd917"
+    },
+    {
+      "path": "artifacts/event-kit/vfx-runtime/core/event-runtime.js",
+      "bytes": 8948,
+      "sha256": "8940431c397cf4d0dfdb7b6da42dff306a1dac0725d44d3ac88c7ddd9d6a3d2d"
+    },
+    {
+      "path": "artifacts/event-kit-v03.log",
+      "bytes": 208,
+      "sha256": "dc9b9a71eb5a6a229d8d4dec5ddd4217062df000deb6d804e44f097fb1c266d6"
+    },
+    {
+      "path": "artifacts/event-lifecycle/cancel-0.png",
+      "bytes": 2253,
+      "sha256": "e193323a16076da9565d46aec8657148ea2a330e955333076222611a2ea72f5b"
+    },
+    {
+      "path": "artifacts/event-lifecycle/cancel-1.png",
+      "bytes": 2348,
+      "sha256": "6a6d7678ec7fc0418295f266002d8b819ffd2da0c246f82f5cf705203a9683d4"
+    },
+    {
+      "path": "artifacts/event-lifecycle/cancel-2.png",
+      "bytes": 2400,
+      "sha256": "2d55ac9da3f7017ff74ff7220cb28bde9ff423cb628874acf660b08d9869e9f6"
+    },
+    {
+      "path": "artifacts/event-lifecycle/cancel-3.png",
+      "bytes": 717,
+      "sha256": "2a0954fa5566ae4c4c61a13d22823a8c8e2909bdcaaec8085ba9b77431458261"
+    },
+    {
+      "path": "artifacts/event-lifecycle/cancel-4.png",
+      "bytes": 506,
+      "sha256": "e5b921964972831cd5ebd754a32c8c62dd893da0d5fc37a4a2f41b8ae14d4911"
+    },
+    {
+      "path": "artifacts/event-lifecycle/cancel-5.png",
+      "bytes": 396,
+      "sha256": "93f3d8ec9ff9e5962fb1caff9e0d11b5a96756eae81b861d4713fe8037a2242f"
+    },
+    {
+      "path": "artifacts/event-lifecycle/cancel-6.png",
+      "bytes": 396,
+      "sha256": "93f3d8ec9ff9e5962fb1caff9e0d11b5a96756eae81b861d4713fe8037a2242f"
+    },
+    {
+      "path": "artifacts/event-lifecycle/contact.png",
+      "bytes": 49471,
+      "sha256": "f33f40388396f08409d8c0c8d1ebb78d3fdcfe40c76a5f54fe3572dabc576e33"
+    },
+    {
+      "path": "artifacts/event-lifecycle/expire-0.png",
+      "bytes": 2253,
+      "sha256": "e193323a16076da9565d46aec8657148ea2a330e955333076222611a2ea72f5b"
+    },
+    {
+      "path": "artifacts/event-lifecycle/expire-1.png",
+      "bytes": 2348,
+      "sha256": "6a6d7678ec7fc0418295f266002d8b819ffd2da0c246f82f5cf705203a9683d4"
+    },
+    {
+      "path": "artifacts/event-lifecycle/expire-2.png",
+      "bytes": 2400,
+      "sha256": "2d55ac9da3f7017ff74ff7220cb28bde9ff423cb628874acf660b08d9869e9f6"
+    },
+    {
+      "path": "artifacts/event-lifecycle/expire-3.png",
+      "bytes": 717,
+      "sha256": "2a0954fa5566ae4c4c61a13d22823a8c8e2909bdcaaec8085ba9b77431458261"
+    },
+    {
+      "path": "artifacts/event-lifecycle/expire-4.png",
+      "bytes": 506,
+      "sha256": "e5b921964972831cd5ebd754a32c8c62dd893da0d5fc37a4a2f41b8ae14d4911"
+    },
+    {
+      "path": "artifacts/event-lifecycle/expire-5.png",
+      "bytes": 396,
+      "sha256": "93f3d8ec9ff9e5962fb1caff9e0d11b5a96756eae81b861d4713fe8037a2242f"
+    },
+    {
+      "path": "artifacts/event-lifecycle/expire-6.png",
+      "bytes": 396,
+      "sha256": "93f3d8ec9ff9e5962fb1caff9e0d11b5a96756eae81b861d4713fe8037a2242f"
+    },
+    {
+      "path": "artifacts/event-lifecycle/hit-0.png",
+      "bytes": 2253,
+      "sha256": "e193323a16076da9565d46aec8657148ea2a330e955333076222611a2ea72f5b"
+    },
+    {
+      "path": "artifacts/event-lifecycle/hit-1.png",
+      "bytes": 2348,
+      "sha256": "6a6d7678ec7fc0418295f266002d8b819ffd2da0c246f82f5cf705203a9683d4"
+    },
+    {
+      "path": "artifacts/event-lifecycle/hit-2.png",
+      "bytes": 2400,
+      "sha256": "2d55ac9da3f7017ff74ff7220cb28bde9ff423cb628874acf660b08d9869e9f6"
+    },
+    {
+      "path": "artifacts/event-lifecycle/hit-3.png",
+      "bytes": 6823,
+      "sha256": "da9cd7e71d02af8a954bac05bdd05f4fc8b86c09ba57f7dc62e0749f6f7ed63b"
+    },
+    {
+      "path": "artifacts/event-lifecycle/hit-4.png",
+      "bytes": 10182,
+      "sha256": "abe80c9fea6de1a8fd833ecc040d4b00c9d37a251cdb074e49a7908bb1e583b8"
+    },
+    {
+      "path": "artifacts/event-lifecycle/hit-5.png",
+      "bytes": 6933,
+      "sha256": "cd67ab5939d2a36a8a3cd287e975eb920cbb076791a52fbfef480adff351c77c"
+    },
+    {
+      "path": "artifacts/event-lifecycle/hit-6.png",
+      "bytes": 396,
+      "sha256": "93f3d8ec9ff9e5962fb1caff9e0d11b5a96756eae81b861d4713fe8037a2242f"
+    },
+    {
+      "path": "artifacts/event-lifecycle/lifecycle-review.png",
+      "bytes": 33604,
+      "sha256": "8a64b3c091becb70e67690e4b4a61dab9310751b41dc58e47b271181be735a48"
+    },
+    {
+      "path": "artifacts/event-lifecycle/report.json",
+      "bytes": 2708,
+      "sha256": "1f79e07bf2245e50cd328cedb51b03ed77a46ffc4ad68c120f4f32822abc37cf"
+    },
+    {
+      "path": "artifacts/ferrum-v03.log",
+      "bytes": 1722,
+      "sha256": "accc9a5ee4f8ebc9061932b8c790cec6a20840010be3f056be0fc4c23422c988"
+    },
+    {
+      "path": "artifacts/final-v03-tests.log",
+      "bytes": 7130,
+      "sha256": "9716e96de86a4709009e0664b5292ac50fdaf4bed80bfcea1d7b0c79b33ae728"
+    },
+    {
+      "path": "artifacts/previews/arcane-seal.json",
+      "bytes": 1066,
+      "sha256": "42b09cf46e162c1bab6526a8c728b96741cd15ca2adb376876fee2dd02dba5f3"
+    },
+    {
+      "path": "artifacts/previews/arcane-seal.webp",
+      "bytes": 695164,
+      "sha256": "6871b42de9f0c46b6856a1878541144e7bb8e4584056fffae052390ff3a8f689"
+    },
+    {
+      "path": "artifacts/previews/azure-slash.json",
+      "bytes": 724,
+      "sha256": "4a0564f6bc35ee979dba2a11c240a28bc277534b35f8f7a4ea8663db3d00bff3"
+    },
+    {
+      "path": "artifacts/previews/azure-slash.webp",
+      "bytes": 398722,
+      "sha256": "b4bc59cc7d017bf42ff74ec693d065907830e02c3acf09ffa5efb2d6e31e31c8"
+    },
+    {
+      "path": "artifacts/previews/electric-impact.json",
+      "bytes": 495,
+      "sha256": "e06d01cf813d38ef0b29d64e82d9281f066119414bfc68fa865f2b87cfb608e1"
+    },
+    {
+      "path": "artifacts/previews/electric-impact.webp",
+      "bytes": 332326,
+      "sha256": "59ede3ea95a69fc812a64a4cfc1d9f8a4fa0baef2238e770f5298e676d155530"
+    },
+    {
+      "path": "artifacts/previews/ember-bloom.json",
+      "bytes": 667,
+      "sha256": "4a9ea76dc5a2e119157be7bc7a729bbfee9b429cace5429f9258bbd2ba950c1f"
+    },
+    {
+      "path": "artifacts/previews/ember-bloom.webp",
+      "bytes": 229226,
+      "sha256": "234465a8802532a673ab31fffbbf93a8f1c8c3d3287c033eb8da18a6fe8a5ba7"
+    },
+    {
+      "path": "artifacts/qa-report.json",
+      "bytes": 41354,
+      "sha256": "4f77a21ec4f0f25c298e7b4e5bf4d328e601fba476488de64dd1ab5ed10e43a0"
+    },
+    {
+      "path": "artifacts/recipe-qa/browser-blocker.json",
+      "bytes": 470,
+      "sha256": "53cc4081490fedb0e41bea3dd0abf001e540c120f30b990e2546f83bb5782e7a"
+    },
+    {
+      "path": "artifacts/recipe-qa/check.log",
+      "bytes": 11424,
+      "sha256": "fb8a7f618260d4fa9663acd74658677acc7c72469b8869e72ffe26f3985482f7"
+    },
+    {
+      "path": "artifacts/recipe-qa/recipe-ui-model.log",
+      "bytes": 359,
+      "sha256": "3fe9661e01c95a6860e7211d7158c1c99ca7f525fe363624232c35903c55fda8"
+    },
+    {
+      "path": "artifacts/recipe-qa/test.log",
+      "bytes": 9614,
+      "sha256": "e7e0f0ac8f8bf7f179b9b2958732335156a19b9c9bc2ad2383f547325cd1a053"
+    },
+    {
+      "path": "artifacts/recipe-qa/ui-model.log",
+      "bytes": 2654,
+      "sha256": "928659c00b68b79e768b8fd608518798fe7e209dc3f72cac27b5649fe09b7633"
+    },
+    {
+      "path": "artifacts/skill-recipes/cinder-bolt-recipe.skill.json",
+      "bytes": 20437,
+      "sha256": "6c914b49263d8a579de6d3eeb0a38ee0f3ebe72ff2c0645adab2a373b13c2b31"
+    },
+    {
+      "path": "artifacts/skill-recipes/contact.png",
+      "bytes": 53529,
+      "sha256": "78d63cfee9442bc640ccc0c3da86fc8d279d5a00eb7afe73dfd549c2e23b8ceb"
+    },
+    {
+      "path": "artifacts/skill-recipes/fireball-0.png",
+      "bytes": 2132,
+      "sha256": "d48cf821a325888295e8d3395d6db5259edf34c21033276c95a800108e6b4d9b"
+    },
+    {
+      "path": "artifacts/skill-recipes/fireball-1.png",
+      "bytes": 2293,
+      "sha256": "721956ed374aba39038189c9cc2deaa1638d931437045ced84ad7a80d21fb7a4"
+    },
+    {
+      "path": "artifacts/skill-recipes/fireball-2.png",
+      "bytes": 2305,
+      "sha256": "575869d7a1ffe67b870bdbefdef8e8506edee52dfeecbee823b6944cdf25b738"
+    },
+    {
+      "path": "artifacts/skill-recipes/fireball-3.png",
+      "bytes": 1391,
+      "sha256": "c7bac05ba1b11a647562d89c3d9ca85969aacceb0dc0eac046e6127eed1f8fe0"
+    },
+    {
+      "path": "artifacts/skill-recipes/fireball-4.png",
+      "bytes": 698,
+      "sha256": "93bb009effc9c35d5bc33f39a94568a5351f126dab586b53d5519d2f20938cfb"
+    },
+    {
+      "path": "artifacts/skill-recipes/fireball-5.png",
+      "bytes": 698,
+      "sha256": "93bb009effc9c35d5bc33f39a94568a5351f126dab586b53d5519d2f20938cfb"
+    },
+    {
+      "path": "artifacts/skill-recipes/piercing-0.png",
+      "bytes": 2132,
+      "sha256": "d48cf821a325888295e8d3395d6db5259edf34c21033276c95a800108e6b4d9b"
+    },
+    {
+      "path": "artifacts/skill-recipes/piercing-1.png",
+      "bytes": 2859,
+      "sha256": "1495470eeb9903e5ec26575208d1273d8bff2c73a48fc1f091df66b1e0c4d834"
+    },
+    {
+      "path": "artifacts/skill-recipes/piercing-2.png",
+      "bytes": 3155,
+      "sha256": "166b4ef75b9ae9a1de15f7624da6f4107e2a21f30a6cdc5ea0646756e572aca1"
+    },
+    {
+      "path": "artifacts/skill-recipes/piercing-3.png",
+      "bytes": 698,
+      "sha256": "93bb009effc9c35d5bc33f39a94568a5351f126dab586b53d5519d2f20938cfb"
+    },
+    {
+      "path": "artifacts/skill-recipes/piercing-4.png",
+      "bytes": 698,
+      "sha256": "93bb009effc9c35d5bc33f39a94568a5351f126dab586b53d5519d2f20938cfb"
+    },
+    {
+      "path": "artifacts/skill-recipes/piercing-5.png",
+      "bytes": 698,
+      "sha256": "93bb009effc9c35d5bc33f39a94568a5351f126dab586b53d5519d2f20938cfb"
+    },
+    {
+      "path": "artifacts/skill-recipes/report.json",
+      "bytes": 6249,
+      "sha256": "eb4cc3152b00d82077bda63507ef1cc45e0a6920ea4849e22af6ffc9dd851f5e"
+    },
+    {
+      "path": "artifacts/skill-recipes/shield-break-0.png",
+      "bytes": 3793,
+      "sha256": "9aa3293b18239791a1b67cd4cf18b019c3eae44a1a51429cf1863eebe51c691a"
+    },
+    {
+      "path": "artifacts/skill-recipes/shield-break-1.png",
+      "bytes": 5588,
+      "sha256": "4f54018248fcd924e0d0892ed26d2f86ac55af860d707f8d9693f50b418e3290"
+    },
+    {
+      "path": "artifacts/skill-recipes/shield-break-2.png",
+      "bytes": 4948,
+      "sha256": "16a5020f5f832d2f8ace3908d664920504724e7c599b571981205c28df8496ab"
+    },
+    {
+      "path": "artifacts/skill-recipes/shield-break-3.png",
+      "bytes": 6548,
+      "sha256": "0ea158039e757694f1447492e0e41d37444106f09a6621c9df6277f4a7a0169e"
+    },
+    {
+      "path": "artifacts/skill-recipes/shield-break-4.png",
+      "bytes": 1627,
+      "sha256": "5a229a6b2b29e6d375f66dc5ebb3a017fa9a26a1c3256a5c6871a9a7eddd144e"
+    },
+    {
+      "path": "artifacts/skill-recipes/shield-break-5.png",
+      "bytes": 698,
+      "sha256": "93bb009effc9c35d5bc33f39a94568a5351f126dab586b53d5519d2f20938cfb"
+    },
+    {
+      "path": "artifacts/skill-recipes/shield-expire-0.png",
+      "bytes": 3793,
+      "sha256": "9aa3293b18239791a1b67cd4cf18b019c3eae44a1a51429cf1863eebe51c691a"
+    },
+    {
+      "path": "artifacts/skill-recipes/shield-expire-1.png",
+      "bytes": 5588,
+      "sha256": "4f54018248fcd924e0d0892ed26d2f86ac55af860d707f8d9693f50b418e3290"
+    },
+    {
+      "path": "artifacts/skill-recipes/shield-expire-2.png",
+      "bytes": 4948,
+      "sha256": "16a5020f5f832d2f8ace3908d664920504724e7c599b571981205c28df8496ab"
+    },
+    {
+      "path": "artifacts/skill-recipes/shield-expire-3.png",
+      "bytes": 6548,
+      "sha256": "0ea158039e757694f1447492e0e41d37444106f09a6621c9df6277f4a7a0169e"
+    },
+    {
+      "path": "artifacts/skill-recipes/shield-expire-4.png",
+      "bytes": 2711,
+      "sha256": "4a03525c68ddaf5ae2c17be4259dcaa552ef63ad7af1e2ff29e7f2bd6221ce99"
+    },
+    {
+      "path": "artifacts/skill-recipes/shield-expire-5.png",
+      "bytes": 698,
+      "sha256": "93bb009effc9c35d5bc33f39a94568a5351f126dab586b53d5519d2f20938cfb"
+    },
+    {
+      "path": "artifacts/skill-recipes/ward-recipe.skill.json",
+      "bytes": 7056,
+      "sha256": "4eab49527b2726302c6c74e330a05b92a11c5b8d10493913460bf771a3942b50"
+    },
+    {
+      "path": "artifacts/ui-event-kit.zip",
+      "bytes": 603320,
+      "sha256": "544aa52e090d7b7410e91f98b72e6d8e1fe1d03e5e076c73bf4a03ef75c1dd77"
+    },
+    {
+      "path": "artifacts/ui-export-fixture/vfx-runtime/adapters/ferrum-events.js",
+      "bytes": 4770,
+      "sha256": "b2a3fa8bf90b0f6de600a43cf3772a049a8c608ee58622532977e8f3302cf44c"
+    },
+    {
+      "path": "artifacts/ui-export-fixture/vfx-runtime/adapters/ferrum.js",
+      "bytes": 6144,
+      "sha256": "8e11d630a2cfe351305c27ea304764edbdb6b7985786a03d42b18d927e9dd917"
+    },
+    {
+      "path": "artifacts/ui-export-fixture/vfx-runtime/core/event-runtime.js",
+      "bytes": 11763,
+      "sha256": "d4af63aee85b1ae68dba4cf9cc474e1c5d1af7e7c44fd00f1bf913457c8d16a8"
+    },
+    {
+      "path": "artifacts/ui-v03.log",
+      "bytes": 1878,
+      "sha256": "bbf4ed0880b9c0928b1e8640e1830d946bb6ee4c60a3005a5fd11e370ede7096"
+    },
+    {
+      "path": "docs/AI-WORKFLOW.md",
+      "bytes": 10063,
+      "sha256": "52da7bbffb38e5bca3abe65871cca2970187f004311821b211bdc915633203a3"
+    },
+    {
+      "path": "docs/AUTHORING.md",
+      "bytes": 8269,
+      "sha256": "6087bf42bac27012e750666be8096a56fc884ff326a0894c6d1d9373c4b9c397"
+    },
+    {
+      "path": "docs/EVENTS.md",
+      "bytes": 6907,
+      "sha256": "b9d3d08c194afa0edac95d0232b92200cbb15902c86a9e62614905bc5ef5c2e9"
+    },
+    {
+      "path": "docs/FERRUM.md",
+      "bytes": 8622,
+      "sha256": "179d10e615d2b6107293353d7e3195bd666418f897a263aa5ec0678415179e9c"
+    },
+    {
+      "path": "docs/SKILL-RECIPES.md",
+      "bytes": 6754,
+      "sha256": "353e155ace0c858133f8cb6b2020cb7d83281a5817b646453051b4e5f0815e67"
+    },
+    {
+      "path": "docs/VALIDATION.md",
+      "bytes": 9077,
+      "sha256": "e7faa9fcf55bbf5dcb0762757ebe7e9662e1e3eb7dca417fd7ce3410cdbfc661"
+    },
+    {
+      "path": "index.html",
+      "bytes": 20822,
+      "sha256": "cca5abf684aed1aac10dce2f9f74a1257ac544b36605a374ef4ba38b7da4a4fa"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1292,
+      "sha256": "03760375c6644739b7ec40608ebfbb69a34891ff58ee57cdf30fc35e6536a7cb"
+    },
+    {
+      "path": "qa/UI-QA.md",
+      "bytes": 8776,
+      "sha256": "6bd4b26e3af2f0fe5c6e55c0bad4a5e73bda868c69a9ea7a45ed784739d7fb3f"
+    },
+    {
+      "path": "qa/capture-ui.py",
+      "bytes": 1167,
+      "sha256": "4545d5ee4315c8b2001d563aa3d444c31b223e899d5a37e379fb8d8b866450af"
+    },
+    {
+      "path": "qa/recipe-browser.py",
+      "bytes": 7160,
+      "sha256": "bd096661d39e199ca8dc683171ad088c82fbe1c8cdfde0c5bfcaed803adf51ee"
+    },
+    {
+      "path": "qa/test-curve-model.mjs",
+      "bytes": 4227,
+      "sha256": "9df5ab94c9a42c57ff0b4669eba646145d7c654d14af02fcb8b03a08ac34ed03"
+    },
+    {
+      "path": "qa/test-download.zip",
+      "bytes": 371,
+      "sha256": "b018e2ba71a459b91ca44133a197aafcbc332ee9b4bd45ad023179db1208926a"
+    },
+    {
+      "path": "qa/test-editing.mjs",
+      "bytes": 1509,
+      "sha256": "2ab7733f512ab259382d104777cfd04f142f702ddcb1dbe1822ee1975e3e1623"
+    },
+    {
+      "path": "qa/test-event-preview.mjs",
+      "bytes": 2269,
+      "sha256": "91eda826c174a75a8a811d76e30facb50aefe9a887e898ef8cb6a46299556852"
+    },
+    {
+      "path": "qa/test-export-package.mjs",
+      "bytes": 5658,
+      "sha256": "ae0ee4bf88b2b5cbf14ab7b819b2aec258b73daaeac5384f0da66eb60c1b5bcd"
+    },
+    {
+      "path": "qa/test-recipe-ui-model.mjs",
+      "bytes": 14851,
+      "sha256": "8881c69da69acf9ca3cb80ac78ff76123da4a83c779d82086782cd8168fe6c8c"
+    },
+    {
+      "path": "qa/test-ui-model.mjs",
+      "bytes": 25718,
+      "sha256": "8138d19c8c0c66d671cf76ab06ae143ac788382ad0097718a0cec552564fe752"
+    },
+    {
+      "path": "qa/ui-static-check.mjs",
+      "bytes": 2299,
+      "sha256": "90a8a22e9fd08e4730221fbd75ffe374383502ba0e74c13c3327d5a727e2436c"
+    },
+    {
+      "path": "recipe.html",
+      "bytes": 4763,
+      "sha256": "92ba07cc526904c78446b7960a0457465318033f145d3fdcb2233751acc6340e"
+    },
+    {
+      "path": "src/adapters/ferrum-events.js",
+      "bytes": 4770,
+      "sha256": "b2a3fa8bf90b0f6de600a43cf3772a049a8c608ee58622532977e8f3302cf44c"
+    },
+    {
+      "path": "src/adapters/ferrum.js",
+      "bytes": 6144,
+      "sha256": "8e11d630a2cfe351305c27ea304764edbdb6b7985786a03d42b18d927e9dd917"
+    },
+    {
+      "path": "src/core/animation.js",
+      "bytes": 3122,
+      "sha256": "af05855a9208aa3a8746f2e0be2046a4fc53a80c3dd486d68193924cff748423"
+    },
+    {
+      "path": "src/core/composition.js",
+      "bytes": 6157,
+      "sha256": "e689f981d1580024f9441e4f70603ef89e1dc944c527a745dfd17ab329c2f3ba"
+    },
+    {
+      "path": "src/core/event-renderer.js",
+      "bytes": 3581,
+      "sha256": "87308dba8b4a9d437c40e7750dc699b99138afabe66c217fe1eac5f3432ed35c"
+    },
+    {
+      "path": "src/core/event-runtime.js",
+      "bytes": 11763,
+      "sha256": "d4af63aee85b1ae68dba4cf9cc474e1c5d1af7e7c44fd00f1bf913457c8d16a8"
+    },
+    {
+      "path": "src/core/export.js",
+      "bytes": 4333,
+      "sha256": "1062fc3cbc64e09250fcdc3f144d903d6fa9951ef28145c4f4f9da7a34493d31"
+    },
+    {
+      "path": "src/core/index.js",
+      "bytes": 451,
+      "sha256": "12d7e7170abe554dde029459db0b3d2464ae81e3ef576f02e2d365fd3fd0b806"
+    },
+    {
+      "path": "src/core/render-worker.js",
+      "bytes": 1220,
+      "sha256": "1c60bb5d0ead7ac9642937cc3e8aff583b253b092f3399e947a8faf79254cae1"
+    },
+    {
+      "path": "src/core/runtime.js",
+      "bytes": 11231,
+      "sha256": "3e4b23f19ef07563742e8987e4f4a5607b076d8c2273a4503b53a64342e97cec"
+    },
+    {
+      "path": "src/core/skill-recipe.js",
+      "bytes": 6972,
+      "sha256": "3bfcafee9063824ca0fc84fca5e8020e33f2f5dd2d22fb989dd54cb56d7852b7"
+    },
+    {
+      "path": "src/core/worker-client.js",
+      "bytes": 1784,
+      "sha256": "9e6d3df545042efdd9edcbb3ca246959680e2bf16868c204b46591f4a49b2733"
+    },
+    {
+      "path": "src/effects/event-projects.js",
+      "bytes": 1828,
+      "sha256": "f9703ef9a0c9cfa18e5f05606e5f6252b236d6f365ba21279eb7dcd0e54ba076"
+    },
+    {
+      "path": "src/effects/presets.js",
+      "bytes": 8262,
+      "sha256": "a3d5b03a1062882f80dd7c81debdaa75a8bbb181a400331f2e160e975ee38540"
+    },
+    {
+      "path": "src/effects/skill-recipes.js",
+      "bytes": 5167,
+      "sha256": "91a4b76d127c912aac902dfae4f9ad18fe5ecc864216f90a92364316abffe03b"
+    },
+    {
+      "path": "studio/animation-editor.js",
+      "bytes": 12337,
+      "sha256": "96017fcb3ca7fc1eec45517461b2f22c8c6913ccd6a2837676f3c10c9c112f7b"
+    },
+    {
+      "path": "studio/curve-model.js",
+      "bytes": 8166,
+      "sha256": "7997e975c7db74dd32af7b170e42ea1ebc0a60e6df937f292e0c775b5cc62a5c"
+    },
+    {
+      "path": "studio/download.js",
+      "bytes": 2542,
+      "sha256": "fec57bc151a405cb666cdf671310538fa31df39fecd8190de4a8aa13817f1aef"
+    },
+    {
+      "path": "studio/event-preview.js",
+      "bytes": 1528,
+      "sha256": "fe09b7d3e97939177abc594215f72b1b7329664f9b94b5fe2cf8a796864501fe"
+    },
+    {
+      "path": "studio/export-docs.js",
+      "bytes": 54155,
+      "sha256": "0c1e3cef33013a4d8faaa568b8f5c4469bf44ed3876ae6f9340e322c11aba227"
+    },
+    {
+      "path": "studio/export-package.js",
+      "bytes": 4953,
+      "sha256": "ef432fe447da54435da101d8b54e5647c31db50f64a395b77fe656e3f9e29005"
+    },
+    {
+      "path": "studio/export-runtime.js",
+      "bytes": 23220,
+      "sha256": "bbaee62cada3f009092193d9d08eb52b9632b2302b308cd12325ac08f4e1161f"
+    },
+    {
+      "path": "studio/history.js",
+      "bytes": 1125,
+      "sha256": "5a1b25cfb090a28c2d74da7289d41c79c401562eda9d9dfd004adbd0aad0e1f5"
+    },
+    {
+      "path": "studio/licenses.js",
+      "bytes": 3795,
+      "sha256": "356caa13cea9573b12285e221cb4750abbd104b6a8b768d4132dde22b3691740"
+    },
+    {
+      "path": "studio/main.js",
+      "bytes": 57870,
+      "sha256": "64167c7ba34c50fd2f65f73539b13817f69a521faff127d377cc431565be1e1c"
+    },
+    {
+      "path": "studio/recipe-editor.js",
+      "bytes": 14190,
+      "sha256": "e1a2bea1eef2c6bfe3cc006dc965c9b6e3fbd35f7c459b782ef253a076fe999b"
+    },
+    {
+      "path": "studio/recipe.css",
+      "bytes": 4525,
+      "sha256": "54ebf654815f6c9596ec77ae3416f61b008766aaabd336992c8d86b72e695647"
+    },
+    {
+      "path": "studio/style.css",
+      "bytes": 29828,
+      "sha256": "5ee38bcaa8c2f7822eb4ebe40c91080ea65fc1c8ff8c5b6cd40efe76cb71af7e"
+    },
+    {
+      "path": "studio/timeline.js",
+      "bytes": 1153,
+      "sha256": "05dc069ba9dc9648a9fd8e5e6db72180ee4f1eaedf83e4c436b2b806f5b44d43"
+    },
+    {
+      "path": "tests/animation.test.mjs",
+      "bytes": 2736,
+      "sha256": "13bc05a90ec4d27712b9dacb27651c1200b12e308af1847e4983d6afc449ec1c"
+    },
+    {
+      "path": "tests/candidate.test.mjs",
+      "bytes": 18512,
+      "sha256": "f7113bbecb6011fedb01df31778282d232335ad2eb325ad13138ce273f50b07d"
+    },
+    {
+      "path": "tests/composition.test.mjs",
+      "bytes": 5711,
+      "sha256": "899ad103309d83a915ead7db5c9976093b73a74f1bca82b4fd17f8e7bfa5c5fe"
+    },
+    {
+      "path": "tests/contact.test.mjs",
+      "bytes": 7343,
+      "sha256": "d75e2d66c9cf8c9cf859d6af12cb8c36d413ab77286da00738fe324a0b0242c4"
+    },
+    {
+      "path": "tests/delivery.test.mjs",
+      "bytes": 3491,
+      "sha256": "46311dd2bc4f0e9bd920caa7a7d39dcd0c8fd2a27c54ec1e590083d2e91c1eed"
+    },
+    {
+      "path": "tests/events.test.mjs",
+      "bytes": 11208,
+      "sha256": "b7143e05da41e84dadde8a22d9fc2f1de81245679711dcaa0ec55ac080b5d904"
+    },
+    {
+      "path": "tests/recipe.test.mjs",
+      "bytes": 7186,
+      "sha256": "a44c0847581fe9305d1594ce785c3e74da6d16284d552bcfffb45f3204046cf5"
+    },
+    {
+      "path": "tests/runtime.test.mjs",
+      "bytes": 6737,
+      "sha256": "b7678e2a4b51a2e7211e32d08b223bbd62d996659870b331ed627e09117b04c0"
+    },
+    {
+      "path": "tests/worker.test.mjs",
+      "bytes": 3077,
+      "sha256": "b9a1f8b3fa51c56ab36a6c6230207c7637263bb60c4ebb2f01ae9e98478a4a0c"
+    },
+    {
+      "path": "tools/benchmark.mjs",
+      "bytes": 798,
+      "sha256": "5264f7bdb49c0233dad1fe20c9677bde28893d2064667581c85a98eb30cfef95"
+    },
+    {
+      "path": "tools/candidate-worker.mjs",
+      "bytes": 7799,
+      "sha256": "a76cb1c10de4259bb244f0f1fb9d4a03524ff82aa3c59a6a2ff368bfe78d47c6"
+    },
+    {
+      "path": "tools/check-ferrum.mjs",
+      "bytes": 8477,
+      "sha256": "18ac9f1ea92ed7f854d324691161ca22e4103e4aaa31306a752db613bb3a8599"
+    },
+    {
+      "path": "tools/check.mjs",
+      "bytes": 2736,
+      "sha256": "0468d26b880c97844ad66d2ef7f1bfb78ee59279088b5382b685ddc120146180"
+    },
+    {
+      "path": "tools/png.mjs",
+      "bytes": 1521,
+      "sha256": "19da8ce363e7a4722fa49f06dd9066e07e83262c24da14a496b39a793111ed7c"
+    },
+    {
+      "path": "tools/render-event-kit.mjs",
+      "bytes": 2950,
+      "sha256": "0054a1e623283f65f2bfc58dc4c16543cd3779cce695a692cbfb6dfe8a61bf3f"
+    },
+    {
+      "path": "tools/render-events.mjs",
+      "bytes": 2213,
+      "sha256": "fb9e439504f4abde947afbdb7ca26d3401b2f6fd19fc74047194ffa806adc2f4"
+    },
+    {
+      "path": "tools/render-recipes.mjs",
+      "bytes": 1922,
+      "sha256": "df0a57d5bd881a2fd928c32221b4bf8084bb73f0410e1fab73db82a47aad20af"
+    },
+    {
+      "path": "tools/render.mjs",
+      "bytes": 3653,
+      "sha256": "369ffb78cc25d5c97ff27a2cd5fab08de64c5a584540a0223d41a297428643f6"
+    },
+    {
+      "path": "tools/review-candidate.mjs",
+      "bytes": 22271,
+      "sha256": "12b8eeae4a6520bae0f1e4a6bd39b37ce0346c8322d47c829216c5cb3b2ebd12"
+    },
+    {
+      "path": "tools/serve.mjs",
+      "bytes": 1471,
+      "sha256": "fb6d26ad92ea03d2486e5bcf7a6fd6f67c8de321b89706c12cc2182ec3fca0c5"
+    },
+    {
+      "path": "tools/sync-export-runtime.mjs",
+      "bytes": 706,
+      "sha256": "f37cfa8d28b5d9d5df6d8eb106dd0d00abf6870789b31a9831ecdf3bc4146138"
+    },
+    {
+      "path": "vendor/pixelfx/LICENSE",
+      "bytes": 1093,
+      "sha256": "0a77565a50c3462831244452f129c38d2adc4fd07897cbeba8adc943f958604e"
+    },
+    {
+      "path": "vendor/pixelfx/NOTICE.md",
+      "bytes": 620,
+      "sha256": "d12932473f98b1a3f0b5820ae23d568b52e39294ba7c2d60c0649a93a808af3b"
+    },
+    {
+      "path": "vendor/pixelfx/UPSTREAM.md",
+      "bytes": 715,
+      "sha256": "ab45a270dd65ad046c0176f9c6fb72acae17aa633613bf929f6944a9717c1a03"
+    },
+    {
+      "path": "vendor/pixelfx/color.js",
+      "bytes": 5283,
+      "sha256": "4e63f3074df7c1e138f721959858d12e4f6ccc2bf4f8e98c576efbae51241e54"
+    },
+    {
+      "path": "vendor/pixelfx/font.js",
+      "bytes": 5399,
+      "sha256": "c094f1d3a9f94478a255f1cc81aa7ccd2c2ba7a97fc1227a29d268acc1f2ec7c"
+    },
+    {
+      "path": "vendor/pixelfx/math.js",
+      "bytes": 6102,
+      "sha256": "da45e1ed43f7d119dd80fbe97c7de2b35b4ea95dea8781671c296ee5942ac0bc"
+    },
+    {
+      "path": "vendor/pixelfx/painter.js",
+      "bytes": 16717,
+      "sha256": "5b8ada6a25cdf1e63ae3684cc56276c61306558dc0a3a827a6a39ab038f74681"
+    }
+  ]
+}

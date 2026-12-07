@@ -1,0 +1,74 @@
+import {createRecipeCueRuntime} from './recipe-cues.js';
+import {validateProject} from './runtime.js';
+import {createVfxEventRuntime, validateVfxEvent} from './event-runtime.js';
+import {renderEventScene} from './event-renderer.js';
+export const RECIPE_SCHEMA='vfx-studio/skill-recipe@1';
+export const RECIPE_SCHEMA_V2='vfx-studio/skill-recipe@2';
+export const SCENARIO_SCHEMA='vfx-studio/scenario@1';
+export const END_REASONS=['expired','broken','cancelled','completed','hit'];
+export const RECIPE_LIMIT=4*1024*1024;
+const safe=id=>typeof id==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(id)&&!['constructor','prototype','__proto__'].includes(id);
+const finite=(n,min,max,label)=>{if(!Number.isFinite(n)||n<min||n>max)throw new Error(`${label} must be ${min}–${max}`);};
+export function validateScenario(scenario){
+  if(!scenario||scenario.schema!==SCENARIO_SCHEMA||!safe(scenario.id)||typeof scenario.name!=='string'||scenario.name.length>120)throw new Error('Invalid Scenario identity');
+  finite(scenario.duration,.01,30,'Scenario duration');
+  if(!Array.isArray(scenario.events)||scenario.events.length>512)throw new Error('Scenario requires at most 512 events');
+  let last=0;const ids=new Set();
+  for(const entry of scenario.events){finite(entry.at,last,scenario.duration,'Event time');last=entry.at;validateVfxEvent(entry.event);if(entry.event.origin!=='preview')throw new Error('Scenarios accept preview events only');if(ids.has(entry.event.eventId))throw new Error('Scenario event IDs must be unique');ids.add(entry.event.eventId);}
+  return scenario;
+}
+/** Validation preserves source text and does not compile or execute imported JavaScript. */
+export function validateSkillRecipe(recipe){
+  if(!recipe||![RECIPE_SCHEMA,RECIPE_SCHEMA_V2].includes(recipe.schema)||!safe(recipe.id)||typeof recipe.name!=='string'||recipe.name.length>120)throw new Error('Invalid Skill Recipe identity');
+  const multi=recipe.schema===RECIPE_SCHEMA_V2;
+  if(!Array.isArray(recipe.assets)||recipe.assets.length>24)throw new Error('Recipe supports at most 24 source projects');
+  const assets=new Set();for(const asset of recipe.assets){if(!safe(asset.id)||assets.has(asset.id))throw new Error('Asset IDs must be safe and unique');assets.add(asset.id);validateProject(asset.project);}
+  if(!Array.isArray(recipe.bindings)||recipe.bindings.length>(multi?32:8))throw new Error('Recipe supports at most 8 legacy or 32 v2 optional bindings');
+  const ids=new Set(),routes=new Set();for(const b of recipe.bindings){
+    if(!safe(b.id)||ids.has(b.id)||!assets.has(b.assetId))throw new Error('Binding must have a unique ID and an existing source project');ids.add(b.id);
+    if(!['shot','move','contact','end'].includes(b.trigger))throw new Error('Unknown binding trigger');
+    if(b.trigger==='end'&&!END_REASONS.includes(b.reason))throw new Error('End binding requires an explicit reason');
+    if(b.trigger!=='end'&&b.reason!==undefined)throw new Error('Only end bindings take a reason');
+    const route=b.trigger+(b.reason??'');if(!multi&&routes.has(route))throw new Error('Only one source per event route is supported');routes.add(route);
+    if(!['follow','snapshot','detached'].includes(b.attachment))throw new Error('Invalid attachment');
+    if(!multi&&b.trigger==='shot'&&b.attachment!=='follow')throw new Error('Body binding must follow its owner');
+    if(b.trigger==='move'&&b.attachment!=='detached')throw new Error('Trail segments must be detached');
+    if(b.trigger==='end'&&b.attachment==='follow')throw new Error('End visuals cannot follow a terminated owner');
+    if(multi){finite(b.delay??0,0,30,'Cue delay');finite(b.offsetX??0,-512,512,'Cue X offset');finite(b.offsetY??0,-512,512,'Cue Y offset');if(b.phase!==undefined&&(typeof b.phase!=='string'||b.phase.length>80))throw new Error('Phase label must contain at most 80 characters');if(b.stopOnEnd!==undefined&&typeof b.stopOnEnd!=='boolean')throw new Error('stopOnEnd must be boolean');}
+    else if(['delay','offsetX','offsetY','phase','stopOnEnd'].some(k=>b[k]!==undefined))throw new Error('Cue extensions require skill-recipe@2');
+    finite(b.duration,.001,120,'Visual duration');if(b.trigger==='move')finite(b.trailLength??84,1,512,'Trail source span');
+  }
+  finite(recipe.bodyLifetime??30,.001,120,'Body lifetime');
+  if(!Array.isArray(recipe.scenarios)||recipe.scenarios.length>16)throw new Error('Recipe supports at most 16 scenarios');
+  const scenarios=new Set();for(const s of recipe.scenarios){validateScenario(s);if(scenarios.has(s.id))throw new Error('Scenario IDs must be unique');scenarios.add(s.id);}
+  if(new TextEncoder().encode(JSON.stringify(recipe)).length>RECIPE_LIMIT)throw new Error('Recipe exceeds 4 MiB');
+  return recipe;
+}
+export function serializeSkillRecipe(recipe){validateSkillRecipe(recipe);const pretty=JSON.stringify(recipe,null,2);return new TextEncoder().encode(pretty).length<=RECIPE_LIMIT?pretty:JSON.stringify(recipe);}
+export function parseSkillRecipe(text){if(new TextEncoder().encode(text).length>RECIPE_LIMIT)throw new Error('Recipe exceeds 4 MiB');return structuredClone(validateSkillRecipe(JSON.parse(text)));}
+/** Gameplay callers own events. This wrapper routes source bindings, never infers collision or damage. */
+export function createSkillRuntime(input,options={}){
+  const recipe=structuredClone(validateSkillRecipe(input));
+  if(recipe.schema===RECIPE_SCHEMA_V2)return createRecipeCueRuntime(recipe,options);
+  const route=(type,reason)=>recipe.bindings.find(b=>b.trigger===type&&(type!=='end'||b.reason===reason));
+  const body=route('shot'),trail=route('move');
+  const runtime=createVfxEventRuntime({...options,bodyLifetime:body?.duration??recipe.bodyLifetime??30,trailLifetime:trail?.duration??.35});
+  function dispatch(input){const event={...input};delete event.bindingId;delete event.visual;delete event.attachment;delete event.duration;const binding=route(event.type==='hit'?'contact':event.type,event.reason);
+    if(event.type==='shot')event.lifetime??=body?.duration??recipe.bodyLifetime??30;
+    if(['end','contact','hit'].includes(event.type))event.visual=!!binding;
+    if(binding){event.bindingId=binding.id;event.attachment=event.type==='hit'&&binding.attachment==='follow'?'snapshot':binding.attachment;if(['contact','hit','end'].includes(event.type)){event.impactLifetime=binding.duration;event.duration=binding.duration;}}
+    return runtime.dispatch(event);
+  }
+  function snapshot(){const state=runtime.snapshot();return {...state,
+    bodies:body?state.bodies.map(x=>({...x,bindingId:body.id})):[],
+    trails:trail?state.trails.map(x=>({...x,bindingId:trail.id,trailLength:trail.trailLength??84})):[],
+    impacts:state.impacts.filter(x=>recipe.bindings.some(b=>b.id===x.bindingId))};}
+  return {dispatch,advance:runtime.advance,snapshot,clear:runtime.clear,completeVisual:runtime.completeVisual};
+}
+/** Replays only preview events into a fresh private runtime. Seeking cannot dispatch into a game. */
+export function sampleScenario(recipe,scenario,time){validateScenario(scenario);finite(time,0,scenario.duration,'Seek time');
+  const runtime=createSkillRuntime(recipe,{allowedOrigins:['preview']}),rejected=[];let clock=0;
+  for(const entry of scenario.events){if(entry.at>time+1e-9)break;runtime.advance(Math.max(0,entry.at-clock));clock=entry.at;const result=runtime.dispatch(entry.event);if(!result.accepted)rejected.push({eventId:entry.event.eventId,reason:result.reason});}
+  runtime.advance(Math.max(0,time-clock));return {...runtime.snapshot(),scenarioId:scenario.id,rejected};
+}
+export function renderRecipeScene(snapshot,recipe,options={}){validateSkillRecipe(recipe);const projects=Object.fromEntries(recipe.bindings.map(b=>[b.id,recipe.assets.find(a=>a.id===b.assetId).project]));return renderEventScene(snapshot,projects,{...options,projectByBinding:true});}

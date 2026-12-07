@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {readFile,stat,writeFile} from 'node:fs/promises';
+import {zipBlob} from '../studio/export/download.js';
+const assetPattern = /<(?:script|link)\b[^>]*\b(?:src|href)="((?:\.\/)?studio\/[^\"]+)"/g;
+for (const page of ['index', 'easy', 'guided', 'particles', 'recipe', 'components']) {
+  const pageUrl = new URL(`../${page}.html`, import.meta.url);
+  const markup = await readFile(pageUrl, 'utf8');
+  const assets = Array.from(markup.matchAll(assetPattern), match => match[1]);
+  assert.ok(assets.some(asset => asset.endsWith('.js')), `${page}.html module entry`);
+  assert.ok(assets.some(asset => asset.endsWith('.css')), `${page}.html stylesheet`);
+  for (const asset of assets) {
+    assert.ok((await stat(new URL(asset, pageUrl))).isFile(), `${page}.html references ${asset}`);
+  }
+}
+const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
+const main=await readFile(new URL('../studio/advanced/main.js',import.meta.url),'utf8');
+const ids=[...html.matchAll(/\bid="([^"\s]+)"/g)].map(m=>m[1]);
+assert.equal(ids.length,new Set(ids).size,'Every HTML id must be unique');
+for(const [,id]of main.matchAll(/\$\('#([a-zA-Z0-9_-]+)'\)/g))assert.ok(ids.includes(id),`Missing DOM id: ${id}`);
+for(const file of ['../src/core/index.js','../src/core/worker-client.js','../studio/export/download.js'])assert.ok((await readFile(new URL(file,import.meta.url))).length>0);
+const zip=await zipBlob({'project.vfx.json':'{"schema":"test"}','assets/color.bin':new Uint8Array([0,1,2,255]),'한글.txt':'Pixel VFX Studio'});
+await writeFile(new URL('./test-download.zip',import.meta.url),new Uint8Array(await zip.arrayBuffer()));
+const bytes=new DataView(await zip.arrayBuffer());assert.equal(bytes.getUint32(0,true),0x04034b50);assert.equal(bytes.getUint32(bytes.byteLength-22,true),0x06054b50);assert.equal(bytes.getUint16(bytes.byteLength-12,true),3);
+assert.match(main,/event\.persisted\?renderer\.cancel\(\):renderer\.dispose\(\)/,'BFCache must preserve render client');
+assert.match(main,/startRevision!==revision/,'Async source/import must reject stale responses');
+assert.match(main,/Save the last applied version/);assert.match(main,/Export the last applied version/);
+assert.doesNotMatch(main,/clip\.style\.left=`Math/,'Timeline start must interpolate');
+console.log(`PASS: ${ids.length} unique DOM ids, all static control bindings, ZIP structure, interrupted-flow guards.`);
+
+const recipeHtml=await readFile(new URL('../recipe.html',import.meta.url),'utf8'),recipeMain=await readFile(new URL('../studio/recipe/recipe-editor.js',import.meta.url),'utf8');
+const recipeIds=[...recipeHtml.matchAll(/\bid="([^"\s]+)"/g)].map(m=>m[1]);
+assert.equal(recipeIds.length,new Set(recipeIds).size,'Recipe IDs must be unique');
+for(const [,id] of recipeMain.matchAll(/\$\('#([a-zA-Z0-9_-]+)'\)/g))assert.ok(recipeIds.includes(id),`Missing Recipe DOM id: ${id}`);
+console.log(`PASS: ${recipeIds.length} Recipe DOM IDs and static bindings. This is not a browser check.`);

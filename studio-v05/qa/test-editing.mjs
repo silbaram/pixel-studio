@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {snapTime,timingWindow,editWindow} from '../studio/advanced/timeline.js';
+import {createProjectHistory} from '../studio/advanced/history.js';
+const settings={duration:1.2,fps:30,snap:true};
+assert.equal(snapTime(.12,settings),.133333333);
+assert.equal(snapTime(-3,settings),0);assert.equal(snapTime(5,settings),1.2);
+assert.equal(snapTime(.121,{...settings,snap:false}),.121);
+assert.deepEqual(editWindow({start:.2,end:.6},'move',1,settings),{start:.8,end:1.2});
+assert.deepEqual(editWindow({start:.2,end:.6},'move',-1,settings),{start:0,end:.4});
+assert.deepEqual(editWindow({start:.2,end:.6},'start',1,settings),{start:.566666667,end:.6});
+assert.deepEqual(editWindow({start:.2,end:.6},'end',-1,settings),{start:.2,end:.233333333});
+assert.deepEqual(timingWindow({start:.1,end:1.2},{start:.3},.8),{start:.3,end:.8});
+const history=createProjectHistory({x:0},{limit:4});history.record({x:1},'x',1);history.record({x:2},'x',10);assert.equal(history.length,2);assert.deepEqual(history.undo(),{x:0});assert.deepEqual(history.redo(),{x:2});history.record({x:3},'y',20);history.record({x:4},'z',30);history.record({x:5},'z',500);assert.equal(history.length,4);history.undo();history.record({x:9},null,600);assert.equal(history.canRedo,false);history.reset({x:8});assert.equal(history.canUndo,false);assert.deepEqual(history.undo(),null);
+console.log('PASS: timeline frame snapping, bounded move/trim, minimum frame span, project undo/redo, coalescing, branch and bounded history.');

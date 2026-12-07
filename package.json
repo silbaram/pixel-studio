@@ -1,0 +1,17 @@
+{
+  "name": "pixel-vfx-development",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "studio-v05"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=studio-v05 --",
+    "test": "npm run test --workspace=studio-v05 --",
+    "test:picker": "npm run test:picker --workspace=studio-v05",
+    "check": "npm run check --workspace=studio-v05 --",
+    "render": "npm run render --workspace=studio-v05 --"
+  }
+}

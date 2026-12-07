@@ -1,0 +1,767 @@
+v0.13 자동 검증 완료. 브라우저 실제 화면 검증은 연결 거부로 미완료입니다. 초기 UI 기본값 문제는 수정 후 통과했습니다.
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> pixel-vfx-studio@0.13.0 test
+> node --test tests/runtime.test.mjs tests/worker.test.mjs tests/events.test.mjs tests/delivery.test.mjs tests/animation.test.mjs tests/composition.test.mjs tests/candidate.test.mjs tests/contact.test.mjs tests/recipe.test.mjs tests/recipe-cues.test.mjs tests/particle-modules.test.mjs
+
+✔ tracks hold endpoints, interpolate and use outgoing easing (2.14166ms)
+✔ keyframed pixel movement and opacity are deterministic in seek, loop and fresh compilation (26.402383ms)
+✔ source clock tracks alter actual draw sampling (1.448939ms)
+✔ tracks reject invalid metadata before any source execution (13.997515ms)
+✔ primitive project metadata is typed rather than silently coerced (1.541263ms)
+✔ untrusted candidate creates a source-review package without running source (297.505234ms)
+✔ finite metadata, UTF-8 source bytes, frame and atlas budgets reject before any writes or source execution (68.019008ms)
+✔ input/output traversal and symlink escapes are rejected without writing or executing (47.22598ms)
+✔ trusted render emits exact atlas and contact pixels, provenance, times, bounds and pending visual review (422.717774ms)
+✔ worker timeout and source failures leave reviewable failure packages, and next run recovers (621.934392ms)
+✔ stateful source, empty output and edge occupancy fail automatic checks without visual approval (546.04834ms)
+✔ acceptance requires actual-PNG and playback attestations, concrete observations and matching revision hashes (306.515986ms)
+✔ tampered PNG/project and traversal manifest cannot be accepted (436.42453ms)
+✔ revision decision captures concrete next changes and cannot coexist with an acceptance (147.253399ms)
+✔ CLI requires trust flag to execute and rejects malformed options before creating output (686.048441ms)
+✔ worker heap exhaustion is reported and a fresh worker recovers (269.329591ms)
+✔ generated nonfinite metadata fails without silently serializing to null (106.542036ms)
+✔ project metadata revisions have distinct hashes even with identical source (440.501475ms)
+✔ concurrent reviewers cannot write conflicting immutable decisions (182.322106ms)
+✔ composition candidates retain child source, keyframes and metadata within JSON budgets (241.594777ms)
+✔ composition assembly does not execute source and rejects metadata before compile (6.467198ms)
+✔ one-group composition preserves pixels, source seed, child layers and color/light buffers (31.217303ms)
+✔ groups preserve separate clocks, ordering and independent transforms with keyframes (254.298402ms)
+✔ generated source and provenance cannot silently drift; source-level nesting is rejected (1.758821ms)
+✔ fast child clocks do not truncate at outer duration and loop groups repeat (9.603845ms)
+✔ composition preserves lowest stored alpha and zero-rgb light sentinels (3.399941ms)
+✔ prototype-sensitive ids are rejected before assembly or source execution (0.883578ms)
+✔ rebuilding uses current effective group values and never resurrects deleted edits (2.639634ms)
+✔ composition key budget includes both original child tracks and group tracks (10.00069ms)
+✔ shield retains body clock across three contacts until expired (4.666709ms)
+✔ shield retains body clock across three contacts until broken (0.880963ms)
+✔ piercing projectile has two contacts and only one body until completed (0.987984ms)
+✔ follow uses owner transform; frozen effects survive only their own independent duration (1.887352ms)
+✔ explicit end visuals carry authored metadata and no default end creates an impact (1.394347ms)
+✔ validation rejects unconfirmed contacts, invalid end reasons and attachment metadata (1.469288ms)
+✔ contact/end reject duplicates, stale sequences and generations, and late terminated events (0.789071ms)
+✔ late contact survives visual timeout, then end removes owner-follow effects (3.325766ms)
+✔ snapshots are detached, impact/history budgets bounded, replacement cleans own follow (1.164997ms)
+✔ legacy hit is terminal with impact while cancel and expire never manufacture impacts (0.673474ms)
+✔ visual:false contact and hit keep lifecycle semantics without evicting authored visuals (3.888057ms)
+✔ consumer ZIP runtime sources exactly match executable modules (19.368161ms)
+✔ role event kit produces separate loop body, detached trail and edited impact assets (540.520301ms)
+✔ delivered helper imports and drives events without a Studio dependency (282.79697ms)
+✔ CLI rejects invalid project ids and seeds before creating any output directory (364.015584ms)
+✔ hit stops only its body while trail and impact have independent lifetimes (7.932659ms)
+✔ cancel ends body without manufacturing impact; residuals remain (0.953269ms)
+✔ expire ends body without manufacturing impact; residuals remain (0.900761ms)
+✔ time and positions never infer a hit (0.6978ms)
+✔ visual timeout does not terminate authoritative projectile; late hit uses latest position (0.723709ms)
+✔ body capacity eviction does not invalidate later confirmed hit (0.818787ms)
+✔ preview and gameplay identities/event ids are separate namespaces (0.458611ms)
+✔ duplicate, stale sequence/generation and terminal replays are rejected (0.567365ms)
+✔ generation rollover is supported and snapshot is detached (0.631135ms)
+✔ teleport avoids a false connecting trail and inputs are finite (15.951959ms)
+✔ all budgets and clear bound state, reset is an explicit replay epoch (5.217302ms)
+✔ body and impact lifetime overrides reflect authored durations (0.443373ms)
+✔ callback bridge orders body stop before impact spawn and updates only changed transforms (1.717033ms)
+✔ callback cleanup errors retain handles for retry without duplicate spawns (3.014017ms)
+✔ callback reentrant mutation is rejected before changing state (0.758614ms)
+✔ Ferrum callback adapter uses source durations, generation+clip completion and kinematic movement (487.844818ms)
+✔ layer reorder, transform and source retiming are real render operations (3.539884ms)
+✔ localTime is window-local and sourceTime is independently retimed (2.22677ms)
+✔ window-local and render metadata survive ordering/export without mutating source (329.724367ms)
+✔ event scene renders the actual code role projects and detached visuals after body death (27.989448ms)
+✔ module factories produce bounded portable source projects and retain authored parameters (54.075671ms)
+✔ emberBurst: direct, rewind, skipped frames and fresh/reused compilation agree (34.409162ms)
+✔ smokePuff: direct, rewind, skipped frames and fresh/reused compilation agree (37.244984ms)
+✔ flash: direct, rewind, skipped frames and fresh/reused compilation agree (22.512884ms)
+✔ seed and module seed offset change indexed particles without shared mutable state (24.806399ms)
+✔ ember motion is closed-form age, velocity and acceleration, with exact lifetime exclusion (10.538556ms)
+✔ count, life, speed, gravity, size, color and opacity knobs change actual rendered pixels (74.445675ms)
+✔ zero counts and opacity are empty; delayed layers cannot appear early; zero fade-in is finite (52.241228ms)
+✔ enhanced fireball preserves body and trail source/route and round-trips all module metadata (20.598271ms)
+✔ default combined project has no occupied border at export samples; atlas pixels match direct render (391.47759ms)
+✔ invalid numeric, range, color, identity and unknown options fail before source compilation (10.91152ms)
+✔ v2 permits independent same-event cues and exact delay boundary (11.509652ms)
+✔ follow cues move, offset remains world axes and contact does not reset body (3.219091ms)
+✔ owner end removes follow/pending stopOnEnd but leaves independent residue (4.076491ms)
+✔ snapshot delayed impact survives end at original contact position (1.390751ms)
+✔ multiple shot cues allow independent launch flash and delayed following body (10.123ms)
+✔ move cue clones have separate duration, offsets and source span (2.160945ms)
+✔ teleport and stationary move do not generate trail cues (1.51363ms)
+✔ multiple reason-specific end cues and cancel aliases (4.380481ms)
+✔ rejected duplicate/stale events cannot create cues (2.203886ms)
+✔ generation replacement cancels old following and delayed cues (1.476501ms)
+✔ visual timeout never terminates owner or fabricates contact (0.987593ms)
+✔ cue capacity is bounded and reported without ending gameplay owner (1.009394ms)
+✔ complete and clear dispose both pending and live cues (1.403073ms)
+✔ legacy hit stays terminal and follows become snapshot impacts (3.488117ms)
+✔ event metadata cannot override authored cue source/delay/offset/lifetime (1.612477ms)
+✔ v2 recipe serialization and sampled pixels stay deterministic (157.830227ms)
+✔ v1 rejects v2-only fields instead of silently losing their meaning (4.951543ms)
+✔ v2 validates extended cue fields, route ids and bounded count (6.554481ms)
+✔ terminal hit keeps the authored detached last trail segment (1.418863ms)
+✔ assembled fireball has independent smoke/ember/flash clocks and preserved flight sources (88.937196ms)
+✔ recipe saves exact editable Effect Projects and event bindings with scenarios (8.65285ms)
+✔ optional bindings are not required stages and no source fallback is fabricated (21.053394ms)
+✔ user sources really change body/trail/contact render pixels without rewriting source (205.601782ms)
+✔ shield contact x3 preserves body identity and clock; end routes reason-specific source (62.48329ms)
+✔ piercing has two nonterminal contacts then reasoned end and no duplicate terminal hit (6.707319ms)
+✔ seek/rewind/repeat samples are deterministic with exact event-age boundaries (26.393402ms)
+✔ legacy terminal hit remains terminal through recipe routing (2.49348ms)
+✔ disabled or unmatched end route creates no implicit impact (1.887693ms)
+✔ source span is authored and changes trail sizing; source clocks retained (31.283766ms)
+✔ recipe validates bounds, duplicate routes, source refs, owner-end attachment and preview origin (2.446602ms)
+✔ binding body lifetime takes precedence over recipe fallback (1.191526ms)
+✔ presentation metadata cannot bypass authored routes or lifetime (1.953015ms)
+✔ legacy hit with follow-bound contact becomes terminal snapshot impact (0.563708ms)
+✔ large valid recipe download always fits importer byte limit (423.032464ms)
+✔ azure-slash: deterministic direct, seek and reused compilation (108.564611ms)
+✔ azure-slash: export frame parity, no default clipping, stable metadata (646.467284ms)
+✔ electric-impact: deterministic direct, seek and reused compilation (22.30306ms)
+✔ electric-impact: export frame parity, no default clipping, stable metadata (286.59335ms)
+✔ ember-bloom: deterministic direct, seek and reused compilation (43.883734ms)
+✔ ember-bloom: export frame parity, no default clipping, stable metadata (428.559612ms)
+✔ arcane-seal: deterministic direct, seek and reused compilation (107.829333ms)
+✔ arcane-seal: export frame parity, no default clipping, stable metadata (1171.361642ms)
+✔ seed changes stochastic details but same seed reproduces (11.84449ms)
+✔ color and light remain separately inspectable (7.781454ms)
+✔ straight alpha remains raw through atlas copy, including padding (0.834046ms)
+✔ compositor handles alpha backgrounds and additive light without black matte (0.327615ms)
+✔ layer toggles, opacity and windows actually affect rendered pixels (23.855935ms)
+✔ frame duration remainder is exact and minimum one millisecond (0.431821ms)
+✔ loop wraps deterministically; one-shots end without stuck final frame (6.593836ms)
+✔ duration tuning does not invalidate default source (0.461456ms)
+✔ validation rejects nonfinite, oversized, malformed and over-budget projects (1.297755ms)
+✔ 256 frame ceiling and atlas memory budget fail before large allocation (0.528983ms)
+✔ Ferrum adapter preserves timing, pivot, frame UVs and isolated scene contract (157.062214ms)
+✔ scaled rectangle fills its area rather than sparse transformed dots (0.621426ms)
+✔ atlas edge and memory limits are independent (0.417013ms)
+✔ worker lifecycle: timeout, error, cancellation and recovery (Node shim, not browser) (1621.30907ms)
+ℹ tests 131
+ℹ suites 0
+ℹ pass 131
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5189.886048
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.2
+npm notice To update run: npm install -g npm@12.2.2
+npm notice
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> pixel-vfx-studio@0.13.0 check
+> node tools/check.mjs
+
+✔ tracks hold endpoints, interpolate and use outgoing easing (3.200636ms)
+✔ keyframed pixel movement and opacity are deterministic in seek, loop and fresh compilation (47.222639ms)
+✔ source clock tracks alter actual draw sampling (1.234837ms)
+✔ tracks reject invalid metadata before any source execution (16.042342ms)
+✔ primitive project metadata is typed rather than silently coerced (0.44808ms)
+✔ untrusted candidate creates a source-review package without running source (310.529397ms)
+✔ finite metadata, UTF-8 source bytes, frame and atlas budgets reject before any writes or source execution (71.533004ms)
+✔ input/output traversal and symlink escapes are rejected without writing or executing (24.13169ms)
+✔ trusted render emits exact atlas and contact pixels, provenance, times, bounds and pending visual review (361.931798ms)
+✔ worker timeout and source failures leave reviewable failure packages, and next run recovers (541.707929ms)
+✔ stateful source, empty output and edge occupancy fail automatic checks without visual approval (449.347656ms)
+✔ acceptance requires actual-PNG and playback attestations, concrete observations and matching revision hashes (315.90095ms)
+✔ tampered PNG/project and traversal manifest cannot be accepted (437.611919ms)
+✔ revision decision captures concrete next changes and cannot coexist with an acceptance (221.549125ms)
+✔ CLI requires trust flag to execute and rejects malformed options before creating output (806.230834ms)
+✔ worker heap exhaustion is reported and a fresh worker recovers (311.703263ms)
+✔ generated nonfinite metadata fails without silently serializing to null (135.674573ms)
+✔ project metadata revisions have distinct hashes even with identical source (320.088684ms)
+✔ concurrent reviewers cannot write conflicting immutable decisions (231.094072ms)
+✔ composition candidates retain child source, keyframes and metadata within JSON budgets (270.872603ms)
+✔ composition assembly does not execute source and rejects metadata before compile (21.525181ms)
+✔ one-group composition preserves pixels, source seed, child layers and color/light buffers (131.70182ms)
+✔ groups preserve separate clocks, ordering and independent transforms with keyframes (183.975896ms)
+✔ generated source and provenance cannot silently drift; source-level nesting is rejected (1.834413ms)
+✔ fast child clocks do not truncate at outer duration and loop groups repeat (3.655489ms)
+✔ composition preserves lowest stored alpha and zero-rgb light sentinels (3.15515ms)
+✔ prototype-sensitive ids are rejected before assembly or source execution (1.767527ms)
+✔ rebuilding uses current effective group values and never resurrects deleted edits (2.380156ms)
+✔ composition key budget includes both original child tracks and group tracks (5.804331ms)
+✔ shield retains body clock across three contacts until expired (6.196541ms)
+✔ shield retains body clock across three contacts until broken (1.728774ms)
+✔ piercing projectile has two contacts and only one body until completed (1.219949ms)
+✔ follow uses owner transform; frozen effects survive only their own independent duration (2.921742ms)
+✔ explicit end visuals carry authored metadata and no default end creates an impact (1.264322ms)
+✔ validation rejects unconfirmed contacts, invalid end reasons and attachment metadata (1.322702ms)
+✔ contact/end reject duplicates, stale sequences and generations, and late terminated events (0.744678ms)
+✔ late contact survives visual timeout, then end removes owner-follow effects (3.010349ms)
+✔ snapshots are detached, impact/history budgets bounded, replacement cleans own follow (1.463446ms)
+✔ legacy hit is terminal with impact while cancel and expire never manufacture impacts (0.7886ms)
+✔ visual:false contact and hit keep lifecycle semantics without evicting authored visuals (0.458691ms)
+✔ consumer ZIP runtime sources exactly match executable modules (34.625502ms)
+✔ role event kit produces separate loop body, detached trail and edited impact assets (536.490699ms)
+✔ delivered helper imports and drives events without a Studio dependency (236.519817ms)
+✔ CLI rejects invalid project ids and seeds before creating any output directory (323.444497ms)
+✔ hit stops only its body while trail and impact have independent lifetimes (5.465265ms)
+✔ cancel ends body without manufacturing impact; residuals remain (0.9006ms)
+✔ expire ends body without manufacturing impact; residuals remain (0.837131ms)
+✔ time and positions never infer a hit (0.812575ms)
+✔ visual timeout does not terminate authoritative projectile; late hit uses latest position (10.766994ms)
+✔ body capacity eviction does not invalidate later confirmed hit (0.535425ms)
+✔ preview and gameplay identities/event ids are separate namespaces (0.514165ms)
+✔ duplicate, stale sequence/generation and terminal replays are rejected (3.639058ms)
+✔ generation rollover is supported and snapshot is detached (0.843322ms)
+✔ teleport avoids a false connecting trail and inputs are finite (1.176718ms)
+✔ all budgets and clear bound state, reset is an explicit replay epoch (1.01238ms)
+✔ body and impact lifetime overrides reflect authored durations (0.378941ms)
+✔ callback bridge orders body stop before impact spawn and updates only changed transforms (1.40167ms)
+✔ callback cleanup errors retain handles for retry without duplicate spawns (0.797256ms)
+✔ callback reentrant mutation is rejected before changing state (0.397857ms)
+✔ Ferrum callback adapter uses source durations, generation+clip completion and kinematic movement (402.142825ms)
+✔ layer reorder, transform and source retiming are real render operations (2.769186ms)
+✔ localTime is window-local and sourceTime is independently retimed (1.681716ms)
+✔ window-local and render metadata survive ordering/export without mutating source (223.336068ms)
+✔ event scene renders the actual code role projects and detached visuals after body death (25.46355ms)
+✔ module factories produce bounded portable source projects and retain authored parameters (71.092618ms)
+✔ emberBurst: direct, rewind, skipped frames and fresh/reused compilation agree (67.099999ms)
+✔ smokePuff: direct, rewind, skipped frames and fresh/reused compilation agree (27.780497ms)
+✔ flash: direct, rewind, skipped frames and fresh/reused compilation agree (21.944582ms)
+✔ seed and module seed offset change indexed particles without shared mutable state (20.883056ms)
+✔ ember motion is closed-form age, velocity and acceleration, with exact lifetime exclusion (0.995278ms)
+✔ count, life, speed, gravity, size, color and opacity knobs change actual rendered pixels (54.192688ms)
+✔ zero counts and opacity are empty; delayed layers cannot appear early; zero fade-in is finite (53.475201ms)
+✔ enhanced fireball preserves body and trail source/route and round-trips all module metadata (14.712758ms)
+✔ default combined project has no occupied border at export samples; atlas pixels match direct render (268.908493ms)
+✔ invalid numeric, range, color, identity and unknown options fail before source compilation (4.42368ms)
+✔ v2 permits independent same-event cues and exact delay boundary (15.086378ms)
+✔ follow cues move, offset remains world axes and contact does not reset body (3.374592ms)
+✔ owner end removes follow/pending stopOnEnd but leaves independent residue (3.428364ms)
+✔ snapshot delayed impact survives end at original contact position (2.97056ms)
+✔ multiple shot cues allow independent launch flash and delayed following body (11.891894ms)
+✔ move cue clones have separate duration, offsets and source span (5.428636ms)
+✔ teleport and stationary move do not generate trail cues (1.968574ms)
+✔ multiple reason-specific end cues and cancel aliases (1.644436ms)
+✔ rejected duplicate/stale events cannot create cues (3.830398ms)
+✔ generation replacement cancels old following and delayed cues (3.051886ms)
+✔ visual timeout never terminates owner or fabricates contact (17.940718ms)
+✔ cue capacity is bounded and reported without ending gameplay owner (1.34846ms)
+✔ complete and clear dispose both pending and live cues (1.200413ms)
+✔ legacy hit stays terminal and follows become snapshot impacts (1.62556ms)
+✔ event metadata cannot override authored cue source/delay/offset/lifetime (2.031286ms)
+✔ v2 recipe serialization and sampled pixels stay deterministic (155.988353ms)
+✔ v1 rejects v2-only fields instead of silently losing their meaning (2.029118ms)
+✔ v2 validates extended cue fields, route ids and bounded count (1.402211ms)
+✔ terminal hit keeps the authored detached last trail segment (1.014704ms)
+✔ assembled fireball has independent smoke/ember/flash clocks and preserved flight sources (48.299551ms)
+✔ recipe saves exact editable Effect Projects and event bindings with scenarios (17.936386ms)
+✔ optional bindings are not required stages and no source fallback is fabricated (23.389438ms)
+✔ user sources really change body/trail/contact render pixels without rewriting source (133.892668ms)
+✔ shield contact x3 preserves body identity and clock; end routes reason-specific source (24.84519ms)
+✔ piercing has two nonterminal contacts then reasoned end and no duplicate terminal hit (4.804385ms)
+✔ seek/rewind/repeat samples are deterministic with exact event-age boundaries (30.252575ms)
+✔ legacy terminal hit remains terminal through recipe routing (1.250907ms)
+✔ disabled or unmatched end route creates no implicit impact (1.083594ms)
+✔ source span is authored and changes trail sizing; source clocks retained (37.101881ms)
+✔ recipe validates bounds, duplicate routes, source refs, owner-end attachment and preview origin (3.88003ms)
+✔ binding body lifetime takes precedence over recipe fallback (1.030604ms)
+✔ presentation metadata cannot bypass authored routes or lifetime (4.934629ms)
+✔ legacy hit with follow-bound contact becomes terminal snapshot impact (0.993033ms)
+✔ large valid recipe download always fits importer byte limit (452.150343ms)
+✔ azure-slash: deterministic direct, seek and reused compilation (100.304573ms)
+✔ azure-slash: export frame parity, no default clipping, stable metadata (442.9852ms)
+✔ electric-impact: deterministic direct, seek and reused compilation (22.334168ms)
+✔ electric-impact: export frame parity, no default clipping, stable metadata (264.347254ms)
+✔ ember-bloom: deterministic direct, seek and reused compilation (35.466549ms)
+✔ ember-bloom: export frame parity, no default clipping, stable metadata (436.452274ms)
+✔ arcane-seal: deterministic direct, seek and reused compilation (54.822419ms)
+✔ arcane-seal: export frame parity, no default clipping, stable metadata (1209.96873ms)
+✔ seed changes stochastic details but same seed reproduces (10.756512ms)
+✔ color and light remain separately inspectable (8.633932ms)
+✔ straight alpha remains raw through atlas copy, including padding (0.82615ms)
+✔ compositor handles alpha backgrounds and additive light without black matte (0.423545ms)
+✔ layer toggles, opacity and windows actually affect rendered pixels (22.403318ms)
+✔ frame duration remainder is exact and minimum one millisecond (0.290616ms)
+✔ loop wraps deterministically; one-shots end without stuck final frame (7.55138ms)
+✔ duration tuning does not invalidate default source (0.528953ms)
+✔ validation rejects nonfinite, oversized, malformed and over-budget projects (1.452415ms)
+✔ 256 frame ceiling and atlas memory budget fail before large allocation (0.821471ms)
+✔ Ferrum adapter preserves timing, pivot, frame UVs and isolated scene contract (205.116276ms)
+✔ scaled rectangle fills its area rather than sparse transformed dots (0.531898ms)
+✔ atlas edge and memory limits are independent (0.404318ms)
+✔ worker lifecycle: timeout, error, cancellation and recovery (Node shim, not browser) (1614.730561ms)
+ℹ tests 131
+ℹ suites 0
+ℹ pass 131
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5154.858474
+{
+  "passed": true,
+  "report": "artifacts/qa-report.json",
+  "checks": [
+    {
+      "project": "azure-slash",
+      "passed": true,
+      "sourceSha256": "f625a4f1874fb209987156aed44f316b1e417322dc371a5d40d33b79835196e2",
+      "deterministic": true,
+      "clippedFrames": 0,
+      "nonemptyFrames": 36,
+      "frameCount": 36,
+      "durationMs": 1200,
+      "atlas": {
+        "width": 1176,
+        "height": 792,
+        "rgbaBytes": 3725568
+      },
+      "ferrumClipFrames": 36
+    },
+    {
+      "project": "electric-impact",
+      "passed": true,
+      "sourceSha256": "7b3a0eec5859ec6677dc7a587c94bcba22c9c75943f97f3c2f8158c4d0df0941",
+      "deterministic": true,
+      "clippedFrames": 0,
+      "nonemptyFrames": 23,
+      "frameCount": 24,
+      "durationMs": 800.0000000000002,
+      "atlas": {
+        "width": 980,
+        "height": 820,
+        "rgbaBytes": 3214400
+      },
+      "ferrumClipFrames": 24
+    },
+    {
+      "project": "ember-bloom",
+      "passed": true,
+      "sourceSha256": "6a7f4c770a91840da68442931028f43269c071f1442faf3589e7245f8e9dddf5",
+      "deterministic": true,
+      "clippedFrames": 0,
+      "nonemptyFrames": 33,
+      "frameCount": 33,
+      "durationMs": 1100.0000000000002,
+      "atlas": {
+        "width": 1176,
+        "height": 984,
+        "rgbaBytes": 4628736
+      },
+      "ferrumClipFrames": 33
+    },
+    {
+      "project": "arcane-seal",
+      "passed": true,
+      "sourceSha256": "4238b555c0163365a88b38eb2a0768f57d37493239f76ec180486b945b130a1f",
+      "deterministic": true,
+      "clippedFrames": 0,
+      "nonemptyFrames": 53,
+      "frameCount": 54,
+      "durationMs": 1799.9999999999986,
+      "atlas": {
+        "width": 1568,
+        "height": 924,
+        "rgbaBytes": 5795328
+      },
+      "ferrumClipFrames": 54
+    }
+  ]
+}
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> pixel-vfx-studio@0.13.0 test:ui
+> node qa/ui-static-check.mjs && node qa/test-curve-model.mjs && node qa/test-editing.mjs && node qa/test-event-preview.mjs && node qa/test-ui-model.mjs && node qa/test-export-package.mjs && node qa/test-recipe-ui-model.mjs
+
+PASS: 142 unique DOM ids, all static control bindings, ZIP structure, interrupted-flow guards.
+PASS: 35 Recipe DOM IDs and static bindings. This is not a browser check.
+Curve model: immutable edits, ordered collisions, limits, fractional times, layout and real easing passed.
+PASS: timeline frame snapping, bounded move/trim, minimum frame span, project undo/redo, coalescing, branch and bounded history.
+PASS: preview events are explicit; no automatic hit; cancel/expire/timeout create no impact; trails and impacts have independent lifetimes; scripted hits are preview-labelled and cancellable.
+PASS: Worker response synchronization (reply delay 0ms), exact project/time/pass matching and frozen event-clock completion; pixel comparisons unchanged.
+PASS: simulated DOM boot; real worker preview; intensity, seek, layer opacity/visibility, duration; invalid source rollback/recovery; unapplied-save dialog; stale-compile guard; BFCache; real-pixel layer transforms/order/retiming; pointer editing/cancel; undo/redo; preview solo; explicit event controls, independent tails, late hit after visual timeout; stale event errors; actual worker export/archive flow with a simulated PNG/download surface; export cancellation; keyframes/Bézier/auto-key/graph editing with real pixels; composition add/replace/remove/undo/source preservation, explicit trust and stale-result guards, trusted reload, strict metadata validation, and large UTF-8 composition roundtrip. NOT a browser or visual test.
+PASS: event kit nine actual PNGs, three roles, independent paths, loop policy, source hashes, editable transforms, three loadable runtime modules, regular atlas/effect packages, collision-safe role namespaces, immutable input, keyframed composition roundtrip/pixel parity, and current offline guides. Archive: artifacts/ui-event-kit.zip (603315 bytes). Browser PNG encoder/download not tested.
+PASS: --restore-cancel keeps source trust and exact recipe state.
+PASS: --restore-accept keeps source trust and exact recipe state.
+PASS: Recipe Worker synchronization (reply delay 0ms), exact recipe/scenario/time/pass matching, actual slow-request dispatch, stale/current timeout and fresh-frame recovery.
+AUDIT PASS: simulated DOM + real worker. Source binding/download/recipe save/open, cancel, stale trust, span edit, shield/piercing, syntax error recovery, stale/current timeout recovery, rewind/seek, BFCache. NOT real browser.
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> pixel-vfx-studio@0.13.0 test:easy
+> node --test tests/easy-authoring.test.mjs && node qa/test-easy-ui.mjs
+
+✔ first document is exactly one supported pixelfx Fireball and renders (108.727364ms)
+✔ all four UI stages map actual events and render at focused time (82.982327ms)
+✔ switching stages removes stale end reason and updates phase too (0.822152ms)
+✔ add is explicit and leaves its input immutable, replacement keeps count/timing (3.924137ms)
+✔ 16 cue cap forbids additions but allows replacement and every catalog item compiles (361.348415ms)
+✔ old guided docs and custom timing round-trip without silently remapping (3.745042ms)
+✔ editing after timeline end focuses live event time and detects impossible delayed body (3.323452ms)
+✔ easy controls are supported options and size/color visibly change Fireball pixels (85.710916ms)
+✔ server uses URL-safe Windows root, particle landing and separate storage key (21.901417ms)
+✔ HTTP server opens particle landing, serves worker modules and preserves advanced pages (269.373769ms)
+✔ default whole preview replays without an unnecessary long empty tail (4.868929ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1733.582777
+PASS easy functional DOM + real Worker: initial render, visible size edit, undo, selection without mutation, cancel/reopen, add, event focus after end, stage trigger mapping, replace count/timing, ZIP, transactional invalid import, reset cancel, backup restore, separate legacy storage, storage failure. NOT browser/layout QA.
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> pixel-vfx-studio@0.13.0 test:particles
+> node --test tests/particle-lab.test.mjs tests/particle-recipe.test.mjs tests/particle-compositions.test.mjs tests/particle-catalog.test.mjs
+
+✔ catalog audit distinguishes shared shapes from duplicate configurations (3.844283ms)
+✔ kind, source category, origin and multilingual search intersect independently (6.889647ms)
+✔ equivalence preserves every member and provenance; never groups by kind alone (0.80987ms)
+✔ equivalence respects color, ramp, halo and stream inputs (1.20991ms)
+✔ all original IDs and saved documents survive filtering and auditing (304.003927ms)
+✔ shared category and shape do not imply the same defaults or rendered pixels (23.051469ms)
+✔ composition fire-impact visibly renders and safely round-trips (283.67148ms)
+✔ composition ice-shatter visibly renders and safely round-trips (199.192638ms)
+✔ composition electric-pop visibly renders and safely round-trips (74.804459ms)
+✔ composition poison-mist visibly renders and safely round-trips (360.039081ms)
+✔ composition holy-rise visibly renders and safely round-trips (303.875341ms)
+✔ composition earth-debris visibly renders and safely round-trips (164.797703ms)
+✔ composition water-splash visibly renders and safely round-trips (133.924483ms)
+✔ composition arcane-burst visibly renders and safely round-trips (129.031994ms)
+✔ composition snowfall visibly renders and safely round-trips (264.196895ms)
+✔ composition ember-drift visibly renders and safely round-trips (279.635269ms)
+✔ 15 canonical materials and all extracted source profiles render real pixels (2235.396241ms)
+✔ pinned native source provenance and MIT attribution remain present (10.857961ms)
+✔ native-spark deterministic seek and serialization (21.482673ms)
+✔ native-mote deterministic seek and serialization (19.979573ms)
+✔ native-streak deterministic seek and serialization (18.661759ms)
+✔ native-flake deterministic seek and serialization (19.040581ms)
+✔ native-vapour deterministic seek and serialization (20.269688ms)
+✔ native-dust deterministic seek and serialization (20.675587ms)
+✔ native-star deterministic seek and serialization (14.250765ms)
+✔ native-ember deterministic seek and serialization (14.679771ms)
+✔ native-smoke deterministic seek and serialization (16.314737ms)
+✔ native-fire deterministic seek and serialization (22.806779ms)
+✔ native-brand deterministic seek and serialization (19.82328ms)
+✔ native-grit deterministic seek and serialization (21.178632ms)
+✔ native-shard deterministic seek and serialization (20.759567ms)
+✔ native-chunk deterministic seek and serialization (33.794468ms)
+✔ native-drip deterministic seek and serialization (17.491674ms)
+✔ every exposed shared option changes rendered pixels under applicable conditions (1583.727842ms)
+✔ zero count/opacity and disabled emitters are blank; stream drains after final birth (195.841805ms)
+✔ strict data validation and export budgets (5.310002ms)
+✔ particle recipe launch has one correct route and portable pixels (98.782257ms)
+✔ particle recipe travel has one correct route and portable pixels (67.090135ms)
+✔ particle recipe impact has one correct route and portable pixels (78.601823ms)
+✔ particle recipe residual has one correct route and portable pixels (93.908523ms)
+✔ particle export rejects unknown stages and preserves inactive layers in editable document (1.356215ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4575.380093
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> pixel-vfx-studio@0.13.0 test:particles:ui
+> node qa/test-particle-layout.mjs && node qa/test-particles-ui.mjs
+
+{
+  "passed": [
+    "Unique HTML IDs and bound controls",
+    "Focusable independent scroll regions",
+    "Viewport-contained desktop grid and separate preview row",
+    "Compact preview/control grid and panel buttons",
+    "Thumbnail observer follows library scroll"
+  ],
+  "notRun": [
+    "Browser layout engine / bounding boxes",
+    "Actual wheel, touch, keyboard scrolling",
+    "Real browser rendering"
+  ]
+}
+{
+  "passed": [
+    "Default preview rendered with real worker",
+    "Search and category filters",
+    "Shape and source filters intersect, reset preserves all 369 IDs",
+    "Compact panel switches preserve document and preview",
+    "Candidate preview and cancel do not mutate",
+    "Add/replace isolated, undo/redo",
+    "Every option family commits to selected emitter only",
+    "Option change updates actual Worker pixels without resetting pane scroll positions (simulated DOM)",
+    "Duplicate, reorder, delete, undo/redo",
+    "Layer selection/visibility",
+    "Scrub, pause, restart-at-end, finite playback and loop wrap",
+    "Save/load exact roundtrip, invalid data and reset cancel transactional",
+    "Actual PNG encoder, atlas ZIP, game-source ZIP downloads intercepted in simulated DOM",
+    "All four selected game stages preserved in actual ZIP JSON",
+    "Composition example select, cancel, apply and undo",
+    "Autosave isolated from legacy editor"
+  ],
+  "notRun": [
+    "Real browser interactions",
+    "CSS layout, mobile viewport",
+    "Browser download dialog",
+    "IntersectionObserver thumbnail scheduling"
+  ]
+}
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> pixel-vfx-studio@0.13.0 test:guided
+> node qa/test-verification-status.mjs && node --test tests/guided-authoring.test.mjs && node qa/test-guided-ui.mjs
+
+PASS verification status model: catalog-only availability, separate automated/visual states, missing evidence, previous checks, deferred work, failure reasons, legacy preservation.
+✔ roundtrip preserves ordered optional cues and deterministic recipe/handoff (37.26905ms)
+✔ trusted original source and provenance are preserved exactly (5.777679ms)
+✔ every exposed numeric and palette option changes rendered pixels (113.882579ms)
+✔ enabled, offsets, delay and duration alter actual recipe render (86.18575ms)
+✔ overlap and event phases are labels, source option speed never changes event trajectory (11.180916ms)
+✔ strict import rejects unknown fields, code, unsafe values and bounds without execution (61.73026ms)
+✔ safe upper bounds compile, and handoff declares unsupported/gameplay/engine limits (11.546478ms)
+✔ handoff uses runtime degree angles and discloses extreme source-bound clipping (60.666481ms)
+✔ every exposed option changes actual compiled recipe preview, not only direct source render (210.466202ms)
+✔ guided seed reaches preview events and changes deterministic recipe pixels (24.884936ms)
+✔ guided cue source clock is real seconds and particle lifetime remains independent (34.254014ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1057.076612
+PASS archive: 244 sources browsable; 73 source-only entries read-only and rejected as cues
+PASS upstream guided controls / worker / save / reload / exports / reset: pixelfx-fireball
+PASS upstream guided controls / worker / save / reload / exports / reset: pixelfx-portal
+PASS upstream guided controls / worker / save / reload / exports / reset: pixelfx-ball-lightning
+PASS upstream guided controls / worker / save / reload / exports / reset: pixelfx-small-explosion
+PASS upstream guided controls / worker / save / reload / exports / reset: pixelfx-ice-ice-lance
+PASS upstream guided controls / worker / save / reload / exports / reset: pixelfx-melee-sword-slash
+PASS upstream guided controls / worker / save / reload / exports / reset: pixelfx-impacts-hit-spark
+PASS upstream guided controls / worker / save / reload / exports / reset: pixelfx-holy-heal-aoe
+PASS upstream guided controls / worker / save / reload / exports / reset: pixelfx-shadow-dark-explosion
+PASS upstream guided controls / worker / save / reload / exports / reset: pixelfx-nature-earth-spike
+PASS upstream guided controls / worker / save / reload / exports / reset: pixelfx-water-water-orb
+PASS upstream guided controls / worker / save / reload / exports / reset: pixelfx-projectiles-energy-disc
+PASS upstream guided controls / worker / save / reload / exports / reset: pixelfx-scifi-emp-blast
+PASS upstream guided controls / worker / save / reload / exports / reset: pixelfx-spawn-coin-drop
+PASS upstream guided controls / worker / save / reload / exports / reset: pixelfx-weather-blizzard
+PASS upstream guided controls / worker / save / reload / exports / reset: pixelfx-ui-achievement
+PASS upstream guided controls / worker / save / reload / exports / reset: pixelfx-pickups-coin-spin
+PASS upstream guided controls / worker / save / reload / exports / reset: pixelfx-critters-bat
+PASS upstream guided controls / worker / save / reload / exports / reset: pixelfx-water-drip
+PASS --restore-valid
+PASS --restore-invalid
+PASS --restore-upstream
+PASS guided UI: simulated DOM + real worker; options, optional phases, cue add/remove, play/seek, document/export roundtrip, invalid transactional import, empty document. Not browser layout QA.
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> pixel-vfx-studio@0.13.0 test:upstream
+> node --test tests/upstream-options.test.mjs
+
+✔ pixelfx-fireball original/default and every declared option pixel parity (463.865049ms)
+✔ pixelfx-campfire original/default and every declared option pixel parity (499.67491ms)
+✔ pixelfx-portal original/default and every declared option pixel parity (776.723211ms)
+✔ pixelfx-arcane-orb original/default and every declared option pixel parity (167.409707ms)
+✔ pixelfx-ball-lightning original/default and every declared option pixel parity (191.751007ms)
+✔ pixelfx-small-explosion original/default and every declared option pixel parity (1178.305357ms)
+✔ pixelfx-plasma-explosion original/default and every declared option pixel parity (547.030731ms)
+✔ pixelfx-smoke-bomb original/default and every declared option pixel parity (698.361467ms)
+✔ pixelfx-ice-ice-lance original/default and every declared option pixel parity (129.016131ms)
+✔ pixelfx-ice-frost-nova original/default and every declared option pixel parity (609.550604ms)
+✔ pixelfx-ice-ice-spikes original/default and every declared option pixel parity (980.736085ms)
+✔ pixelfx-ice-ice-shatter original/default and every declared option pixel parity (442.973645ms)
+✔ pixelfx-ice-frost-breath original/default and every declared option pixel parity (829.876998ms)
+✔ pixelfx-ice-snowflake-burst original/default and every declared option pixel parity (214.627359ms)
+✔ pixelfx-lightning-zap-hit original/default and every declared option pixel parity (166.490525ms)
+✔ pixelfx-lightning-lightning-strike original/default and every declared option pixel parity (936.953951ms)
+✔ pixelfx-lightning-spark-arc original/default and every declared option pixel parity (171.748378ms)
+✔ pixelfx-melee-sword-slash original/default and every declared option pixel parity (312.795275ms)
+✔ pixelfx-melee-double-slash original/default and every declared option pixel parity (397.11355ms)
+✔ pixelfx-melee-spin-slash original/default and every declared option pixel parity (325.53487ms)
+✔ pixelfx-melee-thrust original/default and every declared option pixel parity (174.788028ms)
+✔ pixelfx-melee-heavy-cleave original/default and every declared option pixel parity (407.621231ms)
+✔ pixelfx-melee-scythe-reap original/default and every declared option pixel parity (363.795681ms)
+✔ pixelfx-impacts-hit-spark original/default and every declared option pixel parity (213.044671ms)
+✔ pixelfx-impacts-crit-hit original/default and every declared option pixel parity (411.761602ms)
+✔ pixelfx-impacts-parry original/default and every declared option pixel parity (258.601897ms)
+✔ pixelfx-impacts-ground-slam original/default and every declared option pixel parity (1496.474164ms)
+✔ pixelfx-impacts-shield-block original/default and every declared option pixel parity (288.652362ms)
+✔ pixelfx-impacts-blunt-hit original/default and every declared option pixel parity (343.461727ms)
+✔ pixelfx-arcane-spell-charge original/default and every declared option pixel parity (154.955596ms)
+✔ pixelfx-arcane-arcane-beam original/default and every declared option pixel parity (402.368507ms)
+✔ pixelfx-arcane-mana-burst original/default and every declared option pixel parity (347.103539ms)
+✔ pixelfx-holy-heal-aoe original/default and every declared option pixel parity (509.364767ms)
+✔ pixelfx-holy-sunburst original/default and every declared option pixel parity (343.673899ms)
+✔ pixelfx-shadow-dark-explosion original/default and every declared option pixel parity (1101.186212ms)
+✔ pixelfx-shadow-void-orb original/default and every declared option pixel parity (881.652184ms)
+✔ pixelfx-nature-earth-spike original/default and every declared option pixel parity (1630.273368ms)
+✔ pixelfx-nature-quake original/default and every declared option pixel parity (707.182109ms)
+✔ pixelfx-nature-poison-cloud original/default and every declared option pixel parity (478.04991ms)
+✔ pixelfx-water-water-orb original/default and every declared option pixel parity (221.952306ms)
+✔ pixelfx-water-drip original/default and every declared option pixel parity (97.358677ms)
+✔ pixelfx-projectiles-energy-disc original/default and every declared option pixel parity (167.387293ms)
+✔ pixelfx-scifi-emp-blast original/default and every declared option pixel parity (481.293586ms)
+✔ pixelfx-fire-brazier original/default and every declared option pixel parity (449.751081ms)
+✔ pixelfx-fire-candle original/default and every declared option pixel parity (190.755271ms)
+✔ pixelfx-fire-fire-breath original/default and every declared option pixel parity (637.423475ms)
+✔ pixelfx-fire-fire-ring original/default and every declared option pixel parity (447.51717ms)
+✔ pixelfx-fire-fire-tornado original/default and every declared option pixel parity (407.363658ms)
+✔ pixelfx-fire-flame-pillar original/default and every declared option pixel parity (906.540372ms)
+✔ pixelfx-fire-flamethrower original/default and every declared option pixel parity (493.870942ms)
+✔ pixelfx-fire-meteor original/default and every declared option pixel parity (1635.389673ms)
+✔ pixelfx-fire-spirit-flame original/default and every declared option pixel parity (146.52185ms)
+✔ pixelfx-fire-torch original/default and every declared option pixel parity (230.105602ms)
+✔ pixelfx-explosions-barrel-explosion original/default and every declared option pixel parity (1245.717433ms)
+✔ pixelfx-explosions-dirt-explosion original/default and every declared option pixel parity (1007.742912ms)
+✔ pixelfx-explosions-firework-burst original/default and every declared option pixel parity (579.921263ms)
+✔ pixelfx-explosions-grenade original/default and every declared option pixel parity (518.629608ms)
+✔ pixelfx-explosions-implosion original/default and every declared option pixel parity (372.05217ms)
+✔ pixelfx-water-bubbles original/default and every declared option pixel parity (308.077472ms)
+✔ pixelfx-water-fountain original/default and every declared option pixel parity (176.449428ms)
+✔ pixelfx-water-geyser original/default and every declared option pixel parity (608.392426ms)
+✔ pixelfx-water-rain-splash original/default and every declared option pixel parity (283.5753ms)
+✔ pixelfx-water-ripples original/default and every declared option pixel parity (225.316437ms)
+✔ pixelfx-water-splash original/default and every declared option pixel parity (273.067467ms)
+✔ pixelfx-water-water-jet original/default and every declared option pixel parity (216.184902ms)
+✔ pixelfx-water-waterfall original/default and every declared option pixel parity (1102.196668ms)
+✔ pixelfx-water-wave-crash original/default and every declared option pixel parity (262.584425ms)
+✔ pixelfx-water-whirlpool original/default and every declared option pixel parity (314.915537ms)
+✔ pixelfx-ice-blizzard-vortex original/default and every declared option pixel parity (313.526788ms)
+✔ pixelfx-ice-ice-crystal original/default and every declared option pixel parity (172.763494ms)
+✔ pixelfx-ice-icicle-fall original/default and every declared option pixel parity (167.335597ms)
+✔ pixelfx-lightning-chain-lightning original/default and every declared option pixel parity (347.428716ms)
+✔ pixelfx-lightning-plasma-ball original/default and every declared option pixel parity (215.816097ms)
+✔ pixelfx-lightning-storm-cloud original/default and every declared option pixel parity (1356.585015ms)
+✔ pixelfx-lightning-tesla-coil original/default and every declared option pixel parity (863.493222ms)
+✔ pixelfx-scifi-energy-core original/default and every declared option pixel parity (323.269756ms)
+✔ pixelfx-scifi-force-field original/default and every declared option pixel parity (1491.959966ms)
+✔ pixelfx-scifi-jetpack original/default and every declared option pixel parity (463.618442ms)
+✔ pixelfx-scifi-laser-grid original/default and every declared option pixel parity (562.890133ms)
+✔ pixelfx-scifi-teleporter-pad original/default and every declared option pixel parity (251.869767ms)
+✔ pixelfx-scifi-tractor-beam original/default and every declared option pixel parity (523.314224ms)
+✔ pixelfx-melee-claw-swipe original/default and every declared option pixel parity (309.217552ms)
+✔ pixelfx-melee-dagger-flurry original/default and every declared option pixel parity (236.940983ms)
+✔ pixelfx-melee-hammer-smash original/default and every declared option pixel parity (301.312036ms)
+✔ pixelfx-melee-spear-sweep original/default and every declared option pixel parity (366.052777ms)
+✔ pixelfx-melee-uppercut original/default and every declared option pixel parity (224.523127ms)
+✔ pixelfx-melee-whip-crack original/default and every declared option pixel parity (150.554632ms)
+✔ pixelfx-impacts-bullet-impact original/default and every declared option pixel parity (164.057727ms)
+✔ pixelfx-impacts-heavy-landing original/default and every declared option pixel parity (234.316208ms)
+✔ pixelfx-impacts-ricochet original/default and every declared option pixel parity (108.686771ms)
+✔ pixelfx-projectiles-arrow original/default and every declared option pixel parity (58.824755ms)
+✔ pixelfx-projectiles-bullet-tracer original/default and every declared option pixel parity (198.823995ms)
+✔ pixelfx-projectiles-cannonball original/default and every declared option pixel parity (714.813355ms)
+✔ pixelfx-projectiles-homing-missile original/default and every declared option pixel parity (871.27059ms)
+✔ pixelfx-projectiles-laser-bolt original/default and every declared option pixel parity (58.811186ms)
+✔ pixelfx-projectiles-magic-missile original/default and every declared option pixel parity (314.954167ms)
+✔ pixelfx-projectiles-muzzle-pistol original/default and every declared option pixel parity (207.786601ms)
+✔ pixelfx-projectiles-muzzle-shotgun original/default and every declared option pixel parity (452.913288ms)
+✔ pixelfx-projectiles-muzzle-smg original/default and every declared option pixel parity (275.833214ms)
+✔ pixelfx-projectiles-plasma-shot original/default and every declared option pixel parity (245.797986ms)
+✔ pixelfx-projectiles-rocket original/default and every declared option pixel parity (866.866416ms)
+✔ pixelfx-spawn-coin-drop original/default and every declared option pixel parity (218.213262ms)
+✔ pixelfx-spawn-egg-hatch original/default and every declared option pixel parity (641.502527ms)
+✔ pixelfx-spawn-poof original/default and every declared option pixel parity (145.846939ms)
+✔ pixelfx-spawn-spawn-portal original/default and every declared option pixel parity (598.935214ms)
+✔ pixelfx-spawn-summon-rise original/default and every declared option pixel parity (1051.11819ms)
+✔ pixelfx-arcane-arcane-missiles original/default and every declared option pixel parity (226.03387ms)
+✔ pixelfx-arcane-magic-circle-cast original/default and every declared option pixel parity (454.978597ms)
+✔ pixelfx-arcane-rune-circle original/default and every declared option pixel parity (251.341056ms)
+✔ pixelfx-arcane-star-fall original/default and every declared option pixel parity (308.240639ms)
+✔ pixelfx-arcane-time-stop original/default and every declared option pixel parity (307.980026ms)
+✔ pixelfx-holy-feather-burst original/default and every declared option pixel parity (325.379471ms)
+✔ pixelfx-holy-holy-pillar original/default and every declared option pixel parity (596.053146ms)
+✔ pixelfx-holy-smite original/default and every declared option pixel parity (352.269856ms)
+✔ pixelfx-shadow-black-hole original/default and every declared option pixel parity (481.058792ms)
+✔ pixelfx-shadow-eclipse original/default and every declared option pixel parity (295.988732ms)
+✔ pixelfx-shadow-grasping-hands original/default and every declared option pixel parity (261.446493ms)
+✔ pixelfx-shadow-hex-sigil original/default and every declared option pixel parity (225.613015ms)
+✔ pixelfx-shadow-necro-skulls original/default and every declared option pixel parity (280.065465ms)
+✔ pixelfx-shadow-shadow-flames original/default and every declared option pixel parity (170.530493ms)
+✔ pixelfx-shadow-shadow-tendrils original/default and every declared option pixel parity (399.29035ms)
+✔ pixelfx-shadow-soul-drain original/default and every declared option pixel parity (306.27088ms)
+✔ pixelfx-nature-acid-splash original/default and every declared option pixel parity (193.245263ms)
+✔ pixelfx-nature-boulder original/default and every declared option pixel parity (798.736217ms)
+✔ pixelfx-nature-healing-bloom original/default and every declared option pixel parity (401.443134ms)
+✔ pixelfx-nature-leaf-storm original/default and every declared option pixel parity (327.638137ms)
+✔ pixelfx-nature-root-snare original/default and every declared option pixel parity (317.608251ms)
+✔ pixelfx-nature-spore-burst original/default and every declared option pixel parity (647.393305ms)
+✔ pixelfx-nature-thorns original/default and every declared option pixel parity (1058.952127ms)
+✔ pixelfx-nature-tornado original/default and every declared option pixel parity (1406.371856ms)
+✔ pixelfx-nature-toxic-puddle original/default and every declared option pixel parity (438.225892ms)
+✔ pixelfx-nature-vine-whip original/default and every declared option pixel parity (586.939643ms)
+✔ pixelfx-weather-blizzard original/default and every declared option pixel parity (8410.522069ms)
+✔ pixelfx-weather-rain original/default and every declared option pixel parity (13440.957818ms)
+✔ pixelfx-ui-achievement original/default and every declared option pixel parity (438.143838ms)
+✔ pixelfx-ui-coin-collect original/default and every declared option pixel parity (593.117015ms)
+✔ pixelfx-ui-combo-counter original/default and every declared option pixel parity (734.125051ms)
+✔ pixelfx-ui-confetti original/default and every declared option pixel parity (422.684724ms)
+✔ pixelfx-ui-crit-number original/default and every declared option pixel parity (588.015035ms)
+✔ pixelfx-ui-damage-number original/default and every declared option pixel parity (134.32484ms)
+✔ pixelfx-ui-exclamation original/default and every declared option pixel parity (130.596098ms)
+✔ pixelfx-ui-health-bar-hit original/default and every declared option pixel parity (266.355174ms)
+✔ pixelfx-ui-heart-lost original/default and every declared option pixel parity (93.748912ms)
+✔ pixelfx-ui-quest-complete original/default and every declared option pixel parity (281.631584ms)
+✔ pixelfx-pickups-coin-spin original/default and every declared option pixel parity (135.5329ms)
+✔ pixelfx-pickups-collect-burst original/default and every declared option pixel parity (211.116922ms)
+✔ pixelfx-pickups-crystal-shard original/default and every declared option pixel parity (235.896047ms)
+✔ pixelfx-pickups-gem-spin original/default and every declared option pixel parity (183.40836ms)
+✔ pixelfx-pickups-heart-pickup original/default and every declared option pixel parity (123.620686ms)
+✔ pixelfx-pickups-key-glint original/default and every declared option pixel parity (149.806951ms)
+✔ pixelfx-pickups-loot-beam original/default and every declared option pixel parity (372.393381ms)
+✔ pixelfx-pickups-potion original/default and every declared option pixel parity (150.035207ms)
+✔ pixelfx-pickups-power-star original/default and every declared option pixel parity (332.967409ms)
+✔ pixelfx-pickups-xp-orb original/default and every declared option pixel parity (115.992243ms)
+✔ pixelfx-critters-bat original/default and every declared option pixel parity (201.646956ms)
+✔ pixelfx-critters-bird original/default and every declared option pixel parity (187.874417ms)
+✔ pixelfx-critters-butterfly original/default and every declared option pixel parity (645.409342ms)
+✔ pixelfx-critters-eyeball original/default and every declared option pixel parity (550.886153ms)
+✔ pixelfx-critters-fish-school original/default and every declared option pixel parity (511.137795ms)
+✔ pixelfx-critters-flying-skull original/default and every declared option pixel parity (814.889853ms)
+✔ pixelfx-critters-frog original/default and every declared option pixel parity (182.956297ms)
+✔ pixelfx-critters-ghost original/default and every declared option pixel parity (375.048203ms)
+✔ pixelfx-critters-jellyfish original/default and every declared option pixel parity (366.582932ms)
+✔ pixelfx-critters-slime original/default and every declared option pixel parity (294.039354ms)
+✔ pixelfx-critters-snake original/default and every declared option pixel parity (173.402756ms)
+✔ pixelfx-critters-wisp original/default and every declared option pixel parity (329.159953ms)
+✔ pixelfx-explosions-cartoon-pow original/default and every declared option pixel parity (476.75017ms)
+✔ pixelfx-scifi-hologram original/default and every declared option pixel parity (540.766798ms)
+✔ pixelfx-impacts-impact-frame original/default and every declared option pixel parity (18669.484901ms)
+✔ pixelfx-projectiles-flare original/default and every declared option pixel parity (812.639544ms)
+✔ pixelfx-ui-countdown original/default and every declared option pixel parity (816.619373ms)
+✔ clock remains fixed, per-effect seeds beat event seeds, transforms change output (36693.00217ms)
+✔ strict guided input, array isolation and handoff provenance (3.681563ms)
+✔ every new typed option changes compiled recipe scene pixels (45269.407013ms)
+✔ actual upstream createFx sequential 30fps full original duration matches every default frame (135639.084054ms)
+✔ approved runnable originals, typed defaults, truthful bounds and pinned provenance (1593.857526ms)
+✔ bundler retains multi-variable exports and explicit re-exports (0.873601ms)
+✔ every connected effect restores guided JSON, fresh compiles, and repeated reverse seeks (21166.831571ms)
+✔ aliased exports, read-only originals, meaningful controls and angle units (2.988463ms)
+ℹ tests 179
+ℹ suites 0
+ℹ pass 179
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 356468.256712
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> pixel-vfx-studio@0.13.0 test:components
+> node --test tests/component-taxonomy.test.mjs
+
+✔ eight unique components, no unsupported masquerading as selectable effects (9.749899ms)
+✔ classification is many-to-many and never mutates catalog or saved data (26.031459ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 466.313631
+
+PASS easy functional DOM + real Worker: initial render, visible size edit, undo, selection without mutation, cancel/reopen, add, event focus after end, stage trigger mapping, replace count/timing, ZIP, transactional invalid import, reset cancel, backup restore, separate legacy storage, storage failure. NOT browser/layout QA.

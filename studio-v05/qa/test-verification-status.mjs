@@ -1,0 +1,27 @@
+/** Pure status-model regression tests. No archive source is imported or executed. */
+import assert from 'node:assert/strict';
+import {createVerificationModel,matchesVerification,verificationSummary,verificationStatusLabel,verificationStageDetail} from '../studio/guided/verification-status.js';
+const inventory=[{id:'a/pure',adapterId:'pixelfx-pure',sourcePath:'src/fx/a/pure.js'},{id:'a/not-bundled',adapterId:null,sourcePath:'src/fx/a/not-bundled.js'},{id:'a/missing',adapterId:null,sourcePath:'src/fx/a/missing.js'}];
+const catalog=[{id:'pixelfx-pure',upstream:{path:'src/fx/a/pure.js'}},{id:'legacy'}];
+const passed={bundling:{status:'pass'},defaultsParity:{status:'pass'},options:{status:'pass'},restoreSeek:{status:'pass'}};
+let model=createVerificationModel(inventory,catalog,{effects:[{id:'a/pure',rawImported:true,connection:'connected',...passed,visualReview:{status:'pending'},actorComposite:{status:'excluded',detail:'Gallery actor is not in scope.'}},{id:'a/not-bundled',adapterId:'pixelfx-pure',connection:'connected',...passed,visualReview:{status:'pending'}}]});
+assert.equal(model.forSource('a/not-bundled').connection,'source-only','report alias to an existing but different source never enables executable availability');
+assert.equal(model.forSource('a/pure').connection,'connected');assert.equal(model.forEffect('pixelfx-pure').autoPassed,true);
+assert.equal(model.forSource('a/missing').pending,true,'missing evidence cannot imply pass');
+assert.equal(model.forSource('a/missing').visualPending,true);
+assert.equal(model.summary.visualPending,inventory.length,'automated passing does not imply visual approval');
+assert.ok(verificationSummary(model.forEffect('pixelfx-pure')).includes('동작 시각검수 대기'));
+assert.equal(matchesVerification(model.forEffect('pixelfx-pure'),'auto-passed'),true);
+assert.equal(matchesVerification(model.forEffect('pixelfx-pure'),'deferred'),true);
+assert.equal(matchesVerification(undefined,'all'),true);assert.equal(matchesVerification(undefined,'auto-passed'),false);
+assert.equal(model.forEffect('legacy'),undefined,'legacy presets keep their own schema');
+model=createVerificationModel(inventory,catalog,{effects:[{id:'a/pure',defaultsParity:{status:'prior-verification'},options:{status:'prior-verification'},restoreSeek:{status:'prior-verification'}},{id:'a/not-bundled',bundling:{status:'fail'},failureReason:'Unsupported text/font option is not an editable control.'}]});
+assert.equal(model.forEffect('pixelfx-pure').previouslyVerified,true);assert.equal(model.forEffect('pixelfx-pure').autoPassed,false);
+assert.equal(model.forSource('a/not-bundled').failed,true);assert.equal(matchesVerification(model.forSource('a/not-bundled'),'failed'),true);
+assert.match(model.forSource('a/not-bundled').failureReason,/text\/font/);
+assert.equal(verificationStatusLabel('invented-pass'),'미확인');
+assert.match(verificationStageDetail('defaultsParity',{frames:90,edgeFrames:5}),/90프레임 대조/);assert.match(verificationStageDetail('defaultsParity',{frames:90,edgeFrames:5}),/잘림 없음 보장 아님/);
+assert.match(verificationStageDetail('options',{checks:[{key:'palette'}]}),/모든 값 조합 검사는 아님/);
+assert.match(verificationStageDetail('restoreSeek',{defaultSamples:11,changedOptions:3}),/11시점/);
+const running=createVerificationModel(inventory,catalog,{effects:[{id:'a/pure',bundling:{status:'running'}}]}).forSource('a/pure');assert.equal(matchesVerification(running,'running'),true);assert.ok(verificationSummary(running).includes('자동검사 중'));
+console.log('PASS verification status model: catalog-only availability, separate automated/visual states, missing evidence, previous checks, deferred work, failure reasons, legacy preservation.');

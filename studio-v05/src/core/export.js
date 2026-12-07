@@ -1,0 +1,43 @@
+import { compileProject, renderProject, validateProject, LIMITS } from './runtime.js';
+
+export function frameSchedule(project) {
+  validateProject(project);
+  const count=Math.ceil(project.duration*project.fps-1e-9);
+  const frames=Array.from({length:count},(_,i)=>({time:i/project.fps,durationMs:Math.min(1/project.fps,project.duration-i/project.fps)*1000}));
+  // Ferrum requires >= 1 ms per frame. Merge a sub-millisecond remainder without changing total time.
+  if(frames.length>1 && frames.at(-1).durationMs<1){const last=frames.pop();frames.at(-1).durationMs+=last.durationMs;}
+  return frames;
+}
+/** Raw RGBA copy: never premultiply straight-alpha PNG pixels during atlas packing. */
+export function copyPixels(source,sw,sh,target,tw,x,y,padding=0) {
+  for(let yy=-padding;yy<sh+padding;yy++) for(let xx=-padding;xx<sw+padding;xx++) {
+    const sx=Math.max(0,Math.min(sw-1,xx)),sy=Math.max(0,Math.min(sh-1,yy));
+    const si=(sy*sw+sx)*4,di=((y+yy)*tw+x+xx)*4;
+    target.set(source.subarray(si,si+4),di);
+  }
+}
+export function buildAtlas(project,options={}) {
+  validateProject(project);
+  const schedule=frameSchedule(project), count=schedule.length;
+  const columns=options.columns??Math.min(8,Math.ceil(Math.sqrt(count)));
+  const padding=options.padding??2;
+  if(!Number.isInteger(columns)||columns<1||columns>count)throw new Error('Atlas columns must be an integer from 1 to frame count');
+  if(!Number.isInteger(padding)||padding<0||padding>8)throw new Error('Atlas padding must be 0–8 pixels');
+  const rows=Math.ceil(count/columns),cellW=project.width+padding*2,cellH=project.height+padding*2;
+  const width=columns*cellW,height=rows*cellH;
+  if(width>8192||height>8192)throw new Error('Atlas exceeds the 8192 pixel edge budget. Change columns or lower resolution.');
+  if(width*height>LIMITS.atlasPixels)throw new Error('Atlas exceeds 16 megapixel memory budget. Lower resolution or frame count.');
+  const rgba=new Uint8ClampedArray(width*height*4),compiled=compileProject(project),frames=[];
+  let clippedFrames=0,totalRenderMs=0;
+  for(let i=0;i<count;i++) {
+    const {time,durationMs}=schedule[i], result=renderProject(project,time,{...options,background:null,compiled});
+    const x=(i%columns)*cellW+padding,y=Math.floor(i/columns)*cellH+padding;
+    copyPixels(result.rgba,project.width,project.height,rgba,width,x,y,padding);
+    if(result.stats.clipped)clippedFrames++; totalRenderMs+=result.stats.renderMs;
+    frames.push({filename:`${project.id}_${String(i).padStart(3,'0')}`,frame:{x,y,w:project.width,h:project.height},rotated:false,trimmed:false,spriteSourceSize:{x:0,y:0,w:project.width,h:project.height},sourceSize:{w:project.width,h:project.height},duration:durationMs,pivot:{x:.5,y:.5}});
+  }
+  const pass=options.pass??'composite';
+  let fingerprint=2166136261;for(let i=0;i<project.source.length;i++)fingerprint=Math.imul(fingerprint^project.source.charCodeAt(i),16777619)>>>0;
+  const metadata={frames,meta:{app:'Pixel VFX Studio',version:'1',image:`${project.id}.${pass}.png`,format:'RGBA8888',size:{w:width,h:height},scale:'1',frameTags:[{name:project.id,from:0,to:count-1,direction:'forward'}],vfx:{schema:'vfx-studio/atlas@1',sourceFingerprint:`fnv1a32:${fingerprint.toString(16).padStart(8,'0')}`,options:{...project.params},composition:project.composition?{schema:project.composition.schema,groups:project.composition.inputs.map(x=>({id:x.id,name:x.name,sourceId:x.project.id,seed:x.project.seed,duration:x.project.duration}))}:undefined,layers:structuredClone(project.layers??{}),layerOrder:[...(project.layerOrder??[])],renderer:{name:'pixelfx painter',revision:'a84159688af3ca37a4be05a0d422b94451b2e24e',license:'MIT',notice:'vendor/pixelfx/LICENSE'},durationMs:project.duration*1000,fps:project.fps,seed:project.seed,loop:!!project.loop,pivot:{x:project.width/2,y:project.height/2},pass,alphaMode:'straight',colorSpace:'srgb',filter:'nearest',padding,extrudedPixels:padding,lightEncoding:pass==='light'?'straight-rgb-normalized-by-max-channel-alpha':'none',compositeWarning:'Composite PNG is alpha-compatible, not exact additive over arbitrary backgrounds. Preserve color/light passes for exact additive compositing.',sourceProject:`${project.id}.vfx.json`}}};
+  return {width,height,rgba,metadata,stats:{frameCount:count,clippedFrames,totalRenderMs,rgbaBytes:rgba.byteLength}};
+}
