@@ -1,0 +1,30 @@
+{
+  "schema": "vfx-studio/skeleton@1",
+  "id": "sword-swing",
+  "name": "검의 궤적",
+  "width": 160,
+  "height": 160,
+  "fps": 24,
+  "frameCount": 36,
+  "seed": 42,
+  "origin": {"x": -15, "y": 7},
+  "bones": [
+    {"id": "arm", "name": "팔", "parent": null, "length": 15, "angle": -110, "style": "arm",
+     "tracks": {"angle": [
+       {"time": 0, "value": -110, "easing": "ease-out"},
+       {"time": 0.25, "value": -138, "easing": "ease-in-out"},
+       {"time": 0.625, "value": 16, "easing": "ease-out"},
+       {"time": 0.875, "value": 33, "easing": "ease-in-out"},
+       {"time": 1.375, "value": -32}]}},
+    {"id": "hand", "name": "손목", "parent": "arm", "length": 9, "angle": 5, "style": "arm",
+     "tracks": {"angle": [
+       {"time": 0, "value": -16, "easing": "ease-in"},
+       {"time": 0.5, "value": -11, "easing": "ease-out"},
+       {"time": 0.75, "value": 23, "easing": "ease-in-out"},
+       {"time": 1.375, "value": 5}]}},
+    {"id": "sword", "name": "검", "parent": "hand", "length": 36, "angle": 0, "style": "blade"}
+  ],
+  "attachment": {"bone": "sword", "along": 1},
+  "trail": {"startFrame": 6, "endFrame": 20, "lifeFrames": 7, "color": "#53e7dd"},
+  "impact": {"frame": 15}
+}

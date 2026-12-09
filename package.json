@@ -15,7 +15,7 @@
   },
   "scripts": {
     "dev": "node tools/serve.mjs",
-    "test": "node --test tests/runtime.test.mjs tests/worker.test.mjs tests/events.test.mjs tests/delivery.test.mjs tests/animation.test.mjs tests/composition.test.mjs tests/candidate.test.mjs tests/contact.test.mjs tests/recipe.test.mjs tests/recipe-cues.test.mjs tests/particle-modules.test.mjs",
+    "test": "node --test tests/runtime.test.mjs tests/worker.test.mjs tests/events.test.mjs tests/delivery.test.mjs tests/animation.test.mjs tests/composition.test.mjs tests/candidate.test.mjs tests/contact.test.mjs tests/recipe.test.mjs tests/recipe-cues.test.mjs tests/particle-modules.test.mjs tests/skeleton.test.mjs",
     "check": "node tools/check.mjs",
     "render": "node tools/render.mjs",
     "benchmark": "node tools/benchmark.mjs",
@@ -25,6 +25,8 @@
     "sync:exports": "node tools/sync-export-runtime.mjs",
     "render:events": "node tools/render-events.mjs",
     "review:candidate": "node tools/review-candidate.mjs",
+    "setup:browser": "python3 qa/browser_tools.py",
+    "test:game:browser": "python3 qa/game-ready-browser.py",
     "test:recipe:browser": "python3 qa/recipe-browser.py",
     "render:recipes": "node tools/render-recipes.mjs",
     "render:authoring": "node tools/render-authoring.mjs",

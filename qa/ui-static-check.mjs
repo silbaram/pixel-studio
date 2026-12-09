@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile,stat,writeFile} from 'node:fs/promises';
 import {zipBlob} from '../studio/export/download.js';
 const assetPattern = /<(?:script|link|img)\b[^>]*\b(?:src|href)="([^"]+)"/g;
-const workspaces = ['particles', 'easy', 'advanced', 'guided', 'recipe', 'components'];
+const workspaces = ['particles', 'easy', 'advanced', 'guided', 'recipe', 'components', 'skeleton'];
 const home = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 for (const page of ['index', ...workspaces]) {
   const path = page === 'index' ? 'index.html' : `pages/${page}.html`;

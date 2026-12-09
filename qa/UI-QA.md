@@ -1,5 +1,21 @@
 # UI verification · v0.3
 
+## 게임용 ZIP 브라우저 검사
+
+Python 3.10 이상에서 저장소 루트의 아래 명령으로 테스트 도구를 설치하고 실행합니다.
+
+```sh
+npm run setup:browser
+npm run test:game:browser
+```
+
+Playwright와 Chromium Headless Shell은 Git에서 제외한 `qa/.browser-tools/` 안에 설치됩니다. WSL과 Windows는 운영체제와 Python 버전별 하위 폴더를 사용합니다. 이 폴더를 삭제하면 설치 파일이 정리되고, 같은 명령으로 다시 준비할 수 있습니다. 설치할 때는 인터넷 연결이 필요합니다.
+
+검사는 임시 로컬 서버를 시작하고, 종료 시 서버와 다운로드한 파일을 정리합니다. 실행 중인 서버는 환경 변수 `STUDIO_URL`, 기존 Chromium 실행 파일은 환경 변수 `CHROMIUM_PATH`로 지정할 수 있습니다.
+
+- 파티클 예제의 내려다보기 각도를 바꾸고 명중 구간으로 옮긴 뒤 선택한 파티클을 ZIP으로 받습니다. 압축을 풀어 오프라인 재생을 확인하고 ZIP을 다시 열어 모든 레이어와 편집 값을 대조합니다.
+- 뼈대 편집기에서 재생하고 검의 각도와 효과 부착점을 바꿉니다. 원본 JSON과 ZIP을 각각 다시 열고, 브라우저에서 받은 시트와 CLI가 출력한 시트의 전체 프레임 데이터 및 메타데이터를 대조합니다.
+
 Implementation: `pages/advanced.html` and `studio/` modules. The app is standalone; Ferrum2D is an optional export target.
 
 ## Passed

@@ -2,3 +2,5 @@ node_modules/
 artifacts/
 .DS_Store
 /.git-local/
+/qa/.browser-tools/
+/qa/__pycache__/

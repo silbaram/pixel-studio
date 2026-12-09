@@ -7,6 +7,8 @@ import {createProject,PRESETS,renderProject,buildAtlas,createFerrumBundle,frameS
 import {encodePNG} from './png.mjs';
 import {createParticleComposition, particleCompositionExamples} from '../src/effects/particle-compositions.js';
 import {PARTICLE_LAB_SCHEMA, GROUPED_PARTICLE_SCHEMA, parseParticleLabDocument, particleOptionSpecs} from '../src/effects/particle-lab.js';
+import {SKELETON_SCHEMA, validateSkeleton} from '../src/core/skeleton.js';
+import {buildSkeletonReadyPackage} from '../studio/export/skeleton-ready.js';
 import {buildParticleReadyPackage} from '../studio/export/particle-ready.js';
 
 import {parseGuidedDocument,serializeGuidedDocument,GUIDED_SCHEMA,compileGuidedDocument} from '../src/core/guided-authoring.js';
@@ -71,6 +73,22 @@ async function renderParticles(doc) {
   console.log(JSON.stringify({id:doc.id, path, ...stats},null,2));
 }
 
+async function renderSkeleton(doc) {
+  for (const flag of ['edits','view-angle','cue','shared','save-guided']) {
+    if (args[flag] !== undefined) throw Error('--' + flag + ' is unsupported for skeleton projects');
+  }
+  if (args.seed !== undefined) doc.seed = args.seed.trim() ? Number(args.seed) : NaN;
+  validateSkeleton(doc);
+  if (args.describe) {
+    console.log(JSON.stringify(doc, null, 2));
+    return;
+  }
+  const {blob,filename,...stats} = await buildSkeletonReadyPackage(doc);
+  const path = resolve(args.out ?? 'artifacts', filename);
+  await writeAtomic(path, new Uint8Array(await blob.arrayBuffer()));
+  console.log(JSON.stringify({path,...stats}, null, 2));
+}
+
 async function main() {
   if (args.help) {
     console.log([
@@ -78,6 +96,7 @@ async function main() {
       'node tools/render.mjs --effect <id> [--describe | --edits <edits.json>] [--view-angle 0..90] [--seed N] [--out <dir>]',
       'node tools/render.mjs --project <file.particles.json> [--describe | --edits <edits.json>] [--view-angle 0..90] [--out <dir>]',
       'node tools/render.mjs --project <work.guided.json> [--describe | --out <dir>]',
+      'node tools/render.mjs --project <work.skeleton.json> [--seed N] [--describe | --out <dir>]',
       'node tools/render.mjs --project <work.guided.json> --cue <id> --edits <layer-edits.json> [--shared] [--save-guided <file> | --out <dir>]',
       'node tools/render.mjs --list | --preset <id> [--out <dir>]',
       'node tools/render.mjs --project <file.vfx.json> --trust-source [--out <dir>]'
@@ -100,6 +119,7 @@ async function main() {
   } else if (args.project !== undefined) {
     const source = await readFile(args.project,'utf8');
     const input = JSON.parse(source);
+    if (input?.schema === SKELETON_SCHEMA) return renderSkeleton(input);
     if(input?.schema===GUIDED_SCHEMA||input?.schema===STAGE_PARTICLE_SCHEMA)return renderStage(parseGuidedDocument(source));
     if (input?.schema===PARTICLE_LAB_SCHEMA || input?.schema===GROUPED_PARTICLE_SCHEMA) {
       particleDoc = parseParticleLabDocument(source);

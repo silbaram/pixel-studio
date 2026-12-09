@@ -17,3 +17,4 @@ export * from '../effects/skill-recipes.js';
 export * from '../effects/particle-modules.js';
 export * from '../effects/enhanced-fireball.js';
 export * from '../effects/assembled-fireball.js';
+export * from './skeleton.js';

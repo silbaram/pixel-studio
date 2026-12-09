@@ -1,9 +1,8 @@
-from playwright.sync_api import sync_playwright
+from browser_tools import chromium
 import json
 from pathlib import Path
 out=Path('/tmp/guided-vfx-ui-qa');out.mkdir(exist_ok=True)
-with sync_playwright() as p:
- b=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
+with chromium(system_default='/usr/bin/chromium') as b:
  page=b.new_page(viewport={'width':1440,'height':1000});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto('http://127.0.0.1:4173/pages/guided.html');page.wait_for_function('vfxGuided.stats?.colorPixels>0')
  def seek(t):
@@ -26,4 +25,3 @@ with sync_playwright() as p:
  page.set_viewport_size({'width':390,'height':844});page.screenshot(path=str(out/'guided-mobile.png'),full_page=True);assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
  assert not errors,errors
  print('PASS Chromium: render, radius visual difference, phase/event, local reload exact restore, download/import roundtrip, invalid transactional import, playback, empty composition, mobile no horizontal overflow; artifacts '+str(out))
- b.close()

@@ -1,5 +1,5 @@
 """Actual Chromium checks. Start npm run dev first. No external network/engine is used."""
-from playwright.sync_api import sync_playwright
+from browser_tools import chromium
 from pathlib import Path
 import json
 BASE='http://127.0.0.1:4173'
@@ -8,8 +8,7 @@ checks=[]
 def check(name, cond):
  assert cond, name
  checks.append(name)
-with sync_playwright() as p:
- browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
+with chromium(system_default='/usr/bin/chromium') as browser:
  page=browser.new_page(viewport={'width':1536,'height':1100},device_scale_factor=1)
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto(BASE+'/pages/advanced.html',wait_until='networkidle');page.wait_for_function('window.vfxStudio?.layers.length > 0')
@@ -85,4 +84,4 @@ with sync_playwright() as p:
  check('Mobile page has no horizontal overflow',page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
  check('No uncaught browser errors',not errors)
  (OUT/'browser-report.json').write_text(json.dumps({'browser':'Chromium headless, actual Worker+Canvas','checks':checks,'errors':errors},indent=2))
- print(json.dumps({'passed':len(checks),'checks':checks,'errors':errors},indent=2));browser.close()
+ print(json.dumps({'passed':len(checks),'checks':checks,'errors':errors},indent=2))

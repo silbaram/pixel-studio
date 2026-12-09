@@ -1,7 +1,6 @@
-from playwright.sync_api import sync_playwright
+from browser_tools import chromium
 import json, time
-with sync_playwright() as p:
- browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
+with chromium(system_default='/usr/bin/chromium') as browser:
  page=browser.new_page(viewport={'width':1440,'height':1100},device_scale_factor=1)
  errors=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
@@ -18,4 +17,3 @@ with sync_playwright() as p:
  page.wait_for_timeout(300)
  page.screenshot(path='qa/studio-mobile.png',full_page=True)
  print('mobile overflow',page.evaluate('({w:innerWidth,s:document.documentElement.scrollWidth})'))
- browser.close()

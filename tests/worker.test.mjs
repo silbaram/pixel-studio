@@ -63,3 +63,23 @@ test('worker lifecycle: timeout, error, cancellation and recovery (Node shim, no
   client.dispose();
   await assert.rejects(client.render(project, 0.4), /disposed/);
 });
+
+test('skeleton editor worker frames match the CLI atlas at every timeline frame', async t => {
+  const {readFile} = await import('node:fs/promises');
+  const {createSkeletonProject} = await import('../src/core/skeleton.js');
+  const {buildAtlas} = await import('../src/core/export.js');
+  const doc = JSON.parse(await readFile(new URL('../docs/examples/sword-swing.skeleton.json',import.meta.url)));
+  const project = createSkeletonProject(doc);
+  const atlas = buildAtlas(project);
+  const previous = globalThis.Worker;
+  globalThis.Worker = BrowserWorkerShim;
+  const client = createRenderClient({timeoutMs:5000});
+  t.after(() => {client.dispose(); if (previous === undefined) delete globalThis.Worker; else globalThis.Worker=previous;});
+  for (const [i,{frame}] of atlas.metadata.frames.entries()) {
+    const {rgba} = await client.render(project,i/doc.fps);
+    for (let row=0;row<frame.h;row++) {
+      const start = ((frame.y+row)*atlas.width+frame.x)*4;
+      assert.deepEqual(rgba.subarray(row*frame.w*4,(row+1)*frame.w*4),atlas.rgba.subarray(start,start+frame.w*4));
+    }
+  }
+});

@@ -57,6 +57,13 @@ test('HTTP server opens the workspace selector and serves its editors and assets
   for(const path of ['studio/home.css','studio/easy/easy-model.js','src/core/render-worker.js','studio/thumbnails/pixelfx-fireball.png']){
    assert.equal((await fetch(url+path)).status,200,path);
   }
+  const skeletonPage=await fetch(url+'pages/skeleton.html');
+  assert.ok(home.includes('href="pages/skeleton.html"'));
+  assert.equal(skeletonPage.status,200);
+  assert.match(skeletonPage.headers.get('content-security-policy'),/connect-src 'self';/);
+  const renderWorker=await fetch(url+'src/core/render-worker.js');
+  assert.match(renderWorker.headers.get('content-security-policy'),/connect-src 'none';/);
+  assert.match(root.headers.get('content-security-policy'),/connect-src 'none';/);
   assert.equal((await fetch(url+'.git/config')).status,403);
  } finally {child.kill();}
 });
