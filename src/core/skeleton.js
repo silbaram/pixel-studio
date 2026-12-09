@@ -2,7 +2,8 @@ import {SCHEMA, validateProject} from './runtime.js';
 import {sampleTrack, validateLayerTracks} from './animation.js';
 import {createParticleSource, emberBurst, flash} from '../effects/particle-modules.js';
 
-export const SKELETON_SCHEMA = 'vfx-studio/skeleton@1';
+import {SKELETON_SCHEMA} from './document-schemas.js';
+export {SKELETON_SCHEMA};
 
 function fields(value, allowed, label) {
   if (!value || typeof value !== 'object' || Array.isArray(value) ||
@@ -15,10 +16,11 @@ function number(value, low, high, label, integer = false) {
 }
 
 export function validateSkeleton(doc) {
-  fields(doc, ['schema','id','name','width','height','fps','frameCount','seed','origin','bones','attachment','trail','impact'], '작업');
+  fields(doc, ['schema','id','stageSourceId','name','width','height','fps','frameCount','seed','origin','bones','attachment','trail','impact'], '작업');
   if (doc.schema !== SKELETON_SCHEMA) throw Error('뼈대 작업 파일(.skeleton.json)을 선택하세요.');
   if (typeof doc.id !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(doc.id) ||
       typeof doc.name !== 'string' || !doc.name.trim() || doc.name.length > 120) throw Error('작업 ID와 이름을 확인하세요.');
+  if (Object.hasOwn(doc,'stageSourceId') && (typeof doc.stageSourceId!=='string' || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$/.test(doc.stageSourceId))) throw Error('구간 원본 ID를 확인하세요.');
   number(doc.width, 8, 256, '너비', true);
   number(doc.height, 8, 256, '높이', true);
   number(doc.fps, 1, 60, 'FPS', true);
@@ -62,6 +64,25 @@ export function validateSkeleton(doc) {
   fields(doc.impact, ['frame'], '명중');
   number(doc.impact.frame, 0, doc.frameCount - 1, '명중 프레임', true);
   return doc;
+}
+
+export function skeletonOptionSpecs(doc) {
+  return [
+    {key:'bone',type:'select',label:'부착 관절',values:doc.bones.map(b=>b.id),labels:Object.fromEntries(doc.bones.map(b=>[b.id,b.name]))},
+    {key:'along',type:'number',label:'관절 위 위치 (0~1)',min:0,max:1},
+    {key:'frame',type:'number',label:'명중 프레임',min:0,max:doc.frameCount-1,integer:true},
+    {key:'seed',type:'number',label:'불티 시드',min:0,max:4294967295,integer:true}
+  ];
+}
+
+export function patchSkeletonOptions(doc, edits) {
+  fields(edits, skeletonOptionSpecs(doc).map(spec=>spec.key), '뼈대 옵션');
+  const next=structuredClone(doc);
+  if (Object.hasOwn(edits,'bone')) next.attachment.bone=edits.bone;
+  if (Object.hasOwn(edits,'along')) next.attachment.along=edits.along;
+  if (Object.hasOwn(edits,'frame')) next.impact.frame=edits.frame;
+  if (Object.hasOwn(edits,'seed')) next.seed=edits.seed;
+  return validateSkeleton(next);
 }
 
 /** World positions in pixels from the canvas centre. Angles are local clockwise degrees. */
@@ -130,7 +151,7 @@ function drawTrail(p, t) {
 
 const pair = ({x,y}) => [Number(x.toFixed(3)), Number(y.toFixed(3))];
 
-export function createSkeletonProject(doc) {
+export function createSkeletonProject(doc, {fixedSeed} = {}) {
   validateSkeleton(doc);
   const frames = [], sockets = [];
   const innerEdge = {...doc.attachment, along:Math.max(0,doc.attachment.along-.23)};
@@ -145,7 +166,7 @@ export function createSkeletonProject(doc) {
   const impact = createParticleSource([
     flash({name:'명중 섬광', size:4, life:.18}),
     emberBurst({name:'명중 불티', count:22, life:[.2,.48], speed:[12,48], lift:4, gravity:35})
-  ]);
+  ],{fixedSeed});
   const parents = doc.bones.map(b => doc.bones.findIndex(p => p.id === b.parent));
   const source = [
     'const frames = ' + JSON.stringify(frames) + ', sockets = ' + JSON.stringify(sockets) + ';',

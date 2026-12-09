@@ -2,11 +2,12 @@ import {upstreamEffects,upstreamCategories,createUpstreamProject} from '../effec
 import {createOriginalFireballProject} from '../examples/guided-fireball.js';
 import {flash,emberBurst,smokePuff,createParticleProject} from '../effects/particle-modules.js';
 import {createSkillScenario} from '../effects/skill-recipes.js';
+import {validateProject} from './runtime.js';
 import {RECIPE_SCHEMA_V2,validateSkillRecipe} from './skill-recipe.js';
-import {normalizeParticleLabDocument} from '../effects/particle-lab.js';
-import {STAGE_PARTICLE_SCHEMA,particleSource,stageParticleProject} from './stage-particles.js';
-export const GUIDED_SCHEMA='vfx-studio/guided-authoring@1';
-export const GUIDED_LIMIT=1024*1024;
+import {stageSources,stageSource,stageFormat,stageProject} from './stage-sources.js';
+import {lastGuidedCueEnd} from './stage-routes.js';
+import {GUIDED_LIMIT,GUIDED_SCHEMA,STAGE_PARTICLE_SCHEMA,STAGE_SOURCE_SCHEMA} from './document-schemas.js';
+export {GUIDED_SCHEMA,GUIDED_LIMIT};
 const legacyLimit=65536;
 const number=(key,label,min,max,step,value,unit='')=>({key,label,type:'number',min,max,step,default:value,unit});
 const palette={key:'palette',label:'팔레트 Palette',type:'select',values:['fire','ice','violet'],default:'fire'};
@@ -32,15 +33,16 @@ export const catalog=freeze({phases,categories:[{id:'studio',label:'기존 Studi
 const palettes={fire:['#4a1712','#8a1f17','#c9281f','#f2561d','#ff8a2a','#ffc23d','#ffe26b','#fff3a6','#ffffff'],ice:['#121e4a','#17378a','#1f60c9','#1d9af2','#2acfff','#3de3ff','#6beeff','#a6f9ff','#ffffff'],violet:['#29124a','#53178a','#8d1fc9','#c51df2','#f22aff','#ff3ddc','#ff6bd0','#ffa6e4','#ffffff']};
 const spec=id=>catalog.effects.find(e=>e.id===id);
 export function guidedEffect(doc,id){
- const source=particleSource(doc,id);
+ const source=stageSource(doc,id);
  if(source){
   const name=source.document.name;
-  const label=doc.particleSources.some(s=>s!==source&&s.document.name===name)?name+' · '+id:name;
-  return {id,label,category:'particles',description:'직접 만든 파티클 효과',options:[],particle:true};
+  const label=stageSources(doc).some(s=>s!==source&&s.document.name===name)?name+' · '+id:name;
+  const {kind,category,description,minDuration,durationLimit}=stageFormat(source.document);
+  return {id,label,category,description,options:[],sourceKind:kind,particle:kind==='particle',minDuration,durationLimit};
  }
  return spec(id);
 }
-export function cueDurationLimit(effect){return effect.particle?20:effect.upstream?8:5;}
+export function cueDurationLimit(effect){return effect.durationLimit??(effect.upstream?8:5);}
 export function createGuidedCue(effect,id=`${effect}-1`){const s=spec(effect);if(!s)throw new Error('Unsupported effect');return {id,effect,phase:s.suggestedPhase??(effect==='fireball'?'travel':effect==='smoke'?'residual':'impact'),trigger:effect==='fireball'?'shot':'contact',attachment:effect==='fireball'?'follow':'snapshot',delay:0,duration:s.upstream?s.upstream.duration:effect==='fireball'?4:effect==='smoke'?1.5:effect==='flash'?.4:1.2,offsetX:0,offsetY:0,enabled:true,options:Object.fromEntries(s.options.map(o=>[o.key,structuredClone(o.default)]))};}
 export function createDefaultGuidedDocument(){return {schema:GUIDED_SCHEMA,id:'guided-fireball',name:'픽셀 화염구 · 용어로 조립',seed:5,cues:['fireball','flash','embers','smoke'].map((e,i)=>({...createGuidedCue(e,`${e}-${i+1}`),delay:e==='smoke'?.08:0}))};}
 function object(o,keys,label){if(!o||typeof o!=='object'||Array.isArray(o)||![Object.prototype,null].includes(Object.getPrototypeOf(o)))throw new Error(`${label}: plain object required`);for(const k of Reflect.ownKeys(o)){if(typeof k!=='string'||!keys.includes(k)||!('value' in Object.getOwnPropertyDescriptor(o,k)))throw new Error(`${label}: unknown or unsafe field ${String(k)}`);}}
@@ -49,43 +51,62 @@ function finite(n,min,max,label){if(!Number.isFinite(n)||n<min||n>max)throw new 
 function dataOnly(value,seen=new Set(),depth=0){if(depth>12)throw new Error('Guided data nesting limit');if(value===null||['string','number','boolean','undefined'].includes(typeof value))return;if(typeof value!=='object'||seen.has(value))throw new Error('Plain acyclic guided data required');if(![Object.prototype,Array.prototype,null].includes(Object.getPrototypeOf(value)))throw new Error('Plain guided data required');seen.add(value);if(Reflect.ownKeys(value).length>512)throw new Error('Guided field limit');for(const key of Reflect.ownKeys(value)){const desc=Object.getOwnPropertyDescriptor(value,key);if(typeof key!=='string'||!('value' in desc))throw new Error('unsafe field: Invalid palette or guided accessor');dataOnly(desc.value,seen,depth+1);}seen.delete(value);}
 export function validateGuidedDocument(d){
  dataOnly(d);
- const hybrid=d.schema===STAGE_PARTICLE_SCHEMA;
- object(d,hybrid?['schema','id','name','seed','cues','particleSources']:['schema','id','name','seed','cues'],'document');
- if(hybrid){
-  if(!Array.isArray(d.particleSources)||d.particleSources.length>16)throw Error('최대 16개 파티클 원본을 사용할 수 있습니다.');
+ const collection=d.schema===STAGE_SOURCE_SCHEMA?'sources':d.schema===STAGE_PARTICLE_SCHEMA?'particleSources':null;
+ object(d,['schema','id','name','seed','cues',...(collection?[collection]:[])],'document');
+ if(collection){
+  if(!Array.isArray(d[collection])||d[collection].length>16)throw Error('최대 16개 효과 원본을 사용할 수 있습니다.');
   const ids=new Set();
-  for(const source of d.particleSources){
-   object(source,['id','document'],'particle source');
-   if(!safe(source.id)||ids.has(source.id)||spec(source.id))throw Error('Invalid particle source ID');
+  for(const source of d[collection]){
+   object(source,['id','document'],'stage source');
+   if(!safe(source.id)||ids.has(source.id)||spec(source.id))throw Error('Invalid stage source ID');
    ids.add(source.id);
-   normalizeParticleLabDocument(source.document);
+   const format=stageFormat(source.document);
+   if(collection==='particleSources'&&format.kind!=='particle')throw Error('Expected a particle source');
+   format.normalize(source.document);
   }
  }
- if((!hybrid&&d.schema!==GUIDED_SCHEMA)||!safe(d.id)||typeof d.name!=='string'||d.name.length>120)throw new Error('Invalid guided identity');finite(d.seed,0,4294967295,'seed');if(!Number.isInteger(d.seed))throw new Error('Integer seed required');
- if(!Array.isArray(d.cues)||d.cues.length>16)throw new Error('At most 16 optional cues');const ids=new Set();
- for(const c of d.cues){object(c,['id','effect','phase','trigger','reason','attachment','delay','duration','offsetX','offsetY','enabled','options'],'cue');if(!safe(c.id)||ids.has(c.id))throw new Error('Unique safe cue ID required');ids.add(c.id);const s=guidedEffect(d,c.effect);if(!s)throw new Error('Unsupported effect');
- if(!phases.some(p=>p.id===c.phase)||!['shot','move','contact','end'].includes(c.trigger)||!['follow','snapshot','detached'].includes(c.attachment)||typeof c.enabled!=='boolean')throw new Error('Unknown phase, trigger, attachment or enabled');
- if(c.trigger==='end'?!['hit','expired','broken','cancelled','completed'].includes(c.reason):Object.hasOwn(c,'reason'))throw new Error('End reason must be explicit and only on end');
- if(c.trigger==='move'&&c.attachment!=='detached'||c.trigger==='end'&&c.attachment==='follow')throw new Error('Invalid event attachment');
- finite(c.delay,0,3,'cue delay');finite(c.duration,.05,cueDurationLimit(s),'cue duration');finite(c.offsetX,-128,128,'offsetX');finite(c.offsetY,-128,128,'offsetY');object(c.options,s.options.map(o=>o.key),'options');
- for(const o of s.options){const v=c.options[o.key];if(o.type==='select'){if(!o.values.includes(v))throw new Error(`Unsupported ${o.key}`);}else if(o.type==='color'){if(typeof v!=='string'||!/^#[0-9a-f]{6}$/i.test(v))throw new Error('Invalid color');}else if(o.type==='palette'){if(!Array.isArray(v)||v.length<o.minLength||v.length>o.maxLength)throw new Error('Invalid palette length');for(let i=0;i<v.length;i++){const desc=Object.getOwnPropertyDescriptor(v,String(i));if(!desc||!('value' in desc)||typeof desc.value!=='string'||!/^#[0-9a-f]{6}$/i.test(desc.value))throw new Error('Invalid palette color');}if(Reflect.ownKeys(v).length!==v.length+1)throw new Error('Unsafe palette fields');}else if(o.type==='boolean'){if(typeof v!=='boolean')throw new Error('Boolean required');}else{finite(v,o.min,o.max,o.key);if((o.integer||o.key==='count')&&!Number.isInteger(v))throw new Error('Integer count required');}}
+ if((!collection&&d.schema!==GUIDED_SCHEMA)||!safe(d.id)||typeof d.name!=='string'||d.name.length>120)throw new Error('Invalid guided identity');
+ validateSeed(d.seed);
+ if(!Array.isArray(d.cues)||d.cues.length>16)throw new Error('At most 16 optional cues');
+ const ids=new Set();
+ for(const cue of d.cues){
+  validateCue(cue,guidedEffect(d,cue?.effect));
+  if(ids.has(cue.id))throw new Error('Unique safe cue ID required');
+  ids.add(cue.id);
  }
  return d;
 }
+function validateSeed(seed){
+ finite(seed,0,4294967295,'seed');
+ if(!Number.isInteger(seed))throw new Error('Integer seed required');
+}
+function validateCue(c,s){
+ object(c,['id','effect','phase','trigger','reason','attachment','delay','duration','offsetX','offsetY','enabled','options'],'cue');
+ if(!safe(c.id))throw new Error('Unique safe cue ID required');
+ if(!s)throw new Error('Unsupported effect');
+ if(!phases.some(p=>p.id===c.phase)||!['shot','move','contact','end'].includes(c.trigger)||!['follow','snapshot','detached'].includes(c.attachment)||typeof c.enabled!=='boolean')throw new Error('Unknown phase, trigger, attachment or enabled');
+ if(c.trigger==='end'?!['hit','expired','broken','cancelled','completed'].includes(c.reason):Object.hasOwn(c,'reason'))throw new Error('End reason must be explicit and only on end');
+ if(c.trigger==='move'&&c.attachment!=='detached'||c.trigger==='end'&&c.attachment==='follow')throw new Error('Invalid event attachment');
+ finite(c.delay,0,3,'cue delay');finite(c.duration,s.minDuration??.05,cueDurationLimit(s),'cue duration');finite(c.offsetX,-128,128,'offsetX');finite(c.offsetY,-128,128,'offsetY');object(c.options,s.options.map(o=>o.key),'options');
+ for(const o of s.options){const v=c.options[o.key];if(o.type==='select'){if(!o.values.includes(v))throw new Error(`Unsupported ${o.key}`);}else if(o.type==='color'){if(typeof v!=='string'||!/^#[0-9a-f]{6}$/i.test(v))throw new Error('Invalid color');}else if(o.type==='palette'){if(!Array.isArray(v)||v.length<o.minLength||v.length>o.maxLength)throw new Error('Invalid palette length');for(let i=0;i<v.length;i++){const desc=Object.getOwnPropertyDescriptor(v,String(i));if(!desc||!('value' in desc)||typeof desc.value!=='string'||!/^#[0-9a-f]{6}$/i.test(desc.value))throw new Error('Invalid palette color');}if(Reflect.ownKeys(v).length!==v.length+1)throw new Error('Unsafe palette fields');}else if(o.type==='boolean'){if(typeof v!=='boolean')throw new Error('Boolean required');}else{finite(v,o.min,o.max,o.key);if((o.integer||o.key==='count')&&!Number.isInteger(v))throw new Error('Integer count required');}}
+}
 export function serializeGuidedDocument(d){
  validateGuidedDocument(d);
- const text=JSON.stringify(d,null,2),limit=d.schema===STAGE_PARTICLE_SCHEMA?GUIDED_LIMIT:legacyLimit;
- if(new TextEncoder().encode(text).length>limit)throw Error('Guided document exceeds '+limit/1024+' KiB');
- return text;
+ const limit=d.schema===GUIDED_SCHEMA?legacyLimit:GUIDED_LIMIT;
+ const encoder=new TextEncoder(),pretty=JSON.stringify(d,null,2);
+ if(encoder.encode(pretty).length<=limit)return pretty;
+ const compact=JSON.stringify(d);
+ if(encoder.encode(compact).length>limit)throw Error('Guided document exceeds '+limit/1024+' KiB');
+ return compact;
 }
 export function parseGuidedDocument(text){
  if(typeof text!=='string')throw Error('Guided JSON required');
  const size=new TextEncoder().encode(text).length;
  if(size>GUIDED_LIMIT)throw Error('Guided document exceeds 1 MiB');
  const d=JSON.parse(text);
- if(d?.schema!==STAGE_PARTICLE_SCHEMA&&size>legacyLimit)throw Error('Guided document exceeds 64 KiB');
+ if(d?.schema===GUIDED_SCHEMA&&size>legacyLimit)throw Error('Guided document exceeds 64 KiB');
  validateGuidedDocument(d);
- for(const source of d.particleSources??[])source.document=normalizeParticleLabDocument(source.document);
+ for(const source of stageSources(d))source.document=stageFormat(source.document).normalize(source.document);
  return d;
 }
 function projectFor(c,seed){if(spec(c.effect).upstream)return createUpstreamProject(c.effect,c.options,c.duration);const o=c.options,colors=palettes[o.palette];if(c.effect==='fireball'){const p=createOriginalFireballProject();p.duration=c.duration;p.seed=seed;p.params={...p.params,radius:o.radius,speed:o.speed,palette:[...colors],intensity:o.glow};p.layers={'pixelfx-fireball':{opacity:o.opacity}};return p;}
@@ -97,18 +118,26 @@ function projectFor(c,seed){if(spec(c.effect).upstream)return createUpstreamProj
  // Match the event envelope so the legacy detached renderer samples actual seconds, not normalized lifetime.
  project.duration=c.duration;return project;
 }
+// A catalog cue is independently renderable, including while its stage output is muted.
+export function createCatalogCueProject(cue,seed){
+ dataOnly(cue);
+ validateCue(cue,spec(cue?.effect));
+ validateSeed(seed);
+ return validateProject(projectFor(cue,seed));
+}
 /** Only trusted bundled source and numeric/enumerated settings reach the executable recipe. */
-export function compileGuidedDocument(input){const d=structuredClone(validateGuidedDocument(input));const active=d.cues.filter(c=>c.enabled);const scenario=createSkillScenario('fireball');scenario.events[0].event.seed=d.seed;const expandedPreview=active.some(c=>particleSource(d,c.effect)||spec(c.effect)?.upstream);if(expandedPreview)for(const {event} of scenario.events){if(Number.isFinite(event.x))event.x+=184;if(Number.isFinite(event.y))event.y+=152;}scenario.duration=Math.max(2.4,...active.map(c=>1.2+c.delay+c.duration));
- const assets=[],assetIds=new Map(),used=new Set(active.filter(c=>!particleSource(d,c.effect)).map(c=>c.id));
+export function compileGuidedDocument(input){const d=structuredClone(validateGuidedDocument(input));const active=d.cues.filter(c=>c.enabled);const scenario=createSkillScenario('fireball');scenario.events[0].event.seed=d.seed;const expandedPreview=active.some(c=>stageSource(d,c.effect)||spec(c.effect)?.upstream);if(expandedPreview)for(const {event} of scenario.events){if(Number.isFinite(event.x))event.x+=184;if(Number.isFinite(event.y))event.y+=152;}
+ scenario.duration=Math.max(scenario.duration,lastGuidedCueEnd(active,scenario.events));
+ const assets=[],assetIds=new Map(),used=new Set(active.filter(c=>!stageSource(d,c.effect)).map(c=>c.id));
  function assetFor(c){
-  const source=particleSource(d,c.effect);
+  const source=stageSource(d,c.effect);
   if(!source){assets.push({id:c.id,project:projectFor(c,d.seed)});return c.id;}
   if(assetIds.has(source.id))return assetIds.get(source.id);
   let id=source.id,index=0;
   while(used.has(id))id='stage-source-'+(++index);
-  used.add(id);assetIds.set(source.id,id);assets.push({id,project:stageParticleProject(source)});
+  used.add(id);assetIds.set(source.id,id);assets.push({id,project:stageProject(source)});
   return id;
  }
  const recipe={schema:RECIPE_SCHEMA_V2,id:d.id,name:d.name,bodyLifetime:5,assets,bindings:active.map(c=>({id:c.id,assetId:assetFor(c),phase:c.phase,trigger:c.trigger,attachment:c.attachment,delay:c.delay,duration:c.duration,offsetX:c.offsetX,offsetY:c.offsetY,...(c.trigger==='end'?{reason:c.reason}:{}),...(c.trigger==='move'?{trailLength:84}:{})})),scenarios:[scenario]};validateSkillRecipe(recipe);
- const selectedEffects=d.cues.map(c=>{const s=guidedEffect(d,c.effect);return {cueId:c.id,effect:c.effect,category:s.category??'studio',implementationStatus:s.particle?'particle-lab':s.implementationStatus??'legacy-preset',enabled:c.enabled,selectedParams:structuredClone(c.options),upstream:s.upstream??null,options:s.options.map(o=>({...structuredClone(o),selected:structuredClone(c.options[o.key])})),unsupportedOptions:s.unsupportedOptions??[],implementation:s.particle?'Particle Lab emitter graph':s.upstream?'Bundled original with declared options implemented':'Legacy Studio preset'};});
- const handoff={preview:expandedPreview?{width:768,height:560}:{width:400,height:216},selectedEffects,seedContract:'New pixelfx-* effects use their explicit meta.options seed stored in project.params.upstream.seed, overriding event/global seeds. Placed Particle Lab sources retain their authored particle seed. Legacy effects retain document/event seed behavior. Studio transforms are not upstream meta.options. Studio angle degrees is applied by Studio Painter; upstream createFx angle is radians.',schema:'vfx-studio/ai-handoff@1',name:d.name,guidedDocument:d,recipeSchema:RECIPE_SCHEMA_V2,units:{time:'seconds',distance:'source/preview pixels; engine world-unit conversion required',speed:'pixels/second',angles:'event and Studio transform angles use degrees; declared upstream aim and fire/frost-breath spread use radians; other option units follow their per-option metadata',opacity:'0–1',glow:'additive intensity, not physical illumination'},eventContract:{identity:'eventId unique; origin, entityId, generation, sequence required. Preserve per-owner ordering.',shot:'Create owner at x/y; launch and travel cues may overlap.',move:'Authoritative new x/y; detached segments only, teleport skips trail.',contact:'confirmed:true required; nonterminal contact keeps owner alive.',end:'Explicit reason hit/expired/broken/cancelled/completed terminates owner; no implied damage.',preview:'Bundled scenario uses origin preview only. Never dispatch preview events into game.'},phaseSemantics:'A phase label classifies the cue for authoring; it does not split an original effect into internal stages. One original effect may span two or three phases, and multiple independent effects may overlap within the same phase. Trigger and attachment remain separate choices; gameplay owns timing events.',visualGameplaySeparation:'Visual cues do not calculate collision, damage, chaining, camera shake or hitstop. Gameplay owns events; phase labels are descriptive, not a required sequence.',renderBounds:{upstream:'Pivot-centered canvas preserving original bounds, up to 512 pixels. Studio scene viewport may crop large effects; extreme options or transforms may exceed source bounds.',fireball:'320 × 128 source pixels; original source preserved. Extreme radius/speed combinations can crop tails or glow at source edges.',particles:'160 × 160 source pixels; high count/size/speed/lifetime combinations can crop particles and glow. Check bounds at multiple times before game integration.',automaticBoundsExpansion:false},timing:'New pixelfx sources replay canonical upstream 30 Hz playback from zero (simulation updates subdivided to 120 Hz), with a final fractional-frame update for arbitrary seeks. This is the fixed source sampling contract; other historical timestep schedules can differ for stateful effects. Original loop periods remain fixed independently of cue duration. Each built-in catalog source project duration matches its cue duration, cancelling detached renderer normalization so source time equals actual cue age. Shared particle projects retain their source duration; detached cues sample it across the cue duration. Cue delay and duration are visual seconds. Particle lifetime is separate; cue duration can intentionally crop it. Source flow speed does not change projectile travel speed.',provenance:{terms:[{file:'game-vfx-phases-ko.pdf',pages:[2,4,5,7]},{file:'game-vfx-glossary-ko.pdf',pages:[10,11,12]}],fireball:createOriginalFireballProject().provenance,modules:'Studio v0.5 trusted built-in flash, emberBurst, smokePuff'},unsupported:structuredClone(catalog.unsupported),validation:{studio:'Validated against skill-recipe@2; deterministic preview fixture supplied',ferrum:'NOT VALIDATED. No Ferrum files changed; engine adapter, unit mapping, collision ownership and performance still require integration tests.'},deliveryInstructions:['Use the compiled recipe and scenario with the existing Studio v0.5 runtime.','Keep trusted original source and provenance intact. Do not execute arbitrary code from a guided document.','Preserve cue order and independent phase/trigger labels. Disabled or absent cues must not be invented.','Verify actual engine scale, event deduplication, simultaneous effects and bright/dark backgrounds before integration.']};return {recipe,scenario,handoff};}
+ const selectedEffects=d.cues.map(c=>{const s=guidedEffect(d,c.effect);return {cueId:c.id,effect:c.effect,category:s.category??'studio',implementationStatus:s.particle?'particle-lab':s.sourceKind??s.implementationStatus??'legacy-preset',enabled:c.enabled,selectedParams:structuredClone(c.options),upstream:s.upstream??null,options:s.options.map(o=>({...structuredClone(o),selected:structuredClone(c.options[o.key])})),unsupportedOptions:s.unsupportedOptions??[],implementation:s.particle?'Particle Lab emitter graph':s.sourceKind==='skeleton'?'Keyframed skeleton with attached VFX':s.upstream?'Bundled original with declared options implemented':'Legacy Studio preset'};});
+ const handoff={preview:expandedPreview?{width:768,height:560}:{width:400,height:216},selectedEffects,seedContract:'New pixelfx-* effects use their explicit meta.options seed stored in project.params.upstream.seed, overriding event/global seeds. Placed particle and skeleton sources retain their authored seed. Legacy effects retain document/event seed behavior. Studio transforms are not upstream meta.options. Studio angle degrees is applied by Studio Painter; upstream createFx angle is radians.',schema:'vfx-studio/ai-handoff@1',name:d.name,guidedDocument:d,recipeSchema:RECIPE_SCHEMA_V2,units:{time:'seconds',distance:'source/preview pixels; engine world-unit conversion required',speed:'pixels/second',angles:'event and Studio transform angles use degrees; declared upstream aim and fire/frost-breath spread use radians; other option units follow their per-option metadata',opacity:'0–1',glow:'additive intensity, not physical illumination'},eventContract:{identity:'eventId unique; origin, entityId, generation, sequence required. Preserve per-owner ordering.',shot:'Create owner at x/y; launch and travel cues may overlap.',move:'Authoritative new x/y; detached segments only, teleport skips trail.',contact:'confirmed:true required; nonterminal contact keeps owner alive.',end:'Explicit reason hit/expired/broken/cancelled/completed terminates owner; no implied damage.',preview:'Bundled scenario uses origin preview only. Never dispatch preview events into game.'},phaseSemantics:'A phase label classifies the cue for authoring; it does not split an original effect into internal stages. One original effect may span two or three phases, and multiple independent effects may overlap within the same phase. Trigger and attachment remain separate choices; gameplay owns timing events.',visualGameplaySeparation:'Visual cues do not calculate collision, damage, chaining, camera shake or hitstop. Gameplay owns events; phase labels are descriptive, not a required sequence.',renderBounds:{upstream:'Pivot-centered canvas preserving original bounds, up to 512 pixels. Studio scene viewport may crop large effects; extreme options or transforms may exceed source bounds.',fireball:'320 × 128 source pixels; original source preserved. Extreme radius/speed combinations can crop tails or glow at source edges.',particles:'160 × 160 source pixels; high count/size/speed/lifetime combinations can crop particles and glow. Check bounds at multiple times before game integration.',automaticBoundsExpansion:false},timing:'New pixelfx sources replay canonical upstream 30 Hz playback from zero (simulation updates subdivided to 120 Hz), with a final fractional-frame update for arbitrary seeks. This is the fixed source sampling contract; other historical timestep schedules can differ for stateful effects. Original loop periods remain fixed independently of cue duration. Each built-in catalog source project duration matches its cue duration, cancelling detached renderer normalization so source time equals actual cue age. Shared particle and skeleton projects retain their source duration; detached cues sample it across the cue duration. Cue delay and duration are visual seconds. Particle lifetime is separate; cue duration can intentionally crop it. Source flow speed does not change projectile travel speed.',provenance:{terms:[{file:'game-vfx-phases-ko.pdf',pages:[2,4,5,7]},{file:'game-vfx-glossary-ko.pdf',pages:[10,11,12]}],fireball:createOriginalFireballProject().provenance,modules:'Studio v0.5 trusted built-in flash, emberBurst, smokePuff'},unsupported:structuredClone(catalog.unsupported),validation:{studio:'Validated against skill-recipe@2; deterministic preview fixture supplied',ferrum:'NOT VALIDATED. No Ferrum files changed; engine adapter, unit mapping, collision ownership and performance still require integration tests.'},deliveryInstructions:['Use the compiled recipe and scenario with the existing Studio v0.5 runtime.','Keep trusted original source and provenance intact. Do not execute arbitrary code from a guided document.','Preserve cue order and independent phase/trigger labels. Disabled or absent cues must not be invented.','Verify actual engine scale, event deduplication, simultaneous effects and bright/dark backgrounds before integration.']};return {recipe,scenario,handoff};}

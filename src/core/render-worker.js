@@ -1,6 +1,6 @@
 import {renderRecipeScene} from './skill-recipe.js';
 import {renderEventScene} from './event-renderer.js';
-import { compileProject, renderProject } from './runtime.js';
+import { compiledFor, renderProject } from './runtime.js';
 import { buildAtlas } from './export.js';
 let cached=null;
 self.onmessage=({data})=>{
@@ -11,7 +11,7 @@ self.onmessage=({data})=>{
     if(type==='atlas') {
       const result=buildAtlas(project,options); self.postMessage({id,result},[result.rgba.buffer]);return;
     }
-    if(!cached||cached.source!==project.source)cached=compileProject(project);
+    cached=compiledFor(project,cached);
     const result=renderProject(project,time??0,{...options,compiled:cached});
     self.postMessage({id,result},[result.rgba.buffer,result.frame.color.buffer,result.frame.light.buffer]);
   } catch(error){self.postMessage({id,error:error?.message??String(error)});}

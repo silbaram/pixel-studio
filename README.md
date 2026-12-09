@@ -57,9 +57,14 @@ Node.js 20 이상에서 패키지 루트를 열고 아래 명령을 실행합니
 
 작업실 선택에서 **뼈대 편집기**를 여세요. 기본 예제는 24 fps로 재생되는 36프레임 동작입니다.
 
+관절 키프레임이나 부착점을 수정하면 같은 브라우저에 자동 저장됩니다. 뼈대 편집기와 고급 구간 편집기는 저장 대기 중 탭을 닫아도 다음 방문에 편집을 복구합니다. 두 탭의 수정이 겹치면 별도 사본이 생깁니다. 저장 상태 옆의 작업 선택 메뉴에서 기본 작업과 사본을 다시 열 수 있습니다.
+
 1. 타임라인에서 12프레임으로 이동해 **팔**의 각도를 바꾸세요. 그 프레임에 회전 키가 생기고 손목과 검이 함께 회전합니다. 숫자가 붙은 키 버튼을 누르면 해당 프레임으로 돌아갑니다.
 2. **효과 부착점**에서 **검**과 **100%**를 고르면 검 끝이 잔상을 그립니다. **명중 프레임**에 그 지점에서 불꽃이 터집니다. 팔이 이후에 움직여도 이미 생긴 잔상과 불꽃은 각자 발생한 위치에서 사라집니다.
 3. **작업 JSON 저장**으로 편집 원본을 받으세요. **게임용 ZIP 내보내기**로 스프라이트 시트와 재생기를 받을 수 있습니다. ZIP을 풀고 `preview.html`을 열면 바로 재생됩니다. 편집기 **열기**에서 JSON 또는 ZIP을 고르면 관절과 키프레임을 복원합니다.
+4. **배치할 구간**에서 **맞았을 때**를 고르고 **선택한 구간에 배치**를 누르면 현재 자세와 회전 키를 담은 효과가 구간 편집기에 추가됩니다. **노드로 편집**에서 부착 관절, 위치, 명중 프레임, 시드를 바꾸세요. 원본을 여러 구간에서 공유하면 전체에 적용하거나 선택한 구간용 복제본을 만들 수 있습니다.
+
+단독 뼈대 ZIP의 이름은 `skeleton-<ID>.zip`입니다. 구간에서 내보내면 이름에 구간 원본 ID가 추가됩니다. CLI의 `--edits`에도 같은 설정을 전달할 수 있습니다. 예를 들어 `{"bone":"hand","along":0.75,"frame":12,"seed":123}`을 JSON 파일로 저장하고 `--edits 파일명 --describe`로 적용 결과를 확인하세요.
 
 AI나 스크립트는 같은 [검 휘두르기 예제 JSON](docs/examples/sword-swing.skeleton.json)을 수정하면 됩니다. `bones`는 부모부터 나열합니다. 각도는 부모 기준 시계 방향 도수이고, `tracks.angle[].time`은 프레임 번호를 `fps`로 나눈 초입니다. `attachment.along`은 관절의 시작(0)부터 끝(1)까지의 위치입니다. `impact.frame`과 `trail.startFrame`, `endFrame`은 0부터 시작합니다. `seed`를 유지하면 같은 불티가 재현됩니다.
 
@@ -71,20 +76,32 @@ npm run render -- --project docs/examples/sword-swing.skeleton.json --out artifa
 
 1. 파티클 작업실에서 예제를 열고 원하는 각도와 움직임을 정하세요. **구간에 배치**에서 **맞았을 때** 등 재생할 구간을 고른 뒤 **현재 효과를 구간에 추가**를 누르면, 구간 편집기가 열리고 작업 중인 구성에 효과가 추가됩니다.
 2. 구간 카드를 선택하고 **노드로 편집**을 누르세요. 방출기 하나가 파티클 레이어 하나입니다. 재료를 고르고 **노드 추가**를 누르면 새 레이어가 합성에 연결되어 미리보기에 반영됩니다. 잠시 숨기려면 **연결 끊기**를 누르세요. 다시 연결하려면 출력 단자 **●**를 합성 입력으로 끌거나 두 단자를 차례로 누르세요. **앞으로 / 뒤로**는 합성 순서를 조절합니다. 완성 효과 프리셋은 원본 하나의 노드로 열립니다.
-3. 다른 구간의 **＋ 효과 추가 → 내 파티클**에서 같은 원본을 고르면 두 구간이 원본을 공유합니다. 노드 수정 후 **공유 원본에 적용** 또는 **이 구간에만 적용**을 선택하세요. 닫으면 적용 전 편집을 버리고, 적용 후에는 구간 편집기의 **실행 취소**로 되돌릴 수 있습니다.
-4. **전체 구간 연동 자료 저장**은 편집 원본, 실제 이벤트에 연결할 레시피와 설명을 ZIP으로 저장합니다. **선택 파티클 게임용 ZIP 저장**은 선택한 효과의 투명 스프라이트 시트와 재생기를 저장합니다. 화염 원본과 구간 전용 복제본은 예를 들어 `vfx-fire-impact.particle-1.zip`, `vfx-fire-impact.particle-2.zip`으로 구별됩니다. ZIP 안의 편집 원본에도 `stageSourceId`가 들어 있어 작업실에서 다시 열거나 CLI로 내보내도 두 파일이 구별됩니다.
+3. 다른 구간의 **＋ 효과 추가 → 내 효과**에서 같은 원본을 고르면 두 구간이 원본을 공유합니다. 노드 수정 후 **공유 원본에 적용** 또는 **이 구간에만 적용**을 선택하세요. 닫으면 적용 전 편집을 버리고, 적용 후에는 구간 편집기의 **실행 취소**로 되돌릴 수 있습니다.
+4. **전체 구간 연동 자료 저장**은 편집 원본, 실제 이벤트에 연결할 레시피와 설명을 `stage-<작업 ID>.zip`에 저장합니다. **선택 효과 게임용 ZIP 저장**은 선택한 효과의 투명 스프라이트 시트와 재생기를 저장합니다. 화염 원본과 구간 전용 복제본은 예를 들어 `vfx-fire-impact.particle-1.zip`, `vfx-fire-impact.particle-2.zip`으로 구별됩니다. ZIP 안의 편집 원본에도 `stageSourceId`가 들어 있어 작업실에서 다시 열거나 CLI로 내보내도 두 파일이 구별됩니다.
 
 연결을 끊은 레이어는 편집 원본에 보관됩니다. 시트 길이와 프레임 수는 연결된 레이어로 계산하며, 모든 연결을 끊으면 투명한 한 프레임이 나옵니다.
 
-AI는 구간 편집기의 **작업 저장**으로 받은 같은 `.guided.json`을 읽고 수정할 수 있습니다. 아래 명령은 저장소 루트에서 실행합니다. 첫 명령의 `cues[].id`와 `sources[].layers[].id`에서 실제 ID를 확인하세요.
+구간 작업을 이어가려면 `stage-*.zip`을 기본 또는 고급 구간 편집기의 **열기**에서 선택하거나 화면에 끌어놓으세요. 구간 순서, 노드 설정, 원본 공유 관계가 복원됩니다. **작업 저장**으로 받은 `.guided.json`도 같은 방식으로 열 수 있습니다.
+
+AI는 같은 ZIP을 CLI에서 조회하고 수정할 수 있습니다. 아래 예제에서 `stage-example.zip`을 받은 파일명으로 바꾸고 저장소 루트에서 실행하세요. 첫 명령의 `cues[].id`로 구간을 선택하고 `sources[].options`에서 원본별 편집 키와 범위를 확인하세요. `editScope`가 `emitter`인 파티클은 `layers[].id`별로 옵션을 지정합니다. `document`인 뼈대는 `bone`, `along`, `frame`, `seed`를 직접 지정합니다.
 
 ```sh
-node tools/render.mjs --project work.guided.json --describe
-node tools/render.mjs --project work.guided.json --cue CUE_ID --edits edits.json --save-guided edited.guided.json
+node tools/render.mjs --project stage-example.zip --describe
+node tools/render.mjs --project stage-example.zip --cue CUE_ID --edits edits.json --save-guided edited.guided.json
 node tools/render.mjs --project edited.guided.json --out artifacts/stages
 ```
 
-예를 들어 `edits.json`에 `{"layer-3":{"delay":0.2},"layer-2":{"enabled":false}}`를 넣으면 `layer-3`의 시작 지연을 0.2초로 설정하고 `layer-2`의 연결을 끊습니다. 기본 동작은 지정한 구간에만 적용합니다. 공유 중인 모든 구간을 수정하려면 두 번째 명령에 `--shared`를 추가하세요. `--view-angle 45`도 같은 구간 선택을 사용합니다. `edited.guided.json`은 구간 편집기의 **열기**에서 바로 확인할 수 있습니다.
+기본 파이어볼처럼 카탈로그에서 고른 효과는 `cues[].values`에 현재 설정이, `cues[].options`에 편집 가능한 키와 범위가 표시됩니다. 예를 들어 `edits.json`에 `{"studioScale":1.4}`를 저장하고 아래 명령을 실행하면 `fireball-1`의 크기를 바꾼 게임용 ZIP이 생성됩니다. 화면에서는 **크기**를 바꾸고 **선택 효과 게임용 ZIP 저장**을 누르세요. ZIP 안의 `preview.html`은 재생용이고, ZIP 자체를 구간 편집기에서 열면 선택했던 효과 한 개를 다시 편집할 수 있습니다.
+
+```sh
+node tools/render.mjs --project stage-my-fireball.zip --cue fireball-1 --edits edits.json --export-cue --out artifacts/effects
+```
+
+카탈로그에서 내보낸 선택 효과 ZIP은 파일명을 바꿔도 CLI가 내장된 구간 ID를 사용합니다. `--project <선택 효과 ZIP> --out <폴더>`에 `--export-cue`를 생략하거나 명시해도 결과는 `cue-<작업 ID>.<구간 ID>.zip`에 저장됩니다. 같은 폴더의 전체 구간 ZIP도 보존됩니다.
+
+큰 카탈로그 효과는 한 장의 시트에 맞도록 먼저 열 수를 조절합니다. 그래도 한도를 넘으면 원본의 해상도와 재생 시간을 유지하며 시트의 FPS를 낮춥니다. 실제 출력 FPS는 미리보기와 `atlas.json`에, 조정 전후 값은 CLI의 `sourceFps`와 `fps`에 표시됩니다.
+
+파티클 원본은 `edits.json`에 `{"layer-3":{"delay":0.2},"layer-2":{"enabled":false}}`를 넣으면 `layer-3`의 시작 지연을 0.2초로 설정하고 `layer-2`의 연결을 끊습니다. 기본 동작은 지정한 구간에만 적용합니다. 공유 중인 모든 구간을 수정하려면 `--shared`를 추가하세요. `--view-angle 45`도 같은 구간 선택을 사용합니다. `edited.guided.json`은 구간 편집기의 **열기**에서 바로 확인할 수 있습니다.
 
 ## 파티클 효과를 바로 쓰기
 
@@ -98,7 +115,7 @@ node tools/render.mjs --project edited.guided.json --out artifacts/stages
 
 **조립 미리보기 → 내려다보는 각도**를 움직이면 같은 효과를 측면(0°)부터 바로 위(90°)까지 볼 수 있습니다. 45°에서 바닥을 따라 퍼지는 충격파를 만들려면 해당 레이어의 **움직임 → 입자가 움직이는 공간**을 **바닥에 퍼짐**으로 설정하세요. 연기처럼 위로만 솟는 레이어에는 **수직면에서 움직임**을 쓸 수 있습니다. 각도는 편집 원본에 저장되며 PNG와 스프라이트 시트에도 반영됩니다. CLI에서는 `--view-angle 45`를 사용합니다.
 
-AI나 자동화 도구는 같은 ZIP을 CLI에서 출력할 수 있습니다. JSON 표준 출력을 직접 읽는 도구는 저장소 루트에서 `node tools/render.mjs`를 호출하면 됩니다. 아래 예제의 입력 파일과 출력 폴더는 저장소 루트를 기준으로 합니다.
+AI나 자동화 도구는 `--project`에 Studio에서 내보낸 파티클·뼈대·구간 ZIP 또는 작업 JSON을 전달할 수 있습니다. ZIP에 편집 원본이 여러 개 있으면 압축을 풀고 원하는 작업 JSON을 지정하세요. JSON 표준 출력을 직접 읽는 도구는 저장소 루트에서 `node tools/render.mjs`를 호출하면 됩니다.
 
 ```sh
 npm run render -- --list-effects
@@ -107,7 +124,7 @@ npm run render -- --effect fire-impact --edits docs/examples/blue-impact.edits.j
 npm run render -- --project docs/examples/blue-fire-impact.particles.json --out artifacts/ready
 ```
 
-`--list-effects`는 조합 예제 ID와 설명을, `--describe`는 레이어 ID·현재 설정과 옵션별 범위를 JSON으로 제공합니다. `--edits` 파일은 레이어 ID를 키로 사용합니다. 예를 들어 `{"layer-1":{"color":"#63c9ff","size":4},"layer-3":{"delay":0.3}}`은 첫 레이어를 착색하고 크기를 조정한 뒤 세 번째 레이어의 시작 시점을 정합니다. 색만 지정하면 해당 레이어는 착색 모드가 됩니다. 같은 ID로 다시 출력하면 해당 디렉토리의 `vfx-<효과 ID>.zip`이 갱신됩니다. `--project`는 작업실에서 저장한 묶음 포함 파티클 문서도 받습니다.
+`--list-effects`는 조합 예제 ID와 설명을, `--describe`는 레이어 ID·현재 설정과 옵션별 범위를 JSON으로 제공합니다. 파티클 조회 결과의 `exportStatus`에는 시트 생성 가능 여부(`ready`), 프레임 수(`frames`), 제한을 넘긴 이유(`reason`)가 포함됩니다. `--edits` 파일은 레이어 ID를 키로 사용합니다. 예를 들어 `{"layer-1":{"color":"#63c9ff","size":4},"layer-3":{"delay":0.3}}`은 첫 레이어를 착색하고 크기를 조정한 뒤 세 번째 레이어의 시작 시점을 정합니다. 색만 지정하면 해당 레이어는 착색 모드가 됩니다. 같은 ID로 다시 출력하면 해당 디렉토리의 `vfx-<효과 ID>.zip`이 갱신됩니다. `--project`는 작업실에서 저장한 묶음 포함 파티클 문서도 받습니다.
 
 웹 게임에는 `atlas.png`, `atlas.json`, `player.js`를 복사하세요. `createVfxPlayer(atlas, image)`로 준비한 뒤 클릭이나 명중 시 `player.play(x, y)`를 호출하고 게임 루프에서 `player.draw(context, now)`로 그립니다. 좌표는 Canvas 픽셀, 시간은 `requestAnimationFrame`의 밀리초입니다. 여러 효과를 동시에 재생할 수 있습니다. ZIP의 `START-HERE-KO.txt`에 로딩 예제가 있고, `effect.particles.json`은 작업실에서 다시 편집할 수 있습니다.
 

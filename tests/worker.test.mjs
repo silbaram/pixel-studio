@@ -46,6 +46,16 @@ test('worker lifecycle: timeout, error, cancellation and recovery (Node shim, no
   assert.ok(first.frame.color instanceof Uint32Array);
   assert.ok(first.frame.light instanceof Uint32Array);
 
+  const timed={...project,duration:2,source:'return {layers:[{id:"dot",end:1.5,draw(p){p.disc(0,0,1,1)}}]}',layers:{}};
+  const previous=await client.render(timed,.2);
+  const shortened={...timed,duration:1};
+  const {compileProject,renderProject}=await import('../src/core/runtime.js');
+  assert.throws(()=>renderProject(shortened,.2),/dot end/);
+  assert.throws(()=>renderProject(shortened,.2,{compiled:compileProject(timed)}),/dot end/);
+  await assert.rejects(client.render(shortened,.2),/dot end/);
+  await assert.rejects(client.atlas(shortened),/dot end/);
+  assert.deepEqual((await client.render(timed,.2)).rgba,previous.rgba);
+
   await assert.rejects(client.render({ ...project, source: 'while (true) {}' }, 0.4), /time budget/);
   assert.deepEqual((await client.render(project, 0.4)).rgba, first.rgba);
 

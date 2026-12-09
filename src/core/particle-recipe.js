@@ -1,12 +1,8 @@
 import {createParticleLabProject} from '../effects/particle-lab.js';
 import {RECIPE_SCHEMA_V2,SCENARIO_SCHEMA,validateSkillRecipe} from './skill-recipe.js';
 
-export const PARTICLE_STAGES=Object.freeze([
- {id:'launch',label:'쏠 때',trigger:'shot',attachment:'snapshot'},
- {id:'travel',label:'날아갈 때',trigger:'shot',attachment:'follow'},
- {id:'impact',label:'맞았을 때',trigger:'contact',attachment:'snapshot'},
- {id:'residual',label:'사라질 때',trigger:'end',attachment:'snapshot',reason:'hit'},
-]);
+import {STAGES} from './stage-routes.js';
+export const PARTICLE_STAGES=Object.freeze(STAGES.map(({id,label,trigger,attachment,reason})=>({id,label,trigger,attachment,...(reason?{reason}:{})})));
 /** One authored particle composition, no unrequested body/trail effects. */
 export function exportParticleRecipe(input,stage='impact'){
  const project=createParticleLabProject(input,{checkAtlas:false});

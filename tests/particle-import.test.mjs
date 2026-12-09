@@ -54,10 +54,16 @@ test('only the particle source is opened, even in a folder with system metadata'
  assert.deepEqual(await readParticleFile(new File([json],'source.json')),doc);
 });
 
-test('reads a DEFLATE archive produced by Python zipfile',async()=>{
+test('editor and CLI read a DEFLATE archive produced by Python zipfile',async t=>{
  const encoded='UEsDBBQAAAAIAA+Jh13epGANkwAAAL0AAAAcAAAAc2FtcGxlL2VmZmVjdC5wYXJ0aWNsZXMuanNvbiWMOw7CMBAF77K1IxQKAq5o6ahBFE68wSv8k70JiCh3ZyPKN3ozC9TBYTCgYR4/TeXJUtplU5gGj403/bkFBWTl8KWc0cqKJqDs2+Uq402WHeh2f1TgkJ6OQZ8OCsZcN6qgoki66xRgIGYswu/LP1kpPj1KJResKKa0mWZsakivjWM0vd98LhMqSJkpRQks6/pYf1BLAQIUAxQAAAAIAA+Jh13epGANkwAAAL0AAAAcAAAAAAAAAAAAAACAAQAAAABzYW1wbGUvZWZmZWN0LnBhcnRpY2xlcy5qc29uUEsFBgAAAAABAAEASgAAAM0AAAAAAA==';
  const result=await readParticleFile(new File([Buffer.from(encoded,'base64')],'repacked.zip'));
  assert.equal(result.id,'zipped');assert.equal(result.seed,77);assert.equal(result.emitters[0].preset,'native-smoke');
+ const dir=await mkdtemp(join(tmpdir(),'particle-deflate-'));
+ t.after(()=>rm(dir,{recursive:true,force:true}));
+ const path=join(dir,'vfx-zipped.particle-4.zip'),cli=fileURLToPath(new URL('../tools/render.mjs',import.meta.url));
+ await writeFile(path,Buffer.from(encoded,'base64'));
+ assert.equal(spawnSync(process.execPath,[cli,'--project',path,'--seed','28','--out',dir],{stdio:'ignore'}).status,0);
+ assert.deepEqual(await readParticleFile(new File([await readFile(path)],'renamed.zip')),{...result,seed:28,stageSourceId:'particle-4'});
 });
 
 test('rejects ambiguous, missing, oversized, malformed and corrupt originals',async()=>{

@@ -16,17 +16,34 @@ export function copyPixels(source,sw,sh,target,tw,x,y,padding=0) {
     target.set(source.subarray(si,si+4),di);
   }
 }
-export function buildAtlas(project,options={}) {
-  validateProject(project);
-  const schedule=frameSchedule(project), count=schedule.length;
-  const columns=options.columns??Math.min(8,Math.ceil(Math.sqrt(count)));
-  const padding=options.padding??2;
+function layoutForColumns(project,count,columns,padding) {
   if(!Number.isInteger(columns)||columns<1||columns>count)throw new Error('Atlas columns must be an integer from 1 to frame count');
   if(!Number.isInteger(padding)||padding<0||padding>8)throw new Error('Atlas padding must be 0–8 pixels');
   const rows=Math.ceil(count/columns),cellW=project.width+padding*2,cellH=project.height+padding*2;
   const width=columns*cellW,height=rows*cellH;
-  if(width>8192||height>8192)throw new Error('Atlas exceeds the 8192 pixel edge budget. Change columns or lower resolution.');
-  if(width*height>LIMITS.atlasPixels)throw new Error('Atlas exceeds 16 megapixel memory budget. Lower resolution or frame count.');
+  let limitError;
+  if(width>8192||height>8192)limitError='Atlas exceeds the 8192 pixel edge budget. Change columns or lower resolution.';
+  else if(width*height>LIMITS.atlasPixels)limitError='Atlas exceeds 16 megapixel memory budget. Lower resolution or frame count.';
+  return {columns,padding,cellW,cellH,width,height,limitError};
+}
+export function atlasLayout(project,count,options={}) {
+  const columns=options.columns, padding=options.padding??2;
+  const standard=layoutForColumns(project,count,columns??Math.min(8,Math.ceil(Math.sqrt(count))),padding);
+  if(columns!=null || !standard.limitError)return standard;
+  // Old projects only store frame dimensions and FPS. Choose the same packing
+  // for a fresh export and for a later render of the embedded project.
+  let best;
+  const maxColumns=Math.min(count,Math.floor(8192/standard.cellW));
+  for(let n=1;n<=maxColumns;n++){
+    const layout=layoutForColumns(project,count,n,padding);
+    if(!layout.limitError && (!best || Math.max(layout.width,layout.height)<Math.max(best.width,best.height)))best=layout;
+  }
+  return best??standard;
+}
+export function buildAtlas(project,options={}) {
+  const schedule=frameSchedule(project), count=schedule.length;
+  const {columns,padding,cellW,cellH,width,height,limitError}=atlasLayout(project,count,options);
+  if(limitError)throw new Error(limitError);
   const rgba=new Uint8ClampedArray(width*height*4),compiled=compileProject(project),frames=[];
   let clippedFrames=0,totalRenderMs=0;
   for(let i=0;i<count;i++) {

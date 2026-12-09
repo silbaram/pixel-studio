@@ -88,7 +88,7 @@ export function createNodeEditor(){
    const label=el('label',spec.label);
    const input=el(spec.type==='select'?'select':'input');input.dataset.nodeOption=spec.key;input.setAttribute('data-node-option',spec.key);
    if(spec.type==='select'){
-    for(const val of spec.values)input.add(new Option(labels[val]??val,val));
+    for(const val of spec.values)input.add(new Option(spec.labels?.[val]??labels[val]??val,val));
    }else if(spec.type==='number'){
     input.type='number';input.min=spec.min;input.max=spec.max;
     input.step=spec.integer||spec.key==='count'?'1':'any';

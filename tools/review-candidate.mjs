@@ -4,7 +4,7 @@ import { dirname, resolve, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { Worker } from 'node:worker_threads';
-import { validateProject, frameSchedule, LIMITS } from '../src/core/index.js';
+import { validateProject, frameSchedule, atlasLayout, LIMITS } from '../src/core/index.js';
 
 export const CANDIDATE_LIMITS = Object.freeze({ inputBytes: 1024 * 1024, jsonDepth: 20, jsonNodes: 30000, outputFileBytes: 80 * 1024 * 1024, outputBytes: 260 * 1024 * 1024, timeoutMs: 30000, memoryMb: 128 });
 const TOOL_ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -75,9 +75,9 @@ export function validateCandidate(project) {
     if (!/^[a-zA-Z0-9_-]{1,48}$/.test(id) || Array.isArray(layer)) fail('Layer metadata needs safe ids and object values');
     if (layer.enabled !== undefined && typeof layer.enabled !== 'boolean') fail('Layer enabled must be a boolean');
   }
-  const schedule = frameSchedule(project), columns = Math.min(8, Math.ceil(Math.sqrt(schedule.length)));
-  const width = columns * (project.width + 4), height = Math.ceil(schedule.length / columns) * (project.height + 4);
-  if (width > 8192 || height > 8192 || width * height > LIMITS.atlasPixels) fail('Atlas exceeds dimension/memory budget before source execution');
+  const schedule = frameSchedule(project);
+  const {width, height, limitError} = atlasLayout(project, schedule.length);
+  if (limitError) fail('Atlas exceeds dimension/memory budget before source execution');
   return { frameCount: schedule.length, atlasWidth: width, atlasHeight: height, atlasPixels: width * height, sourceBytes: Buffer.byteLength(project.source, 'utf8') };
 }
 function workerOptions(options) {

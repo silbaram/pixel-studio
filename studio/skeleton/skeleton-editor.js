@@ -5,10 +5,15 @@ import {upsertKey} from '../advanced/curve-model.js';
 import {downloadBlob, jsonBlob} from '../export/download.js';
 import {buildSkeletonReadyPackage} from '../export/skeleton-ready.js';
 import {readEditableSource} from '../export/editable-source.js';
+import {createDocumentAutosave} from '../document-autosave.js';
+
+import {prepareStageTransfer} from '../easy/stage-transfer.js';
+import {STAGES} from '../../src/core/stage-routes.js';
 
 const el = id => document.getElementById(id);
 const canvas = el('preview'), context = canvas.getContext('2d');
 const renderer = createRenderClient();
+const autosave = createDocumentAutosave('pixel-vfx-studio.skeleton.v1', el('save-status'), el('autosave-copies'));
 let doc = structuredClone(example), project = createSkeletonProject(doc);
 let boneId = doc.bones[0].id, frame = doc.impact.frame, playing = false;
 let paintPending = false, dirty = false, clockStart = 0, playbackId = 0, openRequest = 0;
@@ -112,6 +117,7 @@ function edit(apply) {
     doc = next;
     project = nextProject;
     el('status').textContent = '';
+    autosave.save(JSON.stringify(doc));
   } catch (error) {
     el('status').textContent = error.message;
   }
@@ -163,6 +169,23 @@ el('play').onclick = () => {
   playbackId = requestAnimationFrame(tick);
 };
 
+for (const stage of STAGES) el('placement-stage').add(new Option(stage.label,stage.id));
+el('placement-stage').value='impact';
+el('place-stage').onclick=()=>{
+  try { location.assign(prepareStageTransfer(sessionStorage,doc,el('placement-stage').value)); }
+  catch (error) { el('status').textContent=error.message; }
+};
+
+function openDocument(text) {
+  const next = JSON.parse(text);
+  const nextProject = createSkeletonProject(next);
+  stop();
+  doc = next;
+  project = nextProject;
+  boneId = doc.bones[0].id;
+  frame = doc.impact.frame;
+}
+
 el('open').onclick = () => el('file').click();
 el('file').onchange = async event => {
   const file = event.target.files[0];
@@ -174,13 +197,8 @@ el('file').onchange = async event => {
     const source = await readEditableSource(file, '.skeleton.json');
     if (request !== openRequest) return;
     if (previous !== doc) throw Error('읽는 동안 편집한 내용이 있습니다. 파일을 다시 선택하세요.');
-    const next = JSON.parse(source);
-    const nextProject = createSkeletonProject(next);
-    stop();
-    doc = next;
-    project = nextProject;
-    boneId = doc.bones[0].id;
-    frame = doc.impact.frame;
+    openDocument(source);
+    autosave.save(JSON.stringify(doc));
     refresh();
     el('status').textContent = doc.name + ' 작업을 열었습니다.';
   } catch (error) {
@@ -206,4 +224,6 @@ el('export').onclick = async () => {
 };
 window.addEventListener('pagehide', event => { stop(); event.persisted ? renderer.cancel() : renderer.dispose(); });
 window.addEventListener('pageshow', event => { if (event.persisted) paint(); });
+try { autosave.restore(text => { openDocument(text); refresh(); }); }
+catch (error) { el('status').textContent = '저장된 뼈대 작업 복원 실패 · ' + error.message; }
 refresh();

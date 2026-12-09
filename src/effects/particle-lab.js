@@ -1,10 +1,11 @@
+import {PARTICLE_LAB_SCHEMA, GROUPED_PARTICLE_SCHEMA} from '../core/document-schemas.js';
 import {SCHEMA,validateProject,LIMITS} from '../core/runtime.js';
+import {atlasLayout} from '../core/export.js';
 import {nativeSource,harvestedPresets,particleHarvestReport as rawHarvestReport} from './particle-lab-data.js';
 const signatures=new Map();
 for(const p of harvestedPresets){const options={...p.defaults};delete options.color;const signature=JSON.stringify([p.kind,options,['spark','ember','fire','brand'].includes(p.kind)?null:p.origin.palette,['spark','ember'].includes(p.kind)?p.origin.sparks:null,p.kind==='chunk'?p.origin.ramp:null]);const ids=signatures.get(signature)??[];ids.push(p.id);signatures.set(signature,ids);}
 export const particleHarvestReport={...rawHarvestReport,distinctSourceConfigurations:signatures.size,equivalenceGroups:[...signatures.values()].filter(g=>g.length>1),sourceCategories:[...new Set(harvestedPresets.map(p=>p.category))].sort()};
-export const PARTICLE_LAB_SCHEMA='vfx-studio/particle-lab@1';
-export const GROUPED_PARTICLE_SCHEMA='vfx-studio/particle-lab@2';
+export {PARTICLE_LAB_SCHEMA, GROUPED_PARTICLE_SCHEMA};
 export const PARTICLE_BUNDLE_SCHEMA='vfx-studio/particle-bundle@1';
 export const PARTICLE_LAB_LIMITS=Object.freeze({emitters:12,particles:1024});
 export const particleProjectOptionSpecs=[
@@ -32,6 +33,7 @@ export const particleOptionSpecs=[
  {...numeric('seed','이미터 시드',0,4294967295,1,1),integer:true},
 ];
 const base=Object.fromEntries(particleOptionSpecs.map(s=>[s.key,s.default]));
+export const particleEditOptionSpecs=[...particleOptionSpecs,{key:'enabled',type:'boolean',label:'레이어 연결'}];
 const kinds=['spark','mote','streak','flake','vapour','dust','star','ember','smoke','fire','brand','grit','shard','chunk','drip'];
 const commonLimitations=['Native draw geometry is retained; independent closed-form motion replaces native physics, bounce, collision and secondary spawns.','Size uniformly scales native geometry around each particle; native renderer base size is fixed to 2.','Native color mode ignores the tint control; tint mode recolors all draw calls while preserving shading.'];
 export const particleCatalog=[...kinds.map(kind=>({id:'native-'+kind,label:kind.toUpperCase(),category:'materials',kind,origin:{type:'material',repository:'https://github.com/patch-gg/pixelfx',commit:particleHarvestReport.commit,path:'src/core/sim.js',license:'MIT'},description:'pixelfx '+(kinds.indexOf(kind)<12?'Particles':'Bits')+' 네이티브 렌더러를 독립 이미터로 사용합니다.',defaults:{...base,...(['smoke','fire','vapour','dust'].includes(kind)?{size:4,speed:25,spread:60,gravity:-10,mode:'stream'}:{})},limitations:[...commonLimitations,...(['spark','streak','brand','drip'].includes(kind)?['Original renderer ignores its size field; Particle Lab applies geometry scaling.']:[]),...(['spark','ember','fire','brand'].includes(kind)?['Original uses a fixed ramp rather than its particle color; tint mode explicitly adapts output colors.']:[])]})),...harvestedPresets.map(p=>({...p,defaults:{...base,...p.defaults},limitations:[...commonLimitations,...p.limitations]}))];
@@ -96,6 +98,24 @@ export function normalizeParticleLabDocument(doc){
  const emitters=normalizeEmitters(doc.emitters);
  return grouped?{...doc,emitters,groups:normalizeGroups(doc.groups,emitters)}:{...doc,emitters};
 }
+export function patchEmitterOptions(document,edits){
+ if(!edits||Array.isArray(edits)||typeof edits!=='object')throw Error('레이어 ID별 옵션 객체가 필요합니다.');
+ const next=structuredClone(document);
+ for(const [id,options] of Object.entries(edits)){
+  const layer=next.emitters.find(e=>e.id===id);
+  if(!layer)throw Error('Unknown emitter ID: '+id);
+  if(!options||Array.isArray(options)||typeof options!=='object')throw Error('Invalid options for '+id);
+  const {enabled,...params}=options;
+  if(Object.hasOwn(options,'enabled')){
+   if(typeof enabled!=='boolean')throw Error('enabled must be a boolean');
+   layer.enabled=enabled;
+  }
+  layer.options={...layer.options,...params};
+  if(Object.hasOwn(options,'color')&&!Object.hasOwn(options,'colorMode'))layer.options.colorMode='tint';
+ }
+ return normalizeParticleLabDocument(next);
+}
+
 function frameCount(doc){
  let end=0;
  for(const {enabled,options:o} of doc.emitters){
@@ -103,14 +123,23 @@ function frameCount(doc){
  }
  return Math.max(1,Math.ceil(end*doc.fps-1e-9));
 }
-export function validateParticleLabDocument(input,{checkAtlas=true}={}){
- const doc=normalizeParticleLabDocument(input),frames=frameCount(doc);
- if(frames>LIMITS.frames)throw Error('Export exceeds 256 frames; lower FPS, delay or lifetime');
- if(!checkAtlas)return doc;
- const columns=Math.min(8,Math.ceil(Math.sqrt(frames))),rows=Math.ceil(frames/columns);
- if(columns*(doc.width+4)>8192||rows*(doc.height+4)>8192)throw Error('Atlas exceeds 8192 pixel edge budget');
- if(columns*rows*(doc.width+4)*(doc.height+4)>LIMITS.atlasPixels)throw Error('Atlas exceeds 16 megapixels; reduce dimensions, FPS or lifetime');
- return doc;
+function exportLimitReason(doc,frames,checkAtlas){
+ if(frames>LIMITS.frames)return 'Export exceeds 256 frames; lower FPS, delay or lifetime';
+ if(!checkAtlas)return null;
+ const layout=atlasLayout(doc,frames);
+ if(!layout.limitError)return null;
+ if(layout.width>8192||layout.height>8192)return 'Atlas exceeds 8192 pixel edge budget';
+ return 'Atlas exceeds 16 megapixels; reduce dimensions, FPS or lifetime';
+}
+export function inspectParticleLabDocument(input,{checkAtlas=true}={}){
+ const document=normalizeParticleLabDocument(input),frames=frameCount(document);
+ const reason=exportLimitReason(document,frames,checkAtlas);
+ return {document,exportStatus:{ready:reason===null,frames,reason}};
+}
+export function validateParticleLabDocument(input,options){
+ const {document,exportStatus}=inspectParticleLabDocument(input,options);
+ if(!exportStatus.ready)throw Error(exportStatus.reason);
+ return document;
 }
 export const serializeParticleLabDocument=doc=>JSON.stringify(normalizeParticleLabDocument(doc),null,2);
 export function parseParticleLabDocument(text){if(typeof text!=='string'||text.length>500000)throw Error('Particle document is too large');return normalizeParticleLabDocument(JSON.parse(text));}

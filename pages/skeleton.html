@@ -13,6 +13,8 @@
     <div class="toolbar">
       <h1>뼈대 편집기</h1>
       <div class="actions">
+        <span id="save-status" role="status"></span>
+        <select id="autosave-copies" aria-label="보관된 뼈대 작업 선택" hidden></select>
         <button id="open">열기</button><input id="file" type="file" accept=".json,.zip" hidden>
         <button id="save">작업 JSON 저장</button><button class="primary" id="export">게임용 ZIP 내보내기</button>
       </div>
@@ -48,6 +50,10 @@
             <input id="along" type="range" min="0" max="100" step="1"></label>
           <div class="angle-row"><label for="hit">명중 프레임</label><input id="hit" type="number" min="0" step="1"></div>
           <label class="inline"><input id="show-marker" type="checkbox" checked>미리보기에 부착점 표시</label>
+        </section>
+        <section aria-labelledby="place-label"><h2 id="place-label">구간 편집기에 추가</h2>
+          <label>배치할 구간<select id="placement-stage"></select></label>
+          <button id="place-stage" type="button">선택한 구간에 배치</button>
         </section>
       </aside>
     </div>

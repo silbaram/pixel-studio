@@ -1,8 +1,10 @@
-import {pruneParticleSources} from '../../src/core/stage-particles.js';
+import {pruneStageSources} from '../../src/core/stage-sources.js';
 import {upstreamInventory} from '../../src/effects/upstream-inventory.js';
 import {effectStatusReport} from '../../src/effects/effect-status.js';
 import {createVerificationModel,verificationFilters,verificationStageLabels,verificationStatusLabel,verificationStageDetail,matchesVerification,verificationSummary} from './verification-status.js';
-import {catalog,guidedEffect,cueDurationLimit,createDefaultGuidedDocument,createGuidedCue,validateGuidedDocument,parseGuidedDocument,serializeGuidedDocument,compileGuidedDocument,GUIDED_LIMIT} from '../../src/core/guided-authoring.js';
+import {catalog,guidedEffect,cueDurationLimit,createDefaultGuidedDocument,createGuidedCue,validateGuidedDocument,parseGuidedDocument,serializeGuidedDocument,compileGuidedDocument} from '../../src/core/guided-authoring.js';
+import {bindGuidedFileOpen} from './open-guided-file.js';
+import {createDocumentAutosave} from '../document-autosave.js';
 import {sampleScenario} from '../../src/core/skill-recipe.js';
 import {createRenderClient} from '../../src/core/worker-client.js';
 import {downloadBlob,jsonBlob} from '../export/download.js';
@@ -11,7 +13,8 @@ let doc=createDefaultGuidedDocument(),compiled=compileGuidedDocument(doc),time=0
 const renderer=createRenderClient(),canvas=$('#guided-canvas'),context=canvas.getContext('2d');
 const verification=createVerificationModel(upstreamInventory,catalog.effects,effectStatusReport);
 function notice(message){clearTimeout(timer);$('#notice').textContent=message;$('#notice').hidden=false;timer=setTimeout(()=>$('#notice').hidden=true,6000);}
-function saveLocal(){try{localStorage.setItem(KEY,serializeGuidedDocument(doc));$('#save-status').textContent='브라우저에 저장됨';}catch(e){$('#save-status').textContent='자동 저장 불가: 문서 저장을 이용하세요';}}
+const autosave=createDocumentAutosave(KEY,$('#save-status'),$('#autosave-copies'));
+function saveLocal(){try{autosave.save(serializeGuidedDocument(doc));}catch(e){$('#save-status').textContent='자동 저장 불가 · '+e.message;}}
 // Validate AND compile before changing either the visible document or persisted state.
 function accept(candidate,{resetTime=false,persist=true}={}){validateGuidedDocument(candidate);const next=compileGuidedDocument(candidate);doc=clone(candidate);compiled=next;revision++;dirty=true;lastState=null;lastStats=null;if(resetTime){time=0;playing=false;}time=Math.min(time,compiled.scenario.duration);drawAll();if(persist)saveLocal();}
 function edit(change){try{const candidate=clone(doc);change(candidate);accept(candidate);}catch(e){notice(e.message);drawAll();}}
@@ -31,7 +34,7 @@ function field(label,value,options,commit){
  return wrap;
 }
 function drawEffectOptions(row,cue,effect){
- if(effect.particle){const note=document.createElement('p');note.textContent='파티클 레이어와 연결은 구간 편집기의 노드 편집에서 수정할 수 있습니다.';row.append(note);return;}
+ if(effect.sourceKind){const note=document.createElement('p');note.textContent='원본 옵션과 연결은 구간 편집기의 노드 편집에서 수정할 수 있습니다.';row.append(note);return;}
  const verificationNote=document.createElement('p');verificationNote.className='verification-summary';verificationNote.textContent=verificationSummary(verification.forEffect(effect.id));row.append(verificationNote);
  const header=document.createElement('div');header.className='option-heading';const title=document.createElement('h4');title.textContent='효과 옵션';const reset=document.createElement('button');reset.textContent='옵션 기본값 복원';reset.setAttribute('aria-label',cue.id+' reset options');reset.onclick=()=>edit(next=>{next.cues.find(c=>c.id===cue.id).options=clone(createGuidedCue(cue.effect,cue.id).options);});header.append(title,reset);row.append(header);
  const groups=[['upstream-declared','pixelfx 원본 선언 옵션'],['studio-transform','Studio 공통 변환'],['studio-existing','기존 Studio 옵션']];
@@ -41,11 +44,11 @@ function drawEffectOptions(row,cue,effect){
 }
 function drawCues(){const list=$('#cue-list');list.replaceChildren();$('#cue-count').textContent=`${doc.cues.length} cues`;
  if(!doc.cues.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='효과가 없습니다. 위에서 원하는 효과 하나를 추가하세요. 빈 조립도 저장할 수 있습니다.';list.append(empty);}
- for(const cue of doc.cues){const effect=guidedEffect(doc,cue.effect),row=document.createElement('article');row.className='cue';row.dataset.cueId=cue.id;row.dataset.enabled=String(cue.enabled);const head=document.createElement('div');head.className='cue-heading';const title=document.createElement('h3');title.textContent=effect.label;const enabledLabel=document.createElement('label'),enabled=document.createElement('input');enabled.type='checkbox';enabled.checked=cue.enabled;enabled.setAttribute('aria-label',cue.id+' enabled');enabled.onchange=()=>edit(next=>next.cues.find(c=>c.id===cue.id).enabled=enabled.checked);enabledLabel.append(enabled,document.createTextNode('활성'));const remove=document.createElement('button');remove.textContent='제거';remove.setAttribute('aria-label',cue.id+' remove');remove.onclick=()=>edit(next=>{next.cues=next.cues.filter(c=>c.id!==cue.id);pruneParticleSources(next);});head.append(title,enabledLabel,remove);row.append(head);
+ for(const cue of doc.cues){const effect=guidedEffect(doc,cue.effect),row=document.createElement('article');row.className='cue';row.dataset.cueId=cue.id;row.dataset.enabled=String(cue.enabled);const head=document.createElement('div');head.className='cue-heading';const title=document.createElement('h3');title.textContent=effect.label;const enabledLabel=document.createElement('label'),enabled=document.createElement('input');enabled.type='checkbox';enabled.checked=cue.enabled;enabled.setAttribute('aria-label',cue.id+' enabled');enabled.onchange=()=>edit(next=>next.cues.find(c=>c.id===cue.id).enabled=enabled.checked);enabledLabel.append(enabled,document.createTextNode('활성'));const remove=document.createElement('button');remove.textContent='제거';remove.setAttribute('aria-label',cue.id+' remove');remove.onclick=()=>edit(next=>{next.cues=next.cues.filter(c=>c.id!==cue.id);pruneStageSources(next);});head.append(title,enabledLabel,remove);row.append(head);
  const set=(key,value)=>edit(next=>{const c=next.cues.find(c=>c.id===cue.id);c[key]=value;if(key==='trigger'){if(value==='move')c.attachment='detached';if(value==='end'){c.reason??='hit';if(c.attachment==='follow')c.attachment='snapshot';}else delete c.reason;}});
  const grid=document.createElement('div');grid.className='cue-grid';grid.append(field(cue.id+' 단계 · Phase',cue.phase,{values:catalog.phases.map(p=>[p.id,p.label+' · '+p.id])},v=>set('phase',v)),field(cue.id+' 사건 · Trigger',cue.trigger,{values:triggers},v=>set('trigger',v)),field(cue.id+' 위치 · Attachment',cue.attachment,{values:attachments.filter(([v])=>cue.trigger==='move'?v==='detached':cue.trigger==='end'?v!=='follow':true)},v=>set('attachment',v)));
  if(cue.trigger==='end')grid.append(field(cue.id+' 종료 이유 · Reason',cue.reason,{values:['hit','expired','broken','cancelled','completed']},v=>set('reason',v)));
- for(const [key,label,min,max,step]of [['delay','지연 · Delay (s)',0,3,.01],['duration','수명 · Duration (s)',.05,cueDurationLimit(effect),.01],['offsetX','가로 위치 · Offset X',-128,128,1],['offsetY','세로 위치 · Offset Y',-128,128,1]])grid.append(field(cue.id+' '+label,cue[key],{min,max,step},v=>set(key,v)));row.append(grid);
+ for(const [key,label,min,max,step]of [['delay','지연 · Delay (s)',0,3,.01],['duration','수명 · Duration (s)',effect.minDuration??.05,cueDurationLimit(effect),effect.sourceKind==='skeleton'?'any':.01],['offsetX','가로 위치 · Offset X',-128,128,1],['offsetY','세로 위치 · Offset Y',-128,128,1]])grid.append(field(cue.id+' '+label,cue[key],{min,max,step},v=>set(key,v)));row.append(grid);
  drawEffectOptions(row,cue,effect);list.append(row);
  }
 }
@@ -116,10 +119,17 @@ function tick(now){const dt=last?Math.min((now-last)/1000,.1):0;last=now;if(play
 $('#document-name').onchange=()=>edit(next=>next.name=$('#document-name').value);
 $('#document-save').onclick=()=>downloadBlob(new Blob([serializeGuidedDocument(doc)],{type:'application/json'}),doc.id+'.guided.json');
 $('#document-open').onclick=()=>$('#document-file').click();
-$('#document-file').onchange=async()=>{const epoch=revision;try{const file=$('#document-file').files[0];if(!file)return;if(file.size>GUIDED_LIMIT)throw new Error('작업 파일은 1 MiB 이하여야 합니다.');const candidate=parseGuidedDocument(await file.text());if(epoch!==revision)throw new Error('읽는 동안 편집이 변경되었습니다. 다시 열어주세요.');accept(candidate,{resetTime:true});notice('문서를 복원했습니다.');}catch(e){notice('문서를 열지 않았습니다: '+e.message);}finally{$('#document-file').value='';}};
+bindGuidedFileOpen({
+ input:$('#document-file'), getRevision:()=>revision,
+ onOpen(candidate,dropped){
+  if(dropped&&!window.confirm('현재 구간 작업을 끌어놓은 파일로 바꿀까요?'))return;
+  accept(candidate,{resetTime:true});notice('문서를 복원했습니다.');
+ },
+ onError:message=>notice('문서를 열지 않았습니다: '+message)
+});
 $('#document-reset').onclick=()=>{if(window.confirm('현재 조립을 기본 예제로 바꿀까요? 필요한 문서는 먼저 저장하세요.'))accept(createDefaultGuidedDocument(),{resetTime:true});};
 $('#recipe-export').onclick=()=>downloadBlob(jsonBlob(compiled.recipe),doc.id+'.skill.json');$('#handoff-export').onclick=()=>downloadBlob(jsonBlob(compiled.handoff),doc.id+'.handoff.json');
 $('#scenario-play').onclick=()=>{if(time>=compiled.scenario.duration)setTime(0);playing=!playing;dirty=true;updateTransport();};$('#scenario-restart').onclick=()=>{playing=false;setTime(0);};$('#scenario-step').onclick=()=>{playing=false;setTime(time+1/30);};$('#scenario-seek').oninput=()=>{playing=false;setTime(Number($('#scenario-seek').value));};
 window.addEventListener('pagehide',event=>event.persisted?renderer.cancel():renderer.dispose());
 Object.defineProperty(window,'vfxGuided',{value:Object.freeze({get document(){return clone(doc);},get recipe(){return clone(compiled.recipe);},get handoff(){return clone(compiled.handoff);},get state(){return clone(lastState);},get stats(){return clone(lastStats);},get time(){return time;},get playing(){return playing;}})});
-drawAll();try{const saved=localStorage.getItem(KEY);if(saved){accept(parseGuidedDocument(saved),{resetTime:true,persist:false});$('#save-status').textContent='저장된 문서를 복원함';}}catch(e){notice('저장된 문서 복원 실패: '+e.message);}requestAnimationFrame(tick);
+drawAll();try{autosave.restore(text=>accept(parseGuidedDocument(text),{resetTime:true,persist:false}));}catch(e){notice('저장된 문서 복원 실패: '+e.message);}requestAnimationFrame(tick);

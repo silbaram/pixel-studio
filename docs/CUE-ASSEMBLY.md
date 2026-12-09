@@ -19,7 +19,7 @@ Each event section contains zero or more cue cards. Add a cue, pick its source, 
 
 - Maximum 32 cue bindings, 24 source projects, 16 scenarios, 4 MiB saved recipe.
 - Delay 0–30 seconds; duration 0.001–120 seconds; offset ±512 pixels.
-- Scenarios remain preview-only, at most 30 seconds / 512 events.
+- Preview scenarios accept up to 512 events in the first 30 seconds. Playback can extend through a delayed visual, up to 180 seconds including its delay and duration.
 - Runtime retains at most 512 live/pending cues, dropping oldest visuals when full and recording `stats.droppedCues`. Visual removal never terminates a gameplay owner.
 - Every cue stores its own start clock. Following contact does not restart the body. Pending follow/stop-on-end cues cannot spawn after their owner ends or is replaced by another generation.
 - Body follow sources sample absolute cue age and retain source looping. One-shot visuals sample the full project across their cue duration. Trail scaling retains the authored source span.

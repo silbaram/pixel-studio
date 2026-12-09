@@ -9,11 +9,84 @@ import {attachmentPoint, createSkeletonProject, sampleSkeletonPose, validateSkel
 import {renderProject} from '../src/core/runtime.js';
 import {buildSkeletonReadyPackage} from '../studio/export/skeleton-ready.js';
 import {readEditableSource} from '../studio/export/editable-source.js';
+import {zipBlob} from '../studio/export/download.js';
+import {createEasyDocument} from '../studio/easy/easy-model.js';
+import {createParticleLabDocument} from '../src/effects/particle-lab.js';
 
 const examplePath = fileURLToPath(new URL('../docs/examples/sword-swing.skeleton.json', import.meta.url));
 const example = JSON.parse(await readFile(examplePath, 'utf8'));
 const cli = fileURLToPath(new URL('../tools/render.mjs', import.meta.url));
+async function runCli(dir,...args) {
+  const output=join(dir,'cli-output.json');
+  const file=await open(output,'w');
+  try {
+    execFileSync(process.execPath,[cli,...args],{stdio:['ignore',file.fd,'inherit']});
+  } finally {
+    await file.close();
+  }
+  return JSON.parse(await readFile(output,'utf8'));
+}
 const project = createSkeletonProject(example);
+
+test('stage and ready packages with overlapping IDs survive export into one directory',async t=>{
+ const dir=await mkdtemp(join(tmpdir(),'pixel-stage-names-'));
+ t.after(()=>rm(dir,{recursive:true,force:true}));
+ const rig={...example,id:'swing-game-handoff'},stage={...createEasyDocument(),id:'skeleton-swing'};
+ const input=join(dir,'project.json');
+ await writeFile(input,JSON.stringify(rig));
+ const first=await runCli(dir,'--project',input,'--out',dir);
+ await writeFile(input,JSON.stringify(stage));
+ const second=await runCli(dir,'--project',input,'--out',dir);
+ assert.equal(first.path,join(dir,'skeleton-swing-game-handoff.zip'));
+ assert.equal(second.path,join(dir,'stage-skeleton-swing.zip'));
+ for(const [path,suffix,expected] of [[first.path,'.skeleton.json',rig],[second.path,'.guided.json',stage]]){
+  const pack=new File([await readFile(path)],'export.zip');
+  assert.deepEqual(JSON.parse(await readEditableSource(pack,suffix)),expected);
+ }
+});
+
+test('CLI requires one editable ZIP source with a matching schema', async t => {
+ const dir=await mkdtemp(join(tmpdir(),'pixel-archive-input-'));
+ t.after(()=>rm(dir,{recursive:true,force:true}));
+ const path=join(dir,'input.zip');
+ const rig=JSON.stringify(example), stage=JSON.stringify(createEasyDocument());
+ for(const [entries, reason] of [
+  [{'a.skeleton.json':rig,'b.guided.json':stage}, /여러 개/],
+  [{'a.guided.json':rig}, /일치하지/],
+  [{'a.vfx.json':'{}'}, /없습니다/]
+ ]){
+  await writeFile(path,new Uint8Array(await (await zipBlob(entries)).arrayBuffer()));
+  const log=join(dir,'stderr'),file=await open(log,'w');
+  try{
+   assert.equal(spawnSync(process.execPath,[cli,'--project',path,'--trust-source','--out',dir],{stdio:['ignore','ignore',file.fd]}).status,1);
+  }finally{await file.close();}
+  assert.match(await readFile(log,'utf8'),reason);
+ }
+});
+
+test('CLI describes and repairs an editable particle document over its export budget',async t=>{
+ const dir=await mkdtemp(join(tmpdir(),'pixel-particle-describe-'));
+ t.after(()=>rm(dir,{recursive:true,force:true}));
+ const input=join(dir,'source.json'),edits=join(dir,'edits.json'),doc=createParticleLabDocument();
+ doc.fps=60;
+ const emitter=doc.emitters[0];
+ Object.assign(emitter.options,{mode:'stream',delay:2,duration:3,life:3,lifeVariation:0});
+ await writeFile(input,JSON.stringify(doc));
+ const run=(...flags)=>runCli(dir,'--project',input,...flags);
+ const description=await run('--describe');
+ assert.equal(description.document.emitters[0].id,emitter.id);
+ assert.equal(description.exportStatus.ready,false);
+ assert.equal(description.exportStatus.frames,480);
+ assert.match(description.exportStatus.reason,/256 frames/);
+ assert.equal(spawnSync(process.execPath,[cli,'--project',input,'--out',dir],{stdio:'ignore'}).status,1);
+ await writeFile(edits,JSON.stringify({[emitter.id]:{mode:'burst',delay:0,life:.25}}));
+ const fixed=await run('--edits',edits,'--describe');
+ assert.deepEqual(fixed.exportStatus,{ready:true,frames:15,reason:null});
+ assert.equal((await run('--edits',edits,'--out',dir)).frames,15);
+ doc.seed=-1;
+ await writeFile(input,JSON.stringify(doc));
+ assert.equal(spawnSync(process.execPath,[cli,'--project',input,'--describe'],{stdio:'ignore'}).status,1);
+});
 const socket = (doc,frame) => attachmentPoint(sampleSkeletonPose(doc,frame/doc.fps),doc.attachment);
 const layers = ['rig','trail','flash','embers'];
 function only(p,frame,...visible) {
@@ -40,6 +113,28 @@ test('parent rotation propagates through a two-link chain and rotates the attach
   close(hand.end.x,6);
   close(hand.end.y,14);
   close(attachmentPoint(pose,d.attachment).x,4);
+});
+
+test('same-ID skeleton and particle packages coexist and describe matches exported particle edits',async t=>{
+ const dir=await mkdtemp(join(tmpdir(),'pixel-package-names-'));
+ t.after(()=>rm(dir,{recursive:true,force:true}));
+ const rig={...example,id:'fire-impact'},input=join(dir,'rig.json'),patch=join(dir,'edits.json');
+ await writeFile(input,JSON.stringify(rig));
+ await writeFile(patch,JSON.stringify({'layer-1':{size:4}}));
+ const run=(...args)=>runCli(dir,...args);
+ const flags=['--effect',rig.id,'--edits',patch,'--seed','123','--view-angle','45'];
+ const described=(await run(...flags,'--describe')).document;
+ assert.equal(described.seed,123);assert.equal(described.viewElevation,45);assert.equal(described.emitters[0].options.size,4);
+ const particle=await run(...flags,'--out',dir),skeleton=await run('--project',input,'--out',dir);
+ assert.notEqual(particle.path,skeleton.path);
+ async function reopen(path,suffix){
+  return JSON.parse(await readEditableSource(new File([await readFile(path)],'effect.zip'),suffix));
+ }
+ assert.deepEqual(await reopen(particle.path,'.particles.json'),described);
+ assert.deepEqual(await reopen(skeleton.path,'.skeleton.json'),rig);
+ assert.deepEqual((await run('--project',particle.path,'--describe')).document,described);
+ assert.deepEqual(await run('--project',skeleton.path,'--describe'),rig);
+ assert.notEqual(spawnSync(process.execPath,[cli,'--effect','fire-impact','--seed',' ','--describe'],{stdio:'ignore'}).status,0);
 });
 
 test('trail stays at the original samples until its last emission expires', () => {
@@ -96,16 +191,7 @@ test('rejects unsupported geometry, ambiguous keys, and unsafe or oversized inpu
 test('CLI exports the same editable game package, preserves the original on invalid input, and supports seed overrides', async t => {
   const dir = await mkdtemp(join(tmpdir(),'pixel-skeleton-'));
   t.after(() => rm(dir,{recursive:true,force:true}));
-  async function run(...args) {
-    const output = join(dir,'cli-output.json');
-    const file = await open(output,'w');
-    try {
-      execFileSync(process.execPath,[cli,'--project',examplePath,...args],{stdio:['ignore',file.fd,'inherit']});
-    } finally {
-      await file.close();
-    }
-    return JSON.parse(await readFile(output,'utf8'));
-  }
+  const run=(...args)=>runCli(dir,'--project',examplePath,...args);
   assert.deepEqual(await run('--describe'), example);
   const pack = await buildSkeletonReadyPackage(example);
   assert.equal(pack.frames,36);

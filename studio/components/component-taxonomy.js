@@ -14,9 +14,10 @@ export const componentById = id => components.find(c=>c.id===id);
 export const primaryKinds=Object.freeze({projectile:'투사체',melee:'검기·근접 공격',impact:'타격·폭발',cast:'발사·시전',particles:'입자·잔여 연출',beam:'빔·분사',magic:'마법·영역',environment:'환경·소품',spawn:'등장·소멸',ui:'UI 연출',pickup:'아이템',character:'생물·캐릭터',other:'미분류'});
 const unknown=Object.freeze({primaryKind:'other',components:Object.freeze([]),recommendedStages:Object.freeze([])});
 const authoredParticle=Object.freeze({primaryKind:'particles',components:Object.freeze(['particle']),recommendedStages:Object.freeze([])});
+const authoredSkeleton=Object.freeze({primaryKind:'character',components:Object.freeze(['body','trail','particle','light']),recommendedStages:Object.freeze([])});
 export function effectMetadata(effect) {
- const m=effect.particle?authoredParticle:effectClassification[effect.id]??unknown;
- return {...m,primaryLabel:primaryKinds[m.primaryKind],composition:'whole-effect',basis:effect.particle?'particle-lab':'catalog-metadata'};
+ const m=effect.sourceKind==='skeleton'?authoredSkeleton:effect.particle?authoredParticle:effectClassification[effect.id]??unknown;
+ return {...m,primaryLabel:primaryKinds[m.primaryKind],composition:'whole-effect',basis:effect.particle?'particle-lab':effect.sourceKind??'catalog-metadata'};
 }
 export function effectComponents(effect) { return [...effectMetadata(effect).components]; }
 export function matchesComponent(effect,id='all') {return id==='all'||effectComponents(effect).includes(id);}

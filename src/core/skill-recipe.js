@@ -7,14 +7,16 @@ export const RECIPE_SCHEMA_V2='vfx-studio/skill-recipe@2';
 export const SCENARIO_SCHEMA='vfx-studio/scenario@1';
 export const END_REASONS=['expired','broken','cancelled','completed','hit'];
 export const RECIPE_LIMIT=4*1024*1024;
+const eventWindow=30, maxCueDelay=30, maxVisualDuration=120;
 const safe=id=>typeof id==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(id)&&!['constructor','prototype','__proto__'].includes(id);
 const finite=(n,min,max,label)=>{if(!Number.isFinite(n)||n<min||n>max)throw new Error(`${label} must be ${min}–${max}`);};
 export function validateScenario(scenario){
   if(!scenario||scenario.schema!==SCENARIO_SCHEMA||!safe(scenario.id)||typeof scenario.name!=='string'||scenario.name.length>120)throw new Error('Invalid Scenario identity');
-  finite(scenario.duration,.01,30,'Scenario duration');
+  finite(scenario.duration,.01,eventWindow+maxCueDelay+maxVisualDuration,'Scenario duration');
   if(!Array.isArray(scenario.events)||scenario.events.length>512)throw new Error('Scenario requires at most 512 events');
+  const lastEventTime=Math.min(scenario.duration,eventWindow);
   let last=0;const ids=new Set();
-  for(const entry of scenario.events){finite(entry.at,last,scenario.duration,'Event time');last=entry.at;validateVfxEvent(entry.event);if(entry.event.origin!=='preview')throw new Error('Scenarios accept preview events only');if(ids.has(entry.event.eventId))throw new Error('Scenario event IDs must be unique');ids.add(entry.event.eventId);}
+  for(const entry of scenario.events){finite(entry.at,last,lastEventTime,'Event time');last=entry.at;validateVfxEvent(entry.event);if(entry.event.origin!=='preview')throw new Error('Scenarios accept preview events only');if(ids.has(entry.event.eventId))throw new Error('Scenario event IDs must be unique');ids.add(entry.event.eventId);}
   return scenario;
 }
 /** Validation preserves source text and does not compile or execute imported JavaScript. */
@@ -34,9 +36,9 @@ export function validateSkillRecipe(recipe){
     if(!multi&&b.trigger==='shot'&&b.attachment!=='follow')throw new Error('Body binding must follow its owner');
     if(b.trigger==='move'&&b.attachment!=='detached')throw new Error('Trail segments must be detached');
     if(b.trigger==='end'&&b.attachment==='follow')throw new Error('End visuals cannot follow a terminated owner');
-    if(multi){finite(b.delay??0,0,30,'Cue delay');finite(b.offsetX??0,-512,512,'Cue X offset');finite(b.offsetY??0,-512,512,'Cue Y offset');if(b.phase!==undefined&&(typeof b.phase!=='string'||b.phase.length>80))throw new Error('Phase label must contain at most 80 characters');if(b.stopOnEnd!==undefined&&typeof b.stopOnEnd!=='boolean')throw new Error('stopOnEnd must be boolean');}
+    if(multi){finite(b.delay??0,0,maxCueDelay,'Cue delay');finite(b.offsetX??0,-512,512,'Cue X offset');finite(b.offsetY??0,-512,512,'Cue Y offset');if(b.phase!==undefined&&(typeof b.phase!=='string'||b.phase.length>80))throw new Error('Phase label must contain at most 80 characters');if(b.stopOnEnd!==undefined&&typeof b.stopOnEnd!=='boolean')throw new Error('stopOnEnd must be boolean');}
     else if(['delay','offsetX','offsetY','phase','stopOnEnd'].some(k=>b[k]!==undefined))throw new Error('Cue extensions require skill-recipe@2');
-    finite(b.duration,.001,120,'Visual duration');if(b.trigger==='move')finite(b.trailLength??84,1,512,'Trail source span');
+    finite(b.duration,.001,maxVisualDuration,'Visual duration');if(b.trigger==='move')finite(b.trailLength??84,1,512,'Trail source span');
   }
   finite(recipe.bodyLifetime??30,.001,120,'Body lifetime');
   if(!Array.isArray(recipe.scenarios)||recipe.scenarios.length>16)throw new Error('Recipe supports at most 16 scenarios');

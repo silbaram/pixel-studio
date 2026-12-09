@@ -46,6 +46,6 @@ export function createRecipeCueRuntime(recipe,options={}){
     }
     return {...base,bodies,trails,impacts,pending,stats:{...base.stats,activeBodies:bodies.length,activeTrails:trails.length,activeImpacts:impacts.length,pendingCues:pending.length,droppedCues:dropped}};
   }
-  function clear(){runtime.clear();cues.clear();serial=0;dropped=0;}
+  function clear(){runtime.clear();cues.clear();dropped=0;}
   return {dispatch,advance,snapshot,clear,completeVisual:id=>cues.delete(id)};
 }

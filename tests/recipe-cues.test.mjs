@@ -25,3 +25,20 @@ test('v1 rejects v2-only fields instead of silently losing their meaning',()=>{c
 test('v2 validates extended cue fields, route ids and bounded count',()=>{for(const mutate of [r=>r.bindings[0].delay=-1,r=>r.bindings[0].offsetX=513,r=>r.bindings[0].phase='x'.repeat(81),r=>r.bindings[0].stopOnEnd='yes',r=>r.bindings.push({...r.bindings[0]}),r=>r.bindings=Array.from({length:33},(_,i)=>({...r.bindings[0],id:`c${i}`}))]){const r=recipe();mutate(r);assert.throws(()=>validateSkillRecipe(r));}});
 test('terminal hit keeps the authored detached last trail segment',()=>{const rt=createSkillRuntime(recipe());start(rt);rt.dispatch(event('hit',2,{confirmed:true,x:100,y:60}));const s=rt.snapshot();assert.equal(s.trails.length,1);assert.equal(s.trails[0].x0,50);assert.equal(s.trails[0].x1,100);assert.equal(s.projectiles.length,0);});
 test('assembled fireball has independent smoke/ember/flash clocks and preserved flight sources',async()=>{const {createAssembledFireballRecipe}=await import('../src/effects/assembled-fireball.js');const r=createAssembledFireballRecipe(),s=r.scenarios[0],original=createSkillRecipe();assert.deepEqual(r.assets.slice(0,2),original.assets.slice(0,2));assert.equal(r.bindings.filter(b=>b.trigger==='contact').length,3);const hit=sampleScenario(r,s,1.2);assert.equal(hit.impacts.length,2);assert.equal(hit.pending.length,1);const smoke=sampleScenario(r,s,1.28);assert.equal(smoke.impacts.length,3);assert.equal(smoke.impacts.find(c=>c.bindingId==='contact-smoke').age,0);const late=sampleScenario(r,s,2.45);assert.equal(late.impacts.length,1);assert.equal(late.impacts[0].bindingId,'contact-smoke');assert.ok(renderRecipeScene(late,r).stats.colorPixels>0);});
+
+test('late visual completion after clear cannot remove the next generation',()=>{
+ for(const model of [createSkillRecipe(),recipe()]){
+  const runtime=createSkillRuntime(model);
+  function impact(generation){
+   runtime.dispatch(event('shot',1,{generation,x:32,y:32}));
+   runtime.dispatch(event('contact',2,{generation,confirmed:true}));
+   return runtime.snapshot().impacts[0].id;
+  }
+  const old=impact(1);
+  runtime.clear();
+  const current=impact(2);
+  assert.notEqual(current,old);
+  assert.equal(runtime.completeVisual(old),false);
+  assert.equal(runtime.snapshot().impacts[0].id,current);
+ }
+});

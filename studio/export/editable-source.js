@@ -1,6 +1,10 @@
 import {crc32} from '../../src/core/png.js';
+import {editableSchemas, GUIDED_LIMIT} from '../../src/core/document-schemas.js';
 
-const documentLimit = 256 * 1024;
+function checkSize(size, suffix) {
+  const limit = suffix === '.guided.json' ? GUIDED_LIMIT : 256 * 1024;
+  if (size > limit) throw new Error(`작업 원본은 ${limit / 1024} KiB 이하여야 합니다.`);
+}
 const invalidZip = () => new Error('ZIP의 파일 목록이나 데이터가 손상되었습니다.');
 const textDecoder = new TextDecoder();
 
@@ -21,7 +25,7 @@ async function directoryLocation(file) {
   throw invalidZip();
 }
 
-async function findDocument(file, directory, suffix) {
+async function findDocument(file, directory, suffixes) {
   // Read only the directory, in windows. Atlas images can be much larger than the source.
   let pos = directory.offset, windowStart = pos, bytes = new Uint8Array();
   const end = pos + directory.size;
@@ -34,6 +38,7 @@ async function findDocument(file, directory, suffix) {
     return bytes.subarray(pos - windowStart, pos - windowStart + length);
   }
   let match;
+  const runtimeProjects = new Set();
   for (let index = 0; index < directory.count; index++) {
     const header = await read(46), h = new DataView(header.buffer, header.byteOffset, header.length);
     if (h.getUint32(0, true) !== 0x02014b50) throw invalidZip();
@@ -43,18 +48,26 @@ async function findDocument(file, directory, suffix) {
     pos += nameLength + h.getUint16(30, true) + h.getUint16(32, true);
     if (pos > end) throw invalidZip();
     const parts = name.split(/[\\/]/), basename = parts.at(-1);
-    if (!basename.toLowerCase().endsWith(suffix) || basename.startsWith('._') || parts.includes('__MACOSX')) continue;
-    if (match) throw new Error(`작업 원본이 여러 개입니다. ZIP을 풀고 원하는 ${suffix} 파일을 선택하세요.`);
-    match = {name, flags: h.getUint16(8, true), method: h.getUint16(10, true), crc: h.getUint32(16, true),
+    if (parts.includes('__MACOSX') || basename.startsWith('._')) continue;
+    if (basename === 'effect.vfx.json') runtimeProjects.add(parts.join('/'));
+    const suffix = suffixes.find(ext => basename.toLowerCase().endsWith(ext));
+    if (!suffix) continue;
+    if (match) throw new Error('작업 원본이 여러 개입니다. ZIP을 풀고 원하는 작업 파일을 선택하세요.');
+    match = {name, suffix, flags: h.getUint16(8, true), method: h.getUint16(10, true), crc: h.getUint32(16, true),
       packed: h.getUint32(20, true), size: h.getUint32(24, true), offset: h.getUint32(42, true)};
   }
-  if (!match) throw new Error(`이 ZIP에 작업 원본(${suffix})이 없습니다.`);
+  if (!match) throw new Error(`이 ZIP에 작업 원본(${suffixes.join(', ')})이 없습니다.`);
+  // Game ZIPs pair their editable cue with the executable project. A full
+  // stage can also be named "effect" and contain an effect.guided.json.
+  const path = match.name.split(/[\\/]/);
+  const basename = path.pop();
+  match.isCuePackage = basename === 'effect.guided.json' && runtimeProjects.has([...path, 'effect.vfx.json'].join('/'));
   return match;
 }
 
-async function unpackDocument(file, suffix) {
-  const directory = await directoryLocation(file), entry = await findDocument(file, directory, suffix);
-  if (entry.size > documentLimit) throw new Error('작업 원본은 256 KiB 이하여야 합니다.');
+export async function readEditableArchive(file, {suffixes = [...editableSchemas.keys()], createInflater = () => new DecompressionStream('deflate-raw')} = {}) {
+  const directory = await directoryLocation(file), entry = await findDocument(file, directory, suffixes);
+  checkSize(entry.size, entry.suffix);
   if (entry.flags & 1) throw new Error('암호가 걸린 작업 원본은 열 수 없습니다.');
   if (entry.method !== 0 && entry.method !== 8) throw new Error('이 ZIP의 압축 방식을 지원하지 않습니다.');
   if (entry.offset + 30 > directory.offset) throw invalidZip();
@@ -73,9 +86,9 @@ async function unpackDocument(file, suffix) {
   } else {
     let inflate;
     try {
-      inflate = new DecompressionStream('deflate-raw');
+      inflate = createInflater();
     } catch {
-      throw new Error(`이 브라우저에서는 ZIP을 풀고 ${suffix} 파일을 선택하세요.`);
+      throw new Error(`ZIP을 풀고 ${entry.suffix} 파일을 선택하세요.`);
     }
     const reader = data.stream().pipeThrough(inflate).getReader();
     bytes = new Uint8Array(entry.size);
@@ -93,13 +106,13 @@ async function unpackDocument(file, suffix) {
     if (offset !== bytes.length) throw invalidZip();
   }
   if (crc32(bytes) !== entry.crc) throw invalidZip();
-  return textDecoder.decode(bytes);
+  return {suffix: entry.suffix, text: textDecoder.decode(bytes), isCuePackage: entry.isCuePackage};
 }
 
 export const isZipFile = file => /\.zip$/i.test(file.name ?? '') || ['application/zip', 'application/x-zip-compressed'].includes(file.type);
 
 export async function readEditableSource(file, suffix) {
-  if (isZipFile(file)) return unpackDocument(file, suffix);
-  if (file.size > documentLimit) throw new Error('작업 파일은 256 KiB 이하여야 합니다.');
+  if (isZipFile(file)) return (await readEditableArchive(file, {suffixes: [suffix]})).text;
+  checkSize(file.size, suffix);
   return file.text();
 }

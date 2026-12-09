@@ -1,4 +1,4 @@
-import {prepareStageTransfer} from './stage-transfer.js';
+import {prepareStageTransfer} from '../easy/stage-transfer.js';
 import {PARTICLE_STAGES} from '../../src/core/particle-recipe.js';
 import {readParticleFile} from './particles-import.js';
 import {particleKinds,particleSourceCategories,particleKindLabels,particleCategoryLabels,queryParticleCatalog} from './particles-catalog.js';

@@ -4,6 +4,8 @@ import {zipBlob} from './download.js';
 import {STUDIO_LICENSE, PIXELFX_LICENSE, PIXELFX_NOTICE} from './licenses.js';
 import {createVfxPlayer, startParticlePreview} from './particle-player.js';
 
+import {gamePackageFilename} from './game-package-filename.js';
+
 function previewHtml(project, atlas) {
   // This is an HTML raw-text element even though the content is JSON.
   const data = JSON.stringify({name: project.name, atlas}).replaceAll('<', '\\u003c');
@@ -45,8 +47,8 @@ const vfx = createVfxPlayer(atlas, image);
 4. 게임의 requestAnimationFrame 루프에서 배경을 그린 뒤 vfx.draw(context, now)를 호출하세요. now는 해당 프레임의 밀리초 타임스탬프입니다. 재생기는 완료된 효과를 제거합니다. 화면을 지우는 작업은 게임이 담당합니다.
 `;
 
-export async function buildReadyPackage(project, {sourceFile, sourceText, workspace, filename, reopenHint}, renderAtlas = buildAtlas) {
-  const atlas = await renderAtlas(project, {pass: 'composite'});
+export async function buildReadyPackage(project, {sourceFile, sourceText, workspace, document, reopenHint, columns, filename = gamePackageFilename(document)}, renderAtlas = buildAtlas) {
+  const atlas = await renderAtlas(project, {pass: 'composite', columns});
   const metadata = atlas.metadata;
   metadata.meta.image = 'atlas.png';
   metadata.meta.vfx.sourceProject = 'effect.vfx.json';

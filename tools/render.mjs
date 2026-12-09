@@ -1,22 +1,12 @@
-import {consumerRuntimeFiles} from '../studio/export/export-runtime.js';
-import {dirname,join,resolve} from 'node:path';
+import {basename,dirname,join,resolve} from 'node:path';
 import {readFile,writeFile,mkdir,mkdtemp,rename,rm} from 'node:fs/promises';
 import {parseArgs} from 'node:util';
+import {gamePackageFilename} from '../studio/export/game-package-filename.js';
 import {createHash} from 'node:crypto';
-import {createProject,PRESETS,renderProject,buildAtlas,createFerrumBundle,frameSchedule,compileProject,validateProject,ferrumUsageSource} from '../src/core/index.js';
-import {encodePNG} from './png.mjs';
-import {createParticleComposition, particleCompositionExamples} from '../src/effects/particle-compositions.js';
-import {PARTICLE_LAB_SCHEMA, GROUPED_PARTICLE_SCHEMA, parseParticleLabDocument, particleOptionSpecs} from '../src/effects/particle-lab.js';
-import {SKELETON_SCHEMA, validateSkeleton} from '../src/core/skeleton.js';
-import {buildSkeletonReadyPackage} from '../studio/export/skeleton-ready.js';
-import {buildParticleReadyPackage} from '../studio/export/particle-ready.js';
-
-import {parseGuidedDocument,serializeGuidedDocument,GUIDED_SCHEMA,compileGuidedDocument} from '../src/core/guided-authoring.js';
-import {STAGE_PARTICLE_SCHEMA,particleSource,detachParticleSource,patchEmitterOptions} from '../src/core/stage-particles.js';
-import {buildStagePackage} from '../studio/export/stage-package.js';
+import {editableSchemas,SKELETON_SCHEMA} from '../src/core/document-schemas.js';
 
 const {values: args} = parseArgs({options: {
-  cue: {type:'string'}, shared: {type:'boolean'}, 'save-guided': {type:'string'},
+  cue: {type:'string'}, shared: {type:'boolean'}, 'save-guided': {type:'string'}, 'export-cue': {type:'boolean'},
   effect: {type:'string'}, project: {type:'string'}, preset: {type:'string'}, out: {type:'string'},
   edits: {type:'string'}, seed: {type:'string'}, 'view-angle': {type:'string'}, describe: {type:'boolean'},
   help: {type:'boolean'}, list: {type:'boolean'}, 'list-effects': {type:'boolean'}, 'trust-source': {type:'boolean'}
@@ -33,27 +23,78 @@ async function writeAtomic(path,contents){
  }finally{await rm(temp,{recursive:true,force:true});}
 }
 
-async function renderStage(doc){
- if(args.seed!==undefined)doc.seed=Number(args.seed);
- if(args.edits!==undefined||args['view-angle']!==undefined){
-  const cue=doc.cues.find(c=>c.id===args.cue);
-  if(!cue||!particleSource(doc,cue.effect))throw Error('Choose a particle cue ID from --describe using --cue');
-  const source=args.shared?particleSource(doc,cue.effect):detachParticleSource(doc,cue.id);
-  if(args.edits!==undefined)source.document=patchEmitterOptions(source.document,JSON.parse(await readFile(args.edits,'utf8')));
-  if(args['view-angle']!==undefined)source.document.viewElevation=parseViewAngle();
- }else if(args.shared||args.cue!==undefined)throw Error('--cue and --shared require --edits or --view-angle');
- compileGuidedDocument(doc);
+function applySeed(doc){
+ if(args.seed===undefined)return;
+ const seed=Number(args.seed);
+ if(!args.seed.trim()||!Number.isInteger(seed)||seed<0||seed>4294967295)throw Error('--seed must be an unsigned 32-bit integer');
+ doc.seed=seed;
+}
+
+async function applySourceOptions(doc,patchOptions){
+ if(args.edits!==undefined){
+  const edits=JSON.parse(await readFile(args.edits,'utf8'));
+  doc=patchOptions(doc,edits);
+ }
+ if(args['view-angle']!==undefined){
+  if(doc.schema===SKELETON_SCHEMA)throw Error('--view-angle requires a particle effect or particle document');
+  doc.viewElevation=parseViewAngle();
+ }
+ return doc;
+}
+
+async function renderStage(text,isCuePackage=false){
+ const {parseGuidedDocument,serializeGuidedDocument,validateGuidedDocument,compileGuidedDocument,guidedEffect}=await import('../src/core/guided-authoring.js');
+ const {stageSources,stageSource,detachStageSource,stageFormat}=await import('../src/core/stage-sources.js');
+ const doc=parseGuidedDocument(text);
+ applySeed(doc);
+ if(isCuePackage && doc.cues.length!==1)throw Error('선택 효과 ZIP에는 구간이 하나만 있어야 합니다.');
+ const cueId=args.cue??(isCuePackage?doc.cues[0].id:undefined);
+ const cue=doc.cues.find(c=>c.id===cueId);
+ const exportCue=args['export-cue']||isCuePackage;
+ const editing=args.edits!==undefined||args['view-angle']!==undefined;
+ if((editing||exportCue||args.cue!==undefined)&&!cue)throw Error('Choose an existing --cue ID from --describe');
+ if(editing){
+  const source=stageSource(doc,cue.effect);
+  if(source){
+   const target=args.shared?source:detachStageSource(doc,cue.id);
+   target.document=await applySourceOptions(target.document,stageFormat(target.document).patchOptions);
+  }else{
+   if(args.shared)throw Error('Catalog options belong to one cue. Remove --shared.');
+   if(args['view-angle']!==undefined)throw Error('--view-angle requires a particle source');
+   const edits=JSON.parse(await readFile(args.edits,'utf8'));
+   if(!edits||typeof edits!=='object'||Array.isArray(edits))throw Error('Expected a JSON object of cue options');
+   cue.options={...cue.options,...edits};
+  }
+ }else if(args.shared||(args.cue!==undefined&&!exportCue))throw Error('--cue requires --edits, --view-angle or --export-cue; --shared requires a source edit');
+ validateGuidedDocument(doc);
  if(args.describe){
-  const sources=(doc.particleSources??[]).map(({id,document})=>({id,name:document.name,viewElevation:document.viewElevation??0,
-   layers:document.emitters.map(e=>({id:e.id,name:e.name,preset:e.preset,enabled:e.enabled,options:e.options}))}));
-  console.log(JSON.stringify({id:doc.id,cues:doc.cues.map(c=>({id:c.id,stage:c.phase,effect:c.effect})),sources,options:particleOptionSpecs},null,2));
+  const sources=stageSources(doc).map(({id,document})=>{
+   const format=stageFormat(document);
+   return {id,kind:format.kind,name:document.name,...format.describe(document)};
+  });
+  // Keep the old top-level options when every source uses the same option definitions.
+  const options=sources.every(s=>s.options===sources[0].options)?sources[0]?.options:undefined;
+  const cues=doc.cues.map(c=>{
+   const item={id:c.id,stage:c.phase,effect:c.effect};
+   if(stageSource(doc,c.effect))return item;
+   return {...item,editScope:'cue',values:c.options,options:guidedEffect(doc,c.effect).options};
+  });
+  console.log(JSON.stringify({id:doc.id,seed:doc.seed,cues,sources,options},null,2));
   return;
  }
  if(args['save-guided']!==undefined){
-  if(args.out!==undefined)throw Error('Choose --save-guided for editable JSON or --out for the game ZIP');
+  compileGuidedDocument(doc);
   const path=resolve(args['save-guided']);await writeAtomic(path,serializeGuidedDocument(doc));console.log(JSON.stringify({path}));return;
  }
- const path=resolve(args.out??'artifacts',doc.id+'-game-handoff.zip');
+ if(exportCue){
+  const {buildCueReadyPackage}=await import('../studio/export/cue-ready.js');
+  const {blob,filename,...stats}=await buildCueReadyPackage(doc,cue.id);
+  const path=resolve(args.out??'artifacts',filename);
+  await writeAtomic(path,new Uint8Array(await blob.arrayBuffer()));
+  console.log(JSON.stringify({path,...stats}));return;
+ }
+ const {buildStagePackage}=await import('../studio/export/stage-package.js');
+ const path=resolve(args.out??'artifacts',gamePackageFilename(doc));
  await writeAtomic(path,new Uint8Array(await (await buildStagePackage(doc)).arrayBuffer()));console.log(JSON.stringify({path}));
 }
 
@@ -64,8 +105,14 @@ function parseViewAngle(){
 }
 
 async function renderParticles(doc) {
-  if (args.edits !== undefined) doc=patchEmitterOptions(doc, JSON.parse(await readFile(args.edits, 'utf8')));
-  if (args.seed !== undefined) doc.seed = Number(args.seed);
+  const {inspectParticleLabDocument,particleEditOptionSpecs,patchEmitterOptions}=await import('../src/effects/particle-lab.js');
+  doc=await applySourceOptions(doc,patchEmitterOptions);
+  applySeed(doc);
+  if(args.describe){
+    console.log(JSON.stringify({...inspectParticleLabDocument(doc),options:particleEditOptionSpecs},null,2));
+    return;
+  }
+  const {buildParticleReadyPackage}=await import('../studio/export/particle-ready.js');
   const {blob, filename, ...stats} = await buildParticleReadyPackage(doc);
   const dir = resolve(args.out ?? 'artifacts');
   const path=join(dir,filename);
@@ -74,40 +121,71 @@ async function renderParticles(doc) {
 }
 
 async function renderSkeleton(doc) {
-  for (const flag of ['edits','view-angle','cue','shared','save-guided']) {
+  for (const flag of ['cue','shared','save-guided','export-cue']) {
     if (args[flag] !== undefined) throw Error('--' + flag + ' is unsupported for skeleton projects');
   }
-  if (args.seed !== undefined) doc.seed = args.seed.trim() ? Number(args.seed) : NaN;
+  const {validateSkeleton,patchSkeletonOptions}=await import('../src/core/skeleton.js');
+  validateSkeleton(doc);
+  doc=await applySourceOptions(doc,patchSkeletonOptions);
+  applySeed(doc);
   validateSkeleton(doc);
   if (args.describe) {
     console.log(JSON.stringify(doc, null, 2));
     return;
   }
+  const {buildSkeletonReadyPackage}=await import('../studio/export/skeleton-ready.js');
   const {blob,filename,...stats} = await buildSkeletonReadyPackage(doc);
   const path = resolve(args.out ?? 'artifacts', filename);
   await writeAtomic(path, new Uint8Array(await blob.arrayBuffer()));
   console.log(JSON.stringify({path,...stats}, null, 2));
 }
 
+async function readProjectInput(path) {
+  if (!/\.zip$/i.test(path)) {
+    const source = await readFile(path,'utf8');
+    return {source, input: JSON.parse(source)};
+  }
+  const {openAsBlob} = await import('node:fs');
+  const {Duplex} = await import('node:stream');
+  const {createInflateRaw} = await import('node:zlib');
+  const {readEditableArchive} = await import('../studio/export/editable-source.js');
+  const {text, suffix, isCuePackage} = await readEditableArchive(await openAsBlob(path), {
+    createInflater: () => Duplex.toWeb(createInflateRaw())
+  });
+  const input = JSON.parse(text);
+  if (!editableSchemas.get(suffix).includes(input?.schema))
+    throw Error(`ZIP 원본 ${suffix}의 문서 형식이 확장자와 일치하지 않습니다.`);
+  return {source: text, input, archiveName: basename(path), isCuePackage};
+}
+
 async function main() {
+  const outputs=['help','list','list-effects','describe','out','save-guided'].filter(flag=>args[flag]!==undefined);
+  if(outputs.length>1)throw Error('Choose one output: '+outputs.map(flag=>'--'+flag).join(' or '));
+  if(args['export-cue']&&outputs.some(flag=>flag!=='out'))
+    throw Error('--export-cue writes a game ZIP. Use --out <dir> to choose the directory.');
   if (args.help) {
     console.log([
       'node tools/render.mjs --list-effects',
-      'node tools/render.mjs --effect <id> [--describe | --edits <edits.json>] [--view-angle 0..90] [--seed N] [--out <dir>]',
-      'node tools/render.mjs --project <file.particles.json> [--describe | --edits <edits.json>] [--view-angle 0..90] [--out <dir>]',
+      'node tools/render.mjs --project <studio.zip> [--describe | --out <dir>] (supports the same edits as the embedded original)',
+      'node tools/render.mjs --effect <id> [--edits <edits.json>] [--view-angle 0..90] [--seed N] [--describe | --out <dir>]',
+      'node tools/render.mjs --project <file.particles.json> [--edits <edits.json>] [--view-angle 0..90] [--describe | --out <dir>]',
       'node tools/render.mjs --project <work.guided.json> [--describe | --out <dir>]',
-      'node tools/render.mjs --project <work.skeleton.json> [--seed N] [--describe | --out <dir>]',
+      'node tools/render.mjs --project <work.skeleton.json> [--edits <rig-edits.json>] [--seed N] [--describe | --out <dir>]',
       'node tools/render.mjs --project <work.guided.json> --cue <id> --edits <layer-edits.json> [--shared] [--save-guided <file> | --out <dir>]',
+      'node tools/render.mjs --project <stage.zip> --cue <id> [--edits <options.json>] --export-cue [--out <dir>]',
+      'node tools/render.mjs --project <cue.zip> [--edits <options.json>] [--export-cue] [--out <dir>]',
       'node tools/render.mjs --list | --preset <id> [--out <dir>]',
       'node tools/render.mjs --project <file.vfx.json> --trust-source [--out <dir>]'
     ].join('\n'));
     return;
   }
   if (args['list-effects']) {
+    const {particleCompositionExamples}=await import('../src/effects/particle-compositions.js');
     console.log(JSON.stringify(particleCompositionExamples,null,2));
     return;
   }
   if (args.list) {
+    const {PRESETS}=await import('../src/effects/presets.js');
     console.log(PRESETS.map(p=>p.id+'\t'+p.name).join('\n'));
     return;
   }
@@ -115,33 +193,31 @@ async function main() {
     throw Error('Choose one of --effect, --project or --preset');
   let project, particleDoc;
   if (args.effect !== undefined) {
+    const {createParticleComposition}=await import('../src/effects/particle-compositions.js');
     particleDoc = createParticleComposition(args.effect);
   } else if (args.project !== undefined) {
-    const source = await readFile(args.project,'utf8');
-    const input = JSON.parse(source);
+    const {source, input, archiveName, isCuePackage} = await readProjectInput(args.project);
     if (input?.schema === SKELETON_SCHEMA) return renderSkeleton(input);
-    if(input?.schema===GUIDED_SCHEMA||input?.schema===STAGE_PARTICLE_SCHEMA)return renderStage(parseGuidedDocument(source));
-    if (input?.schema===PARTICLE_LAB_SCHEMA || input?.schema===GROUPED_PARTICLE_SCHEMA) {
-      particleDoc = parseParticleLabDocument(source);
+    if(editableSchemas.get('.guided.json').includes(input?.schema))return renderStage(source,isCuePackage);
+    if (editableSchemas.get('.particles.json').includes(input?.schema)) {
+      const {parseParticleFile}=await import('../studio/particles/particles-import.js');
+      particleDoc = parseParticleFile(source, archiveName);
     } else {
       if (!args['trust-source']) throw Error('Project contains executable JavaScript. Review its source, then explicitly pass --trust-source. Node execution is not sandboxed.');
       project = input;
     }
   }
-  if(args.cue!==undefined||args.shared||args['save-guided']!==undefined)throw Error('Stage options require a .guided.json project');
-  if (args['view-angle'] !== undefined) {
-    if (!particleDoc) throw Error('--view-angle requires a particle effect or particle document');
-    particleDoc.viewElevation = parseViewAngle();
-  }
-  if (args.describe) {
-    if (!particleDoc) throw Error('--describe requires a particle effect or particle document');
-    console.log(JSON.stringify({document:particleDoc, options:particleOptionSpecs},null,2));
-    return;
-  }
+  if(args.cue!==undefined||args.shared||args['export-cue']||args['save-guided']!==undefined)throw Error('Stage options require a guided stage or cue project');
   if (particleDoc) return renderParticles(particleDoc);
+  if (args['view-angle'] !== undefined) throw Error('--view-angle requires a particle effect or particle document');
+  if (args.describe) throw Error('--describe requires an editable source or stage project');
   if (args.edits !== undefined) throw Error('--edits requires a particle effect or particle document');
-  if (args.project === undefined) project = createProject(args.preset ?? 'azure-slash');
-  if (args.seed !== undefined) project.seed=Number(args.seed);
+  if (args.project === undefined) {
+    const {createProject}=await import('../src/effects/presets.js');
+    project=createProject(args.preset ?? 'azure-slash');
+  }
+  const {validateProject}=await import('../src/core/runtime.js');
+  applySeed(project);
   validateProject(project);
   const out=resolve(args.out ?? `artifacts/${project.id}`);
   await mkdir(out,{recursive:true});
@@ -149,6 +225,9 @@ async function main() {
 }
 
 async function renderLegacyProject(project,out) {
+  const {renderProject,compileProject,buildAtlas,createFerrumBundle,frameSchedule,ferrumUsageSource}=await import('../src/core/index.js');
+  const {consumerRuntimeFiles}=await import('../studio/export/export-runtime.js');
+  const {encodePNG}=await import('./png.mjs');
   const sourceSha256=createHash('sha256').update(project.source).digest('hex');
   await writeFile(`${out}/${project.id}.vfx.json`,JSON.stringify(project,null,2));
   let combined;

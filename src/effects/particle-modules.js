@@ -147,11 +147,12 @@ function normalizeModules(modules) {
 }
 
 /** Produces standalone, editable source; no helper import is needed to load the saved project. */
-export function createParticleSource(modules) {
+export function createParticleSource(modules, {fixedSeed} = {}) {
+  const context = fixedSeed === undefined ? 'ctx' : '{...ctx, seed:' + number(fixedSeed,'fixedSeed',0,4294967295,true) + '}';
   const normalized = normalizeModules(modules);
   const layers = normalized.map(module => {
     const identity = JSON.stringify({id:module.id, name:module.name, sourceDuration:module.duration, sourceLoop:false});
-    return `(() => {\nconst options = ${JSON.stringify(module.options)};\nconst drawModule = ${drawers[module.kind].toString()};\nreturn {...${identity}, draw(p, t, ctx) { drawModule(p, t, ctx, options); }};\n})()`;
+    return `(() => {\nconst options = ${JSON.stringify(module.options)};\nconst drawModule = ${drawers[module.kind].toString()};\nreturn {...${identity}, draw(p, t, ctx) { drawModule(p, t, ${context}, options); }};\n})()`;
   });
   return `// Deterministic particle modules v1. Source is authoritative; metadata is an authoring record.\nreturn {layers:[\n${layers.join(',\n')}\n]};`;
 }

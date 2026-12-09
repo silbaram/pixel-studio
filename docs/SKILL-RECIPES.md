@@ -38,7 +38,7 @@ Recipe binding이 visual source, attachment, duration을 정합니다. 호출자
 
 ## Scenario 및 seek
 
-Scenario는 최대30초, 512개 사건, preview origin입니다. 각 sample은 새 전용 runtime을 만들고 사건 경계에서 정확한 dt만큼 진행합니다. 역탐색·반복 재생은 게임 callback에 접근하지 않습니다. 같은 recipe/seed/scenario/time이면 같은 snapshot과 pixels를 생성합니다. 실제 게임 integration과 gameplay event feed는 포함하지 않습니다.
+Scenario에는 처음 30초 동안 최대 512개의 preview 사건을 기록합니다. 사건 이후에 남은 효과도 재생하며, 지연과 효과 수명을 포함한 재생 상한은 180초입니다. 각 sample은 새 전용 runtime을 만들고 사건 경계에서 정확한 dt만큼 진행합니다. 역탐색·반복 재생은 게임 callback에 접근하지 않습니다. 같은 recipe/seed/scenario/time이면 같은 snapshot과 pixels를 생성합니다. 실제 게임 integration과 gameplay event feed는 포함하지 않습니다.
 
 샘플:
 - Cinder Bolt: own flame body → detached ember trail → contact burst → end(hit).

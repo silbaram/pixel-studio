@@ -1,4 +1,4 @@
-import {createParticleLabProject, particleFileStem, serializeParticleLabDocument} from '../../src/effects/particle-lab.js';
+import {createParticleLabProject, serializeParticleLabDocument} from '../../src/effects/particle-lab.js';
 import {buildReadyPackage} from './ready-package.js';
 
 export async function buildParticleReadyPackage(input, renderAtlas, {stageSourceId} = {}) {
@@ -7,6 +7,6 @@ export async function buildParticleReadyPackage(input, renderAtlas, {stageSource
   return buildReadyPackage(project, {
     sourceFile:'effect.particles.json', sourceText:serializeParticleLabDocument(project.particleLab),
     reopenHint:"다시 편집하려면 파티클 작업실에 ZIP을 그대로 끌어놓거나 '열기'에서 ZIP을 선택하세요.",
-    workspace:'파티클 작업실', filename:'vfx-' + particleFileStem(project.particleLab) + '.zip'
+    workspace:'파티클 작업실', document:project.particleLab
   }, renderAtlas);
 }

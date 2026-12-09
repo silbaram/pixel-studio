@@ -162,7 +162,7 @@ if(graphTest){
  assert.equal(state().particleSources.length,1);assert.equal(state().particleSources[0].document.emitters[2].options.delay,.42);
  assert.equal(state().particleSources[0].document.emitters[2].options.color,'#ff6633');
  await $('#save-document').click();const savedText=await downloads.at(-1).blob.text();assert.deepEqual(JSON.parse(savedText),state());
- await $('#export-package').click();assert.ok(downloads.at(-1).filename.endsWith('-game-handoff.zip'));
+ await $('#export-package').click();assert.equal(downloads.at(-1).filename,'stage-'+state().id+'.zip');
  await $('#export-selected-particle').click();
  assert.equal(downloads.at(-1).filename,originalExport.filename);
  const packed=Buffer.from(await downloads.at(-1).blob.arrayBuffer());assert.ok(packed.includes(Buffer.from('atlas.png')));
@@ -210,7 +210,7 @@ await change('#effect-search','no-such-effect','input');
 assert.equal($('#confirm-pick').disabled,true);await $('#confirm-pick').onclick();assert.equal(state().cues[1].effect,'flash');
 await change('#effect-search','','input');await labelled('불티 미리보기').click();
 await until(()=>window.vfxEasy.picker?.ready,'visible replacement candidate');await $('#confirm-pick').click();assert.equal(state().cues.length,2);assert.equal(state().cues[1].effect,'embers');assert.equal(state().cues[1].trigger,'shot');await $('#undo').click();assert.equal(state().cues[1].effect,'flash');
-const savedDoc=JSON.stringify(state());await $('#save-document').click();assert.equal(await downloads.at(-1).blob.text(),JSON.stringify(state(),null,2));await $('#export-package').click();assert.ok(downloads.at(-1).filename.endsWith('-game-handoff.zip'));const zip=new Uint8Array(await downloads.at(-1).blob.arrayBuffer());assert.deepEqual(Array.from(zip.slice(0,4)),[80,75,3,4]);assert.ok(new TextDecoder().decode(zip).includes('START-HERE-KO.txt'));
+const savedDoc=JSON.stringify(state());await $('#save-document').click();assert.equal(await downloads.at(-1).blob.text(),JSON.stringify(state(),null,2));await $('#export-package').click();assert.equal(downloads.at(-1).filename,'stage-'+state().id+'.zip');const zip=new Uint8Array(await downloads.at(-1).blob.arrayBuffer());assert.deepEqual(Array.from(zip.slice(0,4)),[80,75,3,4]);assert.ok(new TextDecoder().decode(zip).includes('START-HERE-KO.txt'));
 window.confirm=()=>false;await $('#new-document').click();assert.equal(JSON.stringify(state()),savedDoc);$('#document-file').files=[{size:20,text:async()=>JSON.stringify({...state(),source:'bad'})}];await $('#document-file').emit('change');assert.equal(JSON.stringify(state()),savedDoc);assert.match($('#notice').textContent,/열지 않았습니다/);
 window.confirm=()=>true;await $('#new-document').click();assert.equal(state().cues.length,1);await $('#restore-backup').click();assert.equal(JSON.stringify(state()),savedDoc);assert.equal(saved.has('pixel-vfx-studio.guided.v1'),false);
 const priorStorage=saved.get('pixel-vfx-studio.easy.v1');localStorage.setItem=()=>{throw Error('quota')};await change('#document-name','storage failure');assert.match($('#save-status').textContent,/자동 저장 불가/);assert.equal(saved.get('pixel-vfx-studio.easy.v1'),priorStorage);

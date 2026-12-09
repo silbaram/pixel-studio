@@ -69,7 +69,10 @@ export function compileProject(project) {
     if (layer.end !== undefined) finite(layer.end, `layer ${layer.id} end`, 0, project.duration);
     if ((layer.end ?? project.duration) < (layer.start ?? 0)) throw new Error(`Layer ${layer.id} end precedes start`);
   }
-  return { source: project.source, layers: definition.layers };
+  return { source: project.source, duration: project.duration, layers: definition.layers };
+}
+export function compiledFor(project, compiled) {
+  return compiled && compiled.source === project.source && compiled.duration === project.duration ? compiled : compileProject(project);
 }
 export function createFrame(w, h) { return { w, h, ox: 0, oy: 0, color: new Uint32Array(w*h), light: new Uint32Array(w*h) }; }
 class ScaledPainter extends Painter {
@@ -116,7 +119,7 @@ export function inspectFrame(frame) {
 }
 export function renderProject(project, time, options={}) {
   validateProject(project); finite(time,'time',-3600,3600);
-  const compiled=options.compiled?.source===project.source?options.compiled:compileProject(project);
+  const compiled=compiledFor(project, options.compiled);
   const frame=createFrame(project.width,project.height);
   const active=time>=0 && (project.loop || time<project.duration);
   const t=project.loop ? ((time%project.duration)+project.duration)%project.duration : time;
