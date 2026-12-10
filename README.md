@@ -326,4 +326,4 @@ npm run release:windows -- "<소스 ZIP 경로>" "<Node Windows ZIP 경로>"
 
 소스 ZIP은 `npm run release:verify -- "<소스 ZIP 경로>"`로 확인합니다. Windows 휴대용 ZIP은 새 폴더에 풀어 `01-START-WINDOWS.cmd`로 실행하세요. 설치형 Node 없이 시작 파일을 검사하려면 Windows에서 `runtime\node.exe qa\test-launcher.mjs`를 실행할 수 있습니다.
 
-Windows에서 최종 ZIP의 체크섬, 설치형 Node 없는 실행, CLI 편집·내보내기를 함께 검사하려면 PowerShell에서 `.\qa\verify-windows.ps1 "<휴대용 ZIP 경로>"`를 실행하세요. 결과는 ZIP 옆의 `verification-windows.json`에 저장됩니다.
+Windows에서 최종 ZIP의 체크섬, 설치형 Node 없는 실행, CLI 편집·내보내기를 함께 검사하려면 Python 3.10 이상으로 `py -3 qa/verify-windows.py "<휴대용 ZIP 경로>"`를 실행하세요. 결과는 ZIP 옆의 `verification-windows.json`에 저장됩니다.

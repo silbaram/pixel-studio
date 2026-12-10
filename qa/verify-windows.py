@@ -1,0 +1,44 @@
+"""Verify a trusted Studio portable ZIP on Windows, using only its bundled Node runtime."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+from subprocess import check_output, run
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("zip", type=Path)
+archive = parser.parse_args().zip.resolve()
+if os.name != "nt" or not archive.name.endswith("-win-x64.zip"):
+    parser.error("Run on Windows and pass the portable -win-x64.zip")
+digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+if archive.with_suffix(".zip.sha256").read_text().strip() != f"{digest}  {archive.name}":
+    parser.error("Portable ZIP checksum mismatch")
+
+with TemporaryDirectory(prefix=".Pixel Studio ") as temp, ZipFile(archive) as z:
+    z.extractall(temp)
+    product = Path(temp) / archive.name.removesuffix("-win-x64.zip")
+    node = product / "runtime" / "node.exe"
+    if not (node.parent / "LICENSE").stat().st_size:
+        raise ValueError("Missing runtime license")
+    # Customers only need system commands for the launcher. Keep installed Node off PATH.
+    env = {**os.environ, "PATH": str(Path(os.environ["SystemRoot"]) / "System32")}
+    version = check_output([node, "--version"], cwd=product, env=env, text=True).strip()
+    run([node, "qa/test-launcher.mjs"], cwd=product, env=env, check=True)
+    edits, out = Path(temp, "edits.json"), Path(temp, "game output")
+    edits.write_text('{"burstTime":1.14}', encoding="utf-8")
+    run([node, "tools/render.mjs", "--preset", "ice-pillar-burst", "--edits", edits, "--out", out],
+        cwd=product, env=env, check=True)
+    atlas = json.loads((out / "ice-pillar-burst.composite.json").read_text(encoding="utf-8"))
+    if len(atlas["frames"]) != 48 or atlas["meta"]["vfx"]["options"]["burstTime"] != 1.14:
+        raise ValueError("Edited atlas mismatch")
+    for name in [atlas["meta"]["image"], atlas["meta"]["vfx"]["renderer"]["notice"], "GAME-USE-KO.txt"]:
+        if not (out / name).is_file():
+            raise ValueError("Missing export file: "+name)
+    report = {"zip": archive.name, "commit": z.comment.decode("ascii"), "sha256": digest,
+              "node": version, "launcher": "pass", "cliFrames": 48, "burstTime": 1.14}
+    result = json.dumps(report, indent=2)
+    archive.with_name("verification-windows.json").write_text(result+"\n", encoding="utf-8")
+    print(result)
