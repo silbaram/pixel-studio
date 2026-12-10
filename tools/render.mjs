@@ -319,11 +319,12 @@ async function renderLegacyProject(project,out) {
   const {atlasContactSheet}=await import('./contact-sheet.mjs');
   const {consumerRuntimeFiles}=await import('../studio/export/export-runtime.js');
   const {encodePNG}=await import('./png.mjs');
+  const {gameNotices,rendererNotice}=await import('../studio/export/game-notices.js');
   const sourceSha256=createHash('sha256').update(project.source).digest('hex');
   await writeFile(`${out}/${project.id}.vfx.json`,JSON.stringify(project,null,2));
   let combined;
   for(const pass of ['composite','color','light']) {
-   const atlas=buildAtlas(project,{pass});atlas.metadata.meta.vfx.sourceSha256=sourceSha256;atlas.metadata.meta.vfx.options=project.params;
+   const atlas=buildAtlas(project,{pass});atlas.metadata.meta.vfx.renderer.notice=rendererNotice;atlas.metadata.meta.vfx.sourceSha256=sourceSha256;atlas.metadata.meta.vfx.options=project.params;
    await writeFile(`${out}/${project.id}.${pass}.png`,encodePNG(atlas.width,atlas.height,atlas.rgba));
    await writeFile(`${out}/${project.id}.${pass}.json`,JSON.stringify(atlas.metadata,null,2));
    if(pass==='composite')combined=atlas;
@@ -337,7 +338,16 @@ async function renderLegacyProject(project,out) {
   for(const [name,source] of Object.entries(consumerRuntimeFiles())){const path=`${out}/${name}`;await mkdir(dirname(path),{recursive:true});await writeFile(path,source);}
   await writeFile(`${out}/ferrum-integration.js`,ferrumUsageSource());
 
-  for(const [target,source] of Object.entries({'LICENSE.txt':'LICENSE','third-party/pixelfx-LICENSE.txt':'vendor/pixelfx/LICENSE','third-party/pixelfx-NOTICE.md':'vendor/pixelfx/NOTICE.md','docs/FERRUM.md':'docs/FERRUM.md','docs/EVENTS.md':'docs/EVENTS.md'})){const path=`${out}/${target}`;await mkdir(dirname(path),{recursive:true});await writeFile(path,await readFile(new URL(`../${source}`,import.meta.url),'utf8'));}
+  const files={...gameNotices};
+  for(const name of ['FERRUM','EVENTS']){
+    const path='docs/'+name+'.md';
+    files[path]=await readFile(new URL('../'+path,import.meta.url),'utf8');
+  }
+  for(const [name,contents] of Object.entries(files)){
+    const path=join(out,name);
+    await mkdir(dirname(path),{recursive:true});
+    await writeFile(path,contents);
+  }
   return report;
 }
 

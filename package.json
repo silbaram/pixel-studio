@@ -1,6 +1,6 @@
 {
   "name": "pixel-vfx-studio",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "main": "./src/core/index.js",
@@ -27,7 +27,7 @@
     "review:candidate": "node tools/review-candidate.mjs",
     "setup:browser": "python3 qa/browser_tools.py",
     "test:game:browser": "python3 qa/game-ready-browser.py",
-    "test:release": "npm test && npm run test:ui && npm run test:game:browser && npm run test:recipe:browser && python3 qa/guided-browser.py",
+    "test:release": "npm test && npm run test:ui && npm run test:game:browser && npm run test:recipe:browser && python3 qa/guided-browser.py && python3 qa/workspaces-browser.py",
     "test:recipe:browser": "python3 qa/recipe-browser.py",
     "render:recipes": "node tools/render-recipes.mjs",
     "render:authoring": "node tools/render-authoring.mjs",
@@ -43,6 +43,7 @@
     "test:components": "node --test tests/component-taxonomy.test.mjs",
     "recover": "node tools/start.cjs --recover --open",
     "benchmark:browser": "python3 qa/performance-browser.py",
+    "release:windows": "python3 tools/package-windows.py",
     "release:pack": "node tools/release.mjs",
     "release:verify": "python3 qa/verify-release.py"
   }

@@ -1,0 +1,65 @@
+/* Shared workspace typography, navigation and keyboard focus. */
+:root {
+  font-family: Inter, "Segoe UI", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --bg: #11171e; --panel: #19212b; --panel2: #212c37; --text: #edf2f5;
+  --line: #3b4856; --edge: #354452; --muted: #bac7d1;
+  --accent: #bdf776; --mint: var(--accent);
+}
+body { font-family: inherit; }
+h1, h2, h3, button, label, summary { word-break: keep-all; overflow-wrap: anywhere; }
+button, input, select, textarea, summary { font-family: inherit; }
+:where(button, input, select, summary, a, textarea):focus-visible {
+  outline: 3px solid #c5f784; outline-offset: 2px;
+}
+:where(input,select,output,.time-readout) { font-variant-numeric: tabular-nums; }
+.component-guide { display: inline-flex; align-items: center; min-height: 32px;
+  padding-inline: 8px; color: #c7d6df; font-size: 13px; white-space: nowrap; }
+.ws-advanced, .ws-guided, .ws-easy, .ws-particles, .ws-recipe { font-size: 14px; }
+.ws-advanced .range-label, .ws-advanced .control-note, .ws-recipe .hint,
+.ws-guided .hint, .ws-particles .hint, .ws-easy .footnote { color: var(--muted); line-height: 1.55; }
+.ws-advanced .app-header { height: auto; min-height: 64px; flex-wrap: wrap; padding-block: 9px; gap: 8px 12px; }
+.ws-advanced .app-header .brand { min-width: 0; font-size: 18px; line-height: 1.15; letter-spacing: -.03em; }
+.ws-advanced .brand small { margin-top: 4px; font-size: 12px; color: var(--muted); letter-spacing: 0; }
+.ws-advanced .header-actions { flex-wrap: wrap; }
+.ws-advanced .header-actions .button { min-height: 34px; padding: 6px 10px; font-size: 13px; }
+.ws-advanced .section-heading h2, .ws-advanced .property-heading h2 { font-size: 14px; }
+.ws-advanced .statusbar { height: auto; min-height: 32px; }
+.ws-advanced .tab-panel label, .ws-particles .inspector label { line-height: 1.45; }
+.ws-advanced #ice-lesson { border-color: #496050; background: #1a2926; }
+.ws-advanced #ice-lesson li { line-height: 1.6; }
+.ws-advanced #ice-lesson a { color: var(--accent); }
+.ws-recipe .panel, .ws-guided .panel { background-color: var(--panel); border-color: var(--line); }
+.ws-recipe .primary, .ws-guided .primary { color: #192513; background: var(--accent); }
+.ws-recipe .binding label { color: var(--muted); }
+.ws-components header { border-bottom: 1px solid var(--line); }
+.ws-components .component, .ws-components .notice { background: var(--panel); border-color: var(--line); }
+.ws-skeleton main { width: min(calc(100% - 2rem),70rem); }
+.ws-skeleton .workspace > * { min-width: 0; }
+@media(max-width:980px){
+  .ws-advanced .app-header { align-items: center; justify-content: space-between; }
+  .ws-advanced .project-heading { display: flex; flex: 1; min-width: 160px; }
+  .ws-advanced .header-actions { order: 1; width: 100%; margin: 0; justify-content: flex-start; }
+  .ws-advanced .header-actions .quiet::first-letter { font-size: inherit; }
+}
+@media(max-width:620px){
+  .ws-advanced .app-header { padding: 8px 12px; }
+  .ws-advanced .project-heading { width: 100%; order: 1; }
+  .ws-advanced .header-actions { order: 2; gap: 4px; }
+  .ws-advanced .header-actions .button { padding-inline: 8px; }
+  .ws-advanced .preview-toolbar, .ws-advanced .transport, .ws-advanced .workbench-tabs { flex-wrap: wrap; min-height: 44px; height: auto; padding-block: 6px; gap: 5px 9px; }
+  .ws-advanced .inspector-panel { grid-template-columns: minmax(0,1fr); }
+  .ws-advanced .export-settings, .ws-advanced .export-buttons { flex-wrap: wrap; }
+  .ws-advanced .workbench-tabs button { padding-block: 7px; }
+  .ws-easy .file-actions, .ws-guided header nav, .ws-recipe .actions { flex-wrap: wrap; }
+}
+.ws-advanced .ruler-track { min-width: 0; }
+.ws-advanced .two-col label, .ws-advanced .timeline-options .check-label { color: var(--muted); }
+.ws-advanced .history-actions .icon-button { min-width: 28px; min-height: 32px; }
+@media(max-width:420px){
+  .ws-advanced .timeline-ruler, .ws-advanced .timeline-layer { grid-template-columns: minmax(76px,34%) minmax(0,1fr); }
+  .ws-advanced .tool-actions { flex-wrap: wrap; }
+}
+.ws-advanced #ruler-labels { color: var(--muted); }
+@media(max-width:420px){
+  .ws-advanced #ruler-labels span:not(:first-child):not(:last-child) { display: none; }
+}

@@ -21,6 +21,7 @@ digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 if archive.with_suffix(".zip.sha256").read_text().strip() != f"{digest}  {archive.name}":
     sys.exit("ZIP checksum mismatch")
 env = {**os.environ, "PIXEL_STUDIO_BROWSER_ROOT": str(browser_root.resolve())}
+env["PIXEL_STUDIO_UI_REPORT"] = str(output / "workspace-ui")
 env.pop("STUDIO_URL", None)
 env.pop("NODE_OPTIONS", None)
 with TemporaryDirectory(prefix=".Pixel Studio RC ") as temp, ZipFile(archive) as z:
@@ -50,6 +51,6 @@ with TemporaryDirectory(prefix=".Pixel Studio RC ") as temp, ZipFile(archive) as
     run([sys.executable, "qa/performance-browser.py", "--out", str(output / "performance")],
         cwd=checkout, env=env, check=True)
     report = {"version": version, "commit": commit, "zipSha256": digest, "testRelease": "pass",
-              "benchmark": "performance/report.json"}
+              "benchmark": "performance/report.json", "ui": "workspace-ui/report.json"}
     (output / "verification.json").write_text(json.dumps(report, indent=2)+"\n")
     print(json.dumps(report, indent=2))

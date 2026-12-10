@@ -1,7 +1,7 @@
 import {compileGuidedDocument,serializeGuidedDocument} from '../../src/core/guided-authoring.js';
 import {serializeSkillRecipe} from '../../src/core/skill-recipe.js';
 import {zipBlob} from './download.js';
-import {STUDIO_LICENSE,PIXELFX_LICENSE,PIXELFX_NOTICE} from './licenses.js';
+import {gameNotices} from './game-notices.js';
 
 export async function buildStagePackage(snapshot){
  const out=compileGuidedDocument(snapshot);
@@ -20,7 +20,6 @@ export async function buildStagePackage(snapshot){
   [snapshot.id+'.guided.json']:serializeGuidedDocument(snapshot),
   [snapshot.id+'.skill.json']:serializeSkillRecipe(out.recipe),
   [snapshot.id+'.handoff.json']:JSON.stringify(out.handoff,null,2),
-  'LICENSE.txt':STUDIO_LICENSE,'third-party/pixelfx-LICENSE.txt':PIXELFX_LICENSE,
-  'third-party/pixelfx-NOTICE.md':PIXELFX_NOTICE,'START-HERE-KO.txt':instructions.join('\n')
+  ...gameNotices,'START-HERE-KO.txt':instructions.join('\n')
  });
 }

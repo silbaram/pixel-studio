@@ -1,5 +1,5 @@
 import {frameSchedule,validateProject,createEventProjects,createFerrumBundle,FERRUM_TARGET,ferrumUsageSource} from '../../src/core/index.js';
-import {STUDIO_LICENSE,PIXELFX_LICENSE,PIXELFX_NOTICE,PIXELFX_UPSTREAM} from './licenses.js';
+import {gameNotices, rendererNotice} from './game-notices.js';
 import {FERRUM_GUIDE,AUTHORING_GUIDE,EVENTS_GUIDE,AI_WORKFLOW_GUIDE} from './export-docs.js';
 import {consumerRuntimeFiles} from './export-runtime.js';
 const json=value=>JSON.stringify(value,null,2);
@@ -10,7 +10,7 @@ export async function buildExportPackage(input,{kind='atlas',pass='composite',co
   if(!['atlas','ferrum','event-kit'].includes(kind))throw new Error('Unsupported export kind');
   if(pngEncoder!==undefined ? typeof pngEncoder!=='function' || !client?.atlas : !client?.atlasPng)
     throw new Error('Export needs a render client and PNG encoder');
-  const entries={'LICENSE.txt':STUDIO_LICENSE,'third-party/pixelfx-LICENSE.txt':PIXELFX_LICENSE,'third-party/pixelfx-NOTICE.md':PIXELFX_NOTICE,'third-party/pixelfx-UPSTREAM.md':PIXELFX_UPSTREAM,'docs/AUTHORING.md':AUTHORING_GUIDE,'docs/AI-WORKFLOW.md':AI_WORKFLOW_GUIDE};
+  const entries={...gameNotices,'docs/AUTHORING.md':AUTHORING_GUIDE,'docs/AI-WORKFLOW.md':AI_WORKFLOW_GUIDE};
   const reports=[];
   let preview;
   async function renderRole(effect,{prefix='',role=null,passes=['composite']}={}){
@@ -23,6 +23,7 @@ export async function buildExportPackage(input,{kind='atlas',pass='composite',co
       const options={pass:layerPass,columns:renderColumns,padding};
       const atlas=pngEncoder ? await client.atlas(effect,options) : await client.atlasPng(effect,options,includePreview && showSheet);
       atlas.metadata.meta.vfx.sourceSha256=hash;
+      atlas.metadata.meta.vfx.renderer.notice=(role?'../':'')+rendererNotice;
       const png=pngEncoder ? await pngEncoder(atlas) : atlas.png;
       if(png==null)throw new Error('Atlas export did not produce a PNG');
       entries[`${prefix}${atlas.metadata.meta.image}`]=png;

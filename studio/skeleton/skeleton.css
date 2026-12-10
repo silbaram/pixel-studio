@@ -13,7 +13,7 @@ button{cursor:pointer}button:hover:enabled,select:hover{border-color:var(--accen
 .workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(16rem,19rem);gap:1rem;margin-top:1.25rem}
 section{background:#192128;border:1px solid var(--line);border-radius:.65rem}
 .viewport{align-self:start;overflow:hidden}.section-head,.transport{padding:.8rem 1rem}.section-head span,output,.hint,#status{color:var(--muted)}output,#format,.keys{font-variant-numeric:tabular-nums}
-.stage{display:grid;place-items:center;background-color:#101921;background-image:linear-gradient(#192831 1px,transparent 1px),linear-gradient(90deg,#192831 1px,transparent 1px);background-size:1.5rem 1.5rem;min-width:0}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background-color:#101921;background-image:linear-gradient(#192831 1px,transparent 1px),linear-gradient(90deg,#192831 1px,transparent 1px);background-size:1.5rem 1.5rem;min-width:0}
 .surface{position:relative;max-width:100%;width:var(--preview-width,26rem)}canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
 #marker{position:absolute;transform:translate(-50%,-50%);width:13px;height:13px;border:1px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #1c3037;pointer-events:none}
 .timeline{display:flex;align-items:center;flex:1;gap:.5rem;min-width:7rem}.timeline input{width:100%;min-width:2rem}

@@ -31,7 +31,7 @@ const server=http.createServer(async(req,res)=>{
   if(!file.startsWith(root+sep)||file.slice(root.length+1).split(sep).some(part=>part.startsWith('.'))) {res.writeHead(403);res.end('Forbidden');return;}
   if(!(await stat(file)).isFile())throw new Error('Not a file');
   const connectSrc = localAssetPages.has(pathname) ? "'self'" : "'none'";
-  res.writeHead(200,{'Content-Type':types[extname(file)]??'application/octet-stream','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':`default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; connect-src ${connectSrc}; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`});res.end(await readFile(file));
+  res.writeHead(200,{'Content-Type':types[extname(file)]??(file.endsWith(sep+'LICENSE')?'text/plain; charset=utf-8':'application/octet-stream'),'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':`default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; connect-src ${connectSrc}; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`});res.end(await readFile(file));
  }catch {res.writeHead(404);res.end('Not found');}
 });
 function address(portNumber) {

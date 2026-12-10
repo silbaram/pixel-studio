@@ -533,7 +533,11 @@ async function particleHandoff(snapshot,stage){
  const {exportParticleRecipe}=await import('../../src/core/particle-recipe.js');
  const out=exportParticleRecipe(snapshot,stage);
  const p=out.recipe.assets[0].project;
- const entries={[snapshot.id+'.particles.json']:serializeParticleLabDocument(snapshot),[p.id+'.vfx.json']:JSON.stringify(p,null,2),[snapshot.id+'.skill.json']:JSON.stringify(out.recipe,null,2),[snapshot.id+'.handoff.json']:JSON.stringify(out.handoff,null,2),'START-HERE-KO.txt':'파티클 작업실\n\n.particles.json: 이 편집기에서 다시 열기.\n.vfx.json: 검토된 pixelfx 입자 렌더 코드를 포함한 실행 프로젝트. 기존 Studio 코드 편집기에서 열 수 있습니다.\n.skill.json: 선택한 시점용 레시피. 게임의 실제 이벤트와 좌표에 연결하세요.\n\n원본 그림 함수를 바탕으로 입자 움직임을 조립한 실험적 편집기입니다. 원본 완성 효과를 그대로 실행하는 것이 아닙니다. 충돌 판정, 피해, 주변 조명, 엔진 설치는 포함하지 않습니다. 입자 예산과 잘림, 실제 게임 성능을 확인하세요.\n'};const {STUDIO_LICENSE,PIXELFX_LICENSE,PIXELFX_NOTICE}=await import('../export/licenses.js');entries['LICENSE.txt']=STUDIO_LICENSE;entries['pixelfx-LICENSE.txt']=PIXELFX_LICENSE;entries['pixelfx-NOTICE.md']=PIXELFX_NOTICE;
+ const entries={[snapshot.id+'.particles.json']:serializeParticleLabDocument(snapshot),[p.id+'.vfx.json']:JSON.stringify(p,null,2),[snapshot.id+'.skill.json']:JSON.stringify(out.recipe,null,2),[snapshot.id+'.handoff.json']:JSON.stringify(out.handoff,null,2),'START-HERE-KO.txt':'파티클 작업실\n\n.particles.json: 이 편집기에서 다시 열기.\n.vfx.json: 검토된 pixelfx 입자 렌더 코드를 포함한 실행 프로젝트. 기존 Studio 코드 편집기에서 열 수 있습니다.\n.skill.json: 선택한 시점용 레시피. 게임의 실제 이벤트와 좌표에 연결하세요.\n\n원본 그림 함수를 바탕으로 입자 움직임을 조립한 실험적 편집기입니다. 원본 완성 효과를 그대로 실행하는 것이 아닙니다. 충돌 판정, 피해, 주변 조명, 엔진 설치는 포함하지 않습니다. 입자 예산과 잘림, 실제 게임 성능을 확인하세요.\n'};const {gameNotices,rendererNotice}=await import('../export/game-notices.js');
+ Object.assign(entries,gameNotices);
+ // Existing handoff consumers also read the two notices at the top level.
+ entries['pixelfx-LICENSE.txt']=gameNotices[rendererNotice];
+ entries['pixelfx-NOTICE.md']=gameNotices['third-party/pixelfx-NOTICE.md'];
  return zipBlob(entries);
 }
 async function runExport(kind){

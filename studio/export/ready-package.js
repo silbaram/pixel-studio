@@ -1,7 +1,7 @@
 import {buildAtlas} from '../../src/core/export.js';
 import {encodeAtlasPng} from '../../src/core/png.js';
 import {zipBlob} from './download.js';
-import {STUDIO_LICENSE, PIXELFX_LICENSE, PIXELFX_NOTICE} from './licenses.js';
+import {gameNotices, rendererNotice} from './game-notices.js';
 import {createVfxPlayer, startParticlePreview} from './particle-player.js';
 
 import {gamePackageFilename} from './game-package-filename.js';
@@ -87,7 +87,7 @@ export async function buildReadyPackage(project, {sourceFile, sourceText, worksp
   const {metadata, png, clipped, preview} = await sheet(undefined, includePreview);
   metadata.meta.image = 'atlas.png';
   metadata.meta.vfx.sourceProject = 'effect.vfx.json';
-  metadata.meta.vfx.renderer.notice = 'third-party/pixelfx-LICENSE.txt';
+  metadata.meta.vfx.renderer.notice = rendererNotice;
 
   const extra = {};
   if (depthLayers) {
@@ -106,9 +106,7 @@ export async function buildReadyPackage(project, {sourceFile, sourceText, worksp
     [sourceFile]: sourceText,
     'effect.vfx.json': JSON.stringify(project, null, 2),
     'START-HERE-KO.txt': usage(workspace, sourceFile, reopenHint) + (depthLayers ? depthUsage : ''),
-    'LICENSE.txt': STUDIO_LICENSE,
-    'third-party/pixelfx-LICENSE.txt': PIXELFX_LICENSE,
-    'third-party/pixelfx-NOTICE.md': PIXELFX_NOTICE
+    ...gameNotices
   };
   return {
     ...(includePreview && {preview}),

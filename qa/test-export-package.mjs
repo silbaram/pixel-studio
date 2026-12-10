@@ -12,6 +12,15 @@ const kit=JSON.parse(result.entries['event-kit.ferrum.json']);assert.deepEqual(O
 for(const [role,bundle] of Object.entries(kit.assets)){assert.ok(result.entries[bundle.texture.image],`Missing ${role} texture`);assert.equal(bundle.eventRole.role,role);assert.equal(bundle.components.visual.animationSet.clips[0].loop,role==='body');}
 assert.deepEqual(JSON.parse(result.entries[`impact/${project.id}.vfx.json`]).layerOrder,project.layerOrder);
 for(const [name,content] of Object.entries(result.entries))if(name.endsWith('.json')&&name.includes('.composite.'))assert.match(JSON.parse(content).meta.vfx.sourceSha256,/^[0-9a-f]{64}$/);
+for (const [name,source] of Object.entries({
+  'LICENSE.txt':'LICENSE','third-party/pixelfx-LICENSE.txt':'vendor/pixelfx/LICENSE',
+  'third-party/pixelfx-NOTICE.md':'vendor/pixelfx/NOTICE.md','third-party/pixelfx-UPSTREAM.md':'vendor/pixelfx/UPSTREAM.md'
+})) assert.equal(result.entries[name],await readFile(new URL('../'+source,import.meta.url),'utf8'));
+for (const [name,text] of Object.entries(result.entries).filter(([name])=>name.endsWith('.composite.json'))){
+  const notice=JSON.parse(text).meta.vfx.renderer.notice;
+  assert.ok(result.entries[posix.join(posix.dirname(name),notice)],name+' renderer notice resolves');
+}
+assert.ok(result.entries['GAME-USE-KO.txt'].includes('pivot'));
 const runtimeNames=Object.keys(result.entries).filter(name=>name.startsWith('vfx-runtime/'));assert.equal(runtimeNames.length,3);
 for(const name of runtimeNames)for(const [,dependency]of result.entries[name].split('\n')[0].matchAll(/from\s*['"]([^'"]+)['"]/g))if(dependency.startsWith('.'))assert.ok(result.entries[posix.normalize(posix.join(posix.dirname(name),dependency))],`${name} dependency ${dependency} missing`);
 const zip=await zipBlob(result.entries);await mkdir(new URL('../artifacts',import.meta.url),{recursive:true});await writeFile(new URL('../artifacts/ui-event-kit.zip',import.meta.url),new Uint8Array(await zip.arrayBuffer()));
