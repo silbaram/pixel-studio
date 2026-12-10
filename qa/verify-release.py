@@ -23,7 +23,7 @@ if archive.with_suffix(".zip.sha256").read_text().strip() != f"{digest}  {archiv
 env = {**os.environ, "PIXEL_STUDIO_BROWSER_ROOT": str(browser_root.resolve())}
 env.pop("STUDIO_URL", None)
 env.pop("NODE_OPTIONS", None)
-with TemporaryDirectory(prefix="Pixel Studio RC ") as temp, ZipFile(archive) as z:
+with TemporaryDirectory(prefix=".Pixel Studio RC ") as temp, ZipFile(archive) as z:
     commit = z.comment.decode("ascii")
     if not re.fullmatch(r"[a-f0-9]{40,64}", commit):
         sys.exit("Missing Git revision in ZIP")
