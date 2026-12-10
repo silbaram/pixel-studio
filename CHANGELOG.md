@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.1
+
+- 사람과 AI가 같은 얼음 기둥을 편집하고 시트로 내보내 전투에서 재생할 수 있습니다. 구버전 게임 ZIP도 편집기에서 다시 열 수 있습니다.
+- 더블클릭과 터미널 실행이 기본 작업 주소를 공유합니다. 이전 터미널 작업은 `npm run recover`로 열 수 있습니다.
+- 소스 커밋에서 배포 ZIP을 만들고 빈 폴더에서 편집부터 게임 재생까지 확인하는 릴리스 검사를 추가했습니다.
+
 ## 0.5.0 · Reusable particles and independent cues
 
 - Versioned Recipe @2 with multiple cues per event, independent delay/duration, world offsets, optional phase labels and owner-end cleanup. Original @1 runtime remains supported.

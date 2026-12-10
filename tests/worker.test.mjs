@@ -47,6 +47,17 @@ test('worker lifecycle: timeout, error, cancellation and recovery (Node shim, no
   assert.ok(first.frame.light instanceof Uint32Array);
 
   const timed={...project,duration:2,source:'return {layers:[{id:"dot",end:1.5,draw(p){p.disc(0,0,1,1)}}]}',layers:{}};
+  const tiny={...timed,width:8,height:8,fps:2};
+  const rawAtlas=await client.atlas(tiny);
+  const preview=await client.atlasPng(tiny,{},true), packed=await client.atlasPng(tiny);
+  const {encodeAtlasPng}=await import('../src/core/png.js');
+  const expectedPng=Buffer.from(await (await encodeAtlasPng(rawAtlas)).arrayBuffer());
+  assert.deepEqual(preview.rgba,rawAtlas.rgba);
+  assert.deepEqual(packed.metadata,rawAtlas.metadata);
+  assert.equal(packed.rgba,undefined);
+  assert.deepEqual(Buffer.from(await packed.png.arrayBuffer()),expectedPng);
+  assert.deepEqual(Buffer.from(await preview.png.arrayBuffer()),expectedPng);
+
   const previous=await client.render(timed,.2);
   const shortened={...timed,duration:1};
   const {compileProject,renderProject}=await import('../src/core/runtime.js');
@@ -92,4 +103,43 @@ test('skeleton editor worker frames match the CLI atlas at every timeline frame'
       assert.deepEqual(rgba.subarray(row*frame.w*4,(row+1)*frame.w*4),atlas.rgba.subarray(start,start+frame.w*4));
     }
   }
+});
+
+test('scenario playback reuses one revision and reloads it after cancellation or editing',async t=>{
+  const {createSkillRecipe}=await import('../src/effects/skill-recipes.js');
+  const {sampleScenario,renderRecipeScene}=await import('../src/core/skill-recipe.js');
+  const sent=[], workers=[], previous=globalThis.Worker;
+  globalThis.Worker=class extends BrowserWorkerShim {
+    constructor(...args){super(...args);workers.push(this);}
+    postMessage(value){sent.push(!!value.project.recipe);super.postMessage(value);}
+  };
+  const client=createRenderClient();
+  t.after(()=>{client.dispose();if(previous)globalThis.Worker=previous;else delete globalThis.Worker;});
+  const recipe=createSkillRecipe(), changed=structuredClone(recipe);
+  changed.bindings=[];
+  const scenario=recipe.scenarios[0], options={width:128,height:96};
+  async function check(doc,time){
+    const result=await client.renderScenario(doc,scenario.id,time,options);
+    const state=sampleScenario(doc,scenario,time);
+    assert.deepEqual(result.state,state);
+    assert.deepEqual(result.rgba,renderRecipeScene(state,doc,options).rgba);
+  }
+  await check(recipe,.4);await check(recipe,1.3);await check(recipe,.2);
+  await check(changed,.4);
+  client.cancel();
+  await check(changed,.4);
+  assert.deepEqual(sent,[true,false,false,true,true]);
+  const inFlight=check(changed,.3);
+  workers[0].onerror({preventDefault(){},message:'late error from the cancelled worker'});
+  await inFlight;
+  // A failed structured clone must never reuse the last successfully loaded recipe.
+  const uncloneable={...changed,extra:()=>{}};
+  const requests=await Promise.allSettled([
+    client.renderScenario(uncloneable,scenario.id,.4,options),
+    client.renderScenario(uncloneable,scenario.id,.4,options)
+  ]);
+  assert.deepEqual(requests.map(r=>r.status),['rejected','rejected']);
+  await assert.rejects(client.renderScenario(null,scenario.id,.4,options));
+  await assert.rejects(client.renderScenario(false,scenario.id,.4,options),/Invalid Skill Recipe/);
+  await check(recipe,.4);
 });

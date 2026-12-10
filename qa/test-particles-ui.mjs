@@ -6,6 +6,7 @@ import {Worker as NodeWorker} from 'node:worker_threads';
 import assert from 'node:assert/strict';
 import {encodePNG} from '../tools/png.mjs';
 import {particleCatalog,particleOptionSpecs} from '../src/effects/particle-lab.js';
+import {particleCompositionExamples} from '../src/effects/particle-compositions.js';
 import {MATERIAL_STORAGE_PREFIX,BUNDLE_STORAGE_PREFIX,loadParticleMaterials,loadParticleBundles} from '../studio/particles/particles-model.js';
 const downloads=[],blobs=new Map();let blobCounter=0;URL.createObjectURL=blob=>{const url='blob:qa-'+(++blobCounter);blobs.set(url,blob);return url};URL.revokeObjectURL=url=>blobs.delete(url);
 class Element {
@@ -41,7 +42,8 @@ for(const select of document.querySelectorAll('select')){const selected=select.o
 document.createElement=tag=>new Element(tag);document.createTextNode=text=>Object.assign(new Element('#text'),{textContent:text});document.body=document.querySelector('body');globalThis.document=document;
 globalThis.Option=function(text,value){return Object.assign(new Element('option'),{textContent:text,value})};globalThis.ImageData=class{constructor(data,width,height){Object.assign(this,{data,width,height})}};
 const window=new Element('window');globalThis.window=window;globalThis.matchMedia=()=>({matches:true});let frameFn;globalThis.requestAnimationFrame=fn=>frameFn=fn;const saved=new Map();globalThis.localStorage={get length(){return saved.size},key(index){return [...saved.keys()][index]??null},getItem(k){return saved.get(k)??null},setItem(k,v){saved.set(k,v)}};
-class BrowserWorkerShim{constructor(url){const src=`import{parentPort}from'node:worker_threads';globalThis.self={postMessage:(message,transfers)=>parentPort.postMessage(message,transfers)};await import(${JSON.stringify(url.href)});parentPort.on('message',data=>self.onmessage({data}));`;this.worker=new NodeWorker(new URL('data:text/javascript,'+encodeURIComponent(src)));this.worker.on('message',data=>this.onmessage?.({data}));this.worker.on('error',error=>this.onerror?.({message:error.message,preventDefault(){}}));}postMessage(value){this.worker.postMessage(value)}terminate(){return this.worker.terminate()}}
+let tracePreview;
+class BrowserWorkerShim{constructor(url){const src=`import{parentPort}from'node:worker_threads';globalThis.self={postMessage:(message,transfers)=>parentPort.postMessage(message,transfers)};await import(${JSON.stringify(url.href)});parentPort.on('message',data=>self.onmessage({data}));`;this.worker=new NodeWorker(new URL('data:text/javascript,'+encodeURIComponent(src)));this.worker.on('message',data=>this.onmessage?.({data}));this.worker.on('error',error=>this.onerror?.({message:error.message,preventDefault(){}}));}postMessage(value){if(value.type==='render')tracePreview?.push(value.time);this.worker.postMessage(value)}terminate(){return this.worker.terminate()}}
 globalThis.Worker=BrowserWorkerShim;
 globalThis.IntersectionObserver=class{observe(){}unobserve(){}disconnect(){}};
 globalThis.confirm=()=>true;
@@ -49,12 +51,28 @@ await import('../studio/particles/particles-editor.js');
 const $=s=>document.querySelector(s),delay=ms=>new Promise(r=>setTimeout(r,ms));let stamp=0;
 async function pump(n=5){for(let i=0;i<n;i++){frameFn(stamp+=70);await delay(35)}}
 async function until(fn,label){for(let i=0;i<200;i++){if(fn())return;await pump(1);}assert.ok(fn(),label);}
+async function applyReplacement(){
+ await change('#candidate-operation','replace');
+ await until(()=>window.vfxParticles.candidate?.ready,'replacement comparison');
+ const pixels=Buffer.from($('#candidate-canvas').lastImage.data);
+ const at=Number($('#candidate-seek').value);
+ await $('#add-material').click();
+ const applied=renderProject(window.vfxParticles.project,at,{background:$('#background').value});
+ assert.deepEqual(pixels,Buffer.from(applied.rgba));
+}
 const state=()=>window.vfxParticles.document,checks=[];
 const labelled=label=>document.querySelectorAll('button,input,select').find(el=>el.getAttribute('aria-label')===label);
 const textButton=text=>document.querySelectorAll('button').find(el=>el.textContent===text);
 async function change(el,value,event='change'){if(typeof el==='string')el=$(el);assert.ok(el,'control exists');el.value=String(value);await el.emit(event);}
 const card=id=>$('#material-grid').children.find(c=>c.dataset.preset===id);
 await until(()=>$('#particle-canvas').lastImage,'initial worker render');assert.equal(state().emitters.length,3);assert.ok($('#particle-canvas').lastImage.data.some(v=>v));checks.push('Default preview rendered with real worker');
+await change('#preview-speed','0.25');
+tracePreview=[];
+await pump(12);
+assert.ok(tracePreview.length>=2);
+assert.ok(tracePreview.every((time,i)=>!i || time!==tracePreview[i-1]),'slow playback submits each visible frame once');
+tracePreview=undefined;
+await change('#preview-speed','1');
 assert.equal($('.workspace').dataset.activePanel,'library');
 assert.equal($('#show-library').getAttribute('aria-pressed'),'true');
 assert.ok($('#example-description').textContent);
@@ -78,7 +96,8 @@ assert.equal($('#candidate-mode').value,'compare');
 const candidateHistory=window.vfxParticles.historyLength;
 await change('#candidate-seek',.36,'input');
 await until(()=>window.vfxParticles.candidate?.ready,'synchronized material comparison');
-const referencePixels=()=>Buffer.from(renderProject(window.vfxParticles.project,.36,{background:$('#background').value}).rgba);
+const sampledTime=Number($('#candidate-seek').value);
+const referencePixels=()=>Buffer.from(renderProject(window.vfxParticles.project,sampledTime,{background:$('#background').value}).rgba);
 const beforePixels=Buffer.from($('#candidate-before').lastImage.data);
 const afterPixels=Buffer.from($('#candidate-canvas').lastImage.data);
 assert.deepEqual(beforePixels,referencePixels());
@@ -92,7 +111,8 @@ await card('native-smoke').click();await until(()=>window.vfxParticles.candidate
 assert.deepEqual(afterPixels,referencePixels(),'preview matches the actual added layer at the same timestamp');
 checks.push('Comparison and solo previews keep the working history intact and match the committed pixels');
 
-await card('native-flake').click();await until(()=>window.vfxParticles.candidate?.ready,'replacement');await $('#replace-material').click();assert.equal(state().emitters.length,4);assert.equal(state().emitters[3].preset,'native-flake');await $('#undo').click();assert.equal(state().emitters[3].preset,'native-smoke');await $('#redo').click();assert.equal(state().emitters[3].preset,'native-flake');checks.push('Add/replace isolated, undo/redo');
+await card('native-flake').click();await until(()=>window.vfxParticles.candidate?.ready,'replacement');await applyReplacement();
+assert.equal(state().emitters.length,4);assert.equal(state().emitters[3].preset,'native-flake');await $('#undo').click();assert.equal(state().emitters[3].preset,'native-smoke');await $('#redo').click();assert.equal(state().emitters[3].preset,'native-flake');checks.push('Add/replace isolated, undo/redo');
 for(const spec of particleOptionSpecs){if(spec.key==='duration')await change('#option-mode','stream');if(spec.key==='color')await change('#option-colorMode','tint');let value=spec.type==='number'?spec.default:spec.type==='select'?spec.values.at(-1):'#11aaff';if(spec.key==='count')value=12;const before=state().emitters.slice(0,3);await change('#option-'+spec.key,value);assert.equal(state().emitters[3].options[spec.key],value,spec.key);assert.deepEqual(state().emitters.slice(0,3),before);}checks.push('Every option family commits to selected emitter only');
 await change('#option-delay',.523);assert.equal(state().emitters[3].options.delay,.523);
 for(const invalid of ['2.01','']){
@@ -103,7 +123,14 @@ await change('#option-count',12.5);assert.equal(state().emitters[3].options.coun
 await change('#option-delay',0);checks.push('Fractional inputs retain precision and invalid entries restore the latest value');
 $('#inspector-panel').scrollTop=800;$('#library-panel').scrollTop=400;await change('#seek',.3,'input');await until(()=>!window.vfxParticles.playing,'paused preview');await pump(5);const pixelsBefore=Buffer.from($('#particle-canvas').lastImage.data);await change('#option-opacity',0);await pump(8);const pixelsAfter=Buffer.from($('#particle-canvas').lastImage.data);assert.notDeepEqual(pixelsAfter,pixelsBefore);assert.equal($('#inspector-panel').scrollTop,800);assert.equal($('#library-panel').scrollTop,400);await change('#option-opacity',1);checks.push('Option change updates actual Worker pixels without resetting pane scroll positions (simulated DOM)');
 
-await textButton('복제').click();assert.equal(state().emitters.length,5);assert.deepEqual(state().emitters[4].options,state().emitters[3].options);const duplicated=window.vfxParticles.selectedId;const row=$('#layer-list').children.find(r=>r.dataset.emitterId===duplicated);await row.querySelector('[aria-label="레이어 위로"]').click();assert.equal(state().emitters[3].id,duplicated);await textButton('삭제').click();assert.equal(state().emitters.length,4);await $('#undo').click();assert.equal(state().emitters.length,5);await $('#redo').click();assert.equal(state().emitters.length,4);checks.push('Duplicate, reorder, delete, undo/redo');
+await textButton('복제').click();assert.equal(state().emitters.length,5);assert.deepEqual(state().emitters[4].options,state().emitters[3].options);
+const duplicated=window.vfxParticles.selectedId;
+const depthButton=label=>$('#layer-list').children.find(row=>row.dataset.emitterId===duplicated)
+ .querySelectorAll('button').find(b=>b.textContent===label);
+assert.equal(depthButton('한 겹 앞으로').disabled,true);
+await depthButton('한 겹 뒤로').click();assert.equal(state().emitters[3].id,duplicated);
+await depthButton('한 겹 앞으로').click();assert.equal(state().emitters[4].id,duplicated);
+await textButton('삭제').click();assert.equal(state().emitters.length,4);await $('#undo').click();assert.equal(state().emitters.length,5);await $('#redo').click();assert.equal(state().emitters.length,4);checks.push('Duplicate, reorder, delete, undo/redo');
 const firstRow=$('#layer-list').children[0];await firstRow.querySelector('.layer-pick').click();assert.equal(window.vfxParticles.selectedId,state().emitters[0].id);const visible=$('#layer-list').children[0].querySelector('input');visible.checked=false;await visible.emit('change');assert.equal(state().emitters[0].enabled,false);await $('#undo').click();assert.equal(state().emitters[0].enabled,true);checks.push('Layer selection/visibility');
 await change('#seek',.5,'input');assert.equal(window.vfxParticles.time,.5);assert.equal(window.vfxParticles.playing,false);await $('#play').click();await pump(3);assert.ok(window.vfxParticles.time>.5);await $('#play').click();const paused=window.vfxParticles.time;await pump(2);assert.equal(window.vfxParticles.time,paused);$('#loop').checked=false;await change('#seek',window.vfxParticles.project.duration-.01,'input');await $('#play').click();await pump(3);assert.equal(window.vfxParticles.playing,false);assert.equal(window.vfxParticles.time,window.vfxParticles.project.duration);$('#loop').checked=true;await $('#play').click();await pump(2);assert.ok(window.vfxParticles.time<window.vfxParticles.project.duration);await $('#play').click();await change('#seek',window.vfxParticles.project.duration-.01,'input');await $('#play').click();await pump(3);assert.equal(window.vfxParticles.playing,true);assert.ok(window.vfxParticles.time<.5);await $('#play').click();checks.push('Scrub, pause, restart-at-end, finite playback and loop wrap');
 await $('#save-document').click();const savedText=await downloads.at(-1).blob.text();assert.deepEqual(JSON.parse(savedText),state());const savedState=JSON.stringify(state());$('#document-file').files=[{size:20,text:async()=>JSON.stringify({...state(),source:'bad'})}];await $('#document-file').emit('change');assert.equal(JSON.stringify(state()),savedState);assert.match($('#notice').textContent,/열지 않았습니다/);globalThis.confirm=()=>false;await $('#load-example').click();assert.equal(JSON.stringify(state()),savedState);globalThis.confirm=()=>true;await $('#load-example').click();assert.equal(state().emitters.length,3);$('#document-file').files=[{size:savedText.length,text:async()=>savedText}];await $('#document-file').emit('change');assert.equal(JSON.stringify(state()),savedState);checks.push('Save/load exact roundtrip, invalid data and reset cancel transactional');
@@ -119,9 +146,9 @@ for(const stage of ['launch','travel','impact','residual']){await change('#recip
 await $('#show-library').click();
 const beforeExample=JSON.stringify(state());
 const examples=$('#composition-example').options;
-assert.equal(examples.length,10);
+assert.deepEqual(examples.map(option=>option.value),particleCompositionExamples.map(example=>example.id));
 const firstDescription=$('#example-description').textContent;
-await change('#composition-example',examples[1].value);
+await change('#composition-example','landing-shockwave');
 assert.notEqual($('#example-description').textContent,firstDescription);
 assert.equal(JSON.stringify(state()),beforeExample);
 globalThis.confirm=()=>false;await $('#apply-example').click();
@@ -129,6 +156,8 @@ assert.equal(JSON.stringify(state()),beforeExample);assert.equal($('.workspace')
 globalThis.confirm=()=>true;await $('#apply-example').click();
 assert.equal($('.workspace').dataset.activePanel,'inspector');
 assert.equal(state().emitters.length,3);assert.notEqual(JSON.stringify(state()),beforeExample);
+assert.equal(Number($('#view-elevation').value),45);
+assert.deepEqual(state().emitters.map(e=>e.options.motionPlane),['ground','upright','ground']);
 await $('#undo').click();assert.equal(JSON.stringify(state()),beforeExample);
 checks.push('Example description, cancel, open in inspector and undo');
 assert.equal($('#saved-materials').hidden,true);
@@ -156,7 +185,8 @@ await change('#option-x',-21);
 assert.deepEqual(loadParticleMaterials(localStorage)[0].options,savedMaterial.options,'edits affect only the new instance');
 await textButton('푸른 파편').click();
 await until(()=>window.vfxParticles.candidate?.ready,'saved material replacement preview');
-await $('#replace-material').click();
+await applyReplacement();
+
 assert.deepEqual(state().emitters.at(-1),addedMaterial,'replacement copies the saved options and keeps the layer ID');
 await $('#save-document').click();
 assert.deepEqual(JSON.parse(await downloads.at(-1).blob.text()),state(),'material name and options are in the composition file');
@@ -192,9 +222,9 @@ async function addSavedBundle(){
  await change('#candidate-seek',.22,'input');
  await until(()=>window.vfxParticles.candidate?.ready,'bundle comparison');
  const after=Buffer.from($('#candidate-canvas').lastImage.data);
- assert.equal($('#replace-material').hidden,true);
+ assert.equal($('#candidate-operation').disabled,true);
  await $('#add-material').click();
- assert.deepEqual(after,Buffer.from(renderProject(window.vfxParticles.project,.22,{background:$('#background').value}).rgba));
+ assert.deepEqual(after,Buffer.from(renderProject(window.vfxParticles.project,window.vfxParticles.time,{background:$('#background').value}).rgba));
 }
 await addSavedBundle();await addSavedBundle();
 const beforeTint=state();
@@ -271,7 +301,8 @@ full.emitters=Array.from({length:12},(_,i)=>({...fire.emitters[0],id:'full-'+i})
 await openParticleFile(JSON.stringify(full));await card('native-smoke').click();
 await until(()=>window.vfxParticles.candidate?.ready,'full composition still previews solo');
 assert.equal($('#candidate-mode').value,'solo');assert.equal($('#add-material').disabled,true);
-assert.equal($('#replace-material').disabled,false);await $('#close-candidate').click();
+await change('#candidate-operation','replace');await until(()=>window.vfxParticles.candidate?.ready,'full replacement');
+assert.equal($('#candidate-mode').value,'compare');assert.equal($('#add-material').disabled,false);await $('#close-candidate').click();
 const small={...fire,width:16,height:16,seed:4000000000,stageSourceId:'particle-2'};
 await openParticleFile(JSON.stringify(small));
 for(const key of ['width','height','seed'])assert.ok($('#project-'+key).checkValidity());

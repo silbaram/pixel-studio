@@ -1,5 +1,5 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixel VFX v0.14 · 파티클 작업실</title><link rel="stylesheet" href="../studio/particles/particles.css"></head><body>
-<header><a class="brand" href="../index.html" aria-label="작업실 선택" title="작업실 선택"><span>✦</span><div>PIXEL VFX <small>PARTICLE LAB / 파티클 작업실</small></div></a><div class="header-actions"><span id="save-status" role="status">로컬 작업</span><button id="undo" aria-label="실행 취소" title="실행 취소 (Ctrl+Z)">↶</button><button id="redo" aria-label="다시 실행" title="다시 실행 (Ctrl+Shift+Z)">↷</button><button id="open-document" title="작업 JSON 또는 ZIP 열기">열기</button><button id="save-document" title="다시 편집할 작업 원본을 JSON으로 저장">편집 원본 저장</button><input id="document-file" type="file" accept=".json,.zip,application/json,application/zip,application/x-zip-compressed" hidden></div><a href="components.html" style="color:inherit;padding:8px">8종 구성요소 안내 ↗</a></header>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixel Studio · 파티클 작업실</title><link rel="stylesheet" href="../studio/particles/particles.css"><link rel="stylesheet" href="../studio/components/sheet-preview.css"></head><body>
+<header><a class="brand" href="../index.html" aria-label="작업실 선택" title="작업실 선택"><span>✦</span><div>PIXEL VFX <small>PARTICLE LAB / 파티클 작업실</small></div></a><div class="header-actions"><span id="save-status" role="status">로컬 작업</span><select id="autosave-copies" aria-label="보관된 파티클 작업 선택" hidden></select><button id="undo" aria-label="실행 취소" title="실행 취소 (Ctrl+Z)">↶</button><button id="redo" aria-label="다시 실행" title="다시 실행 (Ctrl+Shift+Z)">↷</button><button id="open-document" title="작업 JSON 또는 ZIP 열기">열기</button><button id="save-document" title="다시 편집할 작업 원본을 JSON으로 저장">편집 원본 저장</button><input id="document-file" type="file" accept=".json,.zip,application/json,application/zip,application/x-zip-compressed" hidden></div><a href="components.html" style="color:inherit;padding:8px">8종 구성요소 안내 ↗</a></header>
 <main><div class="intro"><div><p class="eyebrow">작업 ZIP이나 JSON은 이 화면에 끌어놓아 열 수 있습니다.</p><h1>파티클을 골라 쌓고, 움직임을 다듬으세요.</h1><p id="catalog-summary">기본 입자와 원본 추출 설정으로 독립 방출기를 조립합니다.</p></div></div>
 <p class="hint">현재 화면은 8종 구성요소 중 <strong>파티클</strong> 전용입니다. 불·얼음은 속성, 스파크·연기는 입자 모양입니다. 발사·이동·명중·소멸은 사용 구간이며 종류와 별개입니다.</p><nav class="workspace-tabs" aria-label="작업 패널"><button id="show-library" type="button" aria-pressed="true">예제 · 재료</button><button id="show-inspector" type="button" aria-pressed="false">옵션 조절</button><button id="show-tools" type="button" aria-pressed="false">내보내기 · 레이어</button></nav><div class="workspace" data-active-panel="library"><aside class="panel library" id="library-panel" tabindex="0" aria-label="재료 목록 · 독립 스크롤">
 <section class="example-start" aria-labelledby="example-heading">
@@ -12,7 +12,8 @@
   <div class="example-links"><button id="load-example">시작 예제 다시 열기</button><a href="easy.html" target="_blank" rel="noopener">완성 효과 조립 ↗</a></div>
 </section>
 <div class="panel-title"><h2>01 <span>파티클 재료</span></h2><span id="catalog-count" class="badge"></span></div><section id="saved-materials" aria-labelledby="saved-material-heading" hidden><h3 id="saved-material-heading">내 재료</h3><div id="saved-material-list"></div></section><section id="saved-bundles" aria-labelledby="saved-bundle-heading" hidden><h3 id="saved-bundle-heading">내 묶음</h3><div id="saved-bundle-list"></div></section><input id="material-search" type="search" placeholder="검색 · 불꽃, smoke, 얼음…" aria-label="파티클 검색"><label class="filter-label" for="material-kind">입자 모양</label><select id="material-kind" aria-label="입자 모양"><option value="all">모든 모양 · 15종</option></select><label class="filter-label" for="material-category">원본 출처 분류</label><select id="material-category" aria-label="재료 분류"><option value="all">모든 원본 분류</option></select><p id="catalog-explanation" class="hint">모양과 출처는 별개입니다. 같은 모양도 원본별 색·움직임 설정이 달라요. 원본 분류는 원래 폴더 기준입니다.</p><p class="hint">카드는 먼저 보기만 해요. 추가해야 작업이 바뀝니다.</p><div id="material-grid"></div></aside>
-<section class="center"><div class="panel preview"><div class="panel-title"><h2>02 <span>조립 미리보기</span></h2><span class="badge mint">LIVE PREVIEW</span></div><div class="canvas-wrap" id="canvas-wrap"><canvas id="particle-canvas" width="256" height="256" aria-label="조립한 파티클 미리보기"></canvas><span class="canvas-label">PIXEL PERFECT · WORKER RENDER</span></div><p id="scene-error" role="alert" hidden></p><div class="transport"><button id="play" class="primary">Ⅱ 일시정지</button><button id="restart" title="처음부터">↺</button><label><input type="checkbox" id="loop" checked> 반복</label><output id="time"></output></div><input id="seek" type="range" min="0" max="3" step="0.01" aria-label="미리보기 시간"><div class="view-angle"><label for="view-elevation">내려다보는 각도</label><input id="view-elevation" type="range" min="0" max="90" step="1" value="0"><output id="view-elevation-value" for="view-elevation">0° 측면</output></div><div class="preview-meta"><span id="scene-stats">첫 프레임 준비 중</span><label>배경 <select id="background"><option value="#0c1220">어두움</option><option value="#cbd5e1">밝음</option><option value="transparent">체크무늬</option></select></label></div></div>
+<section class="center"><div class="panel preview"><div class="panel-title"><h2>02 <span>조립 미리보기</span></h2></div><div class="canvas-wrap" id="canvas-wrap"><canvas id="particle-canvas" width="256" height="256" aria-label="조립한 파티클 미리보기"></canvas><img id="character-guide" src="../studio/particles/character-guide.png" alt="" hidden></div><p id="scene-error" role="alert" hidden></p><div class="transport"><button id="play" class="primary">Ⅱ 일시정지</button><button id="restart" title="처음부터">↺</button><button type="button" id="prev-frame" aria-label="이전 프레임">◀</button><output id="frame-number" aria-label="출력 프레임"></output><button type="button" id="next-frame" aria-label="다음 프레임">▶</button><label><input type="checkbox" id="loop" checked> 반복</label><output id="time"></output></div><div class="preview-range" id="preview-range"><label><input type="checkbox"> 구간 반복</label><label>시작(초)<input type="number" min="0" step="any" value="0"></label><label>끝(초)<input type="number" min="0" step="any" value="1"></label><label>재생 속도<select id="preview-speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div><input id="seek" type="range" min="0" max="3" step="0.01" aria-label="미리보기 시간"><div class="view-angle"><label for="view-elevation">내려다보는 각도</label><input id="view-elevation" type="range" min="0" max="90" step="1" value="0"><output id="view-elevation-value" for="view-elevation">0° 측면</output></div>
+<div class="preview-options"><div id="angle-shortcuts" role="group" aria-label="시점 바로 선택"></div><label class="reference-toggle"><input id="show-character-guide" type="checkbox">캐릭터 · 발밑 표시</label></div><div class="preview-meta"><label>배율 <select id="preview-zoom"><option value="fit">화면 맞춤</option><option value="1">원본 1×</option><option value="2">원본 2×</option></select></label><span id="scene-stats">첫 프레임 준비 중</span><label>배경 <select id="background"><option value="#0c1220">어두움</option><option value="#cbd5e1">밝음</option><option value="transparent">체크무늬</option></select></label></div></div>
 <div class="center-tools" id="tools-panel" tabindex="0" aria-label="레이어와 내보내기 · 독립 스크롤">
 <section class="panel exports" aria-labelledby="export-heading">
   <h2 id="export-heading">결과 가져가기</h2>
@@ -23,6 +24,8 @@
       <div><button id="export-frame" aria-describedby="frame-description">현재 장면을 이미지로 저장</button>
         <p id="frame-description">지금 보이는 프레임을 투명 PNG 한 장으로 저장합니다.</p></div>
     </div>
+  <label class="split-option"><input type="checkbox" id="split-depth"> 캐릭터 앞·뒤 시트도 출력</label>
+  <div class="canvas-fit"><button id="inspect-size" type="button">권장 캔버스 확인</button><output id="size-report" role="status"></output><button id="apply-size" type="button" hidden>권장 크기 적용</button></div>
     <details class="export-more">
       <summary>다른 내보내기 형식</summary>
       <div class="export-alternative">
@@ -38,7 +41,8 @@
     </details>
   </fieldset>
   <button id="cancel-export" hidden>내보내기 취소</button>
-  <p id="export-status" role="status"></p>
+  <details id="sheet-result" hidden><summary>내보낸 시트 재생</summary><canvas aria-label="내보낸 스프라이트 시트 재생 화면"></canvas><button type="button">움직이는 이미지 저장 (APNG)</button><output role="status"></output></details>
+<p id="export-status" role="status"></p>
 </section>
 <section class="panel stage-placement" aria-labelledby="placement-heading">
   <h2 id="placement-heading">구간에 배치</h2>
@@ -50,14 +54,25 @@
 <label for="bundle-name">묶음 이름</label><input id="bundle-name" maxlength="120" placeholder="예: 불꽃과 불티">
 <p class="hint">아래에서 함께 저장할 레이어를 선택하세요.</p>
 <div class="bundle-actions"><button id="save-bundle" class="primary" disabled>묶음으로 저장</button><button id="cancel-bundle">취소</button><output id="bundle-count" aria-live="polite"></output></div>
-</div><div id="layer-list"></div><p class="hint">아래 레이어가 위에 그려집니다. 각 방출기의 개수·속도·색을 따로 조절하세요.</p></div>
+</div><div id="layer-list"></div><p class="hint">같은 면에서는 목록 아래쪽 레이어가 앞에 보입니다.</p></div>
+<section class="panel timing-panel" aria-labelledby="timing-title">
+  <h2 id="timing-title">레이어 타이밍</h2>
+  <p class="hint">막대를 눌러 해당 프레임으로 이동하세요. 초록은 방출, 보라는 마지막 입자가 사라질 때까지의 최대 수명입니다.</p>
+  <div class="timing-axis"><span>0초</span><output id="timing-end"></output></div>
+  <div id="timing-rows"></div>
+  <fieldset id="timing-edit"><legend id="timing-selection"></legend>
+    <label>시작 지연 (초)<input id="timing-delay" type="number" step="any"></label>
+    <label>연속 방출 (초)<input id="timing-duration" type="number" step="any"></label>
+    <label>입자 수명 (초)<input id="timing-life" type="number" step="any"></label>
+  </fieldset>
+</section>
 </div></section>
 <aside class="panel inspector" id="inspector-panel" tabindex="0" aria-label="방출기 옵션 · 독립 스크롤"><div class="panel-title"><h2>04 <span>선택한 방출기</span></h2><span class="badge">개별 조절</span></div><div id="inspector"></div><details class="project-settings"><summary>작업 이름 · 캔버스 · 공통 설정</summary><label class="document-name-control" for="document-name">작업 이름<input id="document-name" maxlength="120"></label><div id="project-settings"></div></details></aside></div></main>
-<dialog id="material-dialog"><div class="dialog-heading"><div><p class="eyebrow">재료 미리보기</p><h2 id="candidate-name"></h2></div><button id="close-candidate" aria-label="재료 미리보기 닫기">닫기 ✕</button></div><label class="candidate-mode">보기 <select id="candidate-mode"><option value="compare">추가 전·후 비교</option><option value="solo">재료만 보기</option></select></label>
+<dialog id="material-dialog"><div class="dialog-heading"><div><p class="eyebrow">재료 미리보기</p><h2 id="candidate-name"></h2></div><button id="close-candidate" aria-label="재료 미리보기 닫기">닫기 ✕</button></div><label class="candidate-mode">작업 <select id="candidate-operation"><option value="add">새 레이어로 추가</option><option value="replace">선택 레이어 교체</option></select></label><label class="candidate-mode">보기 <select id="candidate-mode"><option value="compare">적용 전·후 비교</option><option value="solo">재료만 보기</option></select></label>
 <div id="candidate-frames">
-<figure id="candidate-before-pane"><figcaption>추가 전</figcaption><canvas id="candidate-before" width="256" height="256" aria-label="추가 전 효과"></canvas></figure>
+<figure id="candidate-before-pane"><figcaption>현재 효과</figcaption><canvas id="candidate-before" width="256" height="256" aria-label="현재 효과"></canvas></figure>
 <figure><figcaption id="candidate-caption">추가 후</figcaption><canvas id="candidate-canvas" width="256" height="256" aria-label="재료 미리보기"></canvas></figure>
 </div>
-<div class="candidate-transport"><button id="candidate-play" type="button">재생</button><input id="candidate-seek" type="range" min="0" max="1" step="0.01" aria-label="재료 미리보기 시간"><output id="candidate-clock"></output></div><p id="candidate-description"></p><p id="candidate-origin" class="hint"></p><p id="candidate-status" role="status"></p><div class="dialog-actions"><button id="add-material" class="primary">＋ 새 방출기로 추가</button><button id="replace-material">선택 방출기 교체</button></div><p id="candidate-actions-hint" class="hint">추가는 기존 레이어를 유지합니다. 교체는 선택한 레이어의 옵션을 이 재료의 기본값으로 바꿉니다.</p></dialog>
+<div class="candidate-transport"><button id="candidate-play" type="button">재생</button><input id="candidate-seek" type="range" min="0" max="1" step="0.01" aria-label="재료 미리보기 시간"><output id="candidate-clock"></output></div><p id="candidate-description"></p><p id="candidate-origin" class="hint"></p><p id="candidate-status" role="status"></p><div class="dialog-actions"><button id="add-material" class="primary">＋ 새 방출기로 추가</button></div></dialog>
 <div id="file-drop-hint" hidden>작업 ZIP 또는 JSON 파일 하나를 놓으세요</div>
 <div id="notice" role="status" aria-live="polite" hidden></div><script type="module" src="../studio/particles/particles-editor.js"></script></body></html>

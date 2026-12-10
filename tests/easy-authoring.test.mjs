@@ -7,6 +7,21 @@ import {sampleScenario,renderRecipeScene} from '../src/core/skill-recipe.js';
 import {STAGES,createEasyDocument,createEasyCue,applyStage,stageOf,addEffect,replaceEffect,cueFocusTime,effectById,easyOptions,paletteOptions,previewEndTime} from '../studio/easy/easy-model.js';
 const draw=(d,time)=>{const o=compileGuidedDocument(d);return renderRecipeScene(sampleScenario(o.recipe,o.scenario,time),o.recipe,{...o.handoff.preview});};
 const digest=b=>createHash('sha256').update(b).digest('hex');
+test('follow preview chooses a contact while its owner is alive; snapshot remains visible after end',()=>{
+ const doc=createEasyDocument(),cue=createEasyCue('flash','impact-1','impact');
+ cue.attachment='follow';doc.cues=[cue];
+ const {recipe,scenario}=compileGuidedDocument(doc);
+ assert.equal(cueFocusTime(cue,scenario),null);
+ const end=scenario.events.find(e=>e.event.type==='end');
+ end.at+=.06;
+ const time=cueFocusTime(cue,scenario);
+ assert.ok(time>1.2&&time<end.at);
+ assert.equal(sampleScenario(recipe,scenario,time).impacts[0].bindingId,cue.id);
+ cue.delay=.06;
+ assert.equal(cueFocusTime(cue,scenario),null);
+ cue.attachment='snapshot';
+ assert.ok(cueFocusTime(cue,scenario)>end.at);
+});
 test('first document is exactly one supported pixelfx Fireball and renders',()=>{const d=createEasyDocument();assert.equal(d.cues.length,1);assert.equal(d.cues[0].effect,'pixelfx-fireball');assert.equal(stageOf(d.cues[0]),'travel');assert.equal(d.cues[0].trigger,'shot');assert.equal(d.cues[0].attachment,'follow');assert.ok(draw(d,.3).stats.colorPixels>0);});
 test('all four UI stages map actual events and render at focused time',()=>{for(const stage of STAGES){const d=createEasyDocument();d.cues=[createEasyCue('flash','flash-1',stage.id)];const o=compileGuidedDocument(d),t=cueFocusTime(d.cues[0],o.scenario);assert.equal(d.cues[0].trigger,stage.trigger);assert.equal(d.cues[0].attachment,stage.attachment);assert.equal(d.cues[0].reason,stage.reason);assert.ok(Number.isFinite(t));assert.ok(draw(d,t).stats.colorPixels>0,stage.id+' at '+t);if(stage.at)assert.equal(draw(d,.3).stats.colorPixels,0);}});
 test('switching stages removes stale end reason and updates phase too',()=>{const cue=createEasyCue('flash','a','residual');assert.equal(cue.reason,'hit');applyStage(cue,'launch');assert.equal(cue.reason,undefined);assert.equal(cue.phase,'launch');assert.equal(cue.trigger,'shot');});
@@ -65,6 +80,17 @@ test('HTTP server opens the workspace selector and serves its editors and assets
   assert.match(renderWorker.headers.get('content-security-policy'),/connect-src 'none';/);
   assert.match(root.headers.get('content-security-policy'),/connect-src 'none';/);
   assert.equal((await fetch(url+'.git/config')).status,403);
+  const {execFile}=await import('node:child_process');
+  const {promisify}=await import('node:util');
+  const launch=port=>promisify(execFile)(process.execPath,['tools/start.cjs'],{
+   cwd:new URL('..',import.meta.url),env:{...process.env,HOST:'127.0.0.1',PORT:String(port)},timeout:8000});
+  assert.ok((await launch(new URL(url).port)).stdout.includes(url));
+  const {createServer}=await import('node:http');
+  const other=createServer((req,res)=>res.end('Another service'));
+  try{
+   await new Promise((done,reject)=>other.once('error',reject).listen(0,'127.0.0.1',done));
+   await assert.rejects(launch(other.address().port),error=>error.code===1 && error.stderr.includes('is in use'));
+  }finally{other.close();}
  } finally {child.kill();}
 });
 

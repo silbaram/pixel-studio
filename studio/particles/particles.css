@@ -36,6 +36,8 @@ header{flex:0 0 auto;padding:12px 22px}main{flex:1;min-height:0;width:100%;displ
 .bundle-actions output, .bundle-member { color: var(--muted); font-size: 11px; }
 .bundle-member { display: flex; align-items: center; gap: 2px; cursor: pointer; }
 .layer-pick .layer-group { color: var(--purple); }
+.layer-controls button { min-height: 32px; font-size: 12px; white-space: nowrap; }
+@media (max-width: 420px) { .layer-controls { flex-direction: column; } }
 .group-tint h3 { width: 100%; margin: 0; font-size: 13px; overflow-wrap: anywhere; }
 .group-tint input { width: 36px; height: 28px; }
 #candidate-canvas { object-fit: contain; }
@@ -65,7 +67,12 @@ header{flex:0 0 auto;padding:12px 22px}main{flex:1;min-height:0;width:100%;displ
 .view-angle { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; font-size: 12px; }
 .view-angle label { white-space: nowrap; }
 .view-angle input { flex: 1; min-width: 0; }
-.view-angle output { min-width: 7ch; text-align: right; color: var(--mint); font-variant-numeric: tabular-nums; }
+.view-angle output { min-width: 4ch; text-align: right; color: var(--mint); font-variant-numeric: tabular-nums; }
+.preview-options { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:2px 8px; margin-top:3px; }
+.reference-toggle { display:inline-flex; align-items:center; gap:4px; font-size:12px; cursor:pointer; }
+#angle-shortcuts { display:flex; gap:4px; }
+#angle-shortcuts button { padding:3px 7px; font-size:11px; }
+#angle-shortcuts button[aria-pressed="true"] { border-color:var(--mint); color:var(--mint); }
 
 .example-start { padding-bottom: 14px; margin-bottom: 10px; border-bottom: 1px solid var(--edge); }
 .example-start h2 { color: var(--text); margin-bottom: 8px; }
@@ -90,7 +97,41 @@ header{flex:0 0 auto;padding:12px 22px}main{flex:1;min-height:0;width:100%;displ
 #cancel-export { margin-top: 4px; }
 #export-status { overflow-wrap: anywhere; }
 #export-status:empty { margin: 0; }
+.canvas-fit { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:8px; }
+#size-report { color:var(--muted); font-size:12px; }
+#size-report:empty { display:none; }
+#autosave-copies { max-width:15ch; min-width:0; }
+.transport { flex-wrap:wrap; }
+#frame-number { font-size:11px; white-space:nowrap; font-variant-numeric:tabular-nums; }
 
 .stage-placement { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
 .stage-placement h2 { flex-basis:100%; color:var(--text); }
 .stage-placement label { color:var(--muted); }
+
+.canvas-wrap[data-zoom="fixed"] { overflow:auto; justify-content:flex-start; align-items:flex-start; overscroll-behavior:contain; }
+.canvas-wrap[data-zoom="fixed"] canvas {
+  flex:none; width:var(--zoom-width); height:var(--zoom-height); max-width:none; max-height:none; margin:auto;
+}
+.split-option { display:block; margin-top:6px; }
+.timing-panel h2 { color:var(--text); }
+.timing-panel .hint { margin:5px 0; }
+.timing-axis { display:flex; justify-content:space-between; margin:0 7px 0 calc(max(64px,30%) + 11px); color:var(--muted); font-variant-numeric:tabular-nums; }
+.timing-row {
+  display:grid; grid-template-columns:minmax(64px,30%) 1fr; align-items:center;
+  gap:8px; width:100%; padding:5px 6px; margin:3px 0; text-align:left; font-size:12px;
+}
+.timing-row[aria-pressed="true"] { border-color:var(--mint); }
+.timing-row[data-enabled="false"] { opacity:.55; }
+.timing-row>span:first-child { overflow-wrap:anywhere; }
+.timing-track {
+  height:18px; position:relative; background:#0c1320; overflow:hidden; cursor:crosshair;
+  border-inline:1px solid var(--edge);
+  background-image:linear-gradient(to right,transparent calc(var(--playhead) - 1px),#fff var(--playhead),transparent calc(var(--playhead) + 1px));
+}
+.timing-track::before,.timing-track::after { content:""; position:absolute; pointer-events:none; }
+.timing-track::before { left:var(--start); width:max(2px,var(--release)); top:2px; height:7px; background:var(--mint); }
+.timing-track::after { left:var(--release-end); width:var(--tail); bottom:2px; height:6px; background:var(--purple); }
+#timing-edit { display:flex; flex-wrap:wrap; gap:6px; border:0; margin:8px 0 0; padding:0; min-width:0; }
+#timing-edit legend { color:var(--text); margin-bottom:5px; overflow-wrap:anywhere; }
+#timing-edit label { flex:1 1 75px; font-size:11px; color:var(--muted); }
+#timing-edit input { display:block; width:100%; margin-top:3px; }

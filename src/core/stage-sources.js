@@ -8,7 +8,7 @@ const particle = {
  patchOptions:patchEmitterOptions,
  describe(doc){
   return {
-   editScope:'emitter',options:particleEditOptionSpecs,seed:doc.seed,viewElevation:doc.viewElevation??0,
+   editScope:'emitter',options:particleEditOptionSpecs,seed:doc.seed,viewElevation:doc.viewElevation??0,splitDepth:!!doc.splitDepth,
    exportStatus:inspectParticleLabDocument(doc).exportStatus,
    layers:doc.emitters.map(({id,name,preset,enabled,options})=>({id,name,preset,enabled,options}))
   };

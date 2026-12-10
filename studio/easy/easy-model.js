@@ -1,7 +1,7 @@
 import {addStageSource,stageSource,stageProject,pruneStageSources} from '../../src/core/stage-sources.js';
 import {previewTimes} from './preview-times.js';
 import {catalog,cueDurationLimit,guidedEffect,createGuidedCue,createDefaultGuidedDocument,validateGuidedDocument,compileGuidedDocument} from '../../src/core/guided-authoring.js';
-import {STAGES,lastGuidedCueEnd} from '../../src/core/stage-routes.js';
+import {STAGES,guidedCueWindows,lastGuidedCueEnd} from '../../src/core/stage-routes.js';
 export {STAGES};
 export const effectById=id=>catalog.effects.find(e=>e.id===id);
 export function applyStage(cue,stageId){const s=STAGES.find(s=>s.id===stageId);if(!s)throw Error('알 수 없는 구간입니다.');Object.assign(cue,{phase:s.id,trigger:s.trigger,attachment:s.attachment});delete cue.reason;if(s.reason)cue.reason=s.reason;return cue;}
@@ -14,8 +14,16 @@ export function replaceEffect(doc,cueId,effect){const next=structuredClone(doc),
  const definition=guidedEffect(next,effect);
  const options=custom?{}:createGuidedCue(effect,old.id).options;
  next.cues[index]={...old,effect,options,duration:Math.max(definition.minDuration??.05, Math.min(old.duration,cueDurationLimit(definition)))};pruneStageSources(next);validateGuidedDocument(next);return {document:next,cueId};}
-export function cueStart(cue,scenario){return scenario.events.find(({event})=>event.type===cue.trigger&&(cue.trigger!=='end'||event.reason===cue.reason))?.at+cue.delay;}
-export function cueFocusTime(cue,scenario){const at=cueStart(cue,scenario);if(!Number.isFinite(at))return null;let age=Math.min(previewTimes[cue.effect]??.25,cue.duration*.7);if(cue.trigger==='shot'&&cue.attachment==='follow'){const end=scenario.events.find(({event})=>event.type==='end')?.at??Infinity;if(at>=end)return null;age=Math.min(age,(end-at)*.5);}return Math.min(scenario.duration,at+age);}
+export function cueStart(cue,scenario){return guidedCueWindows(cue,scenario.events).next().value?.start??NaN;}
+export function cueFocusTime(cue,scenario){
+ const age=Math.min(previewTimes[cue.effect]??.25,cue.duration*.7);
+ for(const {start,end} of guidedCueWindows(cue,scenario.events)){
+  const until=Math.min(end,scenario.duration);
+  if(until<=start)continue;
+  return start+(start+age<until ? age : (until-start)/2);
+ }
+ return null;
+}
 export function checkDocument(doc){validateGuidedDocument(doc);return compileGuidedDocument(doc);}
 export function easyOptions(effect){const preferred=['studioScale','radius','size','studioGlow','glow','studioOpacity','opacity'];const chosen=[];for(const key of preferred){const o=effect.options.find(o=>o.key===key);if(o&&!(key==='radius'&&chosen.some(o=>o.key==='studioScale')))chosen.push(o);}return chosen;}
 export function paletteOptions(effect){return effect.options.filter(o=>['palette','color'].includes(o.type)||(o.key==='palette'&&o.type==='select'));}

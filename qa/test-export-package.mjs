@@ -19,6 +19,12 @@ const fixture=new URL('../artifacts/ui-export-fixture/',import.meta.url);for(con
 const {createVfxEventRuntime}=await import(new URL('vfx-runtime/core/event-runtime.js',fixture));const runtime=createVfxEventRuntime();runtime.dispatch({eventId:'export-test',type:'shot',entityId:1,generation:1,sequence:1,origin:'gameplay',x:1,y:2});assert.equal(runtime.snapshot().bodies.length,1);
 const {createFerrumVfxEventAdapter}=await import(new URL('vfx-runtime/adapters/ferrum-events.js',fixture));assert.equal(typeof createFerrumVfxEventAdapter,'function');
 const atlas=await buildExportPackage(project,{kind:'atlas',pass:'light',client,pngEncoder});assert.equal(atlas.summary.pngCount,1);assert.ok(atlas.entries[`${project.id}.light.png`]);assert.ok(!atlas.entries['event-kit.ferrum.json']);
+const encoded=atlas.entries[`${project.id}.light.png`];
+const cachedClient={atlas:async(p,options)=>({...buildAtlas(p,options),png:new Blob()})};
+const explicit=await buildExportPackage(project,{pass:'light',client:cachedClient,pngEncoder:()=>encoded,includePreview:true});
+assert.equal(explicit.entries[`${project.id}.light.png`],encoded);
+assert.equal(explicit.preview.png,encoded);
+await assert.rejects(buildExportPackage(project,{client:{atlasPng:client.atlas}}),/did not produce a PNG/);
 const single=await buildExportPackage(project,{kind:'ferrum',client,pngEncoder});assert.equal(single.summary.pngCount,3);assert.ok(single.entries[`${project.id}.ferrum.json`]);assert.ok(single.entries['vfx-runtime/adapters/ferrum-events.js']);
 const collision=createProject('electric-impact');collision.id='azure-flight-body';const safe=await buildExportPackage(collision,{kind:'event-kit',client,pngEncoder});const safeKit=JSON.parse(safe.entries['event-kit.ferrum.json']);assert.notEqual(safeKit.assets.body.texture.id,safeKit.assets.impact.texture.id);assert.notEqual(safeKit.assets.body.texture.image,safeKit.assets.impact.texture.image);
 // Editable child and group tracks must survive the exact browser package builder.

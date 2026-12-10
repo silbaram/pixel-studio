@@ -1,7 +1,23 @@
-import {particleCatalog,createParticleLabDocument,createParticleLabEmitter,normalizeParticleLabDocument,validateParticleLabEmitter,validateParticleBundle,GROUPED_PARTICLE_SCHEMA,PARTICLE_BUNDLE_SCHEMA} from '../../src/effects/particle-lab.js';
+import {particleCatalog,particleDepthLayers,createParticleLabDocument,createParticleLabEmitter,normalizeParticleLabDocument,validateParticleLabEmitter,validateParticleBundle,GROUPED_PARTICLE_SCHEMA,PARTICLE_BUNDLE_SCHEMA} from '../../src/effects/particle-lab.js';
 export const PARTICLE_STORAGE_KEY='pixel-vfx-studio.particle-lab.v1';
 export const MATERIAL_STORAGE_PREFIX='pixel-vfx-studio.particle-material.v1.';
 export const BUNDLE_STORAGE_PREFIX='pixel-vfx-studio.particle-bundle.v1.';
+// Emitters are painted in array order, from back to front.
+export const layerDepthMoves=[
+ {label:'한 겹 앞으로',delta:1},
+ {label:'한 겹 뒤로',delta:-1}
+];
+export function layerStack(doc){
+ const ids=doc.splitDepth?particleDepthLayers(doc):{all:doc.emitters.map(e=>e.id)};
+ return Object.entries(ids).flatMap(([side,group])=>group.map((id,i)=>({
+  emitter:doc.emitters.find(e=>e.id===id),side,
+  moves:layerDepthMoves.map(({label,delta})=>({label,target:group[i+delta]}))
+ })));
+}
+export function swapParticleLayers(doc,id,target){
+ const a=doc.emitters.findIndex(e=>e.id===id), b=doc.emitters.findIndex(e=>e.id===target);
+ [doc.emitters[a],doc.emitters[b]]=[doc.emitters[b],doc.emitters[a]];
+}
 export const presetById=id=>particleCatalog.find(p=>p.id===id);
 export function uniqueEmitterId(doc){let n=1;while(doc.emitters.some(e=>e.id==='emitter-'+n))n++;return 'emitter-'+n;}
 export function instantiateEmitter(material,id){
@@ -74,4 +90,4 @@ function loadLibraryItems(storage,prefix,validate){
  return materials.sort((a,b)=>a.name.localeCompare(b.name,'ko')||a.id.localeCompare(b.id));
 }
 export function createStarterDocument(){const d=createParticleLabDocument();d.name='별빛 분수';d.emitters=[];const specs=[['native-spark',{mode:'stream',count:90,duration:2,life:1.1,speed:45,direction:-90,spread:55,gravity:35,size:2,color:'#a9cfff',colorMode:'tint',glow:.7}],['native-star',{mode:'stream',count:24,duration:2,life:1.3,speed:28,direction:-90,spread:95,gravity:12,size:3,color:'#c1a0ff',colorMode:'tint',glow:.5}],['native-dust',{mode:'stream',count:30,duration:2,life:1.5,speed:14,direction:-90,spread:80,gravity:-5,size:2,color:'#5ce6c3',colorMode:'tint',opacity:.5}]];for(const [id,options]of specs){if(!presetById(id))continue;const e=createParticleLabEmitter(id,'emitter-'+(d.emitters.length+1));Object.assign(e.options,options);d.emitters.push(e);}return normalizeParticleLabDocument(d);}
-export function optionGroup(key){if(['mode','count','duration','delay','life','lifeVariation'].includes(key))return '발생과 수명';if(['color','colorMode','size','endSize','opacity','glow','fadeIn','fadeOut'].includes(key))return '모양과 색';if(['speed','speedVariation','direction','spread','motionPlane','gravity','drag'].includes(key))return '움직임';return '위치 · 고급';}
+export function optionGroup(key){if(['mode','count','duration','delay','life','lifeVariation'].includes(key))return '발생과 수명';if(['color','colorMode','size','endSize','opacity','glow','fadeIn','fadeOut'].includes(key))return '모양과 색';if(['speed','speedVariation','direction','spread','motionPlane','characterSide','gravity','drag'].includes(key))return '움직임';return '위치 · 고급';}

@@ -4,6 +4,11 @@ const recipes=[
  ['fire','fire',{count:24,size:5,life:.55,speed:28,spread:360,gravity:-15,colorMode:'native',endSize:.1,glow:1.1}],
  ['fire','spark',{count:42,size:1.4,life:.8,speed:115,gravity:130,drag:1.1,color:'#ffad3d',glow:.7}],
  ['fire','smoke',{count:12,size:6,delay:.12,life:1.6,speed:22,spread:100,direction:-90,gravity:-12,color:'#655b75',opacity:.65,glow:0,endSize:2.1}]]],
+ ['landing-shockwave','45° 착지 충격파','발밑의 먼지는 타원으로 퍼지고 불티는 위로 솟습니다.',[
+ ['nature','mote',{motionPlane:'ground',count:160,life:.65,lifeVariation:.08,speed:126,speedVariation:.045,drag:1.4,size:2,color:'#ffce82',glow:.35,fadeOut:.65},'충격파 테두리'],
+ ['fire','spark',{motionPlane:'upright',count:26,life:.88,lifeVariation:.12,speed:185,speedVariation:.32,direction:-90,spread:57,gravity:214,drag:.65,areaX:13,size:3,color:'#ffad5c',glow:.9,fadeOut:.5},'상승 불티'],
+ ['nature','dust',{motionPlane:'ground',count:80,life:.85,lifeVariation:.15,speed:94,speedVariation:.16,drag:1.6,size:4,endSize:1.6,opacity:.76,color:'#bf906a',glow:0,fadeOut:.75},'바닥 먼지']
+ ],45],
  ['ice-shatter','얼음 파쇄','파편과 냉기, 눈가루를 독립적으로 조절합니다.',[
  ['ice','shard',{count:35,size:2.2,life:1.25,speed:90,gravity:35,drag:.6,color:'#73dcff',glow:.45}],
  ['ice','vapour',{count:20,size:6,life:1.2,speed:24,gravity:-8,color:'#51adce',opacity:.55,endSize:1.8,glow:.1}],
@@ -44,10 +49,13 @@ const recipes=[
 export const particleCompositionExamples=recipes.map(([id,label,description])=>({id,label,description}));
 export function createParticleComposition(id='fire-impact'){
  const record=recipes.find(r=>r[0]===id);if(!record)throw Error('Unknown composition example');
- const [key,name,,entries]=record;
- const doc={schema:'vfx-studio/particle-lab@1',id:key,name,seed:42,width:256,height:256,fps:24,emitters:entries.map(([category,kind,options],i)=>{
+ const [key,name,,entries,viewElevation]=record;
+ const doc={schema:'vfx-studio/particle-lab@1',id:key,name,seed:42,width:256,height:256,fps:24,emitters:entries.map(([category,kind,options,layerName],i)=>{
  const preset=particleCatalog.find(p=>p.category===category&&p.kind===kind&&p.origin.type==='source-preset')??particleCatalog.find(p=>p.id==='native-'+kind);
  const e=createParticleLabEmitter(preset.id,`layer-${i+1}`);
+ if(layerName)e.name=layerName;
  e.options={...e.options,count:24,mode:'burst',delay:0,duration:1,life:1,lifeVariation:.15,speed:50,speedVariation:.3,direction:-90,spread:360,size:2,endSize:1,gravity:0,drag:.5,colorMode:'tint',opacity:1,glow:1,fadeIn:0,fadeOut:.3,x:0,y:0,areaX:0,areaY:0,seed:10+i*73,...options};return e;
- })};return validateParticleLabDocument(doc);
+ })};
+ if(viewElevation!==undefined)doc.viewElevation=viewElevation;
+ return validateParticleLabDocument(doc);
 }

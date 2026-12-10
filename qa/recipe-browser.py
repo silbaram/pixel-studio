@@ -1,19 +1,18 @@
-"""Actual Chromium checks. Start npm run dev first. No external network/engine is used."""
-from browser_tools import chromium
+"""Actual Chromium checks with a dedicated local Studio."""
+from browser_tools import chromium, studio_server
 from pathlib import Path
 import json
-BASE='http://127.0.0.1:4173'
 OUT=Path('artifacts/recipe-qa');OUT.mkdir(parents=True,exist_ok=True)
 checks=[]
 def check(name, cond):
  assert cond, name
  checks.append(name)
-with chromium(system_default='/usr/bin/chromium') as browser:
+with studio_server() as BASE, chromium(system_default='/usr/bin/chromium') as browser:
  page=browser.new_page(viewport={'width':1536,'height':1100},device_scale_factor=1)
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto(BASE+'/pages/advanced.html',wait_until='networkidle');page.wait_for_function('window.vfxStudio?.layers.length > 0')
  original=page.evaluate('vfxStudio.project')
- page.locator('#open-skill-recipe').click();page.wait_for_url('**/pages/recipe.html');page.wait_for_function('window.vfxRecipe?.stats?.colorPixels > 0')
+ page.locator('#open-skill-recipe').click();page.wait_for_url('**/pages/recipe.html?from=effect');page.wait_for_function('window.vfxRecipe?.stats?.colorPixels > 0')
  check('Effect editor opens Recipe workspace', page.locator('h1').inner_text().startswith('연결'))
  def seek(t):
   page.locator('#scenario-seek').evaluate('(el,t)=>{el.value=t;el.dispatchEvent(new Event("input",{bubbles:true}));}',t)

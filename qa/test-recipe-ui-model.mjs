@@ -41,7 +41,12 @@ document.createElement=tag=>new Element(tag);document.createTextNode=text=>Objec
 globalThis.Option=function(text,value){return Object.assign(new Element('option'),{textContent:text,value})};globalThis.ImageData=class{constructor(data,width,height){Object.assign(this,{data,width,height})}};
 const window=new Element('window');globalThis.window=window;globalThis.matchMedia=()=>({matches:true});let frameFn;globalThis.requestAnimationFrame=fn=>frameFn=fn;const saved=new Map();globalThis.localStorage={getItem(k){return saved.get(k)??null},setItem(k,v){saved.set(k,v)}};
 const requestForPixels=new WeakMap(),sentRequests=[],workerReplyDelay=Number(process.env.VFX_QA_WORKER_DELAY_MS??0);
-class BrowserWorkerShim{constructor(url){this.requests=new Map();this.live=true;const src=`import{parentPort}from'node:worker_threads';globalThis.self={postMessage:(message,transfers)=>parentPort.postMessage(message,transfers)};await import(${JSON.stringify(url.href)});parentPort.on('message',data=>self.onmessage({data}));`;this.worker=new NodeWorker(new URL('data:text/javascript,'+encodeURIComponent(src)));this.worker.on('message',data=>{const request=this.requests.get(data.id);this.requests.delete(data.id);const deliver=()=>{if(!this.live)return;if(data.result?.rgba)requestForPixels.set(data.result.rgba,request);this.onmessage?.({data});};workerReplyDelay?setTimeout(deliver,workerReplyDelay):deliver();});this.worker.on('error',error=>this.onerror?.({message:error.message,preventDefault(){}}));}postMessage(value){const request=structuredClone(value);this.requests.set(value.id,request);sentRequests.push({request,startedAt:Date.now()});this.worker.postMessage(value)}terminate(){this.live=false;this.requests.clear();return this.worker.terminate()}}
+class BrowserWorkerShim{constructor(url){this.requests=new Map();this.live=true;const src=`import{parentPort}from'node:worker_threads';globalThis.self={postMessage:(message,transfers)=>parentPort.postMessage(message,transfers)};await import(${JSON.stringify(url.href)});parentPort.on('message',data=>self.onmessage({data}));`;this.worker=new NodeWorker(new URL('data:text/javascript,'+encodeURIComponent(src)));this.worker.on('message',data=>{const request=this.requests.get(data.id);this.requests.delete(data.id);const deliver=()=>{if(!this.live)return;if(data.result?.rgba)requestForPixels.set(data.result.rgba,request);this.onmessage?.({data});};workerReplyDelay?setTimeout(deliver,workerReplyDelay):deliver();});this.worker.on('error',error=>this.onerror?.({message:error.message,preventDefault(){}}));}postMessage(value){const request=structuredClone(value);
+ if(value.type==='scenario'){
+  if(value.project.recipe)this.recipe=structuredClone(value.project.recipe);
+  request.project.recipe=this.recipe;
+ }
+ this.requests.set(value.id,request);sentRequests.push({request,startedAt:Date.now()});this.worker.postMessage(value)}terminate(){this.live=false;this.requests.clear();return this.worker.terminate()}}
 globalThis.Worker=BrowserWorkerShim;
 
 // Separate process modes verify that restoring a local recipe stays trust-gated.
@@ -66,8 +71,8 @@ const $=s=>document.querySelector(s),delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function pump(n=3){for(let i=0;i<n;i++){frameFn(stamp+=30);await delay(40)}}
 async function change(selector,value,event='change'){const el=typeof selector==='string'?$(selector):selector;el.value=String(value);await el.emit(event)}
 async function until(predicate,label,timeoutMs=5000){const deadline=Date.now()+timeoutMs;while(!predicate()){assert.ok(Date.now()<deadline,`${label}: no matching Worker completion within ${timeoutMs}ms; ${$('#scene-error').hidden?'no renderer error':$('#scene-error').textContent}`);await pump(1);}}
-function requestMatchesCurrent(request,t){return request?.type==='recipe-scene'&&Math.abs(request.project.snapshot.time-t)<1e-6&&request.project.snapshot.scenarioId===$('#scenario-select').value&&request.options.pass===$('#render-pass').value&&request.options.background===$('#render-bg').value&&JSON.stringify(request.project.recipe)===JSON.stringify(window.vfxRecipe.recipe);}
-async function waitPreview(t){await until(()=>$('#scene-error').hidden&&requestMatchesCurrent(requestForPixels.get($('#recipe-canvas').lastImage?.data),t),'Current recipe/scenario/time preview');}
+function requestMatchesCurrent(request,t){return request?.type==='scenario'&&Math.abs(request.time-t)<1e-6&&request.project.scenarioId===$('#scenario-select').value&&request.options.pass===$('#render-pass').value&&request.options.background===$('#render-bg').value&&JSON.stringify(request.project.recipe)===JSON.stringify(window.vfxRecipe.recipe);}
+async function waitPreview(t){await until(()=>window.vfxRecipe.state && $('#scene-error').hidden && requestMatchesCurrent(requestForPixels.get($('#recipe-canvas').lastImage?.data),t),'Current recipe/scenario/time preview');}
 async function waitForCurrentDispatch(since){await until(()=>sentRequests.slice(since).some(({request})=>requestMatchesCurrent(request,window.vfxRecipe.time)),'Current recipe request dispatch');}
 async function seek(t){await change('#scenario-seek',t,'input');await waitPreview(t)}
 async function trust(action){const task=action();await delay(10);assert.equal($('#trust-dialog').open,true);await $('#trust-ok').click();await task;await waitPreview(window.vfxRecipe.time)}
@@ -115,7 +120,11 @@ await $('#recipe-save').click();let downloaded=JSON.parse(await downloads.at(-1)
 // Cancel replacement keeps full in-memory and saved recipe unchanged.
 let before=JSON.stringify(window.vfxRecipe.recipe);let task=change('#recipe-example','shield');await delay(10);await $('#trust-cancel').click();await task;assert.equal(JSON.stringify(window.vfxRecipe.recipe),before);assert.equal($('#recipe-example').value,'');
 await trust(()=>change('#recipe-example','shield'));assert.equal($('#recipe-example').value,'');await seek(1.75);assert.equal(window.vfxRecipe.state.bodies[0].createdAt,0);assert.equal(window.vfxRecipe.state.events.filter(e=>e.type==='contact'&&e.accepted).length,3);
-await seek(2.1);assert.equal(window.vfxRecipe.state.impacts[0].bindingId,'expired');await change('#scenario-select','shield-break');await seek(2.1);assert.equal(window.vfxRecipe.state.impacts[0].bindingId,'broken');
+await seek(2.1);assert.equal(window.vfxRecipe.state.impacts[0].bindingId,'expired');
+await change('#scenario-select','shield-break');
+assert.equal(window.vfxRecipe.state,null);
+assert.equal(window.vfxRecipe.stats,null);
+await seek(2.1);assert.equal(window.vfxRecipe.state.impacts[0].bindingId,'broken');
 await trust(()=>change('#recipe-example','fireball-enhanced'));assert.equal(window.vfxRecipe.recipe.id,'cinder-embers-smoke-recipe');await seek(1.4);assert.ok(window.vfxRecipe.stats.colorPixels>0);
 await trust(()=>change('#recipe-example','fireball-assembled'));assert.equal(window.vfxRecipe.recipe.schema,'vfx-studio/skill-recipe@2');assert.equal(window.vfxRecipe.recipe.bindings.filter(b=>b.trigger==='contact').length,3);await seek(1.4);assert.equal(window.vfxRecipe.state.impacts.length,3);assert.ok(window.vfxRecipe.stats.colorPixels>0);
 // Imported recipe cancel + successful restore of exact saved source / bindings.

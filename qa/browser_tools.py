@@ -5,16 +5,34 @@ import sysconfig
 from contextlib import contextmanager
 from importlib.util import find_spec
 from pathlib import Path
-from subprocess import run
+from subprocess import PIPE, Popen, run
 from tempfile import TemporaryDirectory
 from urllib.request import urlretrieve
 
 # WSL and Windows may share a checkout but need different native packages.
 platform_id = f"{sysconfig.get_platform()}-py{sys.version_info.major}{sys.version_info.minor}"
-root = Path(__file__).resolve().parent / ".browser-tools" / platform_id
+root = Path(os.environ.get("PIXEL_STUDIO_BROWSER_ROOT",
+                           Path(__file__).resolve().parent / ".browser-tools" / platform_id))
 packages = root / "python"
 browsers = root / "browsers"
 playwright_version = "1.65.3"
+
+
+@contextmanager
+def studio_server(*, isolated=False):
+    if not isolated and os.environ.get("STUDIO_URL"):
+        yield os.environ["STUDIO_URL"].rstrip("/")
+        return
+    with Popen(["node", "tools/start.cjs"], env={**os.environ, "HOST": "127.0.0.1", "PORT": "0"},
+               stdout=PIPE, text=True) as server:
+        try:
+            line = server.stdout.readline().strip()
+            if not line.startswith("Pixel VFX Studio: http://"):
+                raise RuntimeError("Studio HTTP server failed to start")
+            yield line.split(": ", 1)[1].rstrip("/")
+        finally:
+            if server.poll() is None:
+                server.terminate()
 
 
 def install():

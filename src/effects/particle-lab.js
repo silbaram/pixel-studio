@@ -22,6 +22,7 @@ export const particleOptionSpecs=[
  numeric('speed','속도 (px/s)',0,300,1,70),numeric('speedVariation','속도 변화',0,1,.05,.35),
  numeric('direction','방향 (도)',-360,360,1,-90),numeric('spread','퍼짐 (도)',0,360,1,360),
  {key:'motionPlane',label:'입자가 움직이는 공간',type:'select',values:['volume','ground','upright'],default:'volume'},
+ {key:'characterSide',label:'캐릭터 기준 위치',type:'select',values:['auto','back','front'],default:'auto'},
  numeric('size','크기 배율',.25,12,.25,2),numeric('endSize','끝 크기 배율',0,4,.1,1),
  numeric('gravity','중력 (px/s²)',-300,300,5,25),numeric('drag','저항 (1/s)',0,8,.1,.5),
  {key:'color',label:'색상',type:'color',default:'#ffb34f'},
@@ -88,13 +89,14 @@ function normalizeGroups(groups,emitters){
  });
 }
 export function normalizeParticleLabDocument(doc){
- object(doc,'document',['schema','id','stageSourceId','name','seed','width','height','fps','emitters','groups','viewElevation']);
+ object(doc,'document',['schema','id','stageSourceId','name','seed','width','height','fps','emitters','groups','viewElevation','splitDepth']);
  const grouped=doc.schema===GROUPED_PARTICLE_SCHEMA;
  if(!grouped&&(doc.schema!==PARTICLE_LAB_SCHEMA||Object.hasOwn(doc,'groups')))throw Error('Unsupported particle document schema');
  if(!isParticleId(doc.id))throw Error('Invalid document id');if(typeof doc.name!=='string'||doc.name.length>120)throw Error('Invalid document name');
  if(Object.hasOwn(doc,'stageSourceId')&&!isParticleId(doc.stageSourceId))throw Error('Invalid stage source ID');
  for(const spec of particleProjectOptionSpecs)number(doc[spec.key],spec.key,spec.min,spec.max,spec.integer);
  if(Object.hasOwn(doc,'viewElevation'))number(doc.viewElevation,'viewElevation',0,90);
+ if(Object.hasOwn(doc,'splitDepth')&&typeof doc.splitDepth!=='boolean')throw Error('splitDepth must be boolean');
  const emitters=normalizeEmitters(doc.emitters);
  return grouped?{...doc,emitters,groups:normalizeGroups(doc.groups,emitters)}:{...doc,emitters};
 }
@@ -116,10 +118,24 @@ export function patchEmitterOptions(document,edits){
  return normalizeParticleLabDocument(next);
 }
 
+export function particleTiming(o){
+ const start=o.delay,releaseEnd=start+(o.mode==='stream'?o.duration:0);
+ return {start,releaseEnd,end:releaseEnd+o.life*(1+o.lifeVariation)};
+}
+
+export function particleDepthLayers(doc){
+ const back=[],front=[];
+ for(const {id,options} of doc.emitters){
+  const behind=options.characterSide==='back'||((options.characterSide??'auto')==='auto'&&options.motionPlane==='ground');
+  (behind?back:front).push(id);
+ }
+ return {back,front};
+}
+
 function frameCount(doc){
  let end=0;
  for(const {enabled,options:o} of doc.emitters){
-  if(enabled)end=Math.max(end,o.delay+(o.mode==='stream'?o.duration:0)+o.life*(1+o.lifeVariation));
+  if(enabled)end=Math.max(end,particleTiming(o).end);
  }
  return Math.max(1,Math.ceil(end*doc.fps-1e-9));
 }
@@ -195,5 +211,9 @@ function buildParticleProject(doc,duration,fps){
  const layerName=emitters.some(emitter=>emitter.name!==undefined)?'e.name??e.id':'e.id';
  const source=nativeSource+'\nconst drawEmitter='+drawEmitter.toString()+';\nconst emitters='+JSON.stringify(emitters)+';\nreturn {layers:emitters.map(e=>({id:e.id,name:'+layerName+',sourceDuration:'+duration+',sourceLoop:false,draw(p,t,ctx){drawEmitter(p,t,ctx,e);}}))};';
  const project={schema:SCHEMA,id:doc.id,name:doc.name,width:doc.width,height:doc.height,fps,seed:doc.seed,duration,loop:false,params:{intensity:1,scale:1,angle:0,viewElevation:doc.viewElevation??0},layers:{},source,particleLab:doc,provenance:{repository:'https://github.com/patch-gg/pixelfx',commit:particleHarvestReport.commit,license:'MIT',path:'src/core/sim.js',adaptation:commonLimitations,emitters:doc.emitters.map(e=>({id:e.id,preset:e.preset,origin:byId.get(e.preset).origin}))}};
+ if(doc.splitDepth){
+  const {back,front}=particleDepthLayers(doc);
+  project.layerOrder=[...back,...front];
+ }
  return validateProject(project);
 }

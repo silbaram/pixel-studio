@@ -139,7 +139,7 @@ export function createDocumentAutosave(key, status, copies) {
     message(pending && !pending.journaled ? '복구본 저장 실패 · 탭을 닫기 전에 작업을 파일로 저장하세요.' : '저장 중…');
     if (saving) return;
     saving = true;
-    window.navigator.locks.request(key, () => {
+    return window.navigator.locks.request(key, () => {
       try { flush(); } finally { saving = false; }
     }).catch(() => { saving = false; failed(); });
   }
@@ -172,7 +172,7 @@ export function createDocumentAutosave(key, status, copies) {
         window.sessionStorage?.setItem(pendingKey, JSON.stringify(entry.journaled ? {slot, id, ancestors} : entry));
       } catch { /* The journal can also be found by a fresh tab. */ }
     }
-    schedule();
+    return schedule();
   }
 
   copies.onfocus = listCopies;
@@ -189,6 +189,12 @@ export function createDocumentAutosave(key, status, copies) {
   });
   return {
     save,
+    // If the user declined the saved code, their next edit starts a new draft.
+    preserveOriginal() {
+      base = pending = restoreView = null;
+      // Leave a recovered revision in the journal for the existing workspace.
+      lastJournal = null;
+    },
     restore(load) {
       listCopies();
       recovery = readRecovery();
@@ -202,8 +208,7 @@ export function createDocumentAutosave(key, status, copies) {
           load(unfinished.text);
           base = unfinished.base;
           pending = {...unfinished, ancestors, journaled:false};
-          save(unfinished.text);
-          return;
+          return save(unfinished.text);
         }
       }
       const text = localStorage.getItem(slot);
@@ -222,7 +227,7 @@ export function createDocumentAutosave(key, status, copies) {
       }
       if (recovery.length) {
         restoreView = load;
-        schedule();
+        return schedule();
       }
     }
   };

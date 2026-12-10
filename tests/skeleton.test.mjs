@@ -53,7 +53,8 @@ test('CLI requires one editable ZIP source with a matching schema', async t => {
  for(const [entries, reason] of [
   [{'a.skeleton.json':rig,'b.guided.json':stage}, /여러 개/],
   [{'a.guided.json':rig}, /일치하지/],
-  [{'a.vfx.json':'{}'}, /없습니다/]
+  [{'a.vfx.json':'{}'}, /일치하지/],
+  [{'readme.txt':'no editable source'}, /없습니다/]
  ]){
   await writeFile(path,new Uint8Array(await (await zipBlob(entries)).arrayBuffer()));
   const log=join(dir,'stderr'),file=await open(log,'w');
@@ -199,6 +200,8 @@ test('CLI exports the same editable game package, preserves the original on inva
   const result = await run('--out',dir);
   const bytes = await readFile(result.path);
   assert.deepEqual(bytes,Buffer.from(await pack.blob.arrayBuffer()));
+  assert.equal(spawnSync(process.execPath,[cli,'--project',result.path,'--seed','91','--out',dir],{stdio:'ignore'}).status,1);
+  assert.deepEqual(await readFile(result.path),bytes);
   const restored = JSON.parse(await readEditableSource(new File([bytes],'renamed.zip'),'.skeleton.json'));
   assert.deepEqual(restored,example);
   assert.deepEqual(createSkeletonProject(restored),project);

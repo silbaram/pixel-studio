@@ -1,10 +1,10 @@
-from browser_tools import chromium
+from browser_tools import chromium, studio_server
 import json
 from pathlib import Path
-out=Path('/tmp/guided-vfx-ui-qa');out.mkdir(exist_ok=True)
-with chromium(system_default='/usr/bin/chromium') as b:
+out=Path('artifacts/guided-qa');out.mkdir(parents=True,exist_ok=True)
+with studio_server() as base, chromium(system_default='/usr/bin/chromium') as b:
  page=b.new_page(viewport={'width':1440,'height':1000});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto('http://127.0.0.1:4173/pages/guided.html');page.wait_for_function('vfxGuided.stats?.colorPixels>0')
+ page.goto(base+'/pages/guided.html');page.wait_for_function('vfxGuided.stats?.colorPixels>0')
  def seek(t):
   page.locator('#scenario-seek').evaluate('(el,t)=>{el.value=t;el.dispatchEvent(new Event("input"));}',t)
   page.wait_for_function('(t)=>Math.abs(vfxGuided.state?.time-t)<.00001',arg=t)

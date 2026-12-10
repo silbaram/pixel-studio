@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#11171d">
   <title>뼈대 편집기 · Pixel Studio</title>
   <link rel="stylesheet" href="../studio/skeleton/skeleton.css">
-</head>
+<link rel="stylesheet" href="../studio/components/sheet-preview.css"></head>
 <body>
   <header><a href="../index.html">← 작업실 선택</a><strong lang="en">Pixel Studio</strong></header>
   <main>
@@ -57,7 +57,8 @@
         </section>
       </aside>
     </div>
-    <p role="status" id="status" aria-live="polite"></p>
+    <details id="sheet-result" hidden><summary>내보낸 시트 재생</summary><canvas aria-label="내보낸 스프라이트 시트 재생 화면"></canvas><button type="button">움직이는 이미지 저장 (APNG)</button><output role="status"></output></details>
+<p role="status" id="status" aria-live="polite"></p>
   </main>
   <script type="module" src="../studio/skeleton/skeleton-editor.js"></script>
 </body>

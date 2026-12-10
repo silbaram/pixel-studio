@@ -100,6 +100,12 @@ if(graphTest){
  await $('#confirm-pick').click();
  assert.equal(state().particleSources.length,1);assert.equal(state().cues.at(-1).effect,cue.effect);
  await $('#edit-nodes').click();await until(()=>$('#node-canvas').lastImage,'graph preview');
+ assert.equal($('#node-view-angle').hidden,false);
+ assert.equal(Number($('#node-angle').value),45);
+ const tiltedFrame=Buffer.from($('#node-canvas').lastImage.data);
+ await textButton('탑뷰 90°').click();
+ assert.equal(Number($('#node-angle').value),90);
+ await until(()=>!tiltedFrame.equals(Buffer.from($('#node-canvas').lastImage.data)),'node angle changes the preview at the same time');
  const node=id=>$('#node-network').querySelectorAll('button').find(b=>b.dataset.nodeId===id);
  const option=key=>$('#node-controls').querySelectorAll('input,select').find(n=>n.dataset.nodeOption===key);
  await node('layer-3').click();
@@ -107,18 +113,24 @@ if(graphTest){
  await change(option('delay'),.52);assert.equal(Number(option('delay').value),.52);
  for(const invalid of ['2.01','']){
   await change(option('delay'),invalid);assert.match($('#node-status').textContent,/0~2/);
-  assert.equal(Number(option('delay').value),.52);
+  assert.equal(option('delay').value,invalid);
+  await $('#node-local').click();assert.equal($('#node-editor').open,true);
  }
+ await change(option('delay'),.52);
  for(const key of ['count','seed']){
   const previous=Number(option(key).value);await change(option(key),1.5);
-  assert.match($('#node-status').textContent,/정수/);assert.equal(Number(option(key).value),previous);
+  assert.match($('#node-status').textContent,/정수/);assert.equal(option(key).getAttribute('aria-invalid'),'true');
+  await change(option(key),previous);
  }
  await textButton('연결 끊기').click();await $('#node-close').click();
  assert.deepEqual(state().particleSources,doc.particleSources,'cancel leaves shared source intact');
  await $('#edit-nodes').click();await node('layer-3').click();await change(option('delay'),.52);
+ assert.equal(Number($('#node-angle').value),45,'closing discards the angle change');
+ await change('#node-angle',32,'input');
  await textButton('연결 끊기').click();await $('#node-local').click();
  assert.equal(state().particleSources.length,2);
  const copy=state().particleSources[1].document;
+ assert.equal(copy.viewElevation,32);
  assert.equal(copy.emitters[2].options.delay,.52);assert.equal(copy.emitters[2].enabled,false);
  assert.deepEqual(state().particleSources[0],doc.particleSources[0]);
  const variantWork=state(),variantCue=window.vfxEasy.selectedId;
@@ -138,7 +150,11 @@ if(graphTest){
  await $('#node-network').querySelectorAll('.node-port')[2].emit('dragstart',{dataTransfer});
  await $('#mix-input').emit('dragover',{dataTransfer});await $('#mix-input').emit('drop',{dataTransfer});
  assert.equal(dataTransfer.dropEffect,'link');
- await textButton('앞으로').click();
+ assert.equal(textButton('한 겹 앞으로').disabled,true);
+ await textButton('한 겹 뒤로').click();
+ await textButton('한 겹 뒤로').click();
+ assert.equal(textButton('한 겹 뒤로').disabled,true);
+ await textButton('한 겹 앞으로').click();
  const canvas=$('#node-canvas');
  canvas.lastImage=null;await change('#node-time',.27,'input');await until(()=>canvas.lastImage,'mix before add');
  const beforeAdd=Buffer.from(canvas.lastImage.data);
@@ -158,8 +174,10 @@ if(graphTest){
  await $('#undo').click();assert.deepEqual(state().particleSources[1].document,copy);
  await $('#undo').click();assert.equal(state().particleSources.length,1);
  await $('#edit-nodes').click();await node('layer-3').click();await change(option('delay'),.42);
+ await textButton('측면 0°').click();
  await change(option('color'),'#ff6633');assert.equal(option('colorMode').value,'tint');await $('#node-apply').click();
  assert.equal(state().particleSources.length,1);assert.equal(state().particleSources[0].document.emitters[2].options.delay,.42);
+ assert.equal(state().particleSources[0].document.viewElevation,0);
  assert.equal(state().particleSources[0].document.emitters[2].options.color,'#ff6633');
  await $('#save-document').click();const savedText=await downloads.at(-1).blob.text();assert.deepEqual(JSON.parse(savedText),state());
  await $('#export-package').click();assert.equal(downloads.at(-1).filename,'stage-'+state().id+'.zip');
@@ -171,11 +189,18 @@ if(graphTest){
  assert.deepEqual(state(),savedGraph);
  await $('#stage-list').querySelectorAll('button').find(b=>b.dataset.cueId===doc.cues[0].id).click();
  await $('#edit-nodes').click();await change(option('studioScale'),1.4);
+ assert.equal($('#node-view-angle').hidden,true);
  await textButton('연결 끊기').click();await $('#node-apply').click();
  assert.equal(state().cues[0].options.studioScale,1.4);assert.equal(state().cues[0].enabled,false);
  await $('#undo').click();assert.deepEqual(state(),savedGraph);
  $('#document-file').files=[new File([JSON.stringify(variantWork)],'variants.guided.json')];await $('#document-file').emit('change');
  await pickCue(variantCue);assert.deepEqual(await exportSelected(),variantExport);
+ const legacy=structuredClone(savedGraph);
+ delete legacy.particleSources[0].document.viewElevation;
+ $('#document-file').files=[new File([JSON.stringify(legacy)],'legacy-angle.guided.json')];await $('#document-file').emit('change');
+ await pickCue(cue.id);const historyBefore=window.vfxEasy.historyLength;
+ await $('#edit-nodes').click();await textButton('탑뷰 90°').click();await textButton('측면 0°').click();
+ await $('#node-local').click();assert.deepEqual(state(),legacy);assert.equal(window.vfxEasy.historyLength,historyBefore);
  await window.emit('pagehide',{persisted:false});
  console.log('PASS stage transfer, particle filters, decimal and integer input constraints, auto-connect and preview pixels, local/shared edits, distinct ZIP identities, undo, save/reopen and handoff');
  process.exit(0);
@@ -213,6 +238,12 @@ await until(()=>window.vfxEasy.picker?.ready,'visible replacement candidate');aw
 const savedDoc=JSON.stringify(state());await $('#save-document').click();assert.equal(await downloads.at(-1).blob.text(),JSON.stringify(state(),null,2));await $('#export-package').click();assert.equal(downloads.at(-1).filename,'stage-'+state().id+'.zip');const zip=new Uint8Array(await downloads.at(-1).blob.arrayBuffer());assert.deepEqual(Array.from(zip.slice(0,4)),[80,75,3,4]);assert.ok(new TextDecoder().decode(zip).includes('START-HERE-KO.txt'));
 window.confirm=()=>false;await $('#new-document').click();assert.equal(JSON.stringify(state()),savedDoc);$('#document-file').files=[{size:20,text:async()=>JSON.stringify({...state(),source:'bad'})}];await $('#document-file').emit('change');assert.equal(JSON.stringify(state()),savedDoc);assert.match($('#notice').textContent,/열지 않았습니다/);
 window.confirm=()=>true;await $('#new-document').click();assert.equal(state().cues.length,1);await $('#restore-backup').click();assert.equal(JSON.stringify(state()),savedDoc);assert.equal(saved.has('pixel-vfx-studio.guided.v1'),false);
+let finishRead;
+$('#document-file').files=[{size:100,text:()=>new Promise(resolve=>{finishRead=resolve;})}];
+const pendingOpen=$('#document-file').emit('change');
+await change('#seek',.2,'input');
+finishRead(JSON.stringify({...state(),name:'파일에서 불러온 작업'}));await pendingOpen;
+assert.equal(state().name,'파일에서 불러온 작업','seeking during a file read is a preview-only change');
 const priorStorage=saved.get('pixel-vfx-studio.easy.v1');localStorage.setItem=()=>{throw Error('quota')};await change('#document-name','storage failure');assert.match($('#save-status').textContent,/자동 저장 불가/);assert.equal(saved.get('pixel-vfx-studio.easy.v1'),priorStorage);
 await window.emit('pagehide',{persisted:false});console.log('PASS easy functional DOM + real Worker: initial render, visible size edit, undo, selection without mutation, cancel/reopen, add, event focus after end, stage trigger mapping, replace count/timing, ZIP, transactional invalid import, reset cancel, backup restore, separate legacy storage, storage failure. NOT browser/layout QA.');
 

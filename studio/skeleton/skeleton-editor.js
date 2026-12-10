@@ -1,3 +1,4 @@
+import {bindSheetPreview} from '../export/sheet-preview.js';
 import example from '../../docs/examples/sword-swing.skeleton.json' with {type:'json'};
 import {sampleSkeletonPose, attachmentPoint, createSkeletonProject} from '../../src/core/skeleton.js';
 import {createRenderClient} from '../../src/core/worker-client.js';
@@ -145,7 +146,7 @@ el('remove-key').onclick = () => edit(next => {
   const bone = next.bones.find(b => b.id === boneId);
   const keys = bone.tracks.angle.filter(k => Math.round(k.time*next.fps) !== frame);
   if (keys.length) bone.tracks.angle = keys;
-  else { bone.angle = bone.tracks.angle[0].value; delete bone.tracks; }
+  else delete bone.tracks;
 });
 el('socket').onchange = event => edit(next => { next.attachment.bone = event.target.value; });
 el('along').oninput = event => edit(next => { next.attachment.along = event.target.valueAsNumber / 100; });
@@ -206,14 +207,16 @@ el('file').onchange = async event => {
   }
 };
 el('save').onclick = () => downloadBlob(jsonBlob(doc), doc.id + '.skeleton.json');
+const showExportedSheet=bindSheetPreview(document.querySelector('#sheet-result'));
 el('export').onclick = async () => {
   const button = el('export');
   button.disabled = true;
   const exporter = createRenderClient({atlasTimeoutMs:120000});
   try {
     el('status').textContent = '게임용 스프라이트 시트를 만드는 중…';
-    const result = await buildSkeletonReadyPackage(doc, exporter.atlas);
+    const result = await buildSkeletonReadyPackage(doc, exporter.atlasPng,{includePreview:true});
     downloadBlob(result.blob, result.filename);
+    showExportedSheet(result.preview,result.filename);
     el('status').textContent = result.filename + ' · ' + result.frames + '프레임 내보내기 완료';
   } catch (error) {
     el('status').textContent = '내보내기 실패 · ' + error.message;

@@ -50,7 +50,9 @@ export function serializeSkillRecipe(recipe){validateSkillRecipe(recipe);const p
 export function parseSkillRecipe(text){if(new TextEncoder().encode(text).length>RECIPE_LIMIT)throw new Error('Recipe exceeds 4 MiB');return structuredClone(validateSkillRecipe(JSON.parse(text)));}
 /** Gameplay callers own events. This wrapper routes source bindings, never infers collision or damage. */
 export function createSkillRuntime(input,options={}){
-  const recipe=structuredClone(validateSkillRecipe(input));
+  return runtimeForRecipe(structuredClone(validateSkillRecipe(input)),options);
+}
+function runtimeForRecipe(recipe,options){
   if(recipe.schema===RECIPE_SCHEMA_V2)return createRecipeCueRuntime(recipe,options);
   const route=(type,reason)=>recipe.bindings.find(b=>b.trigger===type&&(type!=='end'||b.reason===reason));
   const body=route('shot'),trail=route('move');
@@ -61,16 +63,61 @@ export function createSkillRuntime(input,options={}){
     if(binding){event.bindingId=binding.id;event.attachment=event.type==='hit'&&binding.attachment==='follow'?'snapshot':binding.attachment;if(['contact','hit','end'].includes(event.type)){event.impactLifetime=binding.duration;event.duration=binding.duration;}}
     return runtime.dispatch(event);
   }
-  function snapshot(){const state=runtime.snapshot();return {...state,
+  function boundSnapshot(state){return {...state,
     bodies:body?state.bodies.map(x=>({...x,bindingId:body.id})):[],
     trails:trail?state.trails.map(x=>({...x,bindingId:trail.id,trailLength:trail.trailLength??84})):[],
     impacts:state.impacts.filter(x=>recipe.bindings.some(b=>b.id===x.bindingId))};}
-  return {dispatch,advance:runtime.advance,snapshot,clear:runtime.clear,completeVisual:runtime.completeVisual};
+  return {dispatch,advance:runtime.advance,snapshot:()=>boundSnapshot(runtime.snapshot()),snapshotAfter:dt=>boundSnapshot(runtime.snapshotAfter(dt)),clear:runtime.clear,completeVisual:runtime.completeVisual};
 }
 /** Replays only preview events into a fresh private runtime. Seeking cannot dispatch into a game. */
-export function sampleScenario(recipe,scenario,time){validateScenario(scenario);finite(time,0,scenario.duration,'Seek time');
-  const runtime=createSkillRuntime(recipe,{allowedOrigins:['preview']}),rejected=[];let clock=0;
-  for(const entry of scenario.events){if(entry.at>time+1e-9)break;runtime.advance(Math.max(0,entry.at-clock));clock=entry.at;const result=runtime.dispatch(entry.event);if(!result.accepted)rejected.push({eventId:entry.event.eventId,reason:result.reason});}
-  runtime.advance(Math.max(0,time-clock));return {...runtime.snapshot(),scenarioId:scenario.id,rejected};
+export function sampleScenario(recipe,scenario,time){
+  validateScenario(scenario);
+  validateSkillRecipe(recipe);
+  finite(time,0,scenario.duration,'Seek time');
+  const cursor=createScenarioCursor(recipe,scenario);
+  dispatchThrough(cursor,time);
+  cursor.runtime.advance(Math.max(0,time-cursor.clock));
+  return {...cursor.runtime.snapshot(),scenarioId:scenario.id,rejected:cursor.rejected};
 }
-export function renderRecipeScene(snapshot,recipe,options={}){validateSkillRecipe(recipe);const projects=Object.fromEntries(recipe.bindings.map(b=>[b.id,recipe.assets.find(a=>a.id===b.assetId).project]));return renderEventScene(snapshot,projects,{...options,projectByBinding:true});}
+function createScenarioCursor(recipe,scenario){
+  return {scenario,runtime:runtimeForRecipe(recipe,{allowedOrigins:['preview']}),index:0,clock:0,rejected:[]};
+}
+function dispatchThrough(cursor,time){
+  const {runtime,scenario}=cursor;
+  while(cursor.index<scenario.events.length){
+    const entry=scenario.events[cursor.index];
+    if(entry.at>time+1e-9)break;
+    runtime.advance(Math.max(0,entry.at-cursor.clock));
+    const result=runtime.dispatch(entry.event);
+    if(!result.accepted)cursor.rejected.push({eventId:entry.event.eventId,reason:result.reason});
+    cursor.clock=entry.at;
+    cursor.index++;
+  }
+}
+function bindingProjects(recipe){
+  const assets=new Map(recipe.assets.map(asset=>[asset.id,asset.project]));
+  return Object.fromEntries(recipe.bindings.map(b=>[b.id,assets.get(b.assetId)]));
+}
+export function renderRecipeScene(snapshot,recipe,options={}){
+  return renderEventScene(snapshot,bindingProjects(validateSkillRecipe(recipe)),{...options,projectByBinding:true});
+}
+
+// Only event boundaries advance the cached clock. Sampling between events must
+// leave the next event's timeout journal independent of the display frame rate.
+export function prepareRecipePreview(input){
+  const recipe=structuredClone(validateSkillRecipe(input));
+  const scenarios=new Map(recipe.scenarios.map(s=>[s.id,s]));
+  const projects=bindingProjects(recipe);
+  let cursor;
+  return (scenarioId,time,options={})=>{
+    const scenario=scenarios.get(scenarioId);
+    if(!scenario)throw Error('Unknown preview scenario: '+scenarioId);
+    finite(time,0,scenario.duration,'Seek time');
+    if(cursor?.scenario!==scenario || cursor.clock>time+1e-9)cursor=createScenarioCursor(recipe,scenario);
+    dispatchThrough(cursor,time);
+    const snapshot=cursor.runtime.snapshotAfter(Math.max(0,time-cursor.clock));
+    const state={...snapshot,scenarioId,rejected:cursor.rejected.map(entry=>({...entry}))};
+    const result=renderEventScene(state,projects,{...options,projectByBinding:true});
+    return {state,stats:result.stats,width:result.width,height:result.height,rgba:result.rgba};
+  };
+}

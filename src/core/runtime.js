@@ -1,3 +1,4 @@
+import {rendererControls,validateEffectControls} from './effect-controls.js';
 import {composeDefinition,validateCompositionMetadata} from './composition.js';
 import {validateLayerTracks,sampleLayerConfig,TRACK_LIMITS} from './animation.js';
 import { Painter } from '../../vendor/pixelfx/painter.js';
@@ -30,9 +31,8 @@ export function validateProject(project) {
   if (typeof project.name !== 'string' || project.name.length > 120) throw new Error('name must be a string under 120 characters');
   if(project.loop!==undefined&&typeof project.loop!=='boolean')throw new Error('loop must be a boolean');
   if(project.params!==undefined&&(!project.params||typeof project.params!=='object'||Array.isArray(project.params)))throw new Error('params must be an object');
-  finite(project.params?.intensity ?? 1, 'intensity', 0, 3);
-  finite(project.params?.scale ?? 1, 'scale', 0.1, 3);
-  finite(project.params?.angle ?? 0, 'angle', -36000, 36000);
+  validateEffectControls(project);
+  for (const {key,min,max,default:value} of rendererControls) finite(project.params?.[key] ?? value, key, min, max);
   if(project.layerOrder!==undefined&&(!Array.isArray(project.layerOrder)||project.layerOrder.length>LIMITS.layers||project.layerOrder.some(id=>!safeLayerId(id))||new Set(project.layerOrder).size!==project.layerOrder.length))throw new Error('layerOrder must be a unique list of layer ids');
   let keyCount=0;
   if(project.layers!==undefined&&(!project.layers||typeof project.layers!=='object'||Array.isArray(project.layers)||Object.keys(project.layers).length>LIMITS.layers))throw new Error('layers must be an object with at most 24 entries');
@@ -80,6 +80,18 @@ class ScaledPainter extends Painter {
   fromX(x,y) { return super.fromX(x,y)/(this.scale*this.scale); }
   fromY(x,y) { return super.fromY(x,y)/(this.scale*this.scale); }
   rect(x,y,w,h,c,a=1) { return this.shade(x,y,x+w,y+h,(lx,ly,out)=>{if(lx>=x&&ly>=y&&lx<x+w&&ly<y+h){out.c=c;out.a=a;}}); }
+  // Bitmap operations use dot to emit source cells. When magnified, each cell
+  // covers its transformed rectangle. Other callers of dot still draw points.
+  bitmapCells() {
+    if(this.scale<=1)return this;
+    return {dot:(x,y,c,a)=>this.rect(Math.floor(x),Math.floor(y),1,1,c,a)};
+  }
+  sprite(rows,palette,x,y,options) {
+    const target=(options?.scale??1)===1?this.bitmapCells():this;
+    return super.sprite.call(target,rows,palette,x,y,options);
+  }
+  mask(m,x,y,c,a) { return super.mask.call(this.bitmapCells(),m,x,y,c,a); }
+  outline(m,x,y,c,a) { return super.outline.call(this.bitmapCells(),m,x,y,c,a); }
   glow(x,y,r,c,k) { return super.glow(x,y,r*this.scale,c,k); }
   glowLine(x0,y0,x1,y1,r,c,k) { return super.glowLine(x0,y0,x1,y1,r*this.scale,c,k); }
   glowRing(x,y,r,w,c,k) { return super.glowRing(x,y,r*this.scale,w*this.scale,c,k); }
@@ -108,12 +120,14 @@ export function frameToRGBA(frame, pass='composite', background=null) {
   }
   return output;
 }
-export function inspectFrame(frame) {
+export function inspectFrame(frame,pass='composite') {
+  const includeColor=pass!=='light',includeLight=pass!=='color';
   let minX=frame.w,minY=frame.h,maxX=-1,maxY=-1,colorPixels=0,lightPixels=0,edgePixels=0;
   for(let i=0;i<frame.color.length;i++) {
     const c=frame.color[i]>>>24, l=frame.light[i]&0xffffff;
+    // Channel counts describe the source buffers; bounds and clipping describe the selected pass.
     if(c) colorPixels++; if(l) lightPixels++;
-    if(c || l) { const x=i%frame.w,y=(i/frame.w)|0; minX=Math.min(minX,x); minY=Math.min(minY,y); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y); if(x===0||y===0||x===frame.w-1||y===frame.h-1)edgePixels++; }
+    if((includeColor && c) || (includeLight && l)) { const x=i%frame.w,y=(i/frame.w)|0; minX=Math.min(minX,x); minY=Math.min(minY,y); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y); if(x===0||y===0||x===frame.w-1||y===frame.h-1)edgePixels++; }
   }
   return {colorPixels,lightPixels,edgePixels,bounds:maxX<0?null:{x:minX,y:minY,width:maxX-minX+1,height:maxY-minY+1},clipped:edgePixels>0};
 }
@@ -144,6 +158,6 @@ export function renderProject(project, time, options={}) {
   } else {
     for(const layer of orderedLayers) layers.push(describe(layer,sampleLayerConfig(project.layers?.[layer.id]??{},t)));
   }
-  const stats={...inspectFrame(frame),renderMs:performance.now()-startClock,time:t};
+  const stats={...inspectFrame(frame,options.pass),renderMs:performance.now()-startClock,time:t};
   return {width:frame.w,height:frame.h,rgba:frameToRGBA(frame,options.pass??'composite',options.background??null),frame,layers,stats};
 }

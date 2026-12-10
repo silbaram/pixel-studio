@@ -16,6 +16,11 @@
   </header>
   <main>
     <h1>작업실 선택</h1>
+    <section id="local-start" hidden aria-label="Studio 실행 안내">
+      <strong>먼저 프로젝트 폴더에서 Studio를 실행하세요.</strong>
+      <p>Windows는 <b>01-START-WINDOWS.cmd</b>, macOS는 <b>01-START-MAC.command</b>, Linux는 <b>01-START-LINUX.sh</b>를 실행하세요. 새로 열린 브라우저에서 <b>첫 효과 만들기</b>를 누르세요. 작업 중에는 실행 창을 열어 두세요.</p>
+    </section>
+    <nav class="quick-start" aria-label="첫 작업"><a href="pages/advanced.html?lesson=ice">첫 효과 만들기 · 얼음 기둥 →</a><a href="pages/combat.html">전투 연습장 ↗</a></nav>
     <div class="workspaces">
       <a class="workspace" href="pages/particles.html">
         <div class="preview fire" aria-hidden="true">
@@ -61,6 +66,9 @@
         </a>
       </div>
     </section>
+    <details><summary>이전 터미널 작업 복구</summary><p>예전에 터미널로 시작한 작업이 보이지 않으면 프로젝트 폴더에서 <code>npm run recover</code>를 실행하세요. 같은 브라우저에서 기존 작업실을 열어 JSON으로 저장한 뒤, 기본 작업실의 열기 메뉴로 가져오세요.</p></details>
+    <footer>Pixel Studio 1.0.0-rc.1</footer>
   </main>
+  <script src="studio/home-start.js"></script>
 </body>
 </html>

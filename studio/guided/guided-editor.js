@@ -5,7 +5,6 @@ import {createVerificationModel,verificationFilters,verificationStageLabels,veri
 import {catalog,guidedEffect,cueDurationLimit,createDefaultGuidedDocument,createGuidedCue,validateGuidedDocument,parseGuidedDocument,serializeGuidedDocument,compileGuidedDocument} from '../../src/core/guided-authoring.js';
 import {bindGuidedFileOpen} from './open-guided-file.js';
 import {createDocumentAutosave} from '../document-autosave.js';
-import {sampleScenario} from '../../src/core/skill-recipe.js';
 import {createRenderClient} from '../../src/core/worker-client.js';
 import {downloadBlob,jsonBlob} from '../export/download.js';
 const $=s=>document.querySelector(s),clone=x=>structuredClone(x),KEY='pixel-vfx-studio.guided.v1';
@@ -114,13 +113,13 @@ function drawArchive(){
 $('#archive-category').add(new Option('전체 · All','all'));for(const id of [...new Set(upstreamInventory.map(e=>e.category))])$('#archive-category').add(new Option(categoryLabel(id)+' ('+upstreamInventory.filter(e=>e.category===id).length+')',id));$('#archive-category').value='all';
 $('#archive-verification').onchange=drawArchive;$('#archive-category').onchange=drawArchive;$('#archive-search').oninput=drawArchive;$('#archive-status').onchange=drawArchive;$('#archive-list').onchange=()=>{archiveSelection=$('#archive-list').value;drawArchiveDetails();};drawArchive();
 for(const term of catalog.unsupported){const p=document.createElement('p');p.textContent=term.label+' · 미구현: '+term.reason;$('#unsupported').append(p);}
-async function render(){if(pending||!dirty)return;pending=true;dirty=false;const epoch=revision;try{const state=sampleScenario(compiled.recipe,compiled.scenario,time);const result=await renderer.renderRecipe(state,compiled.recipe,{width:canvas.width,height:canvas.height,pass:'composite',background:'#090e18'});if(epoch!==revision)return;context.putImageData(new ImageData(result.rgba,result.width,result.height),0,0);lastState=state;lastStats=result.stats;$('#scene-error').hidden=true;$('#scene-stats').textContent=`${state.bodies.length} 본체 · ${state.trails.length} 궤적 · ${state.impacts.length} 사건 효과 · ${result.stats.colorPixels??0} color pixels`;}catch(e){if(epoch===revision){playing=false;$('#scene-error').hidden=false;$('#scene-error').textContent='미리보기 중지: '+e.message;updateTransport();}}finally{pending=false;}}
+async function render(){if(pending||!dirty)return;pending=true;dirty=false;const epoch=revision;try{const result=await renderer.renderScenario(compiled.recipe,compiled.scenario.id,time,{width:canvas.width,height:canvas.height,pass:'composite',background:'#090e18'});if(epoch!==revision)return;context.putImageData(new ImageData(result.rgba,result.width,result.height),0,0);const state=result.state;lastState=state;lastStats=result.stats;$('#scene-error').hidden=true;$('#scene-stats').textContent=`${state.bodies.length} 본체 · ${state.trails.length} 궤적 · ${state.impacts.length} 사건 효과 · ${result.stats.colorPixels??0} color pixels`;}catch(e){if(epoch===revision){playing=false;$('#scene-error').hidden=false;$('#scene-error').textContent='미리보기 중지: '+e.message;updateTransport();}}finally{pending=false;}}
 function tick(now){const dt=last?Math.min((now-last)/1000,.1):0;last=now;if(playing){time=Math.min(compiled.scenario.duration,time+dt);dirty=true;if(time>=compiled.scenario.duration)playing=false;updateTransport();}render();requestAnimationFrame(tick);}
 $('#document-name').onchange=()=>edit(next=>next.name=$('#document-name').value);
 $('#document-save').onclick=()=>downloadBlob(new Blob([serializeGuidedDocument(doc)],{type:'application/json'}),doc.id+'.guided.json');
 $('#document-open').onclick=()=>$('#document-file').click();
 bindGuidedFileOpen({
- input:$('#document-file'), getRevision:()=>revision,
+ input:$('#document-file'), getRevision:()=>doc,
  onOpen(candidate,dropped){
   if(dropped&&!window.confirm('현재 구간 작업을 끌어놓은 파일로 바꿀까요?'))return;
   accept(candidate,{resetTime:true});notice('문서를 복원했습니다.');

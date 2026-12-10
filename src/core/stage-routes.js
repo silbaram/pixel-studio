@@ -5,21 +5,25 @@ export const STAGES=Object.freeze([
  {id:'residual',label:'사라질 때',hint:'명중으로 종료된 위치에서 한 번',trigger:'end',attachment:'snapshot',reason:'hit',at:1.2}
 ]);
 
-export function lastGuidedCueEnd(cues, events){
- let last=0;
- for(const cue of cues){
-  if(!cue.enabled)continue;
+export function* guidedCueWindows(cue,events){
   for(const {at,event} of events){
    if(event.type!==cue.trigger || (cue.trigger==='end' && event.reason!==cue.reason))continue;
    const start=at+cue.delay;
    let end=start+cue.duration;
    if(cue.attachment==='follow'){
     const terminal=events.find(entry=>entry.at>=at && entry.event.type==='end'
-     && entry.event.entityId===event.entityId && entry.event.generation===event.generation);
+     && entry.event.origin===event.origin && entry.event.entityId===event.entityId && entry.event.generation===event.generation);
     if(terminal)end=Math.min(end,terminal.at);
    }
-   if(end>start)last=Math.max(last,end);
+   yield {start,end};
   }
+}
+
+export function lastGuidedCueEnd(cues,events){
+ let last=0;
+ for(const cue of cues){
+  if(!cue.enabled)continue;
+  for(const {start,end} of guidedCueWindows(cue,events))if(end>start)last=Math.max(last,end);
  }
  return last;
 }

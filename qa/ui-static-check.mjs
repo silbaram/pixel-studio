@@ -1,9 +1,15 @@
 import assert from 'node:assert/strict';
-import {readFile,stat,writeFile} from 'node:fs/promises';
+import {readFile,stat} from 'node:fs/promises';
 import {zipBlob} from '../studio/export/download.js';
 const assetPattern = /<(?:script|link|img)\b[^>]*\b(?:src|href)="([^"]+)"/g;
-const workspaces = ['particles', 'easy', 'advanced', 'guided', 'recipe', 'components', 'skeleton'];
+const workspaces = ['particles', 'easy', 'advanced', 'guided', 'recipe', 'components', 'skeleton', 'combat'];
 const home = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const pkg = JSON.parse(await readFile(new URL('../package.json',import.meta.url)));
+const lock = JSON.parse(await readFile(new URL('../package-lock.json',import.meta.url)));
+assert.equal(lock.version,pkg.version);
+assert.equal(lock.packages[''].version,pkg.version);
+assert.ok(home.includes('Pixel Studio '+pkg.version+'<'));
+assert.ok((await readFile(new URL('../CHANGELOG.md',import.meta.url),'utf8')).includes('\n## '+pkg.version+'\n'));
 for (const page of ['index', ...workspaces]) {
   const path = page === 'index' ? 'index.html' : `pages/${page}.html`;
   const pageUrl = new URL('../' + path, import.meta.url);
@@ -29,7 +35,6 @@ assert.equal(ids.length,new Set(ids).size,'Every HTML id must be unique');
 for(const [,id]of main.matchAll(/\$\('#([a-zA-Z0-9_-]+)'\)/g))assert.ok(ids.includes(id),`Missing DOM id: ${id}`);
 for(const file of ['../src/core/index.js','../src/core/worker-client.js','../studio/export/download.js'])assert.ok((await readFile(new URL(file,import.meta.url))).length>0);
 const zip=await zipBlob({'project.vfx.json':'{"schema":"test"}','assets/color.bin':new Uint8Array([0,1,2,255]),'한글.txt':'Pixel VFX Studio'});
-await writeFile(new URL('./test-download.zip',import.meta.url),new Uint8Array(await zip.arrayBuffer()));
 const bytes=new DataView(await zip.arrayBuffer());assert.equal(bytes.getUint32(0,true),0x04034b50);assert.equal(bytes.getUint32(bytes.byteLength-22,true),0x06054b50);assert.equal(bytes.getUint16(bytes.byteLength-12,true),3);
 assert.match(main,/event\.persisted\?renderer\.cancel\(\):renderer\.dispose\(\)/,'BFCache must preserve render client');
 assert.match(main,/startRevision!==revision/,'Async source/import must reject stale responses');

@@ -85,7 +85,10 @@ await change('#document-name','읽는 동안 수정');
 resolveRead(JSON.stringify(savedDoc));await interrupted;
 assert.equal(state().name,'읽는 동안 수정');
 assert.match($('#notice').textContent,/작업이 바뀌었습니다/);
-await load(savedDoc);
+const scrubbed=openDelayed();
+await change('#scenario-seek',.2,'input');
+resolveRead(JSON.stringify(savedDoc));await scrubbed;
+assert.deepEqual(state(),savedDoc,'seeking during import leaves the document revision intact');
 before=JSON.stringify(state());const persisted=saved.get('pixel-vfx-studio.guided.v1');for(const bad of ['{', {...savedDoc,source:'throw 1'}, {...savedDoc,cues:[{...savedDoc.cues[0],effect:'unknown'}]}]){await load(bad);assert.equal(JSON.stringify(state()),before);assert.equal(saved.get('pixel-vfx-studio.guided.v1'),persisted);}
 await seek(1.35);assert.ok(window.vfxGuided.state.impacts.length>0);const snapshot=JSON.stringify(window.vfxGuided.state);await seek(.2);await seek(1.35);assert.equal(JSON.stringify(window.vfxGuided.state),snapshot);
 await $('#scenario-play').click();await pump(8);assert.ok(window.vfxGuided.state.time>1.35);assert.equal(window.vfxGuided.playing,true);assert.ok(window.vfxGuided.time>1.35);await $('#scenario-play').click();

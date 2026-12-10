@@ -16,14 +16,18 @@ export function renderEventScene(snapshot,projects,options={}){
   const width=options.width??400,height=options.height??216;
   if(!Number.isInteger(width)||!Number.isInteger(height)||width<8||height<8||width>1024||height>1024)throw new Error('Event preview must be 8–1024 pixels per edge');
   for(const role of ['bodies','trails','impacts'])if(!Array.isArray(snapshot?.[role])||snapshot[role].length>512)throw new Error('Invalid or oversized event snapshot');
-  const start=performance.now(),frame=createFrame(width,height),compiled={};
+  const start=performance.now(),frame=createFrame(width,height),compiled=Object.create(null);
+  const paramsBySource=new Map();
   if(!options.projectByBinding)for(const role of ['body','trail','impact'])compiled[role]=compileProject(projects[role]);
   function render(role,item){
     if(!Number.isFinite(item.age)||item.age<0)throw new Error('Event visual age must be finite and nonnegative');
     const id=options.projectByBinding?item.bindingId:role,source=projects[id];
     if(!source)throw new Error('Missing authored source for visual binding '+id);
     compiled[id]??=compileProject(source);
-    const project={...source,seed:item.seed??source.seed};
+    // Authored draw functions can mutate ctx.params. Share a copy within one
+    // scene, while keeping the prepared recipe intact for the next frame.
+    if(!paramsBySource.has(source))paramsBySource.set(source,structuredClone(source.params));
+    const project={...source,params:paramsBySource.get(source),seed:item.seed??source.seed};
     if(role!=='body'&&(!Number.isFinite(item.duration)||item.duration<=0))throw new Error('Detached visual duration must be positive');
     const sampleTime=role==='body'?item.age:item.age/item.duration*project.duration;
     const result=renderProject(project,sampleTime,{compiled:compiled[id]});
@@ -35,5 +39,5 @@ export function renderEventScene(snapshot,projects,options={}){
   for(const item of snapshot.trails)render('trail',item);
   for(const item of snapshot.bodies)render('body',item);
   for(const item of snapshot.impacts)render('impact',item);
-  return{width,height,frame,rgba:frameToRGBA(frame,options.pass??'composite',options.background??null),layers:[],stats:{...inspectFrame(frame),renderMs:performance.now()-start,bodies:snapshot.bodies.length,trails:snapshot.trails.length,impacts:snapshot.impacts.length}};
+  return{width,height,frame,rgba:frameToRGBA(frame,options.pass??'composite',options.background??null),layers:[],stats:{...inspectFrame(frame,options.pass),renderMs:performance.now()-start,bodies:snapshot.bodies.length,trails:snapshot.trails.length,impacts:snapshot.impacts.length}};
 }

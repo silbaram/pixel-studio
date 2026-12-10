@@ -24,7 +24,7 @@ export function pngScanlines(width, height, rgba) {
   return data;
 }
 
-function chunk(type, bytes) {
+export function pngChunk(type, bytes) {
   const header = new Uint8Array(8), checksum = new Uint8Array(4);
   new DataView(header.buffer).setUint32(0, bytes.length);
   header.set(new TextEncoder().encode(type), 4);
@@ -32,18 +32,61 @@ function chunk(type, bytes) {
   return [header, bytes, checksum];
 }
 
-export function pngParts(width, height, compressed) {
+export function pngHeader(width, height) {
   const ihdr = new Uint8Array(13), view = new DataView(ihdr.buffer);
   view.setUint32(0, width);
   view.setUint32(4, height);
   ihdr.set([8, 6], 8);
   return [Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10),
-    ...chunk('IHDR', ihdr), ...chunk('IDAT', compressed), ...chunk('IEND', new Uint8Array())];
+    ...pngChunk('IHDR', ihdr)];
+}
+
+export function pngParts(width, height, compressed) {
+  return [...pngHeader(width,height), ...pngChunk('IDAT', compressed), ...pngChunk('IEND', new Uint8Array())];
+}
+
+async function deflateFrame(width, height, rgba) {
+  const stream = new Blob([pngScanlines(width, height, rgba)]).stream()
+    .pipeThrough(new CompressionStream('deflate'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
 export async function encodeAtlasPng({width, height, rgba}) {
-  const stream = new Blob([pngScanlines(width, height, rgba)]).stream()
-    .pipeThrough(new CompressionStream('deflate'));
-  const compressed = new Uint8Array(await new Response(stream).arrayBuffer());
+  const compressed = await deflateFrame(width,height,rgba);
   return new Blob(pngParts(width, height, compressed), {type: 'image/png'});
+}
+
+/** Encode the packed sheet's frame rectangles with full-frame source blending. */
+export async function encodeAtlasAnimation({width,rgba,metadata}) {
+  const frames = metadata.frames;
+  const {w,h} = frames[0].frame;
+  const animation = new Uint8Array(8);
+  new DataView(animation.buffer).setUint32(0,frames.length);
+  const parts = [...pngHeader(w,h), ...pngChunk('acTL',animation)];
+  const pixels = new Uint8Array(w*h*4);
+  let sequence = 0, elapsed = 0;
+  for (const [i,{frame,duration}] of frames.entries()) {
+    for (let y=0; y<h; y++) {
+      const start = ((frame.y+y)*width+frame.x)*4;
+      pixels.set(rgba.subarray(start,start+w*4),y*w*4);
+    }
+    const control = new Uint8Array(26), view = new DataView(control.buffer);
+    view.setUint32(0,sequence++);
+    view.setUint32(4,w);
+    view.setUint32(8,h);
+    // Round cumulative timestamps so fractional frame times never accumulate drift.
+    view.setUint16(20,Math.round(elapsed+duration)-Math.round(elapsed));
+    view.setUint16(22,1000);
+    elapsed += duration;
+    parts.push(...pngChunk('fcTL',control));
+    const compressed = await deflateFrame(w,h,pixels);
+    if (i===0) parts.push(...pngChunk('IDAT',compressed));
+    else {
+      const data = new Uint8Array(4+compressed.length);
+      new DataView(data.buffer).setUint32(0,sequence++);
+      data.set(compressed,4);
+      parts.push(...pngChunk('fdAT',data));
+    }
+  }
+  return new Blob([...parts,...pngChunk('IEND',new Uint8Array())],{type:'image/apng'});
 }

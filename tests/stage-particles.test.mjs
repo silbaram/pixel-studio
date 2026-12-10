@@ -63,6 +63,10 @@ test('CLI edits catalog options on only the chosen cue and rejects conflicting o
  await writeFile(edits,JSON.stringify({studioScale:1.4}));
  const modify=['--cue','second','--edits',edits];
  assert.equal(run(...modify,'--save-guided',out),0);
+ const original=await readFile(project), originalEdits=await readFile(edits);
+ for(const input of [project,edits])assert.equal(run(...modify,'--save-guided',input),1);
+ assert.deepEqual(await readFile(project),original);
+ assert.deepEqual(await readFile(edits),originalEdits);
  const good=await readFile(out,'utf8'),changed=parseGuidedDocument(good);
  assert.deepEqual(changed.cues[0],cue);
  assert.deepEqual(changed.cues[1].options,{...cue.options,studioScale:1.4});
@@ -82,17 +86,22 @@ test('re-exporting a renamed catalog game ZIP preserves the parent stage and rep
  t.after(()=>rm(dir,{recursive:true,force:true}));
  const doc={...createEasyDocument(),id:'effect',cues:[createGuidedCue('pixelfx-fire-flame-pillar','pillar'),createGuidedCue('flash','flash')]};
  const cli=fileURLToPath(new URL('../tools/render.mjs',import.meta.url));
- const run=(input,...args)=>assert.equal(spawnSync(process.execPath,[cli,'--project',input,'--out',dir,...args],{stdio:['ignore','ignore','inherit']}).status,0);
+ const run=(input,...args)=>assert.equal(spawnSync(process.execPath,[cli,'--project',input,...(args.includes('--out')?[]:['--out',dir]),...args],{stdio:['ignore','ignore','inherit']}).status,0);
  const stage=join(dir,'stage-effect.zip'),original=Buffer.from(await (await buildStagePackage(doc)).arrayBuffer());
  await writeFile(stage,original);
- run(stage); // Both the stage and the game ZIP contain effect.guided.json.
+ assert.equal(spawnSync(process.execPath,[cli,'--project',stage,'--seed','78','--out',dir],{stdio:'ignore'}).status,1);
+ run(stage,'--out',join(dir,'roundtrip')); // Stage and cue archives both carry effect.guided.json.
+ assert.deepEqual(await readFile(join(dir,'roundtrip','stage-effect.zip')),original);
  assert.deepEqual(await readFile(stage),original);
  const pack=await buildCueReadyPackage(doc,'pillar');
  const renamed=join(dir,'renamed.zip');
  await writeFile(renamed,new Uint8Array(await pack.blob.arrayBuffer()));
  run(renamed);
  assert.deepEqual(await readFile(stage),original);
- const reexport=new Blob([await readFile(join(dir,'cue-effect.pillar.zip'))]);
+ const exportedCue=join(dir,'cue-effect.pillar.zip'), cueBytes=await readFile(exportedCue);
+ assert.equal(spawnSync(process.execPath,[cli,'--project',exportedCue,'--seed','78','--out',dir],{stdio:'ignore'}).status,1);
+ assert.deepEqual(await readFile(exportedCue),cueBytes);
+ const reexport=new Blob([cueBytes]);
  const readEntry=async(zip,name)=>(await readEditableArchive(zip,{suffixes:[name]})).text;
  const atlas=JSON.parse(await readEntry(pack.blob,'atlas.json'));
  assert.deepEqual(JSON.parse(await readEntry(reexport,'atlas.json')),atlas);
@@ -208,10 +217,17 @@ test('AI cue and emitter IDs edit the same document and produce the same ZIP as 
    return JSON.parse(await readFile(log,'utf8'));
   }
   const description=await run(src,'--describe');
+  assert.ok(!Object.hasOwn(description.sources[0],'canvasFit'));
+  assert.ok((await run(src,'--describe','--inspect-canvas')).sources[0].canvasFit.current);
   assert.ok(description.cues.some(c=>c.id===hit));assert.equal(description.sources[0].layers[2].id,'layer-3');
   const archive=join(dir,'renamed.ZIP');
   await writeFile(archive,new Uint8Array(await (await buildStagePackage(document)).arrayBuffer()));
   assert.deepEqual(await run(archive,'--describe'),description);
+  const optimized=await run(archive,'--cue',hit,'--export-cue','--fit-canvas','--split-depth','--out',dir);
+  const optimal=optimized.canvasFit.recommended;
+  assert.ok(optimal && optimized.canvasFit.sheetCount===3);
+  const fitted=await readEditableSource(new File([await readFile(optimized.path)],'cue.zip'),'.particles.json');
+  assert.deepEqual(JSON.parse(fitted),{...effect,width:optimal.width,height:optimal.height,splitDepth:true,stageSourceId:document.cues.find(c=>c.id===hit).effect});
   await run(archive,'--cue',hit,'--edits',edits,'--save-guided',out);
   const result=parseGuidedDocument(await readFile(out,'utf8'));
   const sourceFor=id=>particleSource(result,result.cues.find(c=>c.id===id).effect).document;

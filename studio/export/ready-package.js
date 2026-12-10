@@ -47,31 +47,75 @@ const vfx = createVfxPlayer(atlas, image);
 4. 게임의 requestAnimationFrame 루프에서 배경을 그린 뒤 vfx.draw(context, now)를 호출하세요. now는 해당 프레임의 밀리초 타임스탬프입니다. 재생기는 완료된 효과를 제거합니다. 화면을 지우는 작업은 게임이 담당합니다.
 `;
 
-export async function buildReadyPackage(project, {sourceFile, sourceText, workspace, document, reopenHint, columns, filename = gamePackageFilename(document)}, renderAtlas = buildAtlas) {
-  const atlas = await renderAtlas(project, {pass: 'composite', columns});
-  const metadata = atlas.metadata;
+async function previewCharacter(){
+  const url = new URL('../particles/character-guide.png', import.meta.url);
+  if (url.protocol === 'file:') return (await import('node:fs/promises')).readFile(url);
+  const response = await fetch(url);
+  if (!response.ok) throw Error('미리보기 캐릭터 이미지를 열 수 없습니다.');
+  return response.blob();
+}
+
+const depthUsage = `
+캐릭터 앞·뒤로 재생하기
+atlas.json의 frames와 pivot은 atlas-back.png, atlas-front.png에 공통입니다.
+두 이미지를 비트맵으로 읽고 같은 시각에 뒤 효과, 캐릭터, 앞 효과 순서로 그리세요.
+
+const depth = {};
+for (const [side, file] of Object.entries(atlas.meta.vfx.depthSheets)) {
+  const sheet = new Image();
+  sheet.src = new URL(file, atlasUrl).href;
+  await sheet.decode();
+  depth[side] = sheet;
+}
+const layered = createVfxPlayer(atlas, image, depth);
+layered.play(x, y);
+// 게임의 매 프레임
+layered.drawBack(context, now);
+drawCharacter(context);
+layered.drawFront(context, now);
+`;
+
+export async function buildReadyPackage(project, {sourceFile, sourceText, workspace, document, reopenHint, columns, depthLayers, includePreview = false, filename = gamePackageFilename(document)}, renderAtlas = buildAtlas) {
+  async function sheet(disabledLayers, keep = false) {
+    const options = {pass:'composite', columns};
+    if (disabledLayers) options.disabledLayers = disabledLayers;
+    const atlas = await renderAtlas(project, options, keep);
+    const png = atlas.png ?? await encodeAtlasPng(atlas);
+    const preview=keep ? {png,width:atlas.width,rgba:atlas.rgba,metadata:atlas.metadata} : undefined;
+    return {png,metadata:atlas.metadata,clipped:atlas.stats.clippedFrames,preview};
+  }
+  const {metadata, png, clipped, preview} = await sheet(undefined, includePreview);
   metadata.meta.image = 'atlas.png';
   metadata.meta.vfx.sourceProject = 'effect.vfx.json';
   metadata.meta.vfx.renderer.notice = 'third-party/pixelfx-LICENSE.txt';
 
+  const extra = {};
+  if (depthLayers) {
+    metadata.meta.vfx.depthSheets = {back:'atlas-back.png', front:'atlas-front.png'};
+    extra['atlas-back.png'] = (await sheet(depthLayers.front)).png;
+    extra['atlas-front.png'] = (await sheet(depthLayers.back)).png;
+    extra['character-guide.png'] = await previewCharacter();
+  }
   const entries = {
+    ...extra,
     'preview.html': previewHtml(project, metadata),
     'preview.js': '(' + startParticlePreview.toString() + ')(createVfxPlayer);\n',
     'player.js': createVfxPlayer.toString() + '\n',
-    'atlas.png': await encodeAtlasPng(atlas),
+    'atlas.png': png,
     'atlas.json': JSON.stringify(metadata, null, 2),
     [sourceFile]: sourceText,
     'effect.vfx.json': JSON.stringify(project, null, 2),
-    'START-HERE-KO.txt': usage(workspace, sourceFile, reopenHint),
+    'START-HERE-KO.txt': usage(workspace, sourceFile, reopenHint) + (depthLayers ? depthUsage : ''),
     'LICENSE.txt': STUDIO_LICENSE,
     'third-party/pixelfx-LICENSE.txt': PIXELFX_LICENSE,
     'third-party/pixelfx-NOTICE.md': PIXELFX_NOTICE
   };
   return {
+    ...(includePreview && {preview}),
     blob: await zipBlob(entries),
     filename,
     frames: metadata.frames.length,
     durationMs: metadata.meta.vfx.durationMs,
-    clippedFrames: atlas.stats.clippedFrames
+    clippedFrames: clipped
   };
 }

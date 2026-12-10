@@ -2,7 +2,7 @@ import {crc32} from '../../src/core/png.js';
 import {editableSchemas, GUIDED_LIMIT} from '../../src/core/document-schemas.js';
 
 function checkSize(size, suffix) {
-  const limit = suffix === '.guided.json' ? GUIDED_LIMIT : 256 * 1024;
+  const limit = suffix === '.guided.json' || suffix === '.vfx.json' ? GUIDED_LIMIT : 256 * 1024;
   if (size > limit) throw new Error(`작업 원본은 ${limit / 1024} KiB 이하여야 합니다.`);
 }
 const invalidZip = () => new Error('ZIP의 파일 목록이나 데이터가 손상되었습니다.');
@@ -25,7 +25,7 @@ async function directoryLocation(file) {
   throw invalidZip();
 }
 
-async function findDocument(file, directory, suffixes) {
+async function findDocument(file, directory, suffixes, exactPath) {
   // Read only the directory, in windows. Atlas images can be much larger than the source.
   let pos = directory.offset, windowStart = pos, bytes = new Uint8Array();
   const end = pos + directory.size;
@@ -50,13 +50,14 @@ async function findDocument(file, directory, suffixes) {
     const parts = name.split(/[\\/]/), basename = parts.at(-1);
     if (parts.includes('__MACOSX') || basename.startsWith('._')) continue;
     if (basename === 'effect.vfx.json') runtimeProjects.add(parts.join('/'));
-    const suffix = suffixes.find(ext => basename.toLowerCase().endsWith(ext));
+    const suffix = exactPath === undefined ? suffixes.find(ext => basename.toLowerCase().endsWith(ext)) :
+      name === exactPath && exactPath;
     if (!suffix) continue;
     if (match) throw new Error('작업 원본이 여러 개입니다. ZIP을 풀고 원하는 작업 파일을 선택하세요.');
     match = {name, suffix, flags: h.getUint16(8, true), method: h.getUint16(10, true), crc: h.getUint32(16, true),
       packed: h.getUint32(20, true), size: h.getUint32(24, true), offset: h.getUint32(42, true)};
   }
-  if (!match) throw new Error(`이 ZIP에 작업 원본(${suffixes.join(', ')})이 없습니다.`);
+  if (!match) throw Object.assign(new Error(`이 ZIP에 작업 원본(${suffixes.join(', ')})이 없습니다.`),{code:'VFX_ZIP_NO_MATCH'});
   // Game ZIPs pair their editable cue with the executable project. A full
   // stage can also be named "effect" and contain an effect.guided.json.
   const path = match.name.split(/[\\/]/);
@@ -65,9 +66,7 @@ async function findDocument(file, directory, suffixes) {
   return match;
 }
 
-export async function readEditableArchive(file, {suffixes = [...editableSchemas.keys()], createInflater = () => new DecompressionStream('deflate-raw')} = {}) {
-  const directory = await directoryLocation(file), entry = await findDocument(file, directory, suffixes);
-  checkSize(entry.size, entry.suffix);
+async function readEntry(file, directory, entry, createInflater = () => new DecompressionStream('deflate-raw')) {
   if (entry.flags & 1) throw new Error('암호가 걸린 작업 원본은 열 수 없습니다.');
   if (entry.method !== 0 && entry.method !== 8) throw new Error('이 ZIP의 압축 방식을 지원하지 않습니다.');
   if (entry.offset + 30 > directory.offset) throw invalidZip();
@@ -106,7 +105,28 @@ export async function readEditableArchive(file, {suffixes = [...editableSchemas.
     if (offset !== bytes.length) throw invalidZip();
   }
   if (crc32(bytes) !== entry.crc) throw invalidZip();
+  return bytes;
+}
+
+export async function readEditableArchive(file, {suffixes = [...editableSchemas.keys()], createInflater} = {}) {
+  const directory = await directoryLocation(file), entry = await findDocument(file, directory, suffixes);
+  checkSize(entry.size, entry.suffix);
+  const bytes = await readEntry(file, directory, entry, createInflater);
   return {suffix: entry.suffix, text: textDecoder.decode(bytes), isCuePackage: entry.isCuePackage};
+}
+
+// Read just the rendered files. A game never needs to evaluate the packaged project.
+export async function readCompositeArchive(file) {
+  const directory = await directoryLocation(file);
+  const entry = await findDocument(file, directory, ['.composite.json','atlas.json']);
+  if (entry.size > 1024 * 1024) throw Error('프레임 정보가 1 MiB를 초과합니다.');
+  const atlas = JSON.parse(textDecoder.decode(await readEntry(file, directory, entry)));
+  const image = atlas.meta?.image;
+  if (typeof image !== 'string' || !/^[\w.-]+\.png$/i.test(image)) throw Error('PNG 파일 이름을 확인하세요.');
+  const path = entry.name.slice(0,entry.name.lastIndexOf('/')+1) + image;
+  const png = await findDocument(file, directory, [image], path);
+  if (png.size > 68 * 1024 * 1024) throw Error('게임용 PNG가 너무 큽니다.');
+  return {atlas, png:new Blob([await readEntry(file,directory,png)],{type:'image/png'})};
 }
 
 export const isZipFile = file => /\.zip$/i.test(file.name ?? '') || ['application/zip', 'application/x-zip-compressed'].includes(file.type);

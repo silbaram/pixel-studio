@@ -1,6 +1,7 @@
 import {particleCatalog,particleOptionSpecs,createParticleLabEmitter,createParticleLabPreview} from '../../src/effects/particle-lab.js';
-import {uniqueEmitterId,removeEmitterFromDocument} from '../particles/particles-model.js';
+import {uniqueEmitterId,removeEmitterFromDocument,layerStack,swapParticleLayers} from '../particles/particles-model.js';
 import {createRenderClient} from '../../src/core/worker-client.js';
+import {bindViewAngle} from '../particles/view-angle.js';
 
 const $=id=>document.querySelector('#'+id);
 function el(tag,text,cls){
@@ -9,20 +10,39 @@ function el(tag,text,cls){
  if(cls)node.className=cls;
  return node;
 }
-function action(label,fn,cls){
- const button=el('button',label,cls);button.type='button';button.onclick=fn;return button;
-}
-const labels={volume:'공간',ground:'바닥',upright:'수직면',burst:'한 번',stream:'연속',native:'원본 색상',tint:'착색'};
+const labels={auto:'자동 · 바닥은 뒤',front:'캐릭터 앞',back:'캐릭터 뒤',volume:'공간',ground:'바닥',upright:'수직면',burst:'한 번',stream:'연속',native:'원본 색상',tint:'착색'};
 
 export function createNodeEditor(){
  const dialog=$('node-editor');
  let session=null,selected=null,project=null,client=null,epoch=0,pending=false,dirty=false;
+ const syncViewAngle=bindViewAngle($('node-angle'),$('node-angle-value'),$('node-angle-shortcuts'),degrees=>{
+  if(!session?.particle || degrees===(session.draft.viewElevation??0))return;
+  change(()=>{
+   if(degrees===0 && session.value.viewElevation===undefined)delete session.draft.viewElevation;
+   else session.draft.viewElevation=degrees;
+  },false);
+ });
  function layer(){return session.particle?session.draft.emitters.find(e=>e.id===selected):session.draft;}
  function status(text){$('node-status').textContent=text;}
- function refresh(){
+ function validControls(){
+  const invalid=$('node-controls').querySelector('[aria-invalid="true"]');
+  if(!invalid)return true;
+  status(invalid.dataset.error);invalid.focus();return false;
+ }
+ function action(label,fn,cls){
+  const button=el('button',label,cls);button.type='button';
+  button.onclick=()=>{if(validControls())fn();};
+  return button;
+ }
+ function refresh(resetTime=false){
   project=session.build(session.draft);epoch++;dirty=true;
+  if(session.particle)syncViewAngle(session.draft.viewElevation??0);
   const time=$('node-time');
-  time.max=project.duration;time.value=Math.min(Number(time.value),project.duration);
+  const requested=resetTime?Math.min(.3,project.duration/2):Number(time.value);
+  // A non-looping effect is already gone at duration. End on the last slider tick inside its life.
+  const ticksPerSecond=1/Number(time.getAttribute('step'));
+  time.max=(Math.ceil(project.duration*ticksPerSecond-1e-9)-1)/ticksPerSecond;
+  time.value=Math.min(requested,Number(time.max));
   $('node-clock').textContent=Number(time.value).toFixed(2)+'초';
  }
  function change(fn,redraw=true,message=''){
@@ -36,7 +56,7 @@ export function createNodeEditor(){
  }
  function drawNetwork(){
   const root=$('node-network');root.replaceChildren();
-  const nodes=session.particle?session.draft.emitters:[session.draft];
+  const nodes=session.particle?layerStack(session.draft).map(row=>row.emitter):[session.draft];
   const last=nodes.reduce((end,n,i)=>n.enabled?i:end,-1);
   for(const [i,node] of nodes.entries()){
    const row=el('div',undefined,'node-row');row.dataset.connected=String(node.enabled);
@@ -52,7 +72,7 @@ export function createNodeEditor(){
    if(i===0){
     const mix=action('● 합성 입력',()=>connect(selected),'mix-node');mix.id='mix-input';
     mix.ondragover=event=>{event.preventDefault();event.dataTransfer.dropEffect='link';};
-    mix.ondrop=event=>{event.preventDefault();const id=event.dataTransfer.getData('text/plain');if(nodes.some(n=>n.id===id))connect(id);};
+    mix.ondrop=event=>{event.preventDefault();const id=event.dataTransfer.getData('text/plain');if(nodes.some(n=>n.id===id)&&validControls())connect(id);};
     row.append(mix,el('span','출력','output-node'));
    }
    root.append(row);
@@ -64,10 +84,10 @@ export function createNodeEditor(){
   const disconnect=action('연결 끊기',()=>change(()=>{item.enabled=false;}));
   disconnect.disabled=!item.enabled;root.append(disconnect);
   if(!session.particle)return;
-  const items=session.draft.emitters,index=items.indexOf(item);
-  for(const [label,delta] of [['앞으로',-1],['뒤로',1]]){
-   const move=action(label,()=>change(()=>{[items[index],items[index+delta]]=[items[index+delta],items[index]];}));
-   move.disabled=index+delta<0||index+delta>=items.length;root.append(move);
+  const items=session.draft.emitters,{moves}=layerStack(session.draft).find(row=>row.emitter===item);
+  for(const {label,target} of moves){
+   const move=action(label,()=>change(()=>swapParticleLayers(session.draft,item.id,target)));
+   move.disabled=!target;root.append(move);
   }
   const remove=action('노드 삭제',()=>change(()=>{removeEmitterFromDocument(session.draft,item.id);selected=session.draft.emitters[0].id;}));
   remove.disabled=items.length===1;root.append(remove);
@@ -95,24 +115,39 @@ export function createNodeEditor(){
    }else input.type=spec.type==='boolean'?'checkbox':spec.type==='color'?'color':'text';
    const value=item.options[spec.key];
    if(spec.type==='boolean')input.checked=value;else input.value=Array.isArray(value)?value.join(', '):value;
-   input.onchange=()=>change(()=>{
-    if(spec.type==='number'&&(!input.value.trim()||!input.checkValidity())){
-     throw Error(spec.label+'에 '+spec.min+'~'+spec.max+' 사이의 '+(input.step==='1'?'정수':'숫자')+'를 입력하세요.');
+   input.onchange=()=>{
+    const previous=item.options;
+    try{
+     if(spec.type==='number'&&(!input.value.trim()||!input.checkValidity())){
+      throw Error(spec.label+'에 '+spec.min+'~'+spec.max+' 사이의 '+(input.step==='1'?'정수':'숫자')+'를 입력하세요.');
+     }
+     const next=spec.type==='number'?Number(input.value):spec.type==='boolean'?input.checked:spec.type==='palette'?input.value.split(',').map(x=>x.trim()):input.value;
+     item.options={...previous,[spec.key]:next};
+     if(session.particle&&spec.key==='color')item.options.colorMode='tint';
+     refresh();
+    }catch(error){
+     item.options=previous;
+     input.setAttribute('aria-invalid','true');input.dataset.error=error.message;
+     status(error.message);return;
     }
-    const next=spec.type==='number'?Number(input.value):spec.type==='boolean'?input.checked:spec.type==='palette'?input.value.split(',').map(x=>x.trim()):input.value;
-    item.options[spec.key]=next;
-    if(session.particle&&spec.key==='color'){
-     item.options.colorMode='tint';
-     root.querySelector('[data-node-option="colorMode"]').value='tint';
+    input.setAttribute('aria-invalid','false');delete input.dataset.error;
+    if(session.particle&&spec.key==='color')root.querySelector('[data-node-option="colorMode"]').value='tint';
+    if(session.particle&&session.draft.splitDepth&&['motionPlane','characterSide'].includes(spec.key)){
+     drawNetwork();drawTools();
     }
-   },false);
+    status(root.querySelector('[aria-invalid="true"]')?.dataset.error??'');
+   };
    label.append(input);root.append(label);
   }
  }
  function draw(){drawNetwork();drawTools();drawControls();}
  function close(){session=null;epoch++;client?.dispose();client=null;dirty=false;dialog.close();}
  function apply(local){
-  try{session.apply(session.draft,local);close();}catch(error){status(error.message);}
+  if(!validControls())return;
+  try{
+   if(JSON.stringify(session.draft)!==JSON.stringify(session.value))session.apply(session.draft,local);
+   close();
+  }catch(error){status(error.message);}
  }
  $('node-apply').onclick=()=>apply(false);$('node-local').onclick=()=>apply(true);
  $('node-close').onclick=close;dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
@@ -122,10 +157,11 @@ export function createNodeEditor(){
    session={...options,draft:structuredClone(options.value)};
    selected=options.particle?session.draft.emitters[0].id:session.draft.id;
    session.build=options.particle?createParticleLabPreview:options.build;
+   $('node-view-angle').hidden=!options.particle;
    $('node-title').textContent=options.name+' · 노드 편집';
    $('node-scope').textContent=options.particle?'새 레이어는 합성 입력에 자동으로 연결됩니다. 이 원본을 쓰는 구간 효과는 '+options.uses+'개입니다.':'완성 효과 원본의 옵션과 출력 연결을 조절하세요.';
    $('node-local').hidden=options.uses<2;$('node-apply').textContent=options.uses>1?'공유 원본에 적용':'적용';
-   $('node-time').value=.3;refresh();draw();status('');dialog.showModal();
+   refresh(true);draw();status('');dialog.showModal();
   },
   async render(){
    if(!session||!dirty||pending)return;

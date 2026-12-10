@@ -23,6 +23,10 @@ main { padding-block: clamp(32px, 5vw, 64px) 48px; word-break: keep-all; }
 h1, h2, p { margin: 0; }
 h1 { margin-bottom: 24px; font-size: clamp(32px, 4.5vw, 50px); line-height: 1.16; letter-spacing: -.065em; }
 .workspaces, .tools-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.quick-start { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: -4px 0 24px; color: var(--accent); }
+.quick-start a { padding: 6px 0; text-decoration: underline; text-underline-offset: 4px; }
+#local-start { padding: 16px; margin-bottom: 20px; border: 1px solid var(--accent); border-radius: 6px; }
+#local-start p { margin-top: 6px; line-height: 1.6; }
 .workspace { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #1a2026; }
 .workspace:hover, .tools-grid a:hover { border-color: var(--accent); background-color: #202a2c; }
 .preview {
@@ -52,6 +56,10 @@ h1 { margin-bottom: 24px; font-size: clamp(32px, 4.5vw, 50px); line-height: 1.16
 .open { color: var(--muted); }
 .tools-grid .planned { border-style: dashed; color: var(--muted); }
 .status { padding: 2px 7px; border: 1px solid var(--line); border-radius: 4px; font-size: 12px; }
+main > details { margin-top: 2rem; color: var(--muted); }
+main > details summary { cursor: pointer; }
+main > details p { max-width: 65ch; line-height: 1.6; }
+main > footer { margin-top: 1.5rem; color: var(--muted); font-size: .8rem; }
 @media (max-width: 640px) {
   .bar, main { width: calc(100% - 32px); }
   .bar { min-height: 56px; }

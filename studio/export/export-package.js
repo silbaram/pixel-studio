@@ -1,19 +1,33 @@
-import {validateProject,createEventProjects,createFerrumBundle,FERRUM_TARGET,ferrumUsageSource} from '../../src/core/index.js';
+import {frameSchedule,validateProject,createEventProjects,createFerrumBundle,FERRUM_TARGET,ferrumUsageSource} from '../../src/core/index.js';
 import {STUDIO_LICENSE,PIXELFX_LICENSE,PIXELFX_NOTICE,PIXELFX_UPSTREAM} from './licenses.js';
 import {FERRUM_GUIDE,AUTHORING_GUIDE,EVENTS_GUIDE,AI_WORKFLOW_GUIDE} from './export-docs.js';
 import {consumerRuntimeFiles} from './export-runtime.js';
 const json=value=>JSON.stringify(value,null,2);
 async function sourceHash(source){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source)))].map(b=>b.toString(16).padStart(2,'0')).join('');}
 /** Packaging is separate from downloading so the exact archive can be tested without a browser. */
-export async function buildExportPackage(input,{kind='atlas',pass='composite',columns=6,padding=1,client,pngEncoder,onProgress=()=>{}}={}){
+export async function buildExportPackage(input,{kind='atlas',pass='composite',columns=6,padding=1,client,pngEncoder,includePreview=false,onProgress=()=>{}}={}){
   const project=structuredClone(input);validateProject(project);
   if(!['atlas','ferrum','event-kit'].includes(kind))throw new Error('Unsupported export kind');
-  if(!client?.atlas||typeof pngEncoder!=='function')throw new Error('Export needs a render client and PNG encoder');
+  if(pngEncoder!==undefined ? typeof pngEncoder!=='function' || !client?.atlas : !client?.atlasPng)
+    throw new Error('Export needs a render client and PNG encoder');
   const entries={'LICENSE.txt':STUDIO_LICENSE,'third-party/pixelfx-LICENSE.txt':PIXELFX_LICENSE,'third-party/pixelfx-NOTICE.md':PIXELFX_NOTICE,'third-party/pixelfx-UPSTREAM.md':PIXELFX_UPSTREAM,'docs/AUTHORING.md':AUTHORING_GUIDE,'docs/AI-WORKFLOW.md':AI_WORKFLOW_GUIDE};
   const reports=[];
+  let preview;
   async function renderRole(effect,{prefix='',role=null,passes=['composite']}={}){
-    const hash=await sourceHash(effect.source),count=Math.ceil(effect.duration*effect.fps-1e-9);entries[`${prefix}${effect.id}.vfx.json`]=json(effect);let bundle;
-    for(const layerPass of passes){onProgress(`Rendering ${role??effect.name} · ${layerPass}…`);const atlas=await client.atlas(effect,{pass:layerPass,columns:Math.min(columns,count),padding});atlas.metadata.meta.vfx.sourceSha256=hash;entries[`${prefix}${atlas.metadata.meta.image}`]=await pngEncoder(atlas);entries[`${prefix}${effect.id}.${layerPass}.json`]=json(atlas.metadata);reports.push({role,pass:layerPass,width:atlas.width,height:atlas.height,...atlas.stats});
+    const hash=await sourceHash(effect.source);
+    const renderColumns=columns===null ? undefined : Math.min(columns,frameSchedule(effect).length);
+    entries[`${prefix}${effect.id}.vfx.json`]=json(effect);let bundle;
+    for(const layerPass of passes){
+      onProgress(`Rendering ${role??effect.name} · ${layerPass}…`);
+      const showSheet=kind==='atlas' || (layerPass==='composite' && (!role || role==='impact'));
+      const options={pass:layerPass,columns:renderColumns,padding};
+      const atlas=pngEncoder ? await client.atlas(effect,options) : await client.atlasPng(effect,options,includePreview && showSheet);
+      atlas.metadata.meta.vfx.sourceSha256=hash;
+      const png=pngEncoder ? await pngEncoder(atlas) : atlas.png;
+      if(png==null)throw new Error('Atlas export did not produce a PNG');
+      entries[`${prefix}${atlas.metadata.meta.image}`]=png;
+      if(includePreview && showSheet) preview={png,width:atlas.width,rgba:atlas.rgba,metadata:atlas.metadata};
+      entries[`${prefix}${effect.id}.${layerPass}.json`]=json(atlas.metadata);reports.push({role,pass:layerPass,width:atlas.width,height:atlas.height,...atlas.stats});
       if(layerPass==='composite'&&kind!=='atlas'){bundle=createFerrumBundle(atlas,{...(role?{role,textureId:`${role}-${effect.id}.composite`}:{}),...(role==='trail'?{nominalLength:84}:{})});bundle.texture.image=prefix+bundle.texture.image;bundle.qa=atlas.stats;}
     }
     return bundle;
@@ -30,5 +44,5 @@ export async function buildExportPackage(input,{kind='atlas',pass='composite',co
     }
   }
   entries['export-report.json']=json({schema:'vfx-studio/export-report@1',project:project.name,kind,reports});
-  return {entries,filename:`${project.id}.${kind==='atlas'?'atlas':kind==='ferrum'?'ferrum2d':'event-kit'}.zip`,summary:{kind,pngCount:reports.length,clippedFrames:reports.reduce((n,r)=>n+r.clippedFrames,0),frameCount:reports[0]?.frameCount,reports}};
+  return {...(includePreview && {preview}),entries,filename:`${project.id}.${kind==='atlas'?'atlas':kind==='ferrum'?'ferrum2d':'event-kit'}.zip`,summary:{kind,pngCount:reports.length,clippedFrames:reports.reduce((n,r)=>n+r.clippedFrames,0),frameCount:reports[0]?.frameCount,reports}};
 }

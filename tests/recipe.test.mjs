@@ -1,7 +1,51 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createSkillRecipe,createSkillScenario} from '../src/effects/skill-recipes.js';
-import {validateSkillRecipe,serializeSkillRecipe,parseSkillRecipe,createSkillRuntime,sampleScenario,renderRecipeScene} from '../src/core/skill-recipe.js';
+import {RECIPE_SCHEMA,RECIPE_SCHEMA_V2,validateSkillRecipe,serializeSkillRecipe,parseSkillRecipe,createSkillRuntime,sampleScenario,renderRecipeScene,prepareRecipePreview} from '../src/core/skill-recipe.js';
 const event=(type,sequence=1,data={})=>({eventId:`e-${sequence}`,type,origin:'gameplay',entityId:1,generation:1,sequence,...data});
+test('renaming a repeated contact binding preserves its rendered pixels',()=>{
+  const recipe=createSkillRecipe(),scenario=recipe.scenarios[1];
+  const binding=recipe.bindings.find(b=>b.trigger==='contact');
+  recipe.assets.find(a=>a.id===binding.assetId).project.source="let draws=0; return {layers:[{id:'dot',draw(p){p.rect(-4,-4,8,8,fx.hex(++draws===1?'#ff0000':'#00ff00'));}}]};";
+  const render=()=>renderRecipeScene(sampleScenario(recipe,scenario,1.1),recipe).rgba;
+  const pixels=render();
+  binding.id='toString';
+  assert.deepEqual(render(),pixels);
+});
+for(const schema of [RECIPE_SCHEMA,RECIPE_SCHEMA_V2]){
+  test(`prepared ${schema} playback matches direct seeks across event and timeout boundaries`,()=>{
+    const recipe=createSkillRecipe('shield');
+    recipe.schema=schema;
+    recipe.bindings[0].duration=.125;
+    recipe.bodyLifetime=.125;
+    if(schema===RECIPE_SCHEMA_V2)recipe.bindings[1].delay=.125;
+    const [first,second]=recipe.scenarios;
+    const entry=(at,type,sequence,data)=>({at,event:event(type,sequence,{...data,origin:'preview'})});
+    first.events=[
+      entry(0,'shot',1,{x:32,y:32}),
+      entry(.5,'contact',2,{confirmed:true}),
+      entry(.5,'move',1,{eventId:'stale-move',x:40,y:32}),
+      entry(1,'cancel',3),
+      entry(1,'shot',4,{generation:2,x:28,y:35})
+    ];
+    const render=prepareRecipePreview(recipe),options={width:72,height:72};
+    function check(scenario,time){
+      const actual=render(scenario.id,time,options),expected=sampleScenario(recipe,scenario,time);
+      assert.deepEqual(actual.state,expected);
+      assert.deepEqual(actual.rgba,renderRecipeScene(expected,recipe,options).rgba);
+      return actual.state;
+    }
+    for(const time of [0,.125,.4,.2,.5-5e-10,.5,.625,.9,.55,.5-2e-9,.75,1,1.3])check(first,time);
+    const state=check(first,.75);
+    assert.equal(state.events.find(e=>e.reason==='visual-timeout').time,.5);
+    assert.equal(state.rejected[0].reason,'stale-sequence');
+    state.rejected[0].reason='edited by caller';
+    state.events.length=0;
+    assert.throws(()=>render(first.id,NaN,options),/Seek time/);
+    check(first,.75);
+    check(second,.2);
+    check(first,.75);
+  });
+}
 test('recipe saves exact editable Effect Projects and event bindings with scenarios',()=>{const r=createSkillRecipe();r.assets[0].project.source+='\n// user text retained';const saved=serializeSkillRecipe(r),restored=parseSkillRecipe(saved);assert.deepEqual(restored,r);restored.assets[0].project.layers.edited={x:7};assert.notDeepEqual(restored,r);assert.ok(saved.includes('user text retained'));});
 test('optional bindings are not required stages and no source fallback is fabricated',()=>{const r=createSkillRecipe();r.bindings=[];const state=sampleScenario(r,r.scenarios[0],.4);assert.equal(state.bodies.length,0);assert.equal(state.trails.length,0);assert.equal(state.projectiles.length,1);assert.equal(renderRecipeScene(state,r).stats.colorPixels,0);});
 test('user sources really change body/trail/contact render pixels without rewriting source',()=>{const r=createSkillRecipe(),s=r.scenarios[0];for(const [route,t] of [['shot',.2],['move',.4],['contact',1.3]]){const changed=structuredClone(r),b=changed.bindings.find(b=>b.trigger===route);changed.assets.find(a=>a.id===b.assetId).project.source="return {layers:[{id:'custom',draw(p){p.rect(-4,-4,8,8,fx.hex('#51ff51'));}}]};";const before=renderRecipeScene(sampleScenario(r,s,t),r).rgba,after=renderRecipeScene(sampleScenario(changed,s,t),changed).rgba;assert.notDeepEqual(before,after,route);}});

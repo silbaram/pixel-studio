@@ -10,10 +10,15 @@ export function frameSchedule(project) {
 }
 /** Raw RGBA copy: never premultiply straight-alpha PNG pixels during atlas packing. */
 export function copyPixels(source,sw,sh,target,tw,x,y,padding=0) {
-  for(let yy=-padding;yy<sh+padding;yy++) for(let xx=-padding;xx<sw+padding;xx++) {
-    const sx=Math.max(0,Math.min(sw-1,xx)),sy=Math.max(0,Math.min(sh-1,yy));
-    const si=(sy*sw+sx)*4,di=((y+yy)*tw+x+xx)*4;
-    target.set(source.subarray(si,si+4),di);
+  const rowBytes=sw*4;
+  for(let yy=-padding;yy<sh+padding;yy++) {
+    const src=Math.max(0,Math.min(sh-1,yy))*rowBytes;
+    const dest=((y+yy)*tw+x)*4;
+    target.set(source.subarray(src,src+rowBytes),dest);
+    for(let pad=1;pad<=padding;pad++) {
+      target.copyWithin(dest-pad*4,dest,dest+4);
+      target.copyWithin(dest+rowBytes+(pad-1)*4,dest+rowBytes-4,dest+rowBytes);
+    }
   }
 }
 function layoutForColumns(project,count,columns,padding) {

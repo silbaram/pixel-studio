@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>전투 연습장 · Pixel Studio</title>
+  <link rel="stylesheet" href="../studio/home.css"><link rel="stylesheet" href="../studio/combat/combat.css">
+</head>
+<body>
+  <header class="masthead"><div class="bar"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">✳</span>Pixel Studio</a><a class="guide" href="advanced.html?lesson=ice">얼음 기둥 편집하기 ↗</a></div></header>
+  <main>
+    <h1>전투 연습장</h1>
+    <p>기술을 고르고 표적을 눌러 맞혀 보세요. 여러 기술을 연달아 사용할 수 있습니다.</p>
+    <div class="controls"><label>기술 <select id="skill"><option value="ice">얼음 기둥</option><option value="bolt">투사체</option><option value="sword">소환검</option></select></label>
+      <button id="cast" disabled>표적에 사용</button><label><input type="checkbox" id="light"> 밝은 배경</label>
+      <output id="score">명중 0 / 사용 0</output></div>
+    <canvas id="field" width="480" height="216" aria-label="전투 연습장. 표적에 사용 버튼으로도 기술을 사용할 수 있습니다."></canvas>
+    <label class="upload">지면 효과 교체 <input id="sheet" type="file" accept=".zip,.json,.png" multiple disabled></label>
+    <p>Studio에서 내보낸 합성 시트 ZIP 하나 또는 CLI의 composite JSON과 PNG 두 파일을 선택하세요.</p>
+    <p id="status" role="status">스프라이트 시트를 읽는 중…</p>
+  </main>
+  <script type="module" src="../studio/combat/game.js"></script>
+</body>
+</html>

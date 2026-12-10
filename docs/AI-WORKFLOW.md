@@ -2,6 +2,19 @@
 
 이 도구는 AI 모델을 내장하거나 호출하지 않습니다. 사용자가 선택한 외부 에이전트가 프로젝트 JSON의 코드를 작성하고, 로컬 CLI가 제한된 제작·검수 루프를 제공합니다. API 키·계정 발급·네트워크 호출·업로드는 필요하지 않습니다. `.agents/skills/pixel-vfx-authoring/SKILL.md`를 에이전트의 작업 지침으로 사용하세요.
 
+## 기존 효과를 찾아 변형하기
+
+1. `node tools/render.mjs --search "얼음 기둥 폭발"`을 실행합니다. `matchMode`는 모든 검색어 일치(`all`), 일부 일치(`partial`), 전체 목록(`list`), 결과 없음(`none`)을 구분합니다. 일부 일치면 후보의 `matchedTerms`와 설명으로 선택합니다. 빈 문자열은 전체 목록을 반환합니다.
+2. 결과의 `next.describe` 인수 배열을 실행하고 현재 값과 허용 범위를 읽습니다. 코드 프리셋은 `params`와 `controls`, 파티클은 `document.emitters`와 `options`를 사용합니다.
+3. 전체 프레임을 검사하려면 `next.scan`을 실행하며 표준 입력에 변경할 항목만 담은 JSON을 보내고 입력을 닫습니다. 예를 들어 빙주 파열의 `burstTime`이 `0.94`일 때 0.2초 지연은 `{"burstTime":1.14}`입니다. 파티클은 `{"레이어ID":{"speed":80}}`처럼 레이어 ID를 키로 사용합니다. 원하는 시각만 비교하려면 `next.compare` 인수 배열 끝에 `--times`와 `0.5,1,1.14`를 추가합니다.
+4. 표준 출력 JSON의 `image`를 열어 같은 열의 BEFORE와 AFTER를 비교하고 `project`를 사용자에게 전달합니다. `timesSeconds`는 각 열의 시각이고 `changedSampleIndices`는 선택한 시각 중 표시 픽셀이 달라진 열의 0부터 시작하는 번호입니다. 수정본의 확장자에 맞춰 고급 효과 편집기(`.vfx.json`), 파티클 작업실(`.particles.json`), 뼈대 편집기(`.skeleton.json`)에서 열 수 있습니다.
+
+`--scan` 결과의 `scan.firstChangeSeconds`와 `scan.peakChangeSeconds`는 PNG에 포함된 최초·최대 변화 시각입니다. `scan.peakChangedPixels`는 그 시각에 RGBA 값이 바뀐 픽셀 수입니다. `changedFrameCount`와 `comparedFrameCount`는 두 시트 중 어느 한쪽의 표시 프레임이 바뀌거나 짧은 효과가 끝나는 시각을 기준으로 집계합니다. `changedSampleIndices`는 PNG에 선택된 열만 가리킵니다. 앞뒤 분리 파티클은 합성·뒤·앞 시트별로 수정 전후를 표시합니다. `scan.changedSheets`는 변화가 있는 시트 목록이며, 같은 좌표가 여러 시트에서 바뀌어도 한 픽셀로 집계합니다.
+
+파티클의 권장 캔버스 크기까지 계산하려면 `--describe --inspect-canvas`를 사용합니다.
+
+다음 수정은 `--project <수정본> --compare`로 이어갈 수 있습니다. 실행 소스가 담긴 `.vfx.json`을 입력할 때는 아래의 소스 검토 절차와 기존 `--trust-source` 조건이 적용됩니다.
+
 ## 1. 후보 작성과 실행 전 검토
 
 `docs/AUTHORING.md`의 `vfx-studio/project@1` 계약에 맞춰 프로젝트를 저장합니다. 코드 외에도 seed, canvas, fps, duration, layers, keyframes, composition 등 모든 메타데이터가 검토 대상입니다. 원본 파일은 프로젝트 작업 공간 안에 두세요.

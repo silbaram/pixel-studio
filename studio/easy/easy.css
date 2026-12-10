@@ -32,8 +32,14 @@
 .node-controls small { grid-column:1/-1; }
 .node-controls label,.node-preview label { display:grid; gap:3px; font-size:12px; }
 .node-controls :is(input,select) { min-width:0; width:100%; }
+.node-controls [aria-invalid="true"] { border-color:#ff9c95; }
 .node-preview canvas { display:block; width:100%; height:auto; image-rendering:pixelated; background:#101722; }
 .node-preview input { width:100%; }
+#node-view-angle { margin-top:8px; }
+#node-view-angle label { display:flex; justify-content:space-between; }
+#node-angle-shortcuts { display:flex; flex-wrap:wrap; gap:4px; }
+#node-angle-shortcuts button { padding:4px 7px; font-size:12px; }
+#node-angle-shortcuts button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); }
 .node-actions { justify-content:flex-end; }
 .particle-thumb { display:grid; place-items:center; width:40px; min-height:40px; color:var(--accent); }
 @media(max-width:650px){.node-layout{grid-template-columns:1fr}.node-preview{grid-row:1}.node-preview canvas{width:auto;height:110px;max-width:100%;margin:auto}.node-network{padding:6px}.node-controls{max-height:20vh}}

@@ -1,0 +1,8 @@
+#sheet-result {margin:.6rem 0; min-width:0}
+#sheet-result summary {cursor:pointer;overflow-wrap:anywhere}
+#sheet-result canvas {display:block; width:auto; height:auto; max-width:100%; max-height:20rem; margin:.6rem 0; background:#18212d; image-rendering:pixelated}
+#sheet-result output {display:block;margin-top:.3rem}
+.preview-range {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.4rem 0}
+.preview-range[hidden] {display:none}
+.preview-range label {display:inline-flex;align-items:center;gap:.3rem}
+.preview-range input[type=number] {width:5rem;min-width:0}

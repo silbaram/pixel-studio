@@ -4,7 +4,7 @@ import { mkdtemp, writeFile, readFile, stat, symlink, mkdir, readdir, open } fro
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { inflateSync } from 'node:zlib';
+import {decodePNG} from './png-fixture.mjs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { reviewCandidate, recordDecision, validateCandidate } from '../tools/review-candidate.mjs';
@@ -24,24 +24,6 @@ async function decisionInput(options, overrides = {}) {
   await writeFile(join(options.root, 'decision.json'), JSON.stringify(review));
   return { root: options.root, package: options.out, decision: 'decision.json' };
 }
-function decodePNG(bytes) {
-  assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
-  let offset = 8, width, height; const data = [];
-  while (offset < bytes.length) {
-    const length = bytes.readUInt32BE(offset), type = bytes.toString('ascii', offset + 4, offset + 8), body = bytes.subarray(offset + 8, offset + 8 + length);
-    if (type === 'IHDR') { width = body.readUInt32BE(0); height = body.readUInt32BE(4); }
-    if (type === 'IDAT') data.push(body);
-    offset += 12 + length;
-  }
-  const raw = inflateSync(Buffer.concat(data)), rgba = Buffer.alloc(width * height * 4), stride = width * 4;
-  assert.equal(raw.length, (stride + 1) * height);
-  for (let y = 0; y < height; y++) {
-    assert.equal(raw[y * (stride + 1)], 1);
-    for (let x = 0; x < stride; x++) rgba[y * stride + x] = (raw[y * (stride + 1) + 1 + x] + (x >= 4 ? rgba[y * stride + x - 4] : 0)) & 255;
-  }
-  return { width, height, rgba };
-}
-
 test('untrusted candidate creates a source-review package without running source', async () => {
   const options = await setup({ ...candidate(), source: "throw new Error('MUST NOT EXECUTE');" });
   const result = await reviewCandidate(options);

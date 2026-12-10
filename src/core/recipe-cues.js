@@ -6,8 +6,11 @@ export function createRecipeCueRuntime(recipe,options={}){
   const cues=new Map();let serial=0,dropped=0;
   const maxCues=options.maxCues??512;
   if(!Number.isInteger(maxCues)||maxCues<1||maxCues>512)throw new Error('maxCues must be an integer between 1 and 512');
+  function expired(cue,time,owners){
+    return time-cue.createdAt+1e-9>=cue.duration || (cue.stopOnEnd&&!owners.has(ownerKey(cue)));
+  }
   function sweep(){const state=runtime.snapshot(),active=new Set(state.projectiles.map(ownerKey));
-    for(const [id,c] of cues)if(state.time-c.createdAt+1e-9>=c.duration||((c.attachment==='follow'||c.stopOnEnd)&&!active.has(ownerKey(c))))cues.delete(id);
+    for(const [id,c] of cues)if(expired(c,state.time,active))cues.delete(id);
     return state;
   }
   function dispatch(input){
@@ -33,9 +36,10 @@ export function createRecipeCueRuntime(recipe,options={}){
     return accepted;
   }
   function advance(dt){runtime.advance(dt);sweep();}
-  function snapshot(){const base=sweep(),bodies=[],trails=[],impacts=[],pending=[];
+  function cueSnapshot(base){const bodies=[],trails=[],impacts=[],pending=[];
     const owners=new Map(base.projectiles.map(p=>[ownerKey(p),p]));
     for(const cue of cues.values()){
+      if(expired(cue,base.time,owners))continue;
       if(cue.createdAt>base.time+1e-9){pending.push({...cue,startsIn:cue.createdAt-base.time});continue;}
       const age=Math.max(0,base.time-cue.createdAt),owner=owners.get(ownerKey(cue));
       const item={...cue,age,opacity:cue.role==='body'?1:Math.max(0,1-age/cue.duration)};
@@ -47,5 +51,5 @@ export function createRecipeCueRuntime(recipe,options={}){
     return {...base,bodies,trails,impacts,pending,stats:{...base.stats,activeBodies:bodies.length,activeTrails:trails.length,activeImpacts:impacts.length,pendingCues:pending.length,droppedCues:dropped}};
   }
   function clear(){runtime.clear();cues.clear();dropped=0;}
-  return {dispatch,advance,snapshot,clear,completeVisual:id=>cues.delete(id)};
+  return {dispatch,advance,snapshot:()=>cueSnapshot(runtime.snapshot()),snapshotAfter:dt=>cueSnapshot(runtime.snapshotAfter(dt)),clear,completeVisual:id=>cues.delete(id)};
 }

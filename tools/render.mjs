@@ -1,26 +1,37 @@
 import {basename,dirname,join,resolve} from 'node:path';
-import {readFile,writeFile,mkdir,mkdtemp,rename,rm} from 'node:fs/promises';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {protectInputs, writeAtomic, writeBundle} from './render-output.mjs';
 import {parseArgs} from 'node:util';
+import {inspectParticleCanvas} from '../src/effects/particle-canvas-fit.js';
 import {gamePackageFilename} from '../studio/export/game-package-filename.js';
 import {createHash} from 'node:crypto';
 import {editableSchemas,SKELETON_SCHEMA} from '../src/core/document-schemas.js';
 
 const {values: args} = parseArgs({options: {
+  search: {type:'string'}, compare: {type:'boolean'}, scan: {type:'boolean'}, times: {type:'string'},
   cue: {type:'string'}, shared: {type:'boolean'}, 'save-guided': {type:'string'}, 'export-cue': {type:'boolean'},
   effect: {type:'string'}, project: {type:'string'}, preset: {type:'string'}, out: {type:'string'},
   edits: {type:'string'}, seed: {type:'string'}, 'view-angle': {type:'string'}, describe: {type:'boolean'},
+  'inspect-canvas': {type:'boolean'}, 'fit-canvas': {type:'boolean'}, 'split-depth': {type:'boolean'},
   help: {type:'boolean'}, list: {type:'boolean'}, 'list-effects': {type:'boolean'}, 'trust-source': {type:'boolean'}
 }});
+const particleExportOptions=args['fit-canvas']||args['split-depth'];
 
-async function writeAtomic(path,contents){
- const dir=dirname(path);
- await mkdir(dir,{recursive:true});
- const temp=await mkdtemp(join(dir,'.vfx-'));
- try{
-  const file=join(temp,'output');
-  await writeFile(file,contents);
-  await rename(file,path);
- }finally{await rm(temp,{recursive:true,force:true});}
+let checkOutput;
+function writeResult(path, contents) {
+  return writeAtomic(path, contents, checkOutput);
+}
+
+async function readEdits() {
+  if (args.edits !== '-') return JSON.parse(await readFile(args.edits,'utf8'));
+  const {text} = await import('node:stream/consumers');
+  return JSON.parse(await text(process.stdin));
+}
+
+async function compare(before,after,document,suffix) {
+  const {writeComparison} = await import('./compare-effects.mjs');
+  const result = await writeComparison({before,after,document,suffix,out:args.out,times:args.times,scan:args.scan});
+  console.log(JSON.stringify(result,null,2));
 }
 
 function applySeed(doc){
@@ -32,7 +43,7 @@ function applySeed(doc){
 
 async function applySourceOptions(doc,patchOptions){
  if(args.edits!==undefined){
-  const edits=JSON.parse(await readFile(args.edits,'utf8'));
+  const edits=await readEdits();
   doc=patchOptions(doc,edits);
  }
  if(args['view-angle']!==undefined){
@@ -43,6 +54,7 @@ async function applySourceOptions(doc,patchOptions){
 }
 
 async function renderStage(text,isCuePackage=false){
+ if(args.compare)throw Error('--compare accepts a standalone effect. For a stage, compare its original particle or skeleton document.');
  const {parseGuidedDocument,serializeGuidedDocument,validateGuidedDocument,compileGuidedDocument,guidedEffect}=await import('../src/core/guided-authoring.js');
  const {stageSources,stageSource,detachStageSource,stageFormat}=await import('../src/core/stage-sources.js');
  const doc=parseGuidedDocument(text);
@@ -61,41 +73,48 @@ async function renderStage(text,isCuePackage=false){
   }else{
    if(args.shared)throw Error('Catalog options belong to one cue. Remove --shared.');
    if(args['view-angle']!==undefined)throw Error('--view-angle requires a particle source');
-   const edits=JSON.parse(await readFile(args.edits,'utf8'));
+   const edits=await readEdits();
    if(!edits||typeof edits!=='object'||Array.isArray(edits))throw Error('Expected a JSON object of cue options');
    cue.options={...cue.options,...edits};
   }
  }else if(args.shared||(args.cue!==undefined&&!exportCue))throw Error('--cue requires --edits, --view-angle or --export-cue; --shared requires a source edit');
  validateGuidedDocument(doc);
+ if(particleExportOptions){
+  const source=cue&&stageSource(doc,cue.effect);
+  if(!exportCue||!source||stageFormat(source.document).kind!=='particle')throw Error('Choose a particle cue with --cue <id> --export-cue for particle export options');
+  return writeParticleGame({...source.document,stageSourceId:source.id});
+ }
  if(args.describe){
   const sources=stageSources(doc).map(({id,document})=>{
    const format=stageFormat(document);
-   return {id,kind:format.kind,name:document.name,...format.describe(document)};
+   return {id,kind:format.kind,name:document.name,...format.describe(document),
+    ...(args['inspect-canvas'] && format.kind==='particle' && {canvasFit:inspectParticleCanvas(document)})};
   });
+  if(args['inspect-canvas']&&!sources.some(source=>source.kind==='particle'))throw Error('--inspect-canvas requires a particle source');
   // Keep the old top-level options when every source uses the same option definitions.
   const options=sources.every(s=>s.options===sources[0].options)?sources[0]?.options:undefined;
-  const cues=doc.cues.map(c=>{
-   const item={id:c.id,stage:c.phase,effect:c.effect};
-   if(stageSource(doc,c.effect))return item;
-   return {...item,editScope:'cue',values:c.options,options:guidedEffect(doc,c.effect).options};
+  const cues=doc.cues.map(({phase,options,...cue})=>{
+   const item={...cue,stage:phase};
+   if(stageSource(doc,cue.effect))return item;
+   return {...item,editScope:'cue',values:options,options:guidedEffect(doc,cue.effect).options};
   });
   console.log(JSON.stringify({id:doc.id,seed:doc.seed,cues,sources,options},null,2));
   return;
  }
  if(args['save-guided']!==undefined){
   compileGuidedDocument(doc);
-  const path=resolve(args['save-guided']);await writeAtomic(path,serializeGuidedDocument(doc));console.log(JSON.stringify({path}));return;
+  const path=resolve(args['save-guided']);await writeResult(path,serializeGuidedDocument(doc));console.log(JSON.stringify({path}));return;
  }
  if(exportCue){
   const {buildCueReadyPackage}=await import('../studio/export/cue-ready.js');
   const {blob,filename,...stats}=await buildCueReadyPackage(doc,cue.id);
   const path=resolve(args.out??'artifacts',filename);
-  await writeAtomic(path,new Uint8Array(await blob.arrayBuffer()));
+  await writeResult(path,new Uint8Array(await blob.arrayBuffer()));
   console.log(JSON.stringify({path,...stats}));return;
  }
  const {buildStagePackage}=await import('../studio/export/stage-package.js');
  const path=resolve(args.out??'artifacts',gamePackageFilename(doc));
- await writeAtomic(path,new Uint8Array(await (await buildStagePackage(doc)).arrayBuffer()));console.log(JSON.stringify({path}));
+ await writeResult(path,new Uint8Array(await (await buildStagePackage(doc)).arrayBuffer()));console.log(JSON.stringify({path}));
 }
 
 function parseViewAngle(){
@@ -105,38 +124,65 @@ function parseViewAngle(){
 }
 
 async function renderParticles(doc) {
+  const original=args.compare?structuredClone(doc):undefined;
   const {inspectParticleLabDocument,particleEditOptionSpecs,patchEmitterOptions}=await import('../src/effects/particle-lab.js');
   doc=await applySourceOptions(doc,patchEmitterOptions);
   applySeed(doc);
+  if(args.compare) {
+    const {createParticleLabPreview,createParticleLabProject}=await import('../src/effects/particle-lab.js');
+    // The editor may lower preview FPS on over-budget documents. Scan at export FPS.
+    const build=args.scan ? d=>createParticleLabProject(d,{checkAtlas:false}) : createParticleLabPreview;
+    const after=build(doc);
+    return compare(build(original),after,after.particleLab,'.particles.json');
+  }
   if(args.describe){
-    console.log(JSON.stringify({...inspectParticleLabDocument(doc),options:particleEditOptionSpecs},null,2));
+    console.log(JSON.stringify({...inspectParticleLabDocument(doc),...(args['inspect-canvas']&&{canvasFit:inspectParticleCanvas(doc)}),options:particleEditOptionSpecs},null,2));
     return;
   }
+  return writeParticleGame(doc);
+}
+
+async function writeParticleGame(source) {
   const {buildParticleReadyPackage}=await import('../studio/export/particle-ready.js');
-  const {blob, filename, ...stats} = await buildParticleReadyPackage(doc);
+  let doc=args['split-depth']?{...source,splitDepth:true}:source;
+  const canvasFit=args['fit-canvas']?inspectParticleCanvas(doc):undefined;
+  if(canvasFit?.recommended){
+    const {width,height}=canvasFit.recommended;
+    doc={...doc,width,height};
+  }
   const dir = resolve(args.out ?? 'artifacts');
-  const path=join(dir,filename);
-  await writeAtomic(path,new Uint8Array(await blob.arrayBuffer()));
-  console.log(JSON.stringify({id:doc.id, path, ...stats},null,2));
+  // A suffix after the effect ID is a source ID in legacy stage ZIP names.
+  const path=join(dir,(canvasFit?'fit-':'')+gamePackageFilename(doc));
+  await checkOutput(path);
+  const {blob,frames,durationMs,clippedFrames}=await buildParticleReadyPackage(doc);
+  await writeResult(path,new Uint8Array(await blob.arrayBuffer()));
+  console.log(JSON.stringify({id:doc.id, path, canvasFit, frames, durationMs, clippedFrames},null,2));
 }
 
 async function renderSkeleton(doc) {
+  if(particleExportOptions)throw Error('--fit-canvas and --split-depth require a particle effect');
   for (const flag of ['cue','shared','save-guided','export-cue']) {
     if (args[flag] !== undefined) throw Error('--' + flag + ' is unsupported for skeleton projects');
   }
   const {validateSkeleton,patchSkeletonOptions}=await import('../src/core/skeleton.js');
   validateSkeleton(doc);
+  const original=args.compare?structuredClone(doc):undefined;
   doc=await applySourceOptions(doc,patchSkeletonOptions);
   applySeed(doc);
   validateSkeleton(doc);
+  if (args.compare) {
+    const {createSkeletonProject}=await import('../src/core/skeleton.js');
+    return compare(createSkeletonProject(original),createSkeletonProject(doc),doc,'.skeleton.json');
+  }
   if (args.describe) {
+    if(args['inspect-canvas'])throw Error('--inspect-canvas requires a particle document');
     console.log(JSON.stringify(doc, null, 2));
     return;
   }
   const {buildSkeletonReadyPackage}=await import('../studio/export/skeleton-ready.js');
   const {blob,filename,...stats} = await buildSkeletonReadyPackage(doc);
   const path = resolve(args.out ?? 'artifacts', filename);
-  await writeAtomic(path, new Uint8Array(await blob.arrayBuffer()));
+  await writeResult(path, new Uint8Array(await blob.arrayBuffer()));
   console.log(JSON.stringify({path,...stats}, null, 2));
 }
 
@@ -149,23 +195,54 @@ async function readProjectInput(path) {
   const {Duplex} = await import('node:stream');
   const {createInflateRaw} = await import('node:zlib');
   const {readEditableArchive} = await import('../studio/export/editable-source.js');
-  const {text, suffix, isCuePackage} = await readEditableArchive(await openAsBlob(path), {
-    createInflater: () => Duplex.toWeb(createInflateRaw())
-  });
+  const file=await openAsBlob(path), createInflater=()=>Duplex.toWeb(createInflateRaw());
+  let entry;
+  try { entry=await readEditableArchive(file,{createInflater}); }
+  catch(error) {
+    if(error.code!=='VFX_ZIP_NO_MATCH')throw error;
+    entry=await readEditableArchive(file,{suffixes:['.vfx.json'],createInflater});
+  }
+  const {text, suffix, isCuePackage}=entry;
   const input = JSON.parse(text);
-  if (!editableSchemas.get(suffix).includes(input?.schema))
+  const schemas=suffix==='.vfx.json'?['vfx-studio/project@1']:editableSchemas.get(suffix);
+  if (!schemas.includes(input?.schema))
     throw Error(`ZIP 원본 ${suffix}의 문서 형식이 확장자와 일치하지 않습니다.`);
   return {source: text, input, archiveName: basename(path), isCuePackage};
 }
 
 async function main() {
+  if (args['inspect-canvas'] && !args.describe) throw Error('--inspect-canvas requires --describe');
+  if (args.search !== undefined) {
+    if (Object.keys(args).length !== 1) throw Error('Use --search <query> on its own');
+    const {searchEffects} = await import('./effect-search.mjs');
+    console.log(JSON.stringify(searchEffects(args.search),null,2));
+    return;
+  }
+  if (args.scan && !args.compare) throw Error('--scan requires --compare');
+  if (args.scan && args.times!==undefined) throw Error('Choose --scan for automatic selection or --times for specific timestamps');
+  if (args.times !== undefined && !args.compare) throw Error('--times requires --compare');
+  if (args.compare) {
+    const allowed=['compare','scan','effect','preset','project','edits','view-angle','seed','times','out','trust-source'];
+    const unsupported=Object.keys(args).find(key=>!allowed.includes(key));
+    if(unsupported) throw Error('--'+unsupported+' cannot be combined with --compare');
+    if([args.effect,args.preset,args.project].every(v=>v===undefined)) throw Error('Choose a --preset, --effect or --project to compare');
+    if([args.edits,args.seed,args['view-angle']].every(v=>v===undefined)) throw Error('Choose a change with --edits, --seed or --view-angle');
+  }
   const outputs=['help','list','list-effects','describe','out','save-guided'].filter(flag=>args[flag]!==undefined);
   if(outputs.length>1)throw Error('Choose one output: '+outputs.map(flag=>'--'+flag).join(' or '));
+  if(particleExportOptions&&outputs.some(flag=>flag!=='out'))throw Error('--fit-canvas and --split-depth write a game ZIP. Use --out to choose the directory.');
   if(args['export-cue']&&outputs.some(flag=>flag!=='out'))
     throw Error('--export-cue writes a game ZIP. Use --out <dir> to choose the directory.');
   if (args.help) {
     console.log([
+      'node tools/render.mjs --search <keywords> (pass an empty string to list all presets and particle examples)',
+      'node tools/render.mjs --preset <id> | --effect <id> | --project <file> --compare --edits <file or -> [--scan | --times 0.5,1.0] [--out <parent dir>]',
+      '--describe lists editable metadata. Add --inspect-canvas to measure all frames of particle sources.',
+      '--scan checks every output frame and highlights the first and largest pixel changes.',
+      'Use --edits - to read a JSON object from stdin. Comparison prints the image and editable project paths.',
       'node tools/render.mjs --list-effects',
+      'node tools/render.mjs --effect <id> | --project <particle.json or .zip> [--fit-canvas] [--split-depth] [--out <dir>]',
+      'node tools/render.mjs --preset ice-pillar-burst [--edits <params.json>] [--describe | --out <dir>]',
       'node tools/render.mjs --project <studio.zip> [--describe | --out <dir>] (supports the same edits as the embedded original)',
       'node tools/render.mjs --effect <id> [--edits <edits.json>] [--view-angle 0..90] [--seed N] [--describe | --out <dir>]',
       'node tools/render.mjs --project <file.particles.json> [--edits <edits.json>] [--view-angle 0..90] [--describe | --out <dir>]',
@@ -191,6 +268,7 @@ async function main() {
   }
   if ([args.effect,args.preset,args.project].filter(x=>x!==undefined).length>1)
     throw Error('Choose one of --effect, --project or --preset');
+  checkOutput=await protectInputs([args.project, args.edits==='-' ? undefined : args.edits].filter(path=>path!==undefined));
   let project, particleDoc;
   if (args.effect !== undefined) {
     const {createParticleComposition}=await import('../src/effects/particle-compositions.js');
@@ -209,23 +287,36 @@ async function main() {
   }
   if(args.cue!==undefined||args.shared||args['export-cue']||args['save-guided']!==undefined)throw Error('Stage options require a guided stage or cue project');
   if (particleDoc) return renderParticles(particleDoc);
+  if(particleExportOptions)throw Error('--fit-canvas and --split-depth require a particle effect');
   if (args['view-angle'] !== undefined) throw Error('--view-angle requires a particle effect or particle document');
-  if (args.describe) throw Error('--describe requires an editable source or stage project');
-  if (args.edits !== undefined) throw Error('--edits requires a particle effect or particle document');
   if (args.project === undefined) {
     const {createProject}=await import('../src/effects/presets.js');
     project=createProject(args.preset ?? 'azure-slash');
   }
   const {validateProject}=await import('../src/core/runtime.js');
+  const original=args.compare?structuredClone(project):undefined;
   applySeed(project);
   validateProject(project);
+  const {applyEffectEdits,editableEffectControls}=await import('../src/core/effect-controls.js');
+  if (args.edits !== undefined) {
+    applyEffectEdits(project, await readEdits());
+  }
+  if (args.compare) return compare(original,project,project,'.vfx.json');
+  if (args.describe) {
+    if(args['inspect-canvas'])throw Error('--inspect-canvas requires a particle document');
+    console.log(JSON.stringify({id:project.id, name:project.name, duration:project.duration, fps:project.fps,
+      params:project.params, controls:editableEffectControls(project)},null,2));
+    return;
+  }
   const out=resolve(args.out ?? `artifacts/${project.id}`);
-  await mkdir(out,{recursive:true});
-  await renderLegacyProject(project,out);
+  await checkOutput(join(out,project.id+'.vfx.json'));
+  const report=await writeBundle(out,stage=>renderLegacyProject(project,stage),checkOutput);
+  console.log(JSON.stringify({out,...report},null,2));
 }
 
 async function renderLegacyProject(project,out) {
-  const {renderProject,compileProject,buildAtlas,createFerrumBundle,frameSchedule,ferrumUsageSource}=await import('../src/core/index.js');
+  const {buildAtlas,createFerrumBundle,FERRUM_TARGET,ferrumUsageSource}=await import('../src/core/index.js');
+  const {atlasContactSheet}=await import('./contact-sheet.mjs');
   const {consumerRuntimeFiles}=await import('../studio/export/export-runtime.js');
   const {encodePNG}=await import('./png.mjs');
   const sourceSha256=createHash('sha256').update(project.source).digest('hex');
@@ -238,25 +329,21 @@ async function renderLegacyProject(project,out) {
    if(pass==='composite')combined=atlas;
   }
   await writeFile(`${out}/${project.id}.ferrum.json`,JSON.stringify(createFerrumBundle(combined),null,2));
-  // Contact sheet on dark + light backgrounds, identical time samples and nearest-neighbor pixels.
-  const samples=8,w=project.width*samples,h=project.height*2,rgba=new Uint8ClampedArray(w*h*4),compiled=compileProject(project);
-  for(let row=0;row<2;row++)for(let i=0;i<samples;i++){
-   const result=renderProject(project,(i+.3)/samples*project.duration,{background:row?'#e8edf2':'#101827',compiled});
-   for(let y=0;y<project.height;y++)rgba.set(result.rgba.subarray(y*project.width*4,(y+1)*project.width*4),((row*project.height+y)*w+i*project.width)*4);
-  }
-  await writeFile(`${out}/${project.id}.contact.png`,encodePNG(w,h,rgba));
-  const report={project:project.id,sourceSha256,target:'ferrum2d @ 3f023427208f7a04eacc7dea3d402df7e13dc451',frames:frameSchedule(project).length,atlas:combined.stats,files:[`${project.id}.vfx.json`,...['composite','color','light'].flatMap(p=>[`${project.id}.${p}.png`,`${project.id}.${p}.json`]),`${project.id}.ferrum.json`,`${project.id}.contact.png`]};
-  await writeFile(`${out}/report.json`,JSON.stringify(report,null,2));console.log(JSON.stringify({out,...report},null,2));
+  const sheet=atlasContactSheet(combined);
+  await writeFile(`${out}/${project.id}.contact.png`,encodePNG(sheet.width,sheet.height,sheet.rgba));
+  const report={project:project.id,sourceSha256,target:'ferrum2d @ '+FERRUM_TARGET.commit,frames:combined.metadata.frames.length,atlas:combined.stats,files:[`${project.id}.vfx.json`,...['composite','color','light'].flatMap(p=>[`${project.id}.${p}.png`,`${project.id}.${p}.json`]),`${project.id}.ferrum.json`,`${project.id}.contact.png`]};
+  await writeFile(`${out}/report.json`,JSON.stringify(report,null,2));
 
   for(const [name,source] of Object.entries(consumerRuntimeFiles())){const path=`${out}/${name}`;await mkdir(dirname(path),{recursive:true});await writeFile(path,source);}
   await writeFile(`${out}/ferrum-integration.js`,ferrumUsageSource());
 
   for(const [target,source] of Object.entries({'LICENSE.txt':'LICENSE','third-party/pixelfx-LICENSE.txt':'vendor/pixelfx/LICENSE','third-party/pixelfx-NOTICE.md':'vendor/pixelfx/NOTICE.md','docs/FERRUM.md':'docs/FERRUM.md','docs/EVENTS.md':'docs/EVENTS.md'})){const path=`${out}/${target}`;await mkdir(dirname(path),{recursive:true});await writeFile(path,await readFile(new URL(`../${source}`,import.meta.url),'utf8'));}
+  return report;
 }
 
 try {
   await main();
 } catch (error) {
-  console.error(error.message);
+  console.error(args.compare || args.scan || args.times!==undefined || args.search!==undefined ? JSON.stringify({error:error.message}) : error.message);
   process.exitCode=1;
 }

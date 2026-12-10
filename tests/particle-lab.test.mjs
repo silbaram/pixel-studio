@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
-import {particleCatalog,particleOptionSpecs,particleHarvestReport,createParticleLabDocument,createParticleLabEmitter,createParticleLabProject,createParticleLabPreview,validateParticleLabDocument,serializeParticleLabDocument,parseParticleLabDocument} from '../src/effects/particle-lab.js';
+import {particleDepthLayers,particleCatalog,particleOptionSpecs,particleHarvestReport,createParticleLabDocument,createParticleLabEmitter,createParticleLabProject,createParticleLabPreview,validateParticleLabDocument,serializeParticleLabDocument,parseParticleLabDocument} from '../src/effects/particle-lab.js';
 import {createParticleComposition} from '../src/effects/particle-compositions.js';
 import {compileProject,renderProject,validateProject} from '../src/core/runtime.js';
 import {buildParticleReadyPackage} from '../studio/export/particle-ready.js';
@@ -10,6 +10,25 @@ import {readParticleFile} from '../studio/particles/particles-import.js';
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const doc=(id='native-spark',options={})=>{const d=createParticleLabDocument();d.emitters=[createParticleLabEmitter(id)];Object.assign(d.emitters[0].options,options);return d;};
 const draw=(id,options={},t=.3)=>renderProject(createParticleLabProject(doc(id,options)),t).rgba;
+
+test('the frontmost emitter paints over its neighbour at the same position',()=>{
+ const d=doc('native-dust',{mode:'burst',count:1,speed:0,gravity:0,glow:0,colorMode:'tint',color:'#ff0000'});
+ const red=d.emitters[0],blue=structuredClone(red);
+ blue.id='blue';blue.options.color='#0000ff';
+ function centerPixel(emitters){
+  const image=renderProject(createParticleLabProject({...d,emitters}),.25);
+  const offset=4*(d.width*d.height/2+d.width/2);
+  return image.rgba.subarray(offset,offset+4);
+ }
+ const blueInFront=centerPixel([red,blue]),redInFront=centerPixel([blue,red]);
+ assert.ok(blueInFront[2]>blueInFront[0]);
+ assert.ok(redInFront[0]>redInFront[2]);
+ d.splitDepth=true;
+ blue.options.characterSide='back';
+ assert.deepEqual(centerPixel([red,blue]),redInFront);
+ blue.options.characterSide='front';
+ assert.deepEqual(centerPixel([red,blue]),blueInFront);
+});
 
 test('disconnected emitters remain editable and only connected emitters consume the output budget',async()=>{
  const d=doc('native-spark',{mode:'burst',life:.2,lifeVariation:0});Object.assign(d,{fps:60,width:32,height:32});
@@ -80,7 +99,16 @@ test('every exposed shared option changes rendered pixels under applicable condi
  for(const c of particleCatalog.filter(p=>p.origin.type==='material')){
   const options={mode:'stream',duration:1,life:1.2,colorMode:'tint',color:'#ff11aa',count:32,spread:160};
   const times=[.21,.47,.83],baseline=times.map(t=>hash(draw(c.id,options,t)));
-  for(const spec of particleOptionSpecs){const value=spec.key==='mode'?'burst':variants[spec.key];assert.ok(times.some((t,i)=>hash(draw(c.id,{...options,[spec.key]:value},t))!==baseline[i]),`${c.id}.${spec.key}`);}
+  for(const spec of particleOptionSpecs){
+   if(spec.key==='characterSide'){
+    const depth=doc(c.id,{...options,characterSide:'back'});
+    depth.splitDepth=true;
+    const p=createParticleLabProject(depth),sides=particleDepthLayers(depth);
+    assert.ok(renderProject(p,.21,{disabledLayers:sides.front}).rgba.some(Boolean));
+    assert.ok(renderProject(p,.21,{disabledLayers:sides.back}).rgba.every(value=>value===0));
+    continue;
+   }
+   const value=spec.key==='mode'?'burst':variants[spec.key];assert.ok(times.some((t,i)=>hash(draw(c.id,{...options,[spec.key]:value},t))!==baseline[i]),`${c.id}.${spec.key}`);}
  }
 });
 test('zero count/opacity and disabled emitters are blank; stream drains after final birth',()=>{

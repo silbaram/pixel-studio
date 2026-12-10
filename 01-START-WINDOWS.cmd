@@ -6,6 +6,8 @@ if errorlevel 1 (
  pause
  exit /b 1
 )
-set PORT=4181
-node tools/serve.mjs --open
-pause
+node tools/start.cjs --open
+if errorlevel 1 (
+ pause
+ exit /b 1
+)

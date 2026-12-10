@@ -16,13 +16,13 @@ export function catalogSheetSettings(project) {
   throw Error('이 효과를 한 장의 시트로 내보내려면 구간의 재생 시간을 줄여 주세요.');
 }
 
-export async function buildCueReadyPackage(stage, cueId, renderAtlas) {
+export async function buildCueReadyPackage(stage, cueId, renderAtlas, {includePreview} = {}) {
   const cue = stage.cues.find(item => item.id === cueId);
   if (!cue) throw Error('선택한 구간 효과를 찾을 수 없습니다.');
   const source = stageSource(stage, cue.effect);
   if (source) {
     const build = stageFormat(source.document).kind === 'skeleton' ? buildSkeletonReadyPackage : buildParticleReadyPackage;
-    return build(source.document, renderAtlas, {stageSourceId:source.id});
+    return build(source.document, renderAtlas, {stageSourceId:source.id,includePreview});
   }
   const document = {schema:GUIDED_SCHEMA, id:stage.id, name:stage.name, seed:stage.seed, cues:[cue]};
   const project = createCatalogCueProject(cue, stage.seed);
@@ -30,7 +30,7 @@ export async function buildCueReadyPackage(stage, cueId, renderAtlas) {
   const result = await buildReadyPackage({...project, fps}, {
     filename:`cue-${stage.id}.${cue.id}.zip`,
     sourceFile:'effect.guided.json', sourceText:serializeGuidedDocument(document),
-    workspace:'구간 편집기', document, columns
+    workspace:'구간 편집기', document, columns, includePreview
   }, renderAtlas);
   return {...result, fps, sourceFps:project.fps};
 }

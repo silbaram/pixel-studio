@@ -1,3 +1,4 @@
+import {icePillarControls,icePillarSource} from './ice-pillar.js';
 import { SCHEMA } from '../core/runtime.js';
 
 const slash = `// Code-first: deterministic pixels, curves, particles and additive light.
@@ -119,12 +120,21 @@ return {layers:[
 ]};`;
 
 export const PRESETS = Object.freeze([
- {id:'azure-slash',name:'Azure Arc',category:'Slash / Electric',description:'A crescent of blue steel, flowing energy ribbons and branching electric filaments.',source:slash,duration:1.2},
- {id:'electric-impact',name:'Voltaic Impact',category:'Impact / Electric',description:'A sharp contact flash, fracturing arcs and warm metal sparks.',source:impact,duration:0.8},
- {id:'ember-bloom',name:'Ember Bloom',category:'Burst / Fire',description:'Layered flame lobes, ballistic embers and soft rising smoke.',source:flame,duration:1.1},
- {id:'arcane-seal',name:'Astral Seal',category:'Magic / Ritual',description:'Counter-rotating runes, precise geometric seals and orbiting motes.',source:portal,duration:1.8},
+ {id:'azure-slash',name:'Azure Arc',category:'Slash / Electric',keywords:'베기 참격 전기 번개',description:'A crescent of blue steel, flowing energy ribbons and branching electric filaments.',source:slash,duration:1.2},
+ {id:'electric-impact',name:'Voltaic Impact',category:'Impact / Electric',keywords:'전기 번개 충돌 스파크',description:'A sharp contact flash, fracturing arcs and warm metal sparks.',source:impact,duration:0.8,height:160},
+ {id:'ember-bloom',name:'Ember Bloom',category:'Burst / Fire',keywords:'불꽃 화염 폭발',description:'Layered flame lobes, ballistic embers and soft rising smoke.',source:flame,duration:1.1,height:160},
+ {id:'arcane-seal',name:'Astral Seal',category:'Magic / Ritual',keywords:'마법진 마법 봉인',description:'Counter-rotating runes, precise geometric seals and orbiting motes.',source:portal,duration:1.8},
+ {id:'ice-pillar-burst',name:'빙주 파열',category:'Burst / Ice',description:'땅에서 솟은 얼음 기둥이 갈라져 파편으로 흩어집니다.',source:icePillarSource,duration:2,width:224,height:224,fps:24,seed:663,effectControls:icePillarControls},
 ]);
 export function createProject(id='azure-slash') {
   const preset=PRESETS.find(item=>item.id===id); if(!preset)throw new Error(`Unknown preset: ${id}`);
-  return {schema:SCHEMA,id:preset.id,name:preset.name,width:192,height:['electric-impact','ember-bloom'].includes(id)?160:128,fps:30,duration:preset.duration,seed:42,loop:false,params:{intensity:1,scale:1,angle:0},layers:{},source:preset.source};
+  const params={intensity:1,scale:1,angle:0};
+  for(const control of preset.effectControls??[]) params[control.key]=control.default;
+  const project={
+    schema:SCHEMA,id:preset.id,name:preset.name,source:preset.source,
+    width:preset.width??192,height:preset.height??128,fps:preset.fps??30,
+    duration:preset.duration,seed:preset.seed??42,loop:false,layers:{},params
+  };
+  if(preset.effectControls) project.effectControls=structuredClone(preset.effectControls);
+  return project;
 }

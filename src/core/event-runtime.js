@@ -41,16 +41,20 @@ export function createVfxEventRuntime(options={}) {
   let time=0,serial=0;
   const bodies=new Map(),trails=new Map(),impacts=new Map(),entities=new Map(),seen=new Set(),events=[];
   const stats={accepted:0,rejected:0,evictedBodies:0,evictedTrails:0,evictedImpacts:0,visualTimeouts:0,evictedEntities:0};
-  function journal(entry){events.push({...entry,time});if(events.length>cfg.maxHistory)events.shift();}
+  const visuals={bodies,trails,impacts,events,stats};
+  function journal(entry,log=events,at=time){log.push({...entry,time:at});if(log.length>cfg.maxHistory)log.shift();}
   function remember(id){seen.add(id);if(seen.size>cfg.maxHistory)seen.delete(seen.values().next().value);}
   function reject(event,reason){stats.rejected++;journal({eventId:event.eventId,type:event.type,origin:event.origin,entityId:event.entityId,generation:event.generation,accepted:false,reason});return {accepted:false,reason};}
   function removeFollowing(key){for(const [id,item] of impacts)if(item.attachment==='follow'&&keyOf(item)===key)impacts.delete(id);}
+  function stopEntry(body,reason,terminal){
+    return {type:'visual-stop',origin:body.origin,entityId:body.entityId,generation:body.generation,id:body.id,reason,...(terminal?{endReason:reason}:{}),accepted:true};
+  }
   function stopBody(key,reason,terminal=false){
     // Ownership outlives a visual timeout or body-budget eviction.
     if(terminal)removeFollowing(key);
     const body=bodies.get(key);if(!body)return;bodies.delete(key);
     const record=entities.get(entityKey(body));if(terminal&&record?.key===key){record.active=false;record.endReason=reason;record.endedAt=time;}
-    journal({type:'visual-stop',origin:body.origin,entityId:body.entityId,generation:body.generation,id:body.id,reason,...(terminal?{endReason:reason}:{}),accepted:true});
+    journal(stopEntry(body,reason,terminal));
   }
   function boundedInsert(map,item,max,stat){if(map.size>=max){map.delete(map.keys().next().value);stats[stat]++;}map.set(item.id,item);}
   function trail(body,x,y){
@@ -101,16 +105,31 @@ export function createVfxEventRuntime(options={}) {
     }
     stats.accepted++;journal({eventId:event.eventId,type:event.type,origin:event.origin,entityId:event.entityId,generation:event.generation,sequence:event.sequence,...(event.type==='end'?{reason:event.reason,endReason:event.reason}:{}),...(event.bindingId?{bindingId:event.bindingId}:{}),accepted:true});return {accepted:true};
   }
-  function advance(dt){number(dt,'dt',0,3600);time+=dt;
-    for(const [key,body] of bodies)if(time-body.createdAt+1e-9>=body.duration){stopBody(key,'visual-timeout');stats.visualTimeouts++;}
-    for(const map of [trails,impacts])for(const [id,item] of map)if(time-item.createdAt+1e-9>=item.duration)map.delete(id);
+  function expireVisuals(at,view){
+    for(const [key,body] of view.bodies)if(at-body.createdAt+1e-9>=body.duration){
+      view.bodies.delete(key);
+      journal(stopEntry(body,'visual-timeout'),view.events,at);
+      view.stats.visualTimeouts++;
+    }
+    for(const map of [view.trails,view.impacts])for(const [id,item] of map)if(at-item.createdAt+1e-9>=item.duration)map.delete(id);
   }
-  function snapshot(){const view=item=>({...item,...(item.attachment==='follow'&&item.role==='impact'?{x:entities.get(entityKey(item))?.body.x??item.x,y:entities.get(entityKey(item))?.body.y??item.y,angle:entities.get(entityKey(item))?.body.angle??item.angle}:{}),age:Math.max(0,time-item.createdAt),opacity:item.role==='body'?1:Math.max(0,1-(time-item.createdAt)/item.duration)});
+  function advance(dt){number(dt,'dt',0,3600);time+=dt;expireVisuals(time,visuals);}
+  function snapshotAt(time,{bodies,trails,impacts,events,stats}){const view=item=>({...item,...(item.attachment==='follow'&&item.role==='impact'?{x:entities.get(entityKey(item))?.body.x??item.x,y:entities.get(entityKey(item))?.body.y??item.y,angle:entities.get(entityKey(item))?.body.angle??item.angle}:{}),age:Math.max(0,time-item.createdAt),opacity:item.role==='body'?1:Math.max(0,1-(time-item.createdAt)/item.duration)});
     const projectiles=[...entities.values()].filter(r=>r.active).map(r=>({entityId:r.body.entityId,generation:r.generation,origin:r.origin,sequence:r.sequence,x:r.body.x,y:r.body.y,angle:r.body.angle,seed:r.body.seed,bodyVisible:bodies.has(r.key)}));
     const lifecycles=[...entities.values()].map(r=>({entityId:r.body.entityId,generation:r.generation,origin:r.origin,sequence:r.sequence,active:r.active,createdAt:r.body.createdAt,...(r.endReason?{endReason:r.endReason,endedAt:r.endedAt}:{})}));
     return {time,projectiles,lifecycles,bodies:[...bodies.values()].map(view),trails:[...trails.values()].map(view),impacts:[...impacts.values()].map(view),events:events.map(x=>({...x})),stats:{...stats,activeProjectiles:projectiles.length,activeBodies:bodies.size,activeTrails:trails.size,activeImpacts:impacts.size,trackedEntities:entities.size}};
   }
+  function snapshot(){return snapshotAt(time,visuals);}
+  // A seek can expire visuals in the returned frame without committing its timeout timestamps.
+  function snapshotAfter(dt){
+    number(dt,'dt',0,3600);
+    if(dt===0)return snapshot();
+    const at=time+dt;
+    const view={bodies:new Map(bodies),trails:new Map(trails),impacts:new Map(impacts),events:events.slice(),stats:{...stats}};
+    expireVisuals(at,view);
+    return snapshotAt(at,view);
+  }
   function completeVisual(id){return trails.delete(id)||impacts.delete(id);}
   function clear(){bodies.clear();trails.clear();impacts.clear();entities.clear();seen.clear();events.length=0;journal({type:'clear',accepted:true});}
-  return {dispatch,advance,snapshot,clear,completeVisual};
+  return {dispatch,advance,snapshot,snapshotAfter,clear,completeVisual};
 }

@@ -62,8 +62,12 @@ test('editor and CLI read a DEFLATE archive produced by Python zipfile',async t=
  t.after(()=>rm(dir,{recursive:true,force:true}));
  const path=join(dir,'vfx-zipped.particle-4.zip'),cli=fileURLToPath(new URL('../tools/render.mjs',import.meta.url));
  await writeFile(path,Buffer.from(encoded,'base64'));
- assert.equal(spawnSync(process.execPath,[cli,'--project',path,'--seed','28','--out',dir],{stdio:'ignore'}).status,0);
- assert.deepEqual(await readParticleFile(new File([await readFile(path)],'renamed.zip')),{...result,seed:28,stageSourceId:'particle-4'});
+ const render=out=>spawnSync(process.execPath,[cli,'--project',path,'--seed','28','--out',out],{stdio:'ignore'}).status;
+ assert.equal(render(dir),1);
+ assert.deepEqual(await readFile(path),Buffer.from(encoded,'base64'));
+ const out=join(dir,'result');
+ assert.equal(render(out),0);
+ assert.deepEqual(await readParticleFile(new File([await readFile(join(out,'vfx-zipped.particle-4.zip'))],'renamed.zip')),{...result,seed:28,stageSourceId:'particle-4'});
 });
 
 test('rejects ambiguous, missing, oversized, malformed and corrupt originals',async()=>{

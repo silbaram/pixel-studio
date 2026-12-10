@@ -7,6 +7,8 @@ Unmodified `src/core/painter.js`, `math.js`, `color.js`, and `font.js` are retai
 
 Studio effect designs, validation, timeline, worker lifecycle, export and adapter modules are new code. Renderer provenance is intentionally explicit; do not replace this with a generic attribution.
 
+The preview sprite in `studio/particles/character-guide.png` uses the 24 × 38 stock actor from `src/core/actor.js` at the commit above, with a muted palette and a foot marker.
+
 
 ## v0.7 original effect bundles
 
