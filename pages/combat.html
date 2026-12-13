@@ -2,20 +2,47 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>전투 연습장 · Pixel Studio</title>
+  <title>전투 테스트 · Pixel Studio</title>
   <link rel="stylesheet" href="../studio/home.css"><link rel="stylesheet" href="../studio/combat/combat.css">
-<link rel="stylesheet" href="../studio/workspace.css"></head>
+<link rel="stylesheet" href="../studio/workspace.css"><link rel="stylesheet" href="../studio/navigation.css"></head>
 <body class="ws-combat">
-  <header class="masthead"><div class="bar"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">✳</span>Pixel Studio</a><a class="guide" href="advanced.html?lesson=ice">얼음 기둥 편집하기 ↗</a></div></header>
+  <header class="masthead"><div class="bar studio-bar"><a class="studio-logo" href="../index.html" aria-label="Pixel Studio 홈"><span aria-hidden="true"></span>Pixel Studio</a><script src="../studio/navigation.js"></script><a class="guide" href="advanced.html?lesson=ice">얼음 기둥 편집하기 ↗</a></div></header>
   <main>
-    <h1>전투 연습장</h1>
-    <p>기술을 고르고 표적을 눌러 맞혀 보세요. 여러 기술을 연달아 사용할 수 있습니다.</p>
-    <div class="controls"><label>기술 <select id="skill"><option value="ice">얼음 기둥</option><option value="bolt">투사체</option><option value="sword">소환검</option></select></label>
+    <h1>전투 테스트</h1>
+    <p>표적에 여러 번 사용하거나 바닥을 눌러 보세요. 여기서 바꾼 조건은 원본에 저장되지 않습니다.</p>
+    <section class="practice-stage" aria-label="테스트할 스킬">
+      <div class="practice-head"><div><h2 id="stage-kind">준비 중</h2><strong id="stage-name">스킬을 불러오는 중입니다</strong></div>
+        <div class="practice-actions">
+          <select id="stage-example" aria-label="조립 예제" disabled>
+            <option value="">예제 선택</option><option value="projectile">투사체 · 태양 불꽃</option>
+            <option value="burst">단발 · 별빛 섬광</option><option value="area">범위 · 서리 파동</option>
+            <option value="sustain">지속 · 별빛 오라</option>
+          </select>
+          <input type="file" id="stage-file" accept=".json,.zip" hidden disabled>
+          <button id="stage-open" disabled>작업 파일 열기</button>
+          <a id="return-editor" href="easy.html">스킬 제작으로 돌아가기 →</a>
+        </div>
+      </div>
+      <p id="stage-status" role="status">작업 JSON 또는 전체 구간 ZIP을 끌어 놓으세요. 발사, 이동, 명중과 종료를 각각 재생합니다.</p>
+      <div class="flight-settings" id="flight-settings" hidden>
+        <label>비행 거리 <input id="flight-distance" type="number" min="30" max="370" value="260" required> px</label>
+        <label>속도 <input id="flight-speed" type="number" min="60" max="1200" value="260" required> px/s</label>
+        <label>조건 <select id="flight-result"><option value="auto">명중 · 표적 판정</option><option value="miss">빗나감</option><option value="cancel">중간 취소</option></select></label>
+        <output id="flight-time"></output>
+        <output id="flight-cues" hidden></output>
+      </div>
+    </section>
+    <div class="controls"><label>기술 <select id="skill"><option value="ice">얼음 기둥</option><option value="bolt">투사체</option><option value="sword">소환검</option><option id="stage-skill" value="stage" disabled>내 조립</option></select></label>
       <button id="cast" disabled>표적에 사용</button><label><input type="checkbox" id="light"> 밝은 배경</label>
       <output id="score">명중 0 / 사용 0</output></div>
-    <canvas id="field" width="480" height="216" aria-label="전투 연습장. 표적에 사용 버튼으로도 기술을 사용할 수 있습니다."></canvas>
+    <canvas id="field" width="480" height="216" aria-label="전투 테스트. 표적에 사용 버튼으로도 기술을 사용할 수 있습니다."></canvas>
+    <div class="practice-playback">
+      <output id="stage-events">조립 대기 중</output>
+      <label>스킬 배율 <select id="stage-scale" disabled><option value="1">100%</option><option value="0.5">50%</option></select></label>
+      <button id="stage-stop" disabled>재생 중지</button>
+    </div>
     <label class="upload">지면 효과 교체 <input id="sheet" type="file" accept=".zip,.json,.png" multiple disabled></label>
-    <p>Studio에서 내보낸 합성 시트 ZIP 하나 또는 CLI의 composite JSON과 PNG 두 파일을 선택하세요.</p>
+    <p>단일 효과는 게임용 시트 ZIP 하나 또는 CLI의 composite JSON과 PNG 두 파일을 선택하세요. 여러 구간을 함께 재생하려면 위에서 조립을 여세요.</p>
     <p id="status" role="status">스프라이트 시트를 읽는 중…</p>
   </main>
   <script type="module" src="../studio/combat/game.js"></script>

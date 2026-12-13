@@ -8,7 +8,7 @@ export const components = Object.freeze([
  {id:'light',label:'발광·조명',status:'2D 가산 발광 옵션',detail:'지원 효과의 발광 세기를 조절합니다. 주변 게임 오브젝트에 빛을 비추는 조명은 아닙니다.'},
  {id:'flipbook',label:'플립북',status:'시트 내보내기 가능',detail:'완성 결과를 PNG 프레임 시트로 내보냅니다. 외부 시트를 입자 텍스처로 가져오는 기능은 없습니다.'},
  {id:'decal',label:'데칼',status:'미지원',detail:'표면에 붙이는 자국·투사·지속 흔적 시스템은 없습니다. 평면 마법진과 데칼은 구분합니다.'},
- {id:'camera',label:'카메라',status:'고급 화면 흔들림 미리보기만',detail:'고급 편집기의 명중 테스트 흔들림입니다. 조립 가능한 카메라 레이어·게임 카메라 연결은 없습니다.'}
+ {id:'camera',label:'카메라',status:'고급 화면 흔들림 미리보기만',detail:'고급 효과 편집기의 이벤트 미리보기에서 명중 시 화면을 흔듭니다. 조립 가능한 카메라 레이어·게임 카메라 연결은 없습니다.'}
 ]);
 export const componentById = id => components.find(c=>c.id===id);
 export const primaryKinds=Object.freeze({projectile:'투사체',melee:'검기·근접 공격',impact:'타격·폭발',cast:'발사·시전',particles:'입자·잔여 연출',beam:'빔·분사',magic:'마법·영역',environment:'환경·소품',spawn:'등장·소멸',ui:'UI 연출',pickup:'아이템',character:'생물·캐릭터',other:'미분류'});

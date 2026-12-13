@@ -4,15 +4,15 @@ Multi-cue Recipe @2 is documented in [CUE-ASSEMBLY.md](CUE-ASSEMBLY.md). The sec
 
 # Skill Recipe / Scenario v0.4
 
-2D 독립 authoring의 첫 수직 기능입니다. Effect Project를 바꾸거나 엔진에 의존하지 않습니다. 메인 Effect editor의 **Skill Recipe** 버튼으로 들어가거나 `/pages/recipe.html`을 엽니다.
+2D 독립 authoring의 첫 수직 기능입니다. Effect Project를 바꾸거나 엔진에 의존하지 않습니다. 고급 효과 편집기의 **스킬 레시피** 버튼으로 들어가거나 `/pages/recipe.html`을 엽니다.
 
 ## 사용 순서
 
-1. Effect editor에서 원본을 제작하고 Apply code 합니다. Skill Recipe 버튼은 마지막 적용 원본을 브라우저 로컬에 복사하고 recipe 화면으로 이동합니다.
-2. `Last applied workspace` 또는 `Import Effect Project`로 원본을 추가합니다. 사용자의 코드, 레이어, 키프레임, 합성 metadata, seed를 원형 그대로 보존합니다. 추가한 원본은 각 사건의 Source에서 직접 선택해야 합니다. 자동으로 기본 그림으로 대체하지 않습니다.
-3. body, 이동 trail, contact, 필요한 end 사유에 원본을 연결합니다. `None`은 시각을 생성하지 않습니다. 고정된 8개 단계로 진행하는 pipeline이 아닙니다. 각 사건 route당 원본 1개만 연결하는 첫 버전입니다. 다중 effect를 쓰려면 기존 Compose에서 먼저 조합할 수 있습니다.
+1. 고급 효과 편집기에서 원본을 제작하고 **코드 적용**을 누르세요. **스킬 레시피** 버튼은 마지막 적용 원본을 브라우저 로컬에 복사하고 recipe 화면으로 이동합니다.
+2. **현재 작업실 원본 추가** 또는 **효과 원본 열기**로 원본을 추가합니다. 사용자의 코드, 레이어, 키프레임, 합성 metadata, seed를 원형 그대로 보존합니다. 추가한 원본은 각 사건의 원본 선택란에서 직접 선택해야 합니다. 자동으로 기본 그림으로 대체하지 않습니다.
+3. body, 이동 trail, contact, 필요한 end 사유에 원본을 연결합니다. **연결 없음**은 시각을 생성하지 않습니다. 고정된 8개 단계로 진행하는 pipeline이 아닙니다. 각 사건 route당 원본 1개만 연결하는 첫 버전입니다. 다중 effect를 쓰려면 **효과 조합**에서 먼저 조합할 수 있습니다.
 4. Scenario를 선택하고 재생·일시정지·step·seek합니다. JSON 편집으로 사건 시각, 위치, ID, sequence 등을 바꿀 수 있습니다. 입력은 preview origin만 받으며 실제 충돌이나 damage를 계산하지 않습니다.
-5. Save recipe로 **원본 전체, 연결, 시나리오**가 들어 있는 `.skill.json`을 저장합니다. Open recipe / 로컬 복원은 실행 코드 확인 후 동작합니다. 원본별 Effect Project도 내려받을 수 있습니다. recipe import는 Effect editor의 현재 원본을 변경하지 않습니다.
+5. **레시피 저장**으로 **원본 전체, 연결, 시나리오**가 들어 있는 `.skill.json`을 저장합니다. **레시피 열기** / 로컬 복원은 실행 코드 확인 후 동작합니다. 원본별 Effect Project도 내려받을 수 있습니다. recipe import는 Effect editor의 현재 원본을 변경하지 않습니다.
 
 ## 사건 계약
 

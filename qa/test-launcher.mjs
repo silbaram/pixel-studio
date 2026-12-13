@@ -25,12 +25,17 @@ try {
     new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Launcher timed out')),10000);}),
     closed.then(([code])=>{throw Error('Launcher exited: '+code);})
   ]);
-  for(const [path,expected] of [['','첫 효과 만들기'],['pages/combat.html','전투 연습장']]){
+  for(const [path,expected] of [['','VFX 제작 시작'],['studio/navigation.js','내 VFX'],['pages/combat.html','전투 테스트'],
+    ['pages/materials.html','재료 라이브러리'],['pages/easy.html','고정 경로 시트 ZIP 저장'],
+    ['pages/shelf.html','보관한 이름 검색'],['studio/easy/shelf.js','shelf-preview'],
+    ['pages/easy.html?layers=1','레이어'],['studio/easy/layer-controls.js','키프레임'],
+    ['src/core/layer-playback.js','sampleMotion'],
+    ['docs/material-audit/index.html','원본 효과를 재료별로 살펴보기']]){
     const response=await fetch(new URL(path,address),{signal:AbortSignal.timeout(5000)});
     assert.equal(response.status,200);
     assert.ok((await response.text()).includes(expected));
   }
-  console.log('PASS '+launcher+' · '+process.version+' · home and combat');
+  console.log('PASS '+launcher+' · '+process.version+' · home, materials, audit, editor and combat');
 }finally{
   clearTimeout(timer);
   lines.close();

@@ -1,5 +1,6 @@
 import {bindLoopRange} from '../components/loop-range.js';
 import {bindSheetPreview} from '../export/sheet-preview.js';
+import {vfxSavePanel} from '../easy/vfx-library.js';
 import {prepareStageTransfer} from '../easy/stage-transfer.js';
 import {PARTICLE_STAGES} from '../../src/core/particle-recipe.js';
 import {readParticleFile} from './particles-import.js';
@@ -83,7 +84,8 @@ function syncZoom(){
 zoom.onchange=syncZoom;
 const splitToggle=$('#split-depth');
 splitToggle.onchange=()=>edit(d=>{if(splitToggle.checked)d.splitDepth=true;else delete d.splitDepth;});
-function sync(){previewRange.sync(project);splitToggle.checked=!!doc.splitDepth;syncViewAngle(doc.viewElevation??0);if(canvas.width!==project.width||canvas.height!==project.height){canvas.width=project.width;canvas.height=project.height;syncZoom();}$('#document-name').value=doc.name;$('#undo').disabled=!history.length;$('#redo').disabled=!future.length;$('#layer-count').textContent=doc.emitters.length+' / 12';transport();}
+function sync(){
+ previewRange.sync(project);splitToggle.checked=!!doc.splitDepth;syncViewAngle(doc.viewElevation??0);if(canvas.width!==project.width||canvas.height!==project.height){canvas.width=project.width;canvas.height=project.height;syncZoom();}$('#document-name').value=doc.name;$('#save-vfx-panel').replaceChildren(vfxSavePanel(doc));$('#undo').disabled=!history.length;$('#redo').disabled=!future.length;$('#layer-count').textContent=doc.emitters.length+' / 12';transport();}
 function frameCount(duration=project.duration){return Math.max(1,Math.round(duration*doc.fps));}
 function frameIndex(at=time,duration=project.duration){return Math.min(frameCount(duration)-1,Math.floor(at*doc.fps+1e-9));}
 function frameTime(){return frameIndex()/doc.fps;}

@@ -452,7 +452,7 @@ def recipe_autosave_flow(context, base):
     first.fill("#recipe-name", "작업 A")
     first.locator("#recipe-name").press("Tab")
     first.wait_for_function("k => JSON.parse(localStorage.getItem(k))?.name === '작업 A'", arg=key)
-    phase = second.get_by_label("Body phase", exact=True)
+    phase = second.get_by_label("본체 단계 이름", exact=True)
     phase.fill("작업 B")
     phase.press("Tab")
     second.wait_for_url("**/recipe.html?draft=*")
@@ -690,6 +690,10 @@ def easy_edit_precision(context, base):
       el.dispatchEvent(new Event('change', {bubbles:true}));
       return canvas.toDataURL() === before && vfxEasy.document.cues[0].offsetY === 4;
     }"""), "keep the displayed frame until the worker delivers the replacement"
+    # The starter projectile follows the target until its end. Test precision
+    # with an explicit finite clip so the displayed duration is meaningful.
+    assert "종료까지 반복" in page.locator("#stage-list .cue").inner_text()
+    page.select_option('[aria-label="레이어 재생"]', "once")
     page.get_by_label("보이는 시간 (초)", exact=True).fill("0.05")
     page.get_by_role("button", name="쏠 때 효과 추가").click()
     assert page.locator("#picker").evaluate("el => el.open"), "one click after committing a field must open the picker"
@@ -718,6 +722,7 @@ def easy_edit_precision(context, base):
 def skeleton_flow(context, base, directory):
     page = context.new_page()
     page.goto(base + "/")
+    page.click("#studio-tools summary")
     page.get_by_role("link", name="뼈대 편집기", exact=False).click()
     page.wait_for_function("""() => {
       const c = document.querySelector('#preview');
@@ -977,9 +982,11 @@ def ice_export_flow(context, base, directory):
     page = context.new_page()
     page.goto(Path("index.html").resolve().as_uri())
     page.locator("#local-start").wait_for()
+    page.click("#studio-tools summary")
     assert page.get_by_role("link",name="첫 효과 만들기",exact=False).get_attribute("href").startswith("http://127.0.0.1:4181/")
     page.goto(base + "/")
     assert page.locator("#local-start").is_hidden()
+    page.click("#studio-tools summary")
     page.get_by_role("link",name="첫 효과 만들기",exact=False).click()
     page.locator("#ice-lesson").wait_for()
     page.locator("#param-burstTime").fill("1.14")
@@ -1057,7 +1064,9 @@ def ice_export_flow(context, base, directory):
     page.wait_for_function("vfxStudio.project.params.burstTime === 1.14")
     page.set_input_files("#project-file", comparison["project"])
     page.locator("#confirm-ok").click()
-    page.wait_for_function("vfxStudio.project.params.burstTime === 1.14")
+    # Both inputs have the same burstTime. Wait for the validation worker to
+    # finish the second import before replacing the file with short-alpha.
+    page.wait_for_function("!document.querySelector('#project-file').files.length && vfxStudio.project.params.burstTime === 1.14")
     assert page.evaluate("vfxStudio.project") == json.loads(Path(comparison["project"]).read_text())
 
     # A 0.1 ms tail merges into frame three. Both export buttons must keep
@@ -1070,7 +1079,7 @@ def ice_export_flow(context, base, directory):
     page.set_input_files("#project-file", source)
     page.locator("#confirm-ok").click()
     page.wait_for_function("vfxStudio.project.id === 'short-alpha'")
-    assert page.locator("#export-length").text_content() == "3 frames"
+    assert page.locator("#export-length").text_content() == "3프레임"
     page.locator("#export-open").click()
     single = directory / "single.png"
     set_range(page, "#timeline-seek", 0)

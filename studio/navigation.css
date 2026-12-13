@@ -1,0 +1,85 @@
+/* The four primary actions stay in one row even on a phone. */
+.studio-bar {
+  display:flex; align-items:center; flex-wrap:wrap; gap:10px 24px; box-sizing:border-box;
+  min-height:68px; padding:10px 24px; background:#101520; color:#f3f6fc;
+  border-bottom:1px solid #273044;
+}
+.studio-bar .studio-logo, .studio-bar .studio-nav a {
+  display:inline-flex; align-items:center; white-space:nowrap; text-decoration:none;
+  font-family:"Segoe UI","Malgun Gothic",system-ui,sans-serif; line-height:1.25;
+  letter-spacing:-.02em; margin:0; box-sizing:border-box;
+}
+.studio-bar .studio-logo {
+  font-weight:750; color:#f6f9ff; font-size:20px; gap:10px; letter-spacing:-.055em;
+}
+.studio-logo span {
+  width:28px; height:28px; display:inline-block; background:#b9fa79;
+  clip-path:polygon(43% 0,57% 0,57% 15%,64% 15%,64% 29%,71% 29%,71% 36%,85% 36%,85% 43%,100% 43%,100% 57%,85% 57%,85% 64%,71% 64%,71% 71%,64% 71%,64% 85%,57% 85%,57% 100%,43% 100%,43% 85%,36% 85%,36% 71%,29% 71%,29% 64%,15% 64%,15% 57%,0 57%,0 43%,15% 43%,15% 36%,29% 36%,29% 29%,36% 29%,36% 15%,43% 15%);
+}
+.studio-bar .studio-nav {
+  display:flex; align-items:center; flex-wrap:nowrap; gap:3px; margin:0; padding:0;
+  width:auto; min-height:0; border:0; background:transparent;
+}
+.studio-bar .studio-nav a {
+  color:#c2cada; font-size:14px; font-weight:600; min-height:38px; gap:7px;
+  padding:0 13px; border:0; border-radius:8px; justify-content:center;
+}
+.studio-bar .studio-nav svg {
+  width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+.studio-bar .studio-nav a:hover { background:#222e41; color:#fff }
+.studio-bar .studio-nav a[aria-current="page"] { color:#c0fa88; background:#253529 }
+.studio-bar :is(a,summary):focus-visible { outline:2px solid #bef985; outline-offset:2px }
+.studio-bar .studio-nav + * { margin-left:auto }
+.studio-bar .studio-nav + .file-actions { flex-wrap:wrap; gap:7px }
+.studio-bar .studio-nav + .file-actions .more { position:relative }
+.studio-bar .studio-nav + .file-actions .more > div { right:0; z-index:20; max-width:calc(100vw - 32px) }
+.ws-easy .studio-bar { min-height:60px; padding:10px 20px }
+.ws-advanced .app-header .project-heading strong { white-space:nowrap }
+.ws-advanced .app-header .project-heading #project-name { min-width:0; flex:1; max-width:240px }
+.ws-advanced .app-header .project-heading { flex-basis:300px }
+.ws-combat .studio-bar { padding-inline:0; border:0; background:none }
+.ws-particles .studio-bar { justify-content:flex-start; padding:8px 16px; min-height:56px }
+.ws-particles .preview { overflow-y:auto; overscroll-behavior:contain }
+.ws-particles .preview .canvas-wrap { min-height:110px }
+.ws-particles .preview > :not(.canvas-wrap) { flex-shrink:0 }
+@media(max-width:959px) {
+  .ws-particles main > .hint { display:none }
+  .ws-particles .workspace { grid-template-rows:minmax(0,1.45fr) minmax(115px,1fr) }
+  .ws-particles .studio-bar { padding:6px 12px }
+  .ws-particles .studio-bar .header-actions { margin-left:0 }
+}
+@media(max-width:800px) {
+  .ws-particles .studio-bar .component-guide { order:1; margin-left:auto }
+  .ws-particles .studio-bar .header-actions { order:3; width:100%; justify-content:center }
+  .ws-particles .studio-bar .studio-nav { order:2 }
+  .ws-particles .preview .panel-title { display:none }
+}
+@media(max-width:1150px) {
+  .studio-bar { gap:8px 16px }
+  .studio-bar .studio-nav a { padding-inline:9px }
+  .ws-easy .studio-bar .studio-nav { order:3; width:100%; justify-content:center }
+}
+@media(max-width:800px) {
+  .studio-bar, .ws-easy .studio-bar { padding:10px 14px 6px; gap:6px }
+  .studio-bar .studio-logo { font-size:18px; gap:7px }
+  .studio-logo span { width:23px; height:23px }
+  .studio-bar .studio-nav {
+    order:3; width:100%; display:grid; grid-template-columns:repeat(3,1fr) 1.16fr; gap:2px;
+  }
+  .studio-bar .studio-nav a { padding:0 3px; font-size:13px }
+  .ws-easy .studio-bar .file-actions { font-size:12px }
+}
+@media(max-width:670px) {
+  .ws-easy .studio-bar .studio-nav { order:0 }
+  .ws-easy .studio-bar .file-actions { width:100%; justify-content:flex-end; margin:0; gap:5px }
+  .ws-easy .studio-bar #save-status { margin-right:auto }
+  .ws-easy .studio-bar .file-actions :is(button,summary) { padding:6px 8px; font-size:12px }
+}
+@media(max-width:490px) {
+  .studio-bar .studio-nav a { gap:3px; font-size:12px; flex-direction:column; min-height:46px }
+  .studio-bar .studio-nav svg { width:16px; height:16px }
+  .ws-easy .studio-bar #save-status { flex-basis:100%; font-size:11px }
+  .ws-easy .studio-bar .file-actions { justify-content:space-between }
+}

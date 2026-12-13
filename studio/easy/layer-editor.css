@@ -1,0 +1,200 @@
+/* VFX and skill documents share the renderer, transport and inspector. */
+body:not(.is-layers) .layers-only, .layer-tabs,
+.is-layers :is(.composition, .preview > .footnote, #preview-mode),
+.is-layers #layer-downloads[hidden], .is-layers #save-assembly:not([open]) {display:none}
+.is-layers {--stage-height:clamp(244px,40dvh,540px);--panel-height:max(570px,calc(100dvh - 158px))}
+.is-layers main {padding:14px 20px 24px}
+.is-layers .intro {justify-content:flex-start;flex-direction:row;align-items:center;margin-bottom:14px}
+.is-layers .intro h1 {margin:0;font-size:20px}
+.is-layers .doc-name {margin-left:auto;flex-direction:row;align-items:center;white-space:nowrap;min-width:0}
+.is-layers .doc-name input {width:clamp(130px,16vw,260px);font-size:14px}
+.is-layers .intro p {color:#aab9c9}
+.is-layers #layer-output {display:flex;gap:7px}
+.is-layers #layer-output button {font-size:13px}
+.is-layers .layout {display:grid;grid-template-columns:clamp(260px,22vw,354px) minmax(0,1fr) clamp(272px,22vw,334px);gap:12px}
+.is-layers .layout .panel {padding:14px}
+.is-layers .panel-heading {margin-bottom:10px}
+.is-layers .panel-heading h2 {font-size:16px}
+.is-layers :is(#layer-browser,#layer-properties) {max-height:var(--panel-height);overflow:auto;scrollbar-width:thin;scrollbar-color:#475b70 transparent}
+.is-layers .inspector {position:static;grid-column:auto}
+.is-layers .inspector #inspector {display:block}
+.is-layers :is(#layer-solo,#material-favorites,#sample-star,.layer-tabs button)[aria-pressed=true] {
+  background:#213729;color:var(--accent);border-color:#759957
+}
+.is-layers #notice {pointer-events:none;bottom:14px;max-width:90vw;width:max-content}
+.empty-layers :is(.scene-tools,.transport,#seek,#track-zoom,#clip-readout,.sequence-hint,.preview-bottom,#preview-message,#scene-origin,.seq-header,.seq-markers) {display:none}
+.empty-layers .seq-empty {padding:16px;word-break:keep-all}
+.empty-layers #track-table {min-width:0}
+.empty-layers .sequence {border:0}
+.is-layers #layer-solo:disabled {display:none}
+
+/* Material palette */
+.is-layers #layer-browser {display:flex;flex-direction:column;gap:10px;height:var(--panel-height);min-width:0}
+#layer-browser .panel-heading {margin:0;justify-content:flex-start}
+#layer-browser input, #layer-browser select {padding:8px;font-size:13px;width:100%}
+#layer-browser button {font-size:12px;padding:7px}
+#material-total {color:#b8cadd;font-size:12px}
+#material-favorites {margin-left:auto;white-space:nowrap}
+.material-filters, #layer-sources, #material-results {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#layer-sources {grid-template-columns:1.3fr 1fr;border-top:1px solid var(--line);padding-top:10px}
+#layer-sources button, #layer-more button {margin:0;width:100%;text-align:center;display:block;word-break:keep-all}
+#material-results {
+  flex:1 1 auto;min-height:118px;align-content:start;overflow:auto;padding:4px;scrollbar-width:thin;
+  scrollbar-color:#475b70 transparent;margin:-3px
+}
+#material-results button {
+  display:flex;flex-direction:column;text-align:left;min-width:0;position:relative;gap:3px;
+  background:#1a2534;border:1px solid #344458;padding:5px 5px 7px
+}
+#material-results button:hover {border-color:#a3d97a;background:#233243}
+#material-results .favorite:after {content:"★";position:absolute;right:10px;top:7px;color:#ffd77c;text-shadow:0 1px 4px #000}
+#material-results :is(strong,small) {padding-inline:3px;line-height:1.35;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;width:100%}
+#material-results strong {margin-top:2px;font-size:13px}
+#material-results small {font-size:11px;font-weight:400;color:#b2c1d3}
+#material-results :is(p,button:not([data-id])) {grid-column:1/-1;font-size:13px;word-break:keep-all;align-items:center}
+#material-pages:not([hidden]) {display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:5px}
+#material-pages select {padding:5px;font-size:12px;text-align:center}
+#layer-more summary {font-size:13px;cursor:pointer;color:#bed0e4}
+#layer-more button {margin-top:6px}
+@media(prefers-reduced-motion:no-preference){
+  #material-results button:is(:hover,:focus-visible) .part-thumb {animation:library-frames .98s steps(8,end) infinite}
+}
+#sample-dialog {width:min(430px,94vw);max-height:94dvh;overflow:auto;padding:18px;color:#edf4ff}
+#sample-dialog h2 {overflow-wrap:anywhere}
+#sample-dialog p {font-size:13px;color:#bfd0e5;overflow-wrap:anywhere}
+#sample-dialog #sample-error {color:#ffc4a7}
+#sample-dialog button {font-size:13px;white-space:nowrap}
+.sample-view {display:grid;place-items:center;height:clamp(140px,34dvh,310px);background:#0c131e;border-radius:9px;overflow:hidden}
+.sample-view.light-bg {background:#b7c4d3}
+#sample-preview {width:100%;height:100%;min-height:0;object-fit:contain;image-rendering:pixelated}
+#sample-playback,#sample-dialog footer {display:flex;gap:8px;align-items:center;margin-top:10px}
+#sample-position {white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums}
+#sample-dialog footer {flex-wrap:wrap;justify-content:flex-end;margin-top:15px}
+#sample-cancel {margin-right:auto}
+
+/* Stage and layer tracks */
+.is-layers #preview-stage {max-height:var(--stage-height)}
+.is-layers #stage-surface {max-width:calc(var(--aspect) * var(--stage-height) * var(--zoom,1))}
+.is-layers #layer-empty {display:grid;gap:5px;padding:16px 20px;border-radius:11px;max-width:96%}
+.is-layers #layer-empty[hidden] {display:none}
+#layer-empty small {font-size:12px;font-weight:400;color:#c1d7c5}
+.is-layers .transport {gap:6px;margin:10px 0 4px}
+.is-layers .transport button {padding:8px}
+.is-layers .sequence {margin-top:9px;padding-top:10px}
+.is-layers .sequence-head {margin-bottom:7px}
+.is-layers .sequence-hint {margin-top:7px}
+.is-layers #timeline-actions:not(:empty) {display:flex;align-items:center;gap:5px;margin-bottom:8px;flex-wrap:wrap}
+#timeline-actions button {padding:6px 9px;font-size:12px;white-space:nowrap}
+#timeline-actions .danger {margin-left:auto}
+#timeline-actions button[aria-pressed=true] {color:var(--accent)}
+.is-layers #preview-message {min-height:0;margin:0;padding:7px 0}
+.is-layers .preview-bottom {padding-top:7px}
+.is-layers .track-scroll {max-height:215px}
+.is-layers .seq-row {--clip:#91dafa}
+.is-layers .seq-row:nth-child(even) {--clip:#c3acff}
+.is-layers .seq-name[aria-pressed=true]+.seq-rail .seq-clip {background-color:var(--accent);outline-color:var(--accent)}
+.is-layers .selected-title {margin-bottom:12px}
+.is-layers .selected-title p {margin:3px 0}
+.is-layers #inspector .empty {font-size:14px;word-break:keep-all;margin:0;line-height:1.7}
+.is-layers #inspector .placement {padding:10px 0;margin:12px 0}
+.is-layers #inspector .placement output {display:none}
+.is-layers .placement-heading {margin-bottom:9px}
+.placement-more summary {color:#bccfe6;cursor:pointer;font-size:13px;margin:10px 0 3px}
+.placement-more[open] summary {margin-bottom:9px}
+.is-layers #inspector .option {margin:12px 0}
+.is-layers #inspector .layer-controls {display:grid;grid-template-columns:minmax(0,1fr);margin:10px 0}
+.is-layers #inspector .advanced {margin-top:10px;padding-top:10px}
+.is-layers #inspector .advanced summary {font-size:13px;font-weight:700;color:#c1d7f0}
+.is-layers .layer-keys {font-size:13px}
+.is-layers #inspector .inspector-actions {margin:10px 0}
+
+/* Keep shelf and file destinations separate. */
+.is-layers :is(#save-assembly,#layer-downloads) {position:relative;margin:0 0 12px;padding:15px;font-size:13px}
+.is-layers #save-assembly summary {padding-right:55px}
+.is-layers #assembly-vfx-form {max-width:540px}
+.is-layers #assembly-vfx-status {margin-bottom:0}
+#view-stored-vfx {margin-top:8px;color:var(--accent)}
+.is-layers .panel-close {position:absolute;right:10px;top:8px;padding:6px 10px}
+.is-layers #layer-downloads h2 {margin:3px 0 6px}
+.is-layers #layer-downloads button {font-size:13px}
+.is-layers #layer-downloads .sheet-action {padding:9px 0;margin:0}
+@media(max-width:1180px){
+  .is-layers #editing-tip {display:none}
+  .is-layers .layout {grid-template-columns:244px minmax(0,1fr) 258px;gap:9px}
+  .is-layers main {padding-inline:10px}
+  .is-layers .layout .panel {padding:10px}
+  .is-layers #layer-sources button {padding:7px 3px}
+  .is-layers .stage-heading {gap:4px}
+  .is-layers .scene-tools button {padding-inline:6px}
+  .is-layers #timeline-actions button {padding-inline:6px}
+}
+@media(max-width:969px){
+  .is-layers {--stage-height:clamp(144px,23dvh,280px);--panel-height:clamp(422px,63dvh,620px)}
+  .is-layers .layout {display:flex;flex-direction:column;gap:8px}
+  .is-layers .layout > * {width:100%;order:initial}
+  .is-layers .layout :is(.preview-column,.preview) {display:contents}
+  .is-layers :is(#layer-player,#layer-tracks) {width:100%;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+  .is-layers #layer-player {order:-3}
+  .is-layers #layer-tracks {order:-2}
+  .is-layers .sequence {border:0;margin:0;padding:0}
+  .empty-layers #layer-tracks {display:none}
+  .is-layers .layer-tabs {display:flex;gap:6px;order:-1}
+  .is-layers .layer-tabs button {flex:1;font-size:13px}
+  .is-layers .layout :is(#layer-browser,#layer-properties).inactive-panel {display:none}
+  .is-layers #material-results {grid-template-columns:repeat(auto-fill,minmax(109px,1fr))}
+  .is-layers #layer-properties {max-height:none}
+  .is-layers .track-scroll {max-height:156px}
+  .is-layers .intro {flex-wrap:wrap;gap:8px}
+  .is-layers .preview-bottom, .is-layers #preview-message {font-size:11px}
+}
+@media(max-width:969px) and (min-height:660px){
+  /* Keep the controls visible while scrolling down a long inspector. */
+  .is-layers #layer-player {position:sticky;top:0;z-index:4}
+  html:has(.is-layers) {scroll-padding-top:calc(23dvh + 150px)}
+}
+@media(max-width:969px) and (min-height:800px){
+  .is-layers {--doc-height:58px}
+  .is-layers .intro {
+    position:sticky;top:0;z-index:5;min-height:var(--doc-height);
+    background:#0b1018;margin:0;padding-block:6px
+  }
+  .is-layers #layer-player {top:var(--doc-height)}
+  html:has(.is-layers) {scroll-padding-top:calc(23dvh + 225px)}
+}
+@media(max-width:735px) and (min-height:800px){
+  .is-layers {--doc-height:88px}
+}
+@media(max-width:670px){
+  .is-layers main {padding:8px}
+  .is-layers .intro {margin:0 1px 8px}
+  .is-layers .intro h1 {font-size:16px}
+  .is-layers .doc-name {flex:1;justify-content:flex-end}
+  .is-layers .doc-name input {width:clamp(104px,40vw,200px);padding:6px}
+  #layer-output {width:100%}
+  .is-layers #layer-output button {flex:1;padding:7px 4px}
+  .is-layers .stage-heading h2,.is-layers #focus-preview,.is-layers .sequence-hint {display:none}
+  .is-layers .stage-heading {justify-content:center;margin-bottom:6px}
+  .is-layers .scene-tools {width:100%;gap:4px}
+  .is-layers .zoom-tools {margin-left:auto}
+  .is-layers .transport {margin:6px 0 0}
+  .is-layers .transport button,.is-layers #track-zoom {padding:6px}
+  .is-layers #preview-message {display:none}
+  .is-layers .sequence {margin:0;padding:0}
+  .is-layers .preview-bottom {padding-top:4px;border:none;justify-content:flex-end}
+  .is-layers #scene-stats {margin-right:auto}
+  .is-layers .track-scroll {max-height:119px}
+  .is-layers #timeline-actions button {font-size:11px;padding:6px 4px}
+  .is-layers #timeline-actions,.is-layers #timeline-actions .layer-order {gap:3px}
+  .is-layers #clip-readout {display:none}
+  .is-layers #cue-count {display:none}
+  .is-layers #notice {font-size:12px;padding:8px 12px}
+  #sample-dialog {padding:12px}
+  #sample-dialog footer button {padding:9px 6px;font-size:12px}
+}
+@media(max-width:380px){
+  .is-layers #time {width:100%;text-align:right}
+  .is-layers .studio-bar .file-actions :is(button,summary) {padding:6px 4px}
+  .is-layers #layer-empty {padding:12px}
+  .is-layers #timeline-actions .layer-order button {padding-inline:3px}
+  #sample-add {flex-basis:100%}
+}

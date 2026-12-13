@@ -1,6 +1,8 @@
 import {particleCatalog,particleOptionSpecs,createParticleLabEmitter,createParticleLabPreview} from '../../src/effects/particle-lab.js';
 import {uniqueEmitterId,removeEmitterFromDocument,layerStack,swapParticleLayers} from '../particles/particles-model.js';
 import {createRenderClient} from '../../src/core/worker-client.js';
+import {STAGES} from '../../src/core/stage-routes.js';
+import {particleKindLabels} from '../particles/particles-catalog.js';
 import {bindViewAngle} from '../particles/view-angle.js';
 
 const $=id=>document.querySelector('#'+id);
@@ -14,6 +16,13 @@ const labels={auto:'자동 · 바닥은 뒤',front:'캐릭터 앞',back:'캐릭�
 
 export function createNodeEditor(){
  const dialog=$('node-editor');
+ const materials=particleCatalog.filter(p=>p.origin.type==='material');
+ let playing=false,lastTick=0;
+ function setPlaying(value){
+  playing=value;lastTick=0;
+  $('node-play').textContent=playing?'Ⅱ 일시정지':'▶ 반복 재생';
+ }
+ $('node-play').onclick=()=>setPlaying(!playing);
  let session=null,selected=null,project=null,client=null,epoch=0,pending=false,dirty=false;
  const syncViewAngle=bindViewAngle($('node-angle'),$('node-angle-value'),$('node-angle-shortcuts'),degrees=>{
   if(!session?.particle || degrees===(session.draft.viewElevation??0))return;
@@ -54,13 +63,17 @@ export function createNodeEditor(){
   selected=id;
   change(()=>{layer().enabled=true;});
  }
+ function materialLabel(id){
+  const preset=particleCatalog.find(p=>p.id===id);
+  return preset.origin.type==='material'?particleKindLabels[preset.kind]:preset.label;
+ }
  function drawNetwork(){
   const root=$('node-network');root.replaceChildren();
   const nodes=session.particle?layerStack(session.draft).map(row=>row.emitter):[session.draft];
   const last=nodes.reduce((end,n,i)=>n.enabled?i:end,-1);
   for(const [i,node] of nodes.entries()){
    const row=el('div',undefined,'node-row');row.dataset.connected=String(node.enabled);
-   const label=session.particle?(node.name??particleCatalog.find(p=>p.id===node.preset).label):session.name;
+   const label=session.particle?(node.name??materialLabel(node.preset)):session.name;
    const pick=action(label,()=>{selected=node.id;draw();},'source-node');
    pick.setAttribute('aria-pressed',String(node.id===selected));pick.dataset.nodeId=node.id;
    const port=action('●',()=>{selected=node.id;draw();$('mix-input').focus();status('합성 입력을 눌러 연결하세요.');},'node-port');
@@ -92,17 +105,25 @@ export function createNodeEditor(){
   const remove=action('노드 삭제',()=>change(()=>{removeEmitterFromDocument(session.draft,item.id);selected=session.draft.emitters[0].id;}));
   remove.disabled=items.length===1;root.append(remove);
   const select=el('select');select.setAttribute('aria-label','추가할 파티클 노드');
-  for(const preset of particleCatalog.filter(p=>p.origin.type==='material'))select.add(new Option(preset.label,preset.id));
+  for(const preset of materials)select.add(new Option(materialLabel(preset.id),preset.id));
   select.value='native-spark';
   const add=action('노드 추가',()=>change(()=>{
    const emitter=createParticleLabEmitter(select.value,uniqueEmitterId(session.draft));
    items.push(emitter);selected=emitter.id;
   },true,'새 레이어를 추가하고 합성 입력에 연결했습니다.'));
-  add.disabled=items.length>=12;root.append(select,add);
+  add.disabled=items.length>=12;
+  const pair=el('span',undefined,'node-add-tools');
+  pair.append(select,add);root.append(pair);
  }
  function drawControls(){
   const root=$('node-controls');root.replaceChildren();const item=layer();
-  root.append(el('small','레이어 ID · '+item.id));
+  if(session.particle&&materials.some(p=>p.id===item.preset)){
+   const shape=el('label','입자 모양'),select=el('select');
+   for(const preset of materials)select.add(new Option(materialLabel(preset.id),preset.id));
+   select.setAttribute('aria-label','입자 모양');select.value=item.preset;
+   select.onchange=()=>change(()=>{item.preset=select.value;});
+   shape.append(select);root.append(shape);
+  }else root.append(el('small','레이어 ID · '+item.id));
   const specs=session.particle?particleOptionSpecs:session.options;
   for(const spec of specs){
    const label=el('label',spec.label);
@@ -140,18 +161,23 @@ export function createNodeEditor(){
    label.append(input);root.append(label);
   }
  }
- function draw(){drawNetwork();drawTools();drawControls();}
- function close(){session=null;epoch++;client?.dispose();client=null;dirty=false;dialog.close();}
- function apply(local){
+ function draw(){drawNetwork();drawTools();drawControls();$('node-controls').scrollTop=0;}
+ function close(){setPlaying(false);session=null;epoch++;client?.dispose();client=null;dirty=false;dialog.close();}
+ function apply(local,onlySave=false){
   if(!validControls())return;
   try{
-   if(JSON.stringify(session.draft)!==JSON.stringify(session.value))session.apply(session.draft,local);
+   if(session.createStage){
+    const name=$('creation-name').value.trim();
+    if(!name){$('creation-name').focus();status('VFX 이름을 입력하세요.');return;}
+    session.apply(session.draft,false,{name,stage:$('creation-stage').value,save:$('creation-save').checked,onlySave});
+   }else if(JSON.stringify(session.draft)!==JSON.stringify(session.value))session.apply(session.draft,local);
    close();
   }catch(error){status(error.message);}
  }
+ $('creation-save-only').onclick=()=>apply(false,true);
  $('node-apply').onclick=()=>apply(false);$('node-local').onclick=()=>apply(true);
  $('node-close').onclick=close;dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
- $('node-time').oninput=()=>{epoch++;dirty=true;$('node-clock').textContent=Number($('node-time').value).toFixed(2)+'초';};
+ $('node-time').oninput=()=>{setPlaying(false);epoch++;dirty=true;$('node-clock').textContent=Number($('node-time').value).toFixed(2)+'초';};
  return {
   open(options){
    session={...options,draft:structuredClone(options.value)};
@@ -161,10 +187,35 @@ export function createNodeEditor(){
    $('node-title').textContent=options.name+' · 노드 편집';
    $('node-scope').textContent=options.particle?'새 레이어는 합성 입력에 자동으로 연결됩니다. 이 원본을 쓰는 구간 효과는 '+options.uses+'개입니다.':'완성 효과 원본의 옵션과 출력 연결을 조절하세요.';
    $('node-local').hidden=options.uses<2;$('node-apply').textContent=options.uses>1?'공유 원본에 적용':'적용';
+   const creating=!!options.createStage;
+   $('creation-fields').hidden=!creating;
+   $('creation-save-only').hidden=!creating;
+   if(creating){
+    $('node-title').textContent=options.name;
+    $('node-scope').textContent='입자 모양을 고르고 노드를 추가해 레이어를 쌓으세요. 보관한 VFX는 이 브라우저의 다른 조립에서도 쓸 수 있어요.';
+    $('creation-name').value='';
+    $('creation-stage').replaceChildren();
+    for(const stage of options.stages??STAGES)$('creation-stage').add(new Option(stage.label,stage.id));
+    $('creation-stage').value=options.createStage;
+    $('creation-save').checked=true;
+    $('node-apply').textContent='구간에 추가';
+   }
+   setPlaying(creating&&!matchMedia('(prefers-reduced-motion: reduce)').matches);
    refresh(true);draw();status('');dialog.showModal();
+   if(creating)$('creation-name').focus();
   },
   async render(){
-   if(!session||!dirty||pending)return;
+   if(!session||pending)return;
+   if(playing){
+    const now=performance.now();
+    if(lastTick&&now-lastTick<1000/project.fps&&!dirty)return;
+    const time=$('node-time');
+    if(lastTick)time.value=(Number(time.value)+(now-lastTick)/1000)%project.duration;
+    lastTick=now;
+    $('node-clock').textContent=Number(time.value).toFixed(2)+'초';
+    dirty=true;
+   }
+   if(!dirty)return;
    const version=epoch;pending=true;dirty=false;
    try{
     if(!session.particle&&!session.draft.enabled){
@@ -176,7 +227,7 @@ export function createNodeEditor(){
     if(epoch!==version)return;
     canvas.width=res.width;canvas.height=res.height;
     canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(res.rgba),res.width,res.height),0,0);
-   }catch(error){if(epoch===version)status(error.message);}finally{pending=false;}
+   }catch(error){if(epoch===version){setPlaying(false);status(error.message);}}finally{pending=false;}
   },
   get openNow(){return !!session;},
   dispose(){client?.dispose();client=null;dirty=!!session;}

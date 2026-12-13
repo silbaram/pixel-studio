@@ -1,0 +1,85 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "layers-6d0e378f-d0aa-4b69-bfdc-7f6cbe5df454",
+  "name": "이전 레이어 수정본",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "part-1",
+      "effect": "extracted-campfire-flame-tongue",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+        "scale": 1,
+        "rotation": 0,
+        "pivotX": 0,
+        "pivotY": 48
+      },
+      "options": {
+        "color": "#ffffff",
+        "speed": 1,
+        "opacity": 1,
+        "repeat": true,
+        "timing": "active",
+        "seed": 3,
+        "palette": [
+          "#4a1712",
+          "#8a1f17",
+          "#c9281f",
+          "#f2561d",
+          "#ff8a2a",
+          "#ffc23d",
+          "#ffe26b",
+          "#fff3a6",
+          "#ffffff"
+        ]
+      }
+    },
+    {
+      "id": "part-2",
+      "effect": "extracted-heal-heart",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.12,
+      "duration": 0.6333333333333333,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+        "scale": 1,
+        "rotation": 0,
+        "pivotX": 0,
+        "pivotY": 40
+      },
+      "options": {
+        "color": "#ffffff",
+        "speed": 1,
+        "opacity": 1,
+        "repeat": true,
+        "timing": "active",
+        "seed": 2,
+        "palette": [
+          "#3d2027",
+          "#7d3f35",
+          "#c97a4a",
+          "#f2b46a",
+          "#ffd994",
+          "#fff0cf",
+          "#fffaf2",
+          "#ffffff"
+        ]
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  }
+}

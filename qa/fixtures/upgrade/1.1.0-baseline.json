@@ -1,0 +1,32 @@
+{
+  "archiveSHA256": "2fa05942cf7c6cd993d7ce6e390d1ffed1aca172026159af9bf6c8d52d1ffaaa",
+  "storage": {
+    "pixel-vfx-studio.easy.v1": "{\n  \"schema\": \"vfx-studio/guided-authoring@1\",\n  \"id\": \"my-fireball\",\n  \"name\": \"이전 파이어볼 1.1.0\",\n  \"seed\": 5,\n  \"cues\": [\n    {\n      \"id\": \"fireball-1\",\n      \"effect\": \"pixelfx-fireball\",\n      \"phase\": \"travel\",\n      \"trigger\": \"shot\",\n      \"attachment\": \"follow\",\n      \"delay\": 0,\n      \"duration\": 1.2,\n      \"offsetX\": 0,\n      \"offsetY\": 0,\n      \"enabled\": true,\n      \"options\": {\n        \"palette\": [\n          \"#4a1712\",\n          \"#8a1f17\",\n          \"#c9281f\",\n          \"#f2561d\",\n          \"#ff8a2a\",\n          \"#ffc23d\",\n          \"#ffe26b\",\n          \"#fff3a6\",\n          \"#ffffff\"\n        ],\n        \"radius\": 5,\n        \"speed\": 120,\n        \"seed\": 5,\n        \"studioOpacity\": 1,\n        \"studioGlow\": 1,\n        \"studioScale\": 1,\n        \"studioAngle\": 0\n      }\n    }\n  ]\n}"
+  },
+  "frames": [
+    [
+      0.06,
+      768,
+      560,
+      926,
+      4175,
+      "08fed79cfe5aafa66a070e8581a3a10cb88e56d28cce176bc6801b2dbdc2e33a"
+    ],
+    [
+      0.24,
+      768,
+      560,
+      857,
+      4196,
+      "8f712cf5d61b93e33d5c46d22883c4bedb2904e8574b87de4f5afc15e347b699"
+    ],
+    [
+      0.49,
+      768,
+      560,
+      889,
+      4173,
+      "c6e75259e09a84757d0fd78a24822de090cf58bccdcefa9c41ba3874f6c0e72c"
+    ]
+  ]
+}

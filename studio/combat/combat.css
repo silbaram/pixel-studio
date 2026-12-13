@@ -9,3 +9,38 @@ button { background: var(--accent); color: #162016; font-weight: 700; }
 output { margin-left: auto; font-variant-numeric: tabular-nums; }
 canvas { display: block; width: 100%; background: #141d27; image-rendering: pixelated; border: 1px solid var(--line); cursor: crosshair; }
 #status { color: var(--accent); margin-top: 6px; }
+.practice-stage{border:1px solid var(--line);border-radius:12px;padding:15px 18px;background:#171f26}
+.practice-head,.practice-actions,.practice-playback{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.practice-head{justify-content:space-between}
+.practice-head h2{font-size:13px;color:var(--accent);margin:0 0 5px}
+.practice-head strong{font-size:17px;overflow-wrap:anywhere}
+.practice-head>div,.controls label,.upload,.upload input{min-width:0;max-width:100%}
+.practice-head a{color:#c7dce9;font-size:13px;padding:7px}
+#stage-status{color:var(--muted);font-size:13px;line-height:1.5;margin:10px 0 0;overflow-wrap:anywhere}
+.practice-playback{border-bottom:1px solid var(--line);padding:10px 0 16px;font-size:13px}
+#stage-events{margin:0 auto 0 0;color:var(--accent)}
+#stage-stop{background:#20292e;color:inherit}
+#skill{max-width:min(265px,65vw)}
+.ws-combat :disabled{opacity:.6;cursor:default}
+.ws-combat main{padding-top:22px}
+.ws-combat h1{margin:0;font-size:28px}
+.ws-combat main>p{margin-block:8px 15px}
+.ws-combat canvas{touch-action:manipulation}
+.flight-settings:not([hidden]){display:flex;flex-wrap:wrap;gap:9px 16px;align-items:center;font-size:13px;border-top:1px solid #344158;margin-top:12px;padding-top:12px}
+.flight-settings input{width:68px;border:1px solid #43526b;background:#0f1929;color:#e9edf6;padding:7px;border-radius:6px}
+#flight-time{color:#b5ee74;overflow-wrap:anywhere}
+#flight-cues:not([hidden]){margin:0;line-height:1.7;width:100%;overflow-wrap:anywhere;color:#c8ddf1}
+#stage-kind{display:flex;gap:6px;align-items:center}
+#stage-kind::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+#stage-kind[data-source="example"]{color:#9ecbff}
+#return-editor{font-weight:600;text-decoration:none;border:1px solid #40556d;border-radius:6px}
+.practice-head>div:first-child{flex:1 1 220px}
+.practice-actions select,#flight-settings select{max-width:100%}
+.practice-actions button{background:#263547;color:#e7f0ff}
+@media(max-width:600px){
+ .practice-stage{padding:12px}
+ .practice-actions,.controls,.practice-playback{gap:7px;font-size:13px}
+ .practice-actions select{max-width:100%}
+ #stage-events{width:100%}
+ .ws-combat main{padding-inline:12px}
+}

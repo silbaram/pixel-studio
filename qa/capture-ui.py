@@ -8,7 +8,7 @@ with chromium(system_default='/usr/bin/chromium') as browser:
  page.wait_for_timeout(1500)
  print('errors',errors)
  print('state',page.evaluate('({ project: window.vfxStudio?.project.name, layers: window.vfxStudio?.layers.length, stats: window.vfxStudio?.currentStats })'))
- page.get_by_role('button',name='Pause preview',exact=True).click()
+ page.get_by_role('button',name='미리보기 일시 정지',exact=True).click()
  page.locator('#timeline-seek').fill('0.4')
  page.wait_for_timeout(200)
  page.screenshot(path='qa/studio-desktop.png',full_page=True)

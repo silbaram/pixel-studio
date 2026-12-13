@@ -120,10 +120,10 @@ return {layers:[
 ]};`;
 
 export const PRESETS = Object.freeze([
- {id:'azure-slash',name:'Azure Arc',category:'Slash / Electric',keywords:'베기 참격 전기 번개',description:'A crescent of blue steel, flowing energy ribbons and branching electric filaments.',source:slash,duration:1.2},
- {id:'electric-impact',name:'Voltaic Impact',category:'Impact / Electric',keywords:'전기 번개 충돌 스파크',description:'A sharp contact flash, fracturing arcs and warm metal sparks.',source:impact,duration:0.8,height:160},
- {id:'ember-bloom',name:'Ember Bloom',category:'Burst / Fire',keywords:'불꽃 화염 폭발',description:'Layered flame lobes, ballistic embers and soft rising smoke.',source:flame,duration:1.1,height:160},
- {id:'arcane-seal',name:'Astral Seal',category:'Magic / Ritual',keywords:'마법진 마법 봉인',description:'Counter-rotating runes, precise geometric seals and orbiting motes.',source:portal,duration:1.8},
+ {id:'azure-slash',name:'Azure Arc',category:'Slash / Electric',keywords:'베기 참격 전기 번개',descriptionKo:'푸른 초승달 모양의 검기를 따라 에너지 줄기와 번개가 뻗어 나갑니다.',description:'A crescent of blue steel, flowing energy ribbons and branching electric filaments.',source:slash,duration:1.2},
+ {id:'electric-impact',name:'Voltaic Impact',category:'Impact / Electric',keywords:'전기 번개 충돌 스파크',descriptionKo:'명중 지점에 섬광이 번쩍이고 갈라진 번개 사이로 금속 불꽃이 튑니다.',description:'A sharp contact flash, fracturing arcs and warm metal sparks.',source:impact,duration:0.8,height:160},
+ {id:'ember-bloom',name:'Ember Bloom',category:'Burst / Fire',keywords:'불꽃 화염 폭발',descriptionKo:'겹쳐진 화염 사이로 불씨가 튀고 부드러운 연기가 피어오릅니다.',description:'Layered flame lobes, ballistic embers and soft rising smoke.',source:flame,duration:1.1,height:160},
+ {id:'arcane-seal',name:'Astral Seal',category:'Magic / Ritual',keywords:'마법진 마법 봉인',descriptionKo:'룬과 마법진이 서로 반대 방향으로 회전하고 작은 빛이 주위를 맴돕니다.',description:'Counter-rotating runes, precise geometric seals and orbiting motes.',source:portal,duration:1.8},
  {id:'ice-pillar-burst',name:'빙주 파열',category:'Burst / Ice',description:'땅에서 솟은 얼음 기둥이 갈라져 파편으로 흩어집니다.',source:icePillarSource,duration:2,width:224,height:224,fps:24,seed:663,effectControls:icePillarControls},
 ]);
 export function createProject(id='azure-slash') {

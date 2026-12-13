@@ -1,3 +1,5 @@
+import {validatePlacement} from './placement.js';
+import {validatePlayback} from './layer-playback.js';
 import {createRecipeCueRuntime} from './recipe-cues.js';
 import {validateProject} from './runtime.js';
 import {createVfxEventRuntime, validateVfxEvent} from './event-runtime.js';
@@ -36,8 +38,14 @@ export function validateSkillRecipe(recipe){
     if(!multi&&b.trigger==='shot'&&b.attachment!=='follow')throw new Error('Body binding must follow its owner');
     if(b.trigger==='move'&&b.attachment!=='detached')throw new Error('Trail segments must be detached');
     if(b.trigger==='end'&&b.attachment==='follow')throw new Error('End visuals cannot follow a terminated owner');
+    if(multi){
+      validatePlacement(b.placement);
+      validatePlayback(b);
+      if(b.seedOverride!==undefined&&(!Number.isInteger(b.seedOverride)||b.seedOverride<0||b.seedOverride>4294967295))
+        throw Error('Invalid layer seed');
+    }
     if(multi){finite(b.delay??0,0,maxCueDelay,'Cue delay');finite(b.offsetX??0,-512,512,'Cue X offset');finite(b.offsetY??0,-512,512,'Cue Y offset');if(b.phase!==undefined&&(typeof b.phase!=='string'||b.phase.length>80))throw new Error('Phase label must contain at most 80 characters');if(b.stopOnEnd!==undefined&&typeof b.stopOnEnd!=='boolean')throw new Error('stopOnEnd must be boolean');}
-    else if(['delay','offsetX','offsetY','phase','stopOnEnd'].some(k=>b[k]!==undefined))throw new Error('Cue extensions require skill-recipe@2');
+    else if(['delay','offsetX','offsetY','placement','phase','stopOnEnd'].some(k=>b[k]!==undefined))throw new Error('Cue extensions require skill-recipe@2');
     finite(b.duration,.001,maxVisualDuration,'Visual duration');if(b.trigger==='move')finite(b.trailLength??84,1,512,'Trail source span');
   }
   finite(recipe.bodyLifetime??30,.001,120,'Body lifetime');
@@ -102,6 +110,12 @@ export function renderRecipeScene(snapshot,recipe,options={}){
   return renderEventScene(snapshot,bindingProjects(validateSkillRecipe(recipe)),{...options,projectByBinding:true});
 }
 
+// The practice field changes the event snapshot every frame, not the asset set.
+export function prepareLiveScene(recipe){
+  const projects=bindingProjects(validateSkillRecipe(recipe));
+  return (snapshot,options={})=>renderEventScene(snapshot,projects,{...options,projectByBinding:true});
+}
+
 // Only event boundaries advance the cached clock. Sampling between events must
 // leave the next event's timeout journal independent of the display frame rate.
 export function prepareRecipePreview(input){
@@ -118,6 +132,7 @@ export function prepareRecipePreview(input){
     const snapshot=cursor.runtime.snapshotAfter(Math.max(0,time-cursor.clock));
     const state={...snapshot,scenarioId,rejected:cursor.rejected.map(entry=>({...entry}))};
     const result=renderEventScene(state,projects,{...options,projectByBinding:true});
+    if(options.includeFrame)return {frame:result.frame,stats:result.stats};
     return {state,stats:result.stats,width:result.width,height:result.height,rgba:result.rgba};
   };
 }

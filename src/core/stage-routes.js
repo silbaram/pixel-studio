@@ -13,7 +13,7 @@ export function* guidedCueWindows(cue,events){
    if(cue.attachment==='follow'){
     const terminal=events.find(entry=>entry.at>=at && entry.event.type==='end'
      && entry.event.origin===event.origin && entry.event.entityId===event.entityId && entry.event.generation===event.generation);
-    if(terminal)end=Math.min(end,terminal.at);
+    if(terminal)end=cue.untilEnd?terminal.at:Math.min(end,terminal.at);
    }
    yield {start,end};
   }

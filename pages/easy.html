@@ -1,26 +1,225 @@
 <!doctype html>
 <html lang="ko">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixel VFX Studio · 쉬운 편집</title><link rel="stylesheet" href="../studio/easy/easy.css"><link rel="stylesheet" href="../studio/components/sheet-preview.css"><link rel="stylesheet" href="../studio/workspace.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixel Studio · 스킬 제작</title><link rel="stylesheet" href="../studio/easy/easy.css"><link rel="stylesheet" href="../studio/components/sheet-preview.css"><link rel="stylesheet" href="../studio/workspace.css"><link rel="stylesheet" href="../studio/easy/stage-edit.css"><link rel="stylesheet" href="../studio/easy/materials.css"><link rel="stylesheet" href="../studio/easy/library-picker.css"><link rel="stylesheet" href="../studio/navigation.css"><link rel="stylesheet" href="../studio/easy/layer-editor.css"><link rel="stylesheet" href="../studio/easy/skill-editor.css"></head>
 <body class="ws-easy">
-<header class="topbar"><a class="brand" href="../index.html" aria-label="작업실 선택" title="작업실 선택"><span class="brand-icon">✦</span><div><b>Pixel VFX Studio</b><small>쉬운 편집</small></div></a><div class="file-actions"><span id="save-status" role="status"></span><button id="undo" disabled>↶ 실행 취소</button><button id="save-document">작업 저장</button><button id="open-document" title="구간 작업 JSON 또는 ZIP을 선택하거나 화면에 끌어놓으세요.">열기</button><input id="document-file" type="file" accept=".json,.zip,application/json,application/zip" hidden><details class="more"><summary>더 보기</summary><div><button id="new-document">새 파이어볼</button><button id="restore-backup" hidden>이전 작업 복구</button><button id="load-legacy" hidden>기존 v0.9 작업 가져오기</button><p class="footnote">고급 조립에서 이어서 편집하려면 저장한 .guided.json이나 전체 구간 ZIP을 그 화면에 끌어놓으세요.</p><a href="particles.html">파티클 작업실</a><a href="skeleton.html">뼈대 편집기</a><a href="guided.html" target="_blank" rel="noopener">고급 조립·원본 보관함 ↗</a><a href="recipe.html" target="_blank" rel="noopener">Recipe 편집기 ↗</a><a href="advanced.html" target="_blank" rel="noopener">코드 편집기 ↗</a></div></details></div><a href="components.html" class="component-guide">구성요소 안내</a></header>
-<main>
-<div class="intro"><div><p class="eyebrow">선택 → 조정 → 미리보기 → 게임 적용 준비</p><h1>구간별 효과 조립</h1><p><b>＋ 효과 추가</b>로 재생할 구간에 효과를 넣으세요. 카드를 선택하면 시작 시간과 위치를 조절할 수 있어요.</p></div><label class="doc-name">작업 이름<input id="document-name" maxlength="120" aria-label="작업 이름"></label></div>
+<header class="studio-bar"><a class="studio-logo" href="../index.html" aria-label="Pixel Studio 홈"><span aria-hidden="true"></span>Pixel Studio</a><script src="../studio/navigation.js"></script><div class="file-actions"><span id="save-status" role="status"></span><button id="undo" disabled>↶ 실행 취소</button><button id="save-document">작업 파일 저장</button><button id="open-document" title="구간 작업 JSON 또는 ZIP을 선택하거나 화면에 끌어놓으세요.">열기</button><input id="document-file" type="file" accept=".json,.zip,application/json,application/zip" hidden><details class="more"><summary>더 보기</summary><div><button id="empty-document">빈 조립으로 시작</button><button id="new-document">새 파이어볼</button><button id="restore-backup" hidden>이전 작업 복구</button><button id="load-legacy" hidden>기존 v0.9 작업 가져오기</button><p class="footnote">안내형 조립기에서 이어서 편집하려면 저장한 .guided.json이나 전체 구간 ZIP을 그 화면에 끌어놓으세요.</p><a href="particles.html">파티클 작업실</a><a href="skeleton.html">뼈대 편집기</a><a href="guided.html" target="_blank" rel="noopener">안내형 조립기 ↗</a><a href="recipe.html" target="_blank" rel="noopener">스킬 레시피 ↗</a><a href="advanced.html" target="_blank" rel="noopener">고급 효과 편집기 ↗</a><a href="components.html">구성요소 안내</a></div></details></div></header>
+<main id="editor-main" inert>
+<div class="intro"><div>
+  <h1 id="editing-title">스킬 제작</h1>
+  <p id="editing-tip">구간에서 ＋ 효과 추가를 누르고 기본 효과나 보관한 내 VFX를 고르세요.</p>
+</div><label class="doc-name">작업 이름<input id="document-name" maxlength="120" aria-label="작업 이름"></label>
+<div id="skill-output" hidden>
+  <button type="button" id="skill-saved">내 VFX 사용</button>
+</div>
+<div id="layer-output" class="layers-only">
+  <button id="layer-save" class="primary" type="button" aria-expanded="false" aria-controls="save-assembly">내 VFX에 보관</button>
+  <button id="layer-export" type="button" aria-expanded="false" aria-controls="layer-downloads">게임용 내보내기</button>
+</div></div>
+<section class="scene-bar" aria-label="효과 유형과 재생 설정">
+  <button id="open-scene" type="button" aria-haspopup="dialog"><span>효과 유형</span> <strong id="scene-label">투사체</strong> ▾</button>
+  <span id="scene-summary"></span>
+  <div class="scene-timing">
+    <label id="scene-duration-row" hidden><span id="scene-duration-label">유지 시간</span><input type="number" step="0.05" id="scene-duration">초</label>
+    <label id="scene-interval-row" hidden>반복 간격<input type="number" step="0.05" min="0.4" max="5" id="scene-interval">초</label>
+    <button id="scene-jump" type="button">명중 보기</button>
+    <button id="flight-loop" hidden type="button">비행 전체를 종료까지 반복</button>
+  </div>
+</section>
 <div class="layout">
-<section class="composition panel"><div class="panel-heading"><h2>1. 내 효과 구성</h2><span id="cue-count" class="badge"></span></div><p class="subtle">구간을 바꾸면 실제 시작 사건과 위치도 함께 바뀝니다.</p><div id="stage-list"></div><p class="footnote">카드의 <b>노드로 편집</b>을 열면 파티클 레이어를 연결하거나 완성 효과의 옵션을 바꿀 수 있어요.</p></section>
-<section class="preview-column"><div class="preview panel"><div class="panel-heading"><h2>2. 바로 확인하기</h2><span id="preview-mode" class="badge accent">완성 미리보기</span></div><div id="preview-stage"><canvas id="easy-canvas" width="768" height="560" aria-label="효과 미리보기"></canvas><span class="scene-origin">발사</span><span class="scene-target">명중</span></div><div id="preview-message" role="status" aria-live="polite"></div><p id="scene-error" role="alert" hidden></p><div class="transport"><button id="play" class="primary">▶ 전체 재생</button><button id="focus-preview">선택 효과 구간 보기</button><label><input id="loop" type="checkbox" checked> 반복</label><output id="time"></output></div><input id="seek" aria-label="미리보기 시간" type="range" min="0" max="3" step="0.01" value="0"><div class="timeline-legend"><span>쏠 때</span><span>날아갈 때</span><span>1.2초 · 명중 / 종료</span></div><div class="preview-bottom"><span id="scene-stats"></span><label>배경<select id="background"><option value="#101722">어둡게</option><option value="#d8dce3">밝게</option></select></label></div><p class="footnote">고정된 테스트 경로입니다. 피해·충돌 판정이나 실제 게임 연결은 포함하지 않습니다.</p></div>
+<div class="layer-tabs" role="group" aria-label="편집 패널">
+  <button type="button" aria-pressed="true" aria-controls="layer-browser">재료</button>
+  <button type="button" aria-pressed="false" aria-controls="layer-properties">레이어 속성</button>
+</div>
+<section id="layer-browser" class="panel layers-only" aria-labelledby="layer-browser-name">
+  <div class="panel-heading"><h2 id="layer-browser-name">재료</h2><span id="material-total" role="status"></span>
+    <button id="material-favorites" aria-pressed="false" type="button">☆ 즐겨찾기</button>
+  </div>
+  <input type="search" id="material-query" aria-label="재료 검색" placeholder="재료 검색  ·  불꽃, 연기, 번개">
+  <div class="material-filters">
+    <select id="material-family" aria-label="재료 분류"><option value="">전체 분류</option></select>
+    <select id="material-role" aria-label="재료 역할"><option value="">전체 역할</option></select>
+  </div>
+  <div id="material-results"></div>
+  <div id="material-pages"></div>
+  <div id="layer-sources"></div>
+  <details id="layer-more"><summary>직접 만들기</summary></details>
+</section>
+<section class="composition panel"><div class="panel-heading"><h2>1. 내 효과 구성</h2><span id="cue-count" class="badge"></span></div><button id="create-vfx" class="create-vfx">＋ 새 VFX 만들기</button>
+<button id="open-materials" class="open-materials" type="button"><span>재료 조합</span><small>본체 · 잔상 · 발광 · 충격파 · 파편 · 연기</small></button>
+<button id="open-library" class="open-materials" type="button"><span>＋ 재료 라이브러리</span><small>원본에서 분리한 재료 · 내 묶음 불러오기</small></button>
+<div class="layer-tools">
+  <button id="layer-add" class="primary" type="button">＋ 효과 · 내 VFX</button>
+</div>
+<p class="subtle" id="composition-tip">직접 만든 효과는 다른 구간이나 새 작업에 다시 쓸 수 있어요.</p><div id="stage-list"></div>
+<details id="skill-advanced" hidden>
+  <summary>고급 설정</summary>
+  <button id="skill-timing" type="button">선택 효과 세부 타이밍</button>
+  <a href="recipe.html" target="_blank" rel="noopener">스킬 레시피 열기 ↗</a>
+  <p>레시피 편집기에서 이 스킬을 쓰려면 이벤트 연동 ZIP의 레시피 파일을 여세요.</p>
+</details><p class="footnote">카드의 <b>노드로 편집</b>을 열면 파티클 레이어를 연결하거나 완성 효과의 옵션을 바꿀 수 있어요.</p></section>
+<section class="preview-column">
+<div class="preview panel">
+  <div class="panel-heading stage-heading">
+    <h2>2. 바로 확인하기</h2>
+    <div class="scene-tools">
+      <button id="handles" aria-pressed="true" title="위치·크기·회전 조절 표시">편집 핸들</button>
+      <button id="pivot-tool" aria-pressed="false" title="중심점을 끌어 회전과 크기의 기준을 변경">중심점</button>
+      <div class="zoom-tools">
+        <button id="zoom-less" aria-label="미리보기 축소">−</button>
+        <button id="zoom-fit" title="화면에 맞추기" aria-label="화면에 맞추기">맞춤</button>
+        <button id="zoom-more" aria-label="미리보기 확대">＋</button>
+      </div>
+    </div>
+  </div>
+  <div id="preview-stage">
+    <button id="layer-empty" type="button" hidden><strong>＋ 첫 재료 선택하기</strong><small>재료를 미리 보고 레이어로 추가하세요</small></button>
+    <div id="stage-surface">
+      <canvas id="easy-canvas" width="768" height="560" aria-label="효과 미리보기"></canvas>
+      <span class="scene-origin" id="scene-origin">발사</span><span class="scene-target" id="scene-target">명중</span>
+      <div id="scene-overlay">
+        <div id="transform-frame" hidden>
+          <button class="turn-handle" data-action="rotate" aria-label="회전 핸들" title="회전 · Shift로 15도씩">↻</button>
+          <button class="size-handle" data-action="scale" aria-label="크기 핸들" title="크기 · Shift로 0.1배씩">⤡</button>
+        </div>
+        <button id="scene-anchor" data-action="move" aria-label="선택 효과 이동" title="드래그 또는 방향키로 이동" hidden></button>
+      </div>
+    </div>
+  </div>
+  <div id="scene-error" role="alert" hidden></div>
+  <div class="transport">
+    <button id="play" class="primary">▶ 전체 재생</button><button id="focus-preview">선택 효과 구간 보기</button>
+    <button id="layer-solo" class="layers-only" aria-pressed="false" title="선택한 레이어만 미리 봅니다. 저장과 내보내기에는 영향을 주지 않습니다.">선택만 보기</button>
+    <label><input id="loop" type="checkbox" checked> 반복</label><output id="time"></output>
+  </div>
+  <input id="seek" aria-label="미리보기 시간" type="range" min="0" max="3" step="0.01" value="0">
+  <div class="sequence" id="timeline">
+    <div class="sequence-head">
+      <h3 id="timeline-name">예시 타임라인</h3><output id="clip-readout"></output>
+      <button id="track-zoom" aria-pressed="false" title="시간 눈금 두 배 확대">눈금 확대</button>
+    </div>
+    <div id="timeline-actions" class="layers-only"></div>
+    <div class="track-scroll" id="track-scroll">
+      <div id="track-table"></div>
+    </div>
+    <div class="sequence-hint">막대 이동 · 양끝으로 길이 조절 <span class="hit-key" id="scene-key">예시 · 1.2초 명중</span><span>줄무늬는 종료 후 숨김</span></div>
+  </div>
+  <div id="preview-message" role="status" aria-live="polite"></div>
+  <div class="preview-bottom"><span id="preview-mode" class="badge accent">완성 미리보기</span><span id="scene-stats"></span><label>배경<select id="background"><option value="#101722">어둡게</option><option value="#d8dce3">밝게</option></select></label></div>
+  <p class="footnote">편집용 미리보기입니다. 피해·충돌 판정이나 실제 게임 연결은 포함하지 않습니다.</p>
+</div>
 <div class="handoff panel">
-  <h2>결과 가져가기</h2>
-  <button id="export-package" class="primary">전체 구간 연동 자료 저장</button>
-  <p>구간별 재생 설정, 편집 원본, 게임 연동 설명을 ZIP 하나에 담습니다.</p>
+  <h2>게임용 내보내기</h2>
+  <details id="save-assembly">
+    <summary id="save-assembly-label">전체 조립을 내 VFX에 보관</summary>
+    <form id="assembly-vfx-form">
+      <label for="assembly-vfx-name">보관할 이름</label>
+      <input id="assembly-vfx-name" maxlength="120" autocomplete="off" required>
+      <button id="save-assembly-vfx" type="submit">보관하기</button>
+    </form>
+    <p id="assembly-vfx-status" role="status">이 브라우저에 편집 원본을 보관합니다. 다른 조립에서 한 줄로 쓰거나 여러 줄로 펼쳐 편집할 수 있어요.</p>
+  </details>
+  <button id="practice-stage" type="button">전투 테스트로 보내기 →</button>
+  <p id="practice-tip">현재 조립을 표적이나 바닥에 직접 사용해 보세요.</p>
+  <div class="sheet-action">
+    <button id="export-composite" class="primary" type="button" aria-describedby="composite-info">고정 경로 시트 ZIP 저장</button>
+    <p id="composite-info">보이는 효과의 위치와 타이밍을 투명 PNG 시트로 합칩니다. 투사체는 미리보기 경로를 그대로 따라갑니다. 재생기와 편집 원본도 포함됩니다.</p>
+    <div id="sheet-progress" hidden><progress aria-label="전체 조립 렌더링"></progress><span></span><button id="cancel-composite" type="button">취소</button></div>
+    <output id="composite-status" role="status"></output>
+  </div>
+  <button id="export-package">스킬 이벤트 연동 ZIP 저장</button>
+  <p>게임에서 이동과 명중 시점을 직접 정할 때 쓰는 레시피와 편집 원본입니다.</p>
   <button id="export-selected-particle" hidden>선택 효과 게임용 ZIP 저장</button>
+  <p id="selected-export-info" class="footnote" hidden>선택한 한 줄의 원본 시트와 재생기를 저장합니다. 조립에서 지정한 배치와 지연은 제외됩니다.</p>
   <details id="sheet-result" hidden><summary>내보낸 시트 재생</summary><canvas aria-label="내보낸 스프라이트 시트 재생 화면"></canvas><button type="button">움직이는 이미지 저장 (APNG)</button><output role="status"></output></details>
-<p id="selected-export-info" class="footnote" hidden>선택한 원본 효과의 스프라이트 시트, 재생기, 미리보기를 받습니다.</p>
 </div></section>
-<section class="inspector panel"><div class="panel-heading"><h2>선택한 효과 수정</h2></div><div id="inspector"></div></section>
+<section id="layer-properties" class="inspector panel"><div class="panel-heading"><h2>선택한 효과 수정</h2></div><div id="inspector"></div></section>
 </div>
 </main>
+<dialog id="sample-dialog" aria-labelledby="sample-title">
+  <header class="panel-heading"><h2 id="sample-title"></h2><button id="sample-star" type="button" aria-pressed="false">☆ 즐겨찾기</button></header>
+  <p id="sample-description"></p>
+  <div class="sample-view"><canvas id="sample-preview" aria-label="선택한 재료 미리보기"></canvas><span id="sample-empty" hidden></span></div>
+  <div id="sample-playback">
+    <button id="sample-play" type="button" aria-label="재료 재생">▶</button>
+    <input type="range" min="0" step="1" id="sample-time" aria-label="재료 미리보기 프레임">
+    <output id="sample-position"></output>
+  </div>
+  <p id="sample-help"></p><p role="alert" id="sample-error"></p>
+  <footer><button id="sample-cancel" type="button">취소</button>
+    <button id="sample-replace" type="button">선택 레이어 교체</button>
+    <button id="sample-add" class="primary" type="button">＋ 레이어 추가</button>
+  </footer>
+</dialog>
+<dialog id="scene-picker" aria-labelledby="scene-title">
+  <header class="type-header"><h2 id="scene-title">효과 유형 선택</h2><button id="scene-close" type="button">닫기</button></header>
+  <div class="type-layout">
+    <section id="scene-choices" aria-label="효과 유형"></section>
+    <section class="type-preview" aria-label="유형 미리보기">
+      <div class="type-modes">
+        <button id="scene-example" type="button">새 예제로 시작</button>
+        <button id="scene-keep" type="button">현재 재료 유지</button>
+      </div>
+      <canvas id="type-canvas" width="432" height="248" aria-label="효과 유형 미리보기"></canvas>
+      <div class="type-transport">
+        <button id="type-play" type="button">재생</button>
+        <input id="type-seek" type="range" min="0" step="0.01" value="0" aria-label="유형 미리보기 시간">
+        <output id="type-clock"></output>
+      </div>
+      <p id="type-info"></p>
+    </section>
+  </div>
+  <footer class="type-footer">
+    <span id="type-status" role="status"></span>
+    <button id="type-cancel" type="button">취소</button>
+    <button id="type-apply" type="button" class="primary">새 예제 열기</button>
+  </footer>
+</dialog>
+<dialog id="material-editor" aria-labelledby="material-title">
+  <header class="material-head">
+    <div><h2 id="material-title">재료 조합</h2>
+      <p id="material-description"></p>
+    </div>
+    <button id="material-close" type="button">닫기</button>
+  </header>
+  <div class="material-layout">
+    <section class="material-settings" aria-label="재료 선택">
+      <div id="material-sets" aria-label="색상과 모양 세트"></div>
+      <div class="material-summary">
+        <strong id="material-count"></strong>
+        <button id="material-toggle" type="button">전체 해제</button>
+      </div>
+      <div id="material-list"></div>
+    </section>
+    <section class="material-preview" aria-label="조합 미리보기">
+      <div class="material-view-title"><h3>미리보기</h3><span id="material-scene"></span></div>
+      <canvas id="material-canvas" width="416" height="232" aria-label="선택한 재료 합성 화면"></canvas>
+      <div class="material-transport">
+        <button id="material-play" type="button">Ⅱ 일시정지</button>
+        <input type="range" id="material-seek" min="0" step="0.01" value="0" aria-label="재료 미리보기 시간">
+        <output id="material-clock"></output>
+      </div>
+      <div id="material-jumps"></div>
+      <div id="material-destination">
+        <label>적용 위치<select id="material-mode"><option value="new">새 조립으로 만들기</option><option value="add">현재 조립에 추가</option></select></label>
+        <label id="material-name-row">작업 이름<input id="material-name" maxlength="120" type="text"></label>
+      </div>
+      <p id="material-info"></p>
+    </section>
+  </div>
+  <footer class="material-footer">
+    <span id="material-status" role="status"></span>
+    <button type="button" id="material-cancel">취소</button>
+    <button type="button" id="material-switch" aria-controls="material-list material-canvas" aria-expanded="false">미리보기</button>
+    <button type="button" class="primary" id="material-apply">조합 적용</button>
+  </footer>
+</dialog>
 <dialog id="node-editor" aria-labelledby="node-title">
   <header class="dialog-head"><h2 id="node-title">노드 편집</h2><button id="node-close" type="button">닫기</button></header>
+  <div id="creation-fields" hidden>
+    <label>VFX 이름<input id="creation-name" maxlength="120" placeholder="예: 푸른 폭발"></label>
+    <label>배치할 구간<select id="creation-stage"></select></label>
+    <label class="save-choice"><input type="checkbox" id="creation-save" checked> 내 VFX에도 보관</label>
+  </div>
   <p id="node-scope"></p>
   <div class="node-layout">
     <section class="node-work"><div class="node-network" id="node-network" aria-label="레이어 연결"></div>
@@ -28,7 +227,7 @@
       <div id="node-controls" class="node-controls"></div>
     </section>
     <section class="node-preview"><canvas id="node-canvas" width="192" height="192" aria-label="노드 합성 결과"></canvas>
-      <label for="node-time">미리보기 시간 <output id="node-clock"></output></label><input type="range" id="node-time" min="0" max="3" step="0.01" value="0.3">
+      <button id="node-play" type="button">▶ 반복 재생</button><label for="node-time">미리보기 시간 <output id="node-clock"></output></label><input type="range" id="node-time" min="0" max="3" step="0.01" value="0.3">
       <div id="node-view-angle" hidden>
         <label for="node-angle">내려다보는 각도 <output id="node-angle-value" for="node-angle">0°</output></label>
         <input id="node-angle" type="range" min="0" max="90" step="1" value="0">
@@ -37,9 +236,25 @@
     </section>
   </div>
   <p id="node-status" role="status"></p>
-  <div class="node-actions"><button id="node-apply" class="primary">적용</button><button id="node-local" hidden>이 구간에만 적용</button></div>
+  <div class="node-actions"><button id="creation-save-only" hidden>보관만 하기</button><button id="node-apply" class="primary">적용</button><button id="node-local" hidden>이 구간에만 적용</button></div>
 </dialog>
-<dialog id="picker" aria-labelledby="picker-title"><div class="dialog-head"><div><p class="eyebrow">효과 선택</p><h2 id="picker-title"></h2></div><button id="close-picker" aria-label="효과 선택 취소">닫기 ✕</button></div><p id="picker-explanation"></p><div class="picker-filters"><input id="effect-search" type="search" placeholder="이름·태그 검색 · fire, ice, spark…" aria-label="효과 검색"><select id="effect-scope" aria-label="구간 추천"><option value="recommended">이 구간 추천</option><option value="all">모든 구간 효과 보기</option></select><select id="effect-kind" aria-label="주요 종류"></select><select id="effect-component" aria-label="포함 구성요소"></select><select id="effect-category" aria-label="속성·테마"></select></div><p id="component-hint" role="status"></p><div class="picker-body"><div><p id="effect-results" class="subtle"></p><div id="particle-picks" hidden></div><div id="effect-grid"></div></div><aside class="picker-preview"><h3 id="candidate-name">효과를 골라 보세요</h3><canvas id="candidate-canvas" width="256" height="256" aria-label="추가 전 효과 단독 미리보기"></canvas><p id="candidate-description"></p><p id="candidate-status" role="status"></p><button id="confirm-pick" class="primary" disabled>선택 적용</button><button id="cancel-pick">취소</button><p class="footnote">카드 클릭은 미리보기만 합니다. 적용 버튼을 눌러야 내 작업이 바뀝니다.</p></aside></div></dialog>
+<dialog id="picker" aria-labelledby="picker-title"><div class="dialog-head"><div><p class="eyebrow">효과 선택</p><h2 id="picker-title"></h2></div><button id="close-picker" aria-label="효과 선택 취소">닫기 ✕</button></div><p id="picker-explanation"></p>
+<div id="picker-destination" hidden>
+  <strong id="picker-target"></strong>
+  <label>대상 스킬<select id="picker-skill">
+    <option value="current">현재 스킬</option><option value="new">새 파이어볼</option>
+  </select></label>
+  <label>발동 시점<select id="picker-timing" aria-label="발동 시점"></select></label>
+</div>
+<div class="vfx-actions">
+  <button id="picker-create" class="create-vfx">＋ 새 VFX 만들기</button>
+  <button type="button" id="picker-materials">재료 추가</button>
+  <button type="button" id="picker-library">재료 라이브러리</button>
+  <button id="picker-import">VFX 파일 가져오기</button>
+  <input id="vfx-file" type="file" accept=".json,.zip" hidden>
+  <span id="vfx-import-status" role="status"></span>
+</div><div class="picker-filters"><input id="effect-search" type="search" placeholder="이름·태그 검색 · fire, ice, spark…" aria-label="효과 검색"><select id="effect-scope" aria-label="구간 추천"><option value="recommended">이 구간 추천</option><option value="all">모든 구간 효과 보기</option></select><select id="effect-kind" aria-label="주요 종류"></select><select id="effect-component" aria-label="포함 구성요소"></select><select id="effect-category" aria-label="속성·테마"></select></div><p id="component-hint" role="status"></p><div class="picker-body"><div><p id="effect-results" class="subtle"></p><section id="library-picks" aria-label="내 VFX 보관함"></section><div id="particle-picks" hidden></div><div id="effect-grid"></div></div><aside class="picker-preview"><h3 id="candidate-name">효과를 골라 보세요</h3><canvas id="candidate-canvas" width="256" height="256" aria-label="추가 전 효과 단독 미리보기"></canvas><p id="candidate-description"></p><p id="candidate-status" role="status"></p><p id="assembly-action-error" role="alert" hidden></p><button id="confirm-pick" class="primary" disabled>선택 적용</button><button id="group-vfx-assembly" type="button" hidden>편집 묶음으로 추가</button><button id="expand-vfx-assembly" type="button" hidden>원래 구간별로 펼쳐 추가</button><button id="open-vfx-assembly" type="button" hidden>조립 복사본 열기</button><button id="cancel-pick">취소</button><button id="forget-vfx" hidden>보관함에서 삭제</button><p class="footnote">카드 클릭은 미리보기만 합니다. 적용 버튼을 눌러야 내 작업이 바뀝니다.</p></aside></div></dialog>
+<dialog id="part-library" aria-labelledby="part-heading"></dialog>
 <div id="notice" role="status" aria-live="polite" hidden></div>
 <script type="module" src="../studio/easy/easy-editor.js"></script>
 </body></html>

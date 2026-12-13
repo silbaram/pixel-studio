@@ -1,5 +1,5 @@
 import {GUIDED_SCHEMA, createCatalogCueProject, serializeGuidedDocument} from '../../src/core/guided-authoring.js';
-import {stageSource, stageFormat} from '../../src/core/stage-sources.js';
+import {stageSource, stageFormat, stageProject} from '../../src/core/stage-sources.js';
 import {atlasLayout, frameSchedule} from '../../src/core/export.js';
 import {buildReadyPackage} from './ready-package.js';
 import {buildParticleReadyPackage} from './particle-ready.js';
@@ -20,12 +20,16 @@ export async function buildCueReadyPackage(stage, cueId, renderAtlas, {includePr
   const cue = stage.cues.find(item => item.id === cueId);
   if (!cue) throw Error('선택한 구간 효과를 찾을 수 없습니다.');
   const source = stageSource(stage, cue.effect);
-  if (source) {
+  if (source && ['particle','skeleton'].includes(stageFormat(source.document).kind)) {
     const build = stageFormat(source.document).kind === 'skeleton' ? buildSkeletonReadyPackage : buildParticleReadyPackage;
     return build(source.document, renderAtlas, {stageSourceId:source.id,includePreview});
   }
-  const document = {schema:GUIDED_SCHEMA, id:stage.id, name:stage.name, seed:stage.seed, cues:[cue]};
-  const project = createCatalogCueProject(cue, stage.seed);
+  const document = {schema:GUIDED_SCHEMA, id:stage.id, name:stage.name, seed:stage.seed, ...(stage.scene?{scene:stage.scene}:{}), cues:[cue]};
+  if (source) {
+    document.schema=stage.schema;
+    document.sources=[source];
+  }
+  const project = source ? stageProject(source) : createCatalogCueProject(cue, stage.seed);
   const {columns, fps} = catalogSheetSettings(project);
   const result = await buildReadyPackage({...project, fps}, {
     filename:`cue-${stage.id}.${cue.id}.zip`,

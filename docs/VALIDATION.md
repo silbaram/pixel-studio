@@ -27,7 +27,7 @@ Node v24.22.1, 현재 cloud CPU, 각 효과 warmup60 + 측정180 프레임. 렌�
 
 ## 다음 환경에서 확인할 순서
 
-`npm run dev` → 실제 브라우저에서 library/search/각 preset → play/pause/restart/seek → color/light/background → scale/seed/layer range → Apply code의 오류·timeout·회복 → import trust 취소/승인 → preview/atlas/Ferrum ZIP 실제 다운로드 및 재열기 → 폭 좁은 화면/키보드/BFCache → 대상 Ferrum 버전에서 exported components를 isolated scene으로 렌더 → 확인된 실제 gameplay 이벤트에만 연결하고 완료 cleanup 확인.
+`npm run dev` → 실제 브라우저에서 library/search/각 preset → play/pause/restart/seek → color/light/background → scale/seed/layer range → 코드 적용의 오류·timeout·회복 → import trust 취소/승인 → preview/atlas/Ferrum ZIP 실제 다운로드 및 재열기 → 폭 좁은 화면/키보드/BFCache → 대상 Ferrum 버전에서 exported components를 isolated scene으로 렌더 → 확인된 실제 gameplay 이벤트에만 연결하고 완료 cleanup 확인.
 
 
 ## v0.2 추가 증거

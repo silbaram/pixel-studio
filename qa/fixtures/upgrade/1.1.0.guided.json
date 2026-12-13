@@ -1,0 +1,40 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "my-fireball",
+  "name": "이전 파이어볼 1.1.0",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "fireball-1",
+      "effect": "pixelfx-fireball",
+      "phase": "travel",
+      "trigger": "shot",
+      "attachment": "follow",
+      "delay": 0,
+      "duration": 1.2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#4a1712",
+          "#8a1f17",
+          "#c9281f",
+          "#f2561d",
+          "#ff8a2a",
+          "#ffc23d",
+          "#ffe26b",
+          "#fff3a6",
+          "#ffffff"
+        ],
+        "radius": 5,
+        "speed": 120,
+        "seed": 5,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0
+      }
+    }
+  ]
+}

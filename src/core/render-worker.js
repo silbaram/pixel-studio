@@ -1,15 +1,22 @@
 import {encodeAtlasPng} from './png.js';
-import {prepareRecipePreview,renderRecipeScene} from './skill-recipe.js';
+import {prepareRecipePreview,prepareLiveScene,renderRecipeScene} from './skill-recipe.js';
 import {renderEventScene} from './event-renderer.js';
 import { compiledFor, renderProject } from './runtime.js';
 import { buildAtlas } from './export.js';
-let cached=null, recipePreview=null;
+let cached=null, recipePreview=null, liveScene=null;
 self.onmessage=async({data})=>{
   const {id,type,project,time,options}=data;
   try {
     if(type==='particle-canvas-fit'){
       const {inspectParticleCanvas}=await import('../effects/particle-canvas-fit.js');
       self.postMessage({id,result:inspectParticleCanvas(project)});return;
+    }
+    if(type==='live-scene'){
+      if(project.recipe)liveScene=prepareLiveScene(project.recipe);
+      if(!liveScene)throw Error('Missing live stage recipe');
+      const {frame,stats}=liveScene(project.snapshot,options);
+      self.postMessage({id,result:{frame,stats}},[frame.color.buffer,frame.light.buffer]);
+      return;
     }
     if(type==='scenario'){
       if(Object.hasOwn(project,'recipe')){
@@ -18,7 +25,8 @@ self.onmessage=async({data})=>{
       }
       if(!recipePreview)throw Error('Missing recipe for preview');
       const result=recipePreview(project.scenarioId,time,options);
-      self.postMessage({id,result},[result.rgba.buffer]);return;
+      const buffers=result.frame?[result.frame.color.buffer,result.frame.light.buffer]:[result.rgba.buffer];
+      self.postMessage({id,result},buffers);return;
     }
     if(type==='recipe-scene'){const result=renderRecipeScene(project.snapshot,project.recipe,options);self.postMessage({id,result},[result.rgba.buffer,result.frame.color.buffer,result.frame.light.buffer]);return;}
     if(type==='event-scene'){const result=renderEventScene(project.snapshot,project.projects,options);self.postMessage({id,result},[result.rgba.buffer,result.frame.color.buffer,result.frame.light.buffer]);return;}

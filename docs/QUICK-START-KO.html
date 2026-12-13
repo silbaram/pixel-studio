@@ -6,12 +6,41 @@
   <link rel="stylesheet" href="../studio/home.css">
 </head>
 <body>
-  <header class="masthead"><div class="bar"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">✳</span>Pixel Studio</a><a class="guide" href="../index.html">작업실 선택 →</a></div></header>
+  <header class="masthead"><div class="bar"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">✳</span>Pixel Studio</a><a class="guide" href="../index.html">홈으로 →</a></div></header>
   <main class="delivery-guide">
     <h1>배포판 사용 안내</h1>
-    <nav aria-label="안내 목차"><a href="#launch">처음 실행</a><a href="#deliver">게임 적용</a><a href="#agent">AI 도구</a><a href="#restore">작업 복구</a></nav>
-    <section id="launch"><h2>처음 실행하기</h2><p>Windows x64 휴대용 ZIP을 모두 풀고 <code>01-START-WINDOWS.cmd</code>를 더블클릭하세요. 번들에 Node.js가 들어 있습니다. 실행 창을 열어 두고 브라우저에서 <strong>첫 효과 만들기</strong>를 선택하세요.</p><p>소스 ZIP은 Node.js 20 이상이 필요합니다. macOS는 <code>01-START-MAC.command</code>, Linux는 <code>./01-START-LINUX.sh</code>로 시작하세요. 브라우저가 자동으로 열리지 않으면 실행 창의 주소를 여세요.</p></section>
-    <section id="deliver"><h2>게임에 효과 적용하기</h2><p>고급 편집기에서 <strong>내보내기 → 스프라이트 시트 + JSON</strong>을 선택하세요. 파티클과 뼈대 편집기에서는 <strong>게임에서 쓰기</strong>를 누르세요.</p><p>합성 PNG와 JSON을 게임 리소스 폴더에 함께 넣으세요. JSON의 프레임 사각형, 밀리초 단위 재생 시간, 피벗을 사용하고 픽셀 텍스처는 최근접 필터로 표시하세요. 원본 ZIP을 보관하면 다시 편집할 수 있습니다.</p><p>배포할 게임에 Studio의 플레이어나 예제 소스를 복사할 때는 패키지의 LICENSE와 서드파티 고지를 함께 보관하세요. 직접 가져온 코드와 이미지에는 해당 원본의 사용 조건이 적용됩니다. 포함된 고지 원문은 <a href="../LICENSE">Studio LICENSE</a>와 <a href="../vendor/pixelfx/NOTICE.md">pixelfx NOTICE</a>에서 읽을 수 있습니다.</p></section>
+    <p><strong>Windows 1.2.0으로 옮길 때</strong> 이전 버전에서 작업 파일을 저장하고 실행 창을 닫으세요. 새 ZIP 전체를 별도 폴더에 풀고 <code>01-START-WINDOWS.cmd</code>를 실행하세요. 같은 브라우저 프로필에서 같은 주소를 사용하면 기존 내 VFX와 자동 저장 작업을 읽을 수 있습니다.</p>
+    <nav aria-label="안내 목차"><a href="#launch">처음 실행</a><a href="#materials">재료 조립</a><a href="#deliver">게임 적용</a><a href="#agent">AI 도구</a><a href="#restore">작업 복구</a></nav>
+    <section id="launch"><h2>처음 실행하기</h2><p>Windows x64 휴대용 ZIP을 모두 풀고 <code>01-START-WINDOWS.cmd</code>를 더블클릭하세요. 번들에 Node.js가 들어 있습니다. 실행 창을 열어 두고 홈에서 <strong>VFX 제작</strong>을 누르거나 효과 예제를 미리 보고 레이어에 추가하세요. 자동 저장된 VFX와 스킬은 <strong>이어서 작업하기</strong>에서 찾을 수 있습니다. 고급 편집기와 이전 버전의 도구는 홈의 <strong>도구 및 도움말</strong>에 있습니다.</p><p>소스 ZIP은 Node.js 20 이상이 필요합니다. macOS는 <code>01-START-MAC.command</code>, Linux는 <code>./01-START-LINUX.sh</code>로 시작하세요. 브라우저가 자동으로 열리지 않으면 실행 창의 주소를 여세요.</p></section>
+    <section id="materials"><h2>재료를 골라 하나의 효과로 저장하기</h2>
+      <p><a href="../pages/materials.html">재료 라이브러리</a>에서 모닥불과 치유처럼 서로 다른 원본에서 원하는 재료를 담으세요. 244개 원본에서 나눈 1,890개 재료를 검색할 수 있습니다.</p>
+      <p>스킬 제작으로 보내고 <strong>새 단발 조립으로 열기</strong>를 누르세요. 타임라인에서 각 줄의 시작과 길이를 바꾸고, 화면에서 위치와 배율을 조정하세요.</p>
+      <p>미리보기 아래 <strong>미리보기 시트 ZIP 저장</strong>을 누르세요. ZIP을 풀고 <code>preview.html</code>을 열면 오프라인으로 재생됩니다. 다시 편집할 때는 스킬 제작에서 ZIP 자체를 여세요.</p>
+    </section>
+    <section><h2>VFX 제작과 스킬 제작</h2>
+      <p><a href="../pages/easy.html?layers=1">VFX 제작</a>에서 ‘불꽃’을 검색하고 미리 본 뒤 <strong>＋ 레이어 추가</strong>를 누르세요. ‘연기’도 추가한 뒤 연기 레이어의 <strong>시작을 늦추기 (초)</strong>를 <code>0.12</code>로 바꾸고 재생하세요. 좁은 화면에서는 캔버스 아래에서 <strong>재료</strong>와 <strong>레이어 속성</strong>을 전환합니다.</p>
+      <p><strong>내 VFX에 보관</strong>은 이 브라우저에 이름을 붙인 복사본을 남깁니다. 다른 컴퓨터에서 이어서 작업하려면 <strong>작업 파일 저장</strong>으로 JSON을 받으세요. 게임용 PNG 시트와 편집 원본은 <strong>게임용 내보내기 → VFX 시트 ZIP 저장</strong>으로 받습니다.</p>
+      <p><a href="../pages/shelf.html">내 VFX</a>에서 보관한 이름을 검색하고 <strong>스킬에 사용</strong>을 누르세요. 현재 스킬 또는 새 파이어볼을 선택하고 <strong>발동 시점 → 명중</strong>을 고릅니다. <strong>편집 묶음으로 추가</strong>하면 상대 지연과 각 레이어가 유지됩니다. <strong>프레임 한 줄로 합쳐 추가</strong>하면 보이는 효과만 한 줄로 재생합니다.</p>
+      <p>새 파이어볼은 이동하는 동안 효과가 반복됩니다. 이전 작업의 비행 효과가 먼저 끝나면 <strong>비행 전체를 종료까지 반복</strong>을 누르세요. 게임의 사건에 맞추려면 <strong>스킬 이벤트 연동 ZIP 저장</strong>을 선택하세요. <strong>고정 경로 시트 ZIP 저장</strong>은 1.2초에 명중하는 예시 경로를 그대로 사용합니다.</p>
+    </section>
+    <section><h2>특정 조건에서만 보이는 효과</h2>
+      <p>1.2초 뒤에 명중하는 예시보다 이동 효과가 늦게 시작하면 전투 테스트에서 거리를 늘리거나 속도를 낮춰 보세요. 취소할 때만 나오는 효과는 <strong>조건 → 중간 취소</strong>로 확인하세요.</p>
+      <p>내 VFX에서 기본 명중 경로로 재생할 수 없는 효과는 해당 조건에 맞는 예시를 표시합니다. <strong>원래 구간별로 펼쳐 추가</strong>하면 기존 조건을 유지합니다. <strong>한 줄로 추가</strong>하면 예시를 프레임으로 고정해 선택한 시점에 재생합니다.</p>
+    </section>
+    <section><h2>효과를 만들고 다시 조립하기</h2>
+      <p><strong>스킬 제작 → 명중 → ＋ 효과 추가 → ＋ 새 VFX 만들기</strong>에서 이름을 적으세요. 스파크의 색을 바꾸고 연기 노드를 추가한 뒤 <strong>구간에 추가</strong>를 누르면 현재 조립에 들어갑니다. <strong>보관만 하기</strong>를 선택하면 조립을 바꾸지 않습니다.</p>
+      <p>파티클 작업실과 고급 효과 편집기에서도 <strong>내 VFX에 보관</strong>을 누를 수 있습니다. 다른 조립에서 <strong>＋ 효과 추가 → 내 VFX</strong>를 열어 보관한 효과를 선택하세요.</p>
+      <p>완성한 조립은 <strong>게임용 내보내기 → 전체 조립을 내 VFX에 보관</strong>에서 이름을 붙여 저장하세요. 다른 조립에서 <strong>＋ 효과 추가 → 내 VFX</strong>로 찾아 <strong>한 줄로 추가</strong>하면 보이는 효과가 함께 재생됩니다. 각 줄을 계속 편집하려면 <strong>원래 구간별로 펼쳐 추가</strong>를 선택하세요. 숨긴 줄도 포함되며 현재 조립의 구간 시간과 시드를 따릅니다.</p>
+      <p><strong>조립 복사본 열기</strong>는 현재 조립을 백업하고 보관 당시의 작업을 따로 엽니다. 보관본은 같은 브라우저와 주소에서만 보입니다. 다른 PC에서도 쓰려면 <strong>작업 파일 저장</strong>으로 파일을 남기세요.</p>
+      <p>직접 작성한 효과는 고급 효과 편집기에서 <strong>코드 적용 → 배치할 구간 → 구간 조립에 추가</strong>를 누르세요. 조립에는 색상과 발광 프레임이 들어갑니다. 크기에 따라 FPS 변경을 확인하는 창이 뜰 수 있습니다. 코드를 다시 편집하려면 원본 프로젝트를 따로 저장하세요.</p>
+      <p>보관함은 현재 브라우저에 저장됩니다. 다른 PC에서는 파티클과 내장 효과의 JSON·ZIP 또는 프레임으로 보관한 효과의 단일 게임용 ZIP을 <strong>VFX 파일 가져오기</strong>로 추가하세요. 전체 조립 ZIP은 스킬 제작의 <strong>열기</strong>로 복원하세요.</p>
+    </section>
+    <section id="practice"><h2>전투 테스트에서 확인하기</h2>
+      <p>스킬 제작에서 <strong>전투 테스트</strong>를 누르고 <strong>표적에 사용</strong>을 선택하세요. 속도를 200 px/s로 두고 거리를 60 px와 360 px로 바꾸면 0.30초와 1.80초에 명중합니다. 조건에서 빗나감과 중간 취소도 시험할 수 있습니다.</p>
+      <p><strong>스킬 제작으로 돌아가기</strong>를 누르면 테스트 전의 선택과 재생 위치를 복원합니다. 홈에서 <a href="../pages/combat.html">전투 테스트</a>를 직접 열면 예제가 표시됩니다. 다른 파일은 <strong>작업 파일 열기</strong>에서 선택하세요.</p>
+      <p><strong>전체 조립 게임용 ZIP</strong>은 두 가지 방법으로 확인할 수 있습니다. <strong>지면 효과 교체</strong>에서는 저장한 시트를 그대로 재생합니다. <strong>작업 파일 열기</strong>에서는 현재 표적 위치와 명중 시점에 맞춰 구간별로 재생합니다.</p>
+    </section>
+    <section id="deliver"><h2>게임에 효과 적용하기</h2><p>고급 효과 편집기에서 <strong>내보내기 → 스프라이트 시트 + JSON</strong>을 선택하세요. 파티클과 뼈대 편집기에서는 <strong>게임에서 쓰기</strong>를 누르세요.</p><p>합성 PNG와 JSON을 게임 리소스 폴더에 함께 넣으세요. JSON의 프레임 사각형, 밀리초 단위 재생 시간, 피벗을 사용하고 픽셀 텍스처는 최근접 필터로 표시하세요. 원본 ZIP을 보관하면 다시 편집할 수 있습니다.</p><p>배포할 게임에 Studio의 플레이어나 예제 소스를 복사할 때는 패키지의 LICENSE와 서드파티 고지를 함께 보관하세요. 직접 가져온 코드와 이미지에는 해당 원본의 사용 조건이 적용됩니다. 포함된 고지 원문은 <a href="../LICENSE">Studio LICENSE</a>와 <a href="../vendor/pixelfx/NOTICE.md">pixelfx NOTICE</a>에서 읽을 수 있습니다.</p></section>
     <section id="agent"><h2>AI와 터미널에서 사용하기</h2><p>Windows 휴대용 폴더에서 PowerShell을 열고 다음 명령을 실행하세요. 소스 배포판에서는 <code>.\runtime\node.exe</code> 대신 <code>node</code>를 사용하세요.</p><pre><code>.\runtime\node.exe tools/render.mjs --search "얼음 기둥"
 .\runtime\node.exe tools/render.mjs --preset ice-pillar-burst --describe
 .\runtime\node.exe tools/render.mjs --preset ice-pillar-burst --out artifacts/my-ice</code></pre><p>첫 명령은 후보를, 두 번째는 편집 가능한 값과 범위를 반환합니다. 세 번째는 게임용 PNG와 JSON, 편집 원본을 만듭니다.</p></section>

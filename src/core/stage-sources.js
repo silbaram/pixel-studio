@@ -1,3 +1,5 @@
+import {frameFormat,FRAME_SCHEMA} from './frame-source.js';
+import {studioFormat,STUDIO_SOURCE_SCHEMA} from './studio-source.js';
 import {createParticleLabPreview, inspectParticleLabDocument, normalizeParticleLabDocument, particleEditOptionSpecs, patchEmitterOptions} from '../effects/particle-lab.js';
 import {createSkeletonProject, patchSkeletonOptions, skeletonOptionSpecs, validateSkeleton} from './skeleton.js';
 import {PARTICLE_LAB_SCHEMA, GROUPED_PARTICLE_SCHEMA, SKELETON_SCHEMA, STAGE_SOURCE_SCHEMA, STAGE_PARTICLE_SCHEMA} from './document-schemas.js';
@@ -26,7 +28,7 @@ const skeleton = {
  describe:doc=>({editScope:'document',options:skeletonOptionSpecs(doc),document:doc}),
  project:doc=>createSkeletonProject(doc,{fixedSeed:doc.seed})
 };
-const formats=new Map([[PARTICLE_LAB_SCHEMA,particle],[GROUPED_PARTICLE_SCHEMA,particle],[SKELETON_SCHEMA,skeleton]]);
+const formats=new Map([[PARTICLE_LAB_SCHEMA,particle],[GROUPED_PARTICLE_SCHEMA,particle],[SKELETON_SCHEMA,skeleton],[STUDIO_SOURCE_SCHEMA,studioFormat],[FRAME_SCHEMA,frameFormat]]);
 export function stageFormat(document){
  const format=formats.get(document?.schema);
  if(!format)throw Error('지원하지 않는 구간 원본 형식입니다.');
@@ -48,7 +50,7 @@ function sameData(a,b){
  const keys=Object.keys(a);
  return keys.length===Object.keys(b).length&&keys.every(key=>Object.hasOwn(b,key)&&sameData(a[key],b[key]));
 }
-export function addStageSource(doc,input){
+export function addStageSource(doc,input,{independent=false}={}){
  const format=stageFormat(input),document=format.normalize(input);
  const origin=stageSource(doc,document.stageSourceId);
  delete document.stageSourceId;
@@ -56,7 +58,7 @@ export function addStageSource(doc,input){
   const {stageSourceId,...stored}=source.document;
   return sameData(document,stored);
  };
- const existing=origin&&matches(origin)?origin:stageSources(doc).find(matches);
+ const existing=!independent&&(origin&&matches(origin)?origin:stageSources(doc).find(matches));
  if(existing)return existing;
  const source={id:nextSourceId(doc,format.kind),document};
  if(format!==particle&&doc.schema!==STAGE_SOURCE_SCHEMA){
