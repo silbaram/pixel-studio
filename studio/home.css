@@ -100,6 +100,17 @@ h1 { margin-bottom: 24px; font-size: clamp(32px, 4.5vw, 50px); line-height: 1.16
 .drafts strong { flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
 .drafts span { color:#bcf981; font-size:13px; flex-shrink:0 }
 #recent-skill span { color:#95c8ff }
+#project-panel {margin-top:22px;background:#141e2d;border:1px solid #324159;border-radius:12px;padding:14px 18px;font-size:14px}
+#project-panel summary {font-size:15px;cursor:pointer;font-weight:650}
+#project-panel p {width:100%;color:#bfccdf;line-height:1.6;margin:12px 0;overflow-wrap:anywhere}
+#project-panel div:not([hidden]) {display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+#project-panel label {max-width:100%}
+#project-panel :is(input,button) {max-width:100%;border-radius:6px;background:#0e1520;border:1px solid #415068;color:inherit;padding:8px 11px;font:inherit}
+#project-panel button {cursor:pointer;background:#24334a}
+#project-panel button:hover {border-color:#c1f688}
+#project-panel :is(#project-save,#project-restore) {background:#bdf484;color:#172413;font-weight:650}
+#project-panel #project-status {color:var(--accent)}
+#project-panel #project-status:empty {display:none}
 .studio-home footer { border-top:1px solid var(--line); padding-top:22px; margin-top:40px; color:#929fb7; font-size:13px }
 @media(max-width:960px){
   .studio-home .studio-nav a { padding-inline:8px; font-size:14px }

@@ -14,7 +14,7 @@ self.onmessage=async({data})=>{
     if(type==='live-scene'){
       if(project.recipe)liveScene=prepareLiveScene(project.recipe);
       if(!liveScene)throw Error('Missing live stage recipe');
-      const {frame,stats}=liveScene(project.snapshot,options);
+      const {frame,stats}=liveScene(project.snapshot,{...options,planesOnly:true});
       self.postMessage({id,result:{frame,stats}},[frame.color.buffer,frame.light.buffer]);
       return;
     }

@@ -13,14 +13,20 @@ const caster=new Image();
 let uses=0, hits=0, flashUntil=0, importRevision=0;
 let attacks=[], trails=[];
 let pendingFrame=false;
-const stage=bindStageController({ctx,origin,target,radius,onHit:hit,wake});
+const flashes=new Map();
+let castAt=-Infinity;
+const stage=bindStageController({ctx,origin,target,radius,onHit:hit,wake,onReset(assembled){
+  // Single-sheet effects may overlap one another. Clear them on entering a new stage.
+  if(assembled){attacks=[];trails=[];sheets.impact?.player.clear();}
+  flashes.clear();castAt=-Infinity;flashUntil=0;
+}});
 
 function wake() {
   if(!pendingFrame){pendingFrame=true;requestAnimationFrame(draw);}
 }
 
 function updateScore() { score.textContent = '명중 '+hits+' / 사용 '+uses; }
-function hit(at) { hits++; flashUntil=at+160; updateScore(); }
+function hit(at,index=0) { hits++; flashUntil=at+160;flashes.set(index,flashUntil);updateScore(); }
 function floor() {
   const bright=light.checked;
   ctx.fillStyle=bright?'#ddd9c5':'#182336';ctx.fillRect(0,0,field.width,field.height);
@@ -32,8 +38,8 @@ function floor() {
   }
   ctx.stroke();
 }
-function drawTarget(lit) {
-  const {x,y}=target;
+function drawTarget(point,lit) {
+  const x=Math.round(point.x),y=Math.round(point.y);
   ctx.fillStyle='#664c43';ctx.fillRect(x-3,y,6,17);ctx.fillRect(x-11,y+15,22,3);
   for(const [r,color] of [[13,'#44343a'],[11,'#f1cf97'],[8,'#ad5845'],[5,'#f1cf97'],[2,lit?'#fff9b0':'#863f35']]){
     ctx.fillStyle=color;
@@ -66,7 +72,7 @@ function use(x,y) {
     attacks.push({kind,sheet,start,contact:aimed,impactMs,landed:false,
       x:isSword?x-socket.x:x, y:isSword?y-socket.y:y,end:sheet.duration});
   }
-  uses++;updateScore();wake();
+  castAt=start;uses++;updateScore();wake();
 }
 function step(now) {
   for (const a of attacks) {
@@ -92,7 +98,16 @@ function step(now) {
 function draw(now) {
   pendingFrame=false;
   step(now);floor();ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(caster,origin.x-15,origin.y-25);drawTarget(now<flashUntil);
+  const age=now-castAt;
+  const phase=age<75?'windup':age<180?'cast':age<360?'recover':'idle';
+  field.dataset.pose=phase;
+  const lean=phase==='windup'?-2:phase==='cast'?4:phase==='recover'?Math.round((360-age)/60):0;
+  ctx.drawImage(caster,origin.x-15+lean,origin.y-25+(phase==='windup'?2:0));
+  if(phase==='cast'){
+    ctx.fillStyle='#b8edff';ctx.fillRect(origin.x+7,origin.y-17,8,3);
+    ctx.fillStyle='#fbf7bc';ctx.fillRect(origin.x+15,origin.y-18,4,5);
+  }
+  stage.targets(now).forEach((point,i)=>drawTarget(point,now<flashes.get(i)));
   for(const t of trails){
     ctx.save();ctx.translate(t.x,t.y);ctx.rotate(t.angle);ctx.scale(t.length/84,1);
     sheets.trail.player.drawFrame(ctx,0,0,now-t.start);ctx.restore();
@@ -106,9 +121,9 @@ function draw(now) {
   }
   const impacts=sheets.impact.player.draw(ctx,now);
   const stagePlaying=stage.draw(now);
-  if(attacks.length || trails.length || impacts || stagePlaying || now<flashUntil)wake();
+  if(attacks.length || trails.length || impacts || stagePlaying || now<flashUntil||age<360||stage.moving)wake();
 }
-cast.onclick=()=>use(target.x,target.y);
+cast.onclick=()=>{const point=stage.targets(performance.now())[0];use(point.x,point.y);};
 field.onpointerdown=e=>{
   const rect=field.getBoundingClientRect();
   use((e.clientX-rect.left)*field.width/rect.width,(e.clientY-rect.top)*field.height/rect.height);

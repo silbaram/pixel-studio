@@ -59,7 +59,11 @@ export function createStageTimeline(api){
 
   function select(){
     const {doc,selectedId}=api.read();
-    for(const [id,row] of rows)row.name.setAttribute('aria-pressed',String(id===selectedId));
+    api.batch?.sync();
+    for(const [id,row] of rows){
+      row.name.setAttribute('aria-pressed',String(api.batch?.has(id)??(id===selectedId)));
+      if(api.batch)row.name.dataset.primary=String(selectedId===id);
+    }
     readout(doc.cues.find(c=>c.id===selectedId));
   }
 
@@ -127,7 +131,7 @@ export function createStageTimeline(api){
       name.append(element('span','seq-title',title),subtitle);
       name.title=title+' · '+stageName(cue);
       name.setAttribute('aria-label',name.title+' 선택');
-      name.onclick=()=>api.select(cue.id,true);
+      name.onclick=event=>api.batch?api.batch.pick(cue.id,event):api.select(cue.id,true);
       const rail=element('div','seq-rail');
       rail.style.backgroundSize=percent(step)+' 100%';
       const row={node,name,rail};
@@ -193,7 +197,10 @@ export function createStageTimeline(api){
     const cue=api.read().doc.cues.find(c=>c.id===id);
     if(['Enter',' '].includes(event.key))return api.select(id,true);
     const delta=(event.key==='ArrowLeft'?-1:1)*(event.shiftKey ? .1 : .01);
-    api.apply(id,shiftTiming(cue,api.effect(cue),mode,delta),null,'track-'+id+mode);
+    const batch=mode==='delay'&&api.batch?.drag(id);
+    const patches=batch?batch(delta):null;
+    api.apply(id,patches?.get(id)??shiftTiming(cue,api.effect(cue),mode,delta),null,
+      patches?'tracks-'+[...patches.keys()].join(','):'track-'+id+mode,patches);
   });
 
   const cancel=pointerGesture(table,event=>{
@@ -212,24 +219,30 @@ export function createStageTimeline(api){
     const cue=doc.cues.find(c=>c.id===id),effect=api.effect(cue),mode=btn.dataset.action;
     const row=rows.get(id),width=ruler.getBoundingClientRect().width,left=scroll.scrollLeft;
     btn.focus({preventScroll:true});
-    api.select(id,true);
-    let patch=null;
+    const batch=mode==='delay'&&api.batch?.drag(id);
+    if(!batch)api.select(id,true);
+    let patch=null,patches=null;
     return {
       move(e){
         if(api.read().doc!==doc)return;
         const dx=e.clientX-event.clientX+scroll.scrollLeft-left;
         if(!patch&&Math.abs(dx)<2)return;
         const delta=dx/width*length;
-        patch=shiftTiming(cue,effect,mode,e.shiftKey?Math.round(delta*10)/10:delta);
+        const amount=e.shiftKey?Math.round(delta*10)/10:delta;
+        if(batch){
+          patches=batch(Math.round(amount*100)/100);
+          for(const item of doc.cues)if(patches.has(item.id))place(rows.get(item.id),{...item,...patches.get(item.id)});
+        }
+        patch=patches?.get(id)??shiftTiming(cue,effect,mode,amount);
         const changed={...cue,...patch};
         place(row,changed);readout(changed);
-        api.preview(id,patch,null);
+        api.preview(id,patch,null,patches);
       },
       end(){
-        if(patch&&api.read().doc===doc)api.apply(id,patch,null);
+        if(patch&&api.read().doc===doc)api.apply(id,patch,null,'',patches);
       },
       cancel(){
-        if(api.read().doc===doc){place(row,cue);readout(cue);api.cancel(time);}
+        if(api.read().doc===doc){api.cancel(time);draw();}
       }
     };
   });

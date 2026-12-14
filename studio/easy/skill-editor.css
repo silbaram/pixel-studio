@@ -10,6 +10,14 @@
 .is-skill #save-skill {color:var(--accent);border-color:#6e9257}
 .is-skill #notice {overflow-wrap:anywhere}
 .is-skill .scene-bar {padding:8px 12px}
+#flight-pattern {margin:0 0 12px;font-size:13px;color:#c1d2e4}
+#flight-pattern summary {cursor:pointer;font-weight:600;padding:6px 0}
+#pattern-summary {color:#b9f780;margin-left:8px}
+#flight-pattern div {display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;margin:6px 0}
+#flight-pattern label {white-space:nowrap}
+#flight-pattern :is(input,select) {width:auto;padding:6px}
+#flight-pattern input {max-width:78px}
+#flight-pattern p {margin:8px 0;line-height:1.6}
 .is-skill .layout {grid-template-columns:clamp(242px,21vw,330px) minmax(0,1fr) clamp(270px,23vw,340px);gap:12px}
 .is-skill .layout .panel {padding:14px}
 .is-skill .panel-heading h2 {font-size:16px}

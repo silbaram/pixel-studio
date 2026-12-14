@@ -1,0 +1,178 @@
+// Trusted script templates are constant. All user-authored values live in data files.
+export const godotFiles={
+  'project.godot':`config_version=5
+[application]
+config/name="Pixel Studio Preview"
+run/main_scene="res://main.tscn"
+[display]
+window/size/viewport_width=480
+window/size/viewport_height=216
+window/size/window_width_override=960
+window/size/window_height_override=432
+window/stretch/mode="viewport"
+[rendering]
+renderer/rendering_method="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.067,0.11,0.17,1)
+`,
+  'main.tscn':`[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://main.gd" id="1"]
+
+[node name="Stage" type="Node2D"]
+script = ExtResource("1")
+`,
+  'main.gd':`extends Node2D
+
+var data: Dictionary
+var images := []
+var textures := []
+var owners := {}
+var playing := []
+var events := []
+var cursor := 0
+var elapsed := 0.0
+var hits := 0
+var index := 0
+var sampled := 0
+var checking := false
+var stopped := false
+
+func _ready():
+    checking = OS.get_cmdline_user_args().has("--verify")
+    data = JSON.parse_string(FileAccess.get_file_as_string("res://events.json"))
+    if data.get("format") != "pixel-studio/atlas-events@1":
+        get_tree().quit(1)
+        return
+    for layer in data.layers:
+        var pixels := Image.load_from_file("res://" + layer.file)
+        if pixels == null or pixels.is_empty():
+            get_tree().quit(1)
+            return
+        images.append(pixels)
+        textures.append(ImageTexture.create_from_image(pixels))
+    play(0)
+
+func _unhandled_key_input(event):
+    if event.pressed and not event.echo and event.keycode in [KEY_1, KEY_2, KEY_3]:
+        play(event.keycode - KEY_1)
+
+func reset():
+    for item in playing:
+        item.sprite.queue_free()
+    playing.clear()
+    owners.clear()
+    events = []
+    elapsed = 0.0
+    cursor = 0
+    hits = 0
+    sampled = 0
+    stopped = false
+    queue_redraw()
+
+func play(which: int):
+    reset()
+    index = which
+    events = data.runs[which]
+    queue_redraw()
+
+func dispatch(event: Dictionary, at: float):
+    stopped = false
+    var point := Vector2(event.x, event.y)
+    var previous: Vector2 = owners.get(event.id, event).get("point", point)
+    var pose := {"point":point,"angle":event.angle}
+    if event.type == "end":
+        owners.erase(event.id)
+    elif event.type == "shot" or event.type == "move":
+        owners[event.id] = pose
+    if event.type == "contact":
+        hits += 1
+    if event.type == "move" and (event.get("teleport", false) or previous.distance_to(point) < 0.001):
+        return
+    for i in data.layers.size():
+        var layer: Dictionary = data.layers[i]
+        if layer.trigger != event.type or (event.type == "end" and layer.reason != event.reason):
+            continue
+        var sprite := Sprite2D.new()
+        sprite.z_index = int(layer.order)
+        sprite.texture = textures[i]
+        sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+        sprite.region_enabled = true
+        sprite.centered = false
+        sprite.offset = -Vector2(layer.pivot.x, layer.pivot.y)
+        sprite.visible = false
+        if layer.add:
+            var blend := CanvasItemMaterial.new()
+            blend.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+            sprite.material = blend
+        var fixed := point
+        var angle: float = event.angle
+        if event.type == "move":
+            fixed = (previous + point) * 0.5
+            angle = rad_to_deg((point - previous).angle())
+            sprite.scale.x = previous.distance_to(point) / 84.0
+        add_child(sprite)
+        playing.append({"sprite":sprite,"id":event.id,"i":i,"start":at+layer.delay,
+            "pose":{"point":fixed,"angle":angle}})
+
+func _process(delta):
+    # A host can dispatch another event long after the last sprite disappeared.
+    elapsed += delta
+    if stopped:
+        return
+    while cursor < events.size() and events[cursor].at <= elapsed:
+        dispatch(events[cursor], events[cursor].at)
+        cursor += 1
+    for j in range(playing.size()-1,-1,-1):
+        var item: Dictionary = playing[j]
+        var layer: Dictionary = data.layers[item.i]
+        var age: float = elapsed - item.start
+        var sprite: Sprite2D = item.sprite
+        if (layer.follow and not owners.has(item.id)) or (not layer.loop and age >= layer.duration):
+            sprite.queue_free()
+            playing.remove_at(j)
+            continue
+        if age < 0:
+            continue
+        var pose: Dictionary = owners[item.id] if layer.follow else item.pose
+        sprite.rotation_degrees = pose.angle
+        var time := fmod(age,float(layer.duration))
+        for rect in layer.frames:
+            if time < rect.end:
+                sprite.position = pose.point + Vector2(rect.dx, rect.dy)
+                sprite.region_rect = Rect2(rect.x,rect.y,rect.w,rect.h)
+                break
+        sprite.visible = true
+        if checking:
+            var region := Rect2i(sprite.region_rect)
+            var pixels: Image = images[item.i]
+            if not Rect2i(Vector2i.ZERO,pixels.get_size()).encloses(region) or not sprite.position.is_finite():
+                get_tree().quit(1)
+                return
+            if sampled == 0 and pixels.get_region(region).get_used_rect().has_area():
+                sampled += 1
+            var tick := roundi(elapsed * 60)
+            if tick % 10 == 1:
+                print("FRAME ", JSON.stringify([index, tick, layer.file, region.position.x, region.position.y,
+                    region.size.x, region.size.y, sprite.offset.x, sprite.offset.y, sprite.position.x,
+                    sprite.position.y, sprite.transform.x.x, sprite.transform.x.y]))
+    if cursor == events.size() and playing.is_empty():
+        stopped = true
+        if checking:
+            print("GODOT run=", index, " hits=", hits, " visible=", sampled, " remaining=", playing.size())
+            if not owners.is_empty():
+                get_tree().quit(1)
+            elif index < 2:
+                play(index + 1)
+            else:
+                get_tree().quit()
+
+func _draw():
+    draw_rect(Rect2(0,165,480,51),Color("#26374b"))
+    draw_rect(Rect2(52,119,10,30),Color("#96c7fa"))
+    draw_string(ThemeDB.fallback_font,Vector2(12,24),"1  Near     2  Far     3  Cancel",HORIZONTAL_ALIGNMENT_LEFT,-1,13)
+    for event in events:
+        if event.type == "contact":
+            draw_arc(Vector2(event.x,event.y),12,0,TAU,24,Color("#cb9665"),2)
+`
+};

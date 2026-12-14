@@ -2,6 +2,8 @@ import {createLibraryPicker,partThumb} from './library-picker.js';
 import {createLayerBrowser} from './layer-browser.js';
 import {setupLayerWorkspace} from './layer-workspace.js';
 import {createLayerDocument,changeLayer} from './layer-model.js';
+import {bindLayerBatch} from './layer-batch.js';
+import {defaultFlight} from '../../src/core/flight-pattern.js';
 import {displayStage,stageLabel,stageHint,destination,setupSkillEditor} from './skill-editor.js';
 import {layerControls} from './layer-controls.js';
 import {isLayerDocument} from '../../src/core/stage-scenes.js';
@@ -196,6 +198,7 @@ function commit(candidate,{focusId=selectedId,message='',redraw=true,record=true
  if(renamed)resetAssemblyForm();
  else clearSaveResult();
  selectedId=doc.cues.some(c=>c.id===focusId)?focusId:doc.cues[0]?.id;
+ if(replace||recover||!record||changedSelection)batch?.reset();
  revision++;dirty=true;lastState=null;lastStats=null;playing=false;
  focusSelected();
  if(keepTime!==null){
@@ -233,7 +236,9 @@ const api={
  read:()=>({doc,selectedId,scenario:compiled.scenario,time,playing}),
  effect:cue=>effectById(cue.effect),
  title:cueTitle,
- select(id,focus){
+ select(id,focus,keepBatch=false){
+  if(!keepBatch)batch?.reset();
+  if(batch&&solo){soloView=null;dirty=true;revision++;}
   if(selectedId!==id){
    selectedId=id;soloView=null;
    if(!selected()?.enabled)solo=false;
@@ -252,9 +257,9 @@ const api={
   updateTransport();
  },
  // Draw temporary frames without serializing a document or writing history on each move.
- preview(id,patch,at){
-  const cue={...selected(),...patch};
-  draft={id,patch};
+ preview(id,patch,at,patches=null){
+  const cue={...doc.cues.find(c=>c.id===id),...patch};
+  draft={id,patch,patches};
   time=at??cueFocusTime(cue,{...compiled.scenario,duration:Infinity})??0;
   playing=false;revision++;dirty=true;
   $('#preview-message').textContent=at===null
@@ -266,7 +271,7 @@ const api={
   draft=null;
   api.seek(at);
  },
- apply(id,patch,at,coalesce=''){
+ apply(id,patch,at,coalesce='',patches=null){
   const cue=doc.cues.find(c=>c.id===id);
   draft=null;
   if(!cue||Object.keys(patch).every(k=>JSON.stringify(cue[k])===JSON.stringify(patch[k]))){
@@ -275,10 +280,15 @@ const api={
    timeline.draw();
    return;
   }
-  const ok=edit(d=>Object.assign(d.cues.find(c=>c.id===id),patch),{focusId:id,keepTime:at,coalesce});
+  const ok=edit(d=>{
+   if(patches){for(const row of d.cues)if(patches.has(row.id))Object.assign(row,patches.get(row.id));}
+   else Object.assign(d.cues.find(c=>c.id===id),patch);
+  },{focusId:patches?selectedId:id,keepTime:at,coalesce,persistFirst:!!patches});
   if(!ok){timeline.draw();focusSelected();}
  }
 };
+const batch=layerSlot&&$('#batch-toggle')?bindLayerBatch({read:api.read,select:api.select,commit,notice}):null;
+api.batch=batch;
 const timeline=createStageTimeline(api),scene=createStageCanvas(api);
 function syncSolo(){
  if(!layerSlot)return;
@@ -331,7 +341,25 @@ function drawPlacement(root,cue,coordinates,showPivot){
  }else panel.append(align,el('p','효과를 끌어 이동하고 ↻로 회전, ↘로 크기를 조절하세요. 중심점은 회전과 크기의 기준입니다.','subtle'));
  root.append(panel);
 }
+function syncFlight(){
+ if(!skillWorkspace)return;
+ $('#flight-pattern').hidden=!!doc.scene;
+ if(doc.scene)return;
+ const pattern=doc.flight??defaultFlight;
+ for(const key of Object.keys(defaultFlight)){
+  const control=$('#pattern-'+key);
+  control.value=pattern[key];
+  control.onchange=()=>{
+   if(!control.reportValidity()){control.value=pattern[key];return;}
+   const value=key==='path'?control.value:Number(control.value);
+   if(!edit(d=>{d.flight={...pattern,[key]:value};},{persistFirst:true,keepTime:time}))syncFlight();
+  };
+ }
+ $('#pattern-interval').disabled=pattern.count===1;
+ $('#pattern-summary').textContent=$('#pattern-path').selectedOptions[0].textContent+' · '+pattern.count+'발'+(pattern.links?' · 연쇄 '+pattern.links+'회':'');
+}
 function syncMode(){
+ syncFlight();
  const layers=isLayerDocument(doc);
  document.body.classList.toggle('is-layers',layers);
  const caption=layers?'VFX 제작':'스킬 제작';
@@ -911,8 +939,10 @@ async function render(){
   if(solo&&!preview&&soloView)view=soloView;
   else if(preview||solo){
    const next=clone(doc);
-   if(preview)Object.assign(next.cues.find(c=>c.id===preview.id),preview.patch);
-   if(solo)for(const cue of next.cues)if(cue.id!==selectedId)cue.enabled=false;
+   if(preview?.patches){
+    for(const row of next.cues)if(preview.patches.has(row.id))Object.assign(row,preview.patches.get(row.id));
+   }else if(preview)Object.assign(next.cues.find(c=>c.id===preview.id),preview.patch);
+   if(solo)for(const cue of next.cues)if(!(batch?.has(cue.id)??(cue.id===selectedId)))cue.enabled=false;
    view=compileGuidedDocument(next);
    if(solo&&!preview)soloView=view;
   }
@@ -989,7 +1019,9 @@ $('#load-legacy').onclick=()=>{
 };
 const showExportedSheet=bindSheetPreview(document.querySelector('#sheet-result'));
 const compositeButton=$('#export-composite'),selectedButton=$('#export-selected-particle');
+const engineButton=$('#export-engine');
 function syncSheetButtons(){
+ if(engineButton)engineButton.disabled=!!exportWorker||!doc.cues.some(c=>c.enabled);
  const visible=lastGuidedCueEnd(doc.cues,compiled.scenario.events)>0;
  compositeButton.disabled=!!exportWorker||!visible;
  selectedButton.disabled=!!exportWorker||!selected();
@@ -998,23 +1030,35 @@ function syncSheetButtons(){
    '예시 경로에서 재생되는 효과가 없습니다. 실제 발동 조건을 유지하려면 스킬 이벤트 연동 ZIP을 저장하세요.';
  }
 }
-compositeButton.onclick=async()=>{
+if(engineButton)engineButton.onclick=()=>exportSheets(true);
+compositeButton.onclick=()=>exportSheets(false);
+async function exportSheets(engine){
  if(exportWorker)return;
  const client=createRenderClient({timeoutMs:10000}),controller=new AbortController();
  const progress=$('#sheet-progress'),bar=progress.querySelector('progress'),status=$('#composite-status');
  const cancel=()=>{controller.abort();client.cancel();};
  exportWorker={cancel};
- compositeButton.disabled=selectedButton.disabled=true;
+ syncSheetButtons();
  $('#cancel-composite').onclick=cancel;
  progress.hidden=false;status.textContent='';
  try{
-  const result=await buildStageReadyPackage(doc,{
+  const snapshot=clone(doc);
+  const options={
    client,signal:controller.signal,
    onProgress(i,count){
     bar.max=count;bar.value=i;
-    progress.querySelector('span').textContent=i+' / '+count;
+    progress.querySelector('span').textContent=engine?Math.round(i/count*100)+'%':i+' / '+count;
    }
-  });
+  };
+  if(engine){
+   const {buildEngineKit}=await import('../export/engine-kit.js');
+   const kit=await buildEngineKit(snapshot,options);
+   controller.signal.throwIfAborted();
+   downloadBlob(kit,'game-'+snapshot.id+'.zip');
+   status.textContent='게임 예제 ZIP 저장 시작 · 압축을 풀고 game.html을 여세요.';
+   return;
+  }
+  const result=await buildStageReadyPackage(snapshot,options);
   downloadBlob(result.blob,result.filename);
   showExportedSheet(result.preview,result.filename);
   const {width,height}=result.preview.metadata.meta.vfx.stage.rect;

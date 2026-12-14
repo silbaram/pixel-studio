@@ -12,6 +12,7 @@ import {validatePlayback,playbackFields} from './layer-playback.js';
 import {validateScene,stationaryScenario,stagesFor} from './stage-scenes.js';
 import {lastGuidedCueEnd} from './stage-routes.js';
 import {GUIDED_LIMIT,GUIDED_SCHEMA,STAGE_PARTICLE_SCHEMA,STAGE_SOURCE_SCHEMA} from './document-schemas.js';
+import {validateFlight} from './flight-pattern.js';
 export {GUIDED_SCHEMA,GUIDED_LIMIT};
 const legacyLimit=65536;
 const number=(key,label,min,max,step,value,unit='')=>({key,label,type:'number',min,max,step,default:value,unit});
@@ -65,7 +66,11 @@ function dataOnly(value,seen=new Set(),depth=0){if(depth>13)throw new Error('Gui
 export function validateGuidedDocument(d){
  dataOnly(d);
  const collection=d.schema===STAGE_SOURCE_SCHEMA?'sources':d.schema===STAGE_PARTICLE_SCHEMA?'particleSources':null;
- object(d,['schema','id','name','seed','cues','scene',...(collection?[collection]:[])],'document');
+ object(d,['schema','id','name','seed','cues','scene','flight',...(collection?[collection]:[])],'document');
+ if(Object.hasOwn(d,'flight')){
+  if(d.scene)throw Error('투사체에서만 비행 방식을 지정할 수 있습니다.');
+  validateFlight(d.flight);
+ }
  if(collection){
   if(!Array.isArray(d[collection])||d[collection].length>16)throw Error('최대 16개 효과 원본을 사용할 수 있습니다.');
   const ids=new Set();

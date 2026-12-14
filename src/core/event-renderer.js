@@ -46,7 +46,7 @@ export function renderEventScene(snapshot,projects,options={}){
     const period=item.cycle??(item.untilEnd?item.duration:null);
     const fraction=period?cycleFraction(item.age,period):item.age/(item.duration??project.duration);
     const sampleTime=role==='body'&&!period?item.age:fraction*project.duration;
-    const result=renderProject(project,sampleTime,{compiled:compiled[id]});
+    const result=renderProject(project,sampleTime,{compiled:compiled[id],planesOnly:!regions});
     validatePlacement(item.placement);
     const motion=sampleMotion(item.motion,fraction);
     shadeLayer(result.frame,motion,item.blend==='add');
@@ -63,5 +63,5 @@ export function renderEventScene(snapshot,projects,options={}){
   for(const item of snapshot.trails)render('trail',item);
   for(const item of snapshot.bodies)render('body',item);
   for(const item of snapshot.impacts)render('impact',item);
-  return{width,height,frame,rgba:frameToRGBA(frame,options.pass??'composite',options.background??null),layers:[],stats:{...inspectFrame(frame,options.pass),...(regions?{regions}:{}),renderMs:performance.now()-start,bodies:snapshot.bodies.length,trails:snapshot.trails.length,impacts:snapshot.impacts.length}};
+  return{width,height,frame,rgba:options.planesOnly?undefined:frameToRGBA(frame,options.pass??'composite',options.background??null),layers:[],stats:{...inspectFrame(frame,options.pass),...(regions?{regions}:{}),renderMs:performance.now()-start,bodies:snapshot.bodies.length,trails:snapshot.trails.length,impacts:snapshot.impacts.length}};
 }

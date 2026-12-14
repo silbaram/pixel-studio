@@ -1,0 +1,78 @@
+import {compileGuidedDocument,serializeGuidedDocument} from '../../src/core/guided-authoring.js';
+import {pruneStageSources} from '../../src/core/stage-sources.js';
+import {practiceTargets} from '../../src/core/flight-pattern.js';
+import {buildStageAtlas} from '../../src/core/stage-atlas.js';
+import {cycleFraction,sampleMotion} from '../../src/core/layer-playback.js';
+import {encodeAtlasPng} from '../../src/core/png.js';
+import {castSequence} from '../combat/stage-playback.js';
+import {gameNotices} from './game-notices.js';
+import {gameHtml,webGame} from './web-game.js';
+import {godotFiles} from './godot-game.js';
+import {zipBlob} from './download.js';
+
+function example(stage,x,outcome){
+  const origin={x:60,y:139},target={x,y:139};
+  const targets=()=>practiceTargets(target,1+(stage.doc.flight?.links??0),false,0);
+  const run=castSequence(stage,1,origin,target,target,13,{speed:240,outcome,targets});
+  return run.events.map(({at,event:e})=>({
+    at,id:e.entityId,type:e.type,x:e.x,y:e.y,angle:e.angle??0,reason:e.reason??''
+  }));
+}
+
+function layerStage(doc,cue){
+  // Bake local transforms only. Screen-space translations are applied after
+  // rotation and trail scaling, just as they are in renderEventScene.
+  const local=structuredClone({...doc,scene:{type:'layers',duration:0},cues:[cue]});
+  delete local.flight;
+  const row=local.cues[0];
+  Object.assign(row,{delay:0,offsetX:0,offsetY:0,trigger:'contact',phase:'impact',attachment:'snapshot'});
+  for(const key of row.motion??[]){key.x=0;key.y=0;}
+  delete row.reason;delete row.untilEnd;
+  pruneStageSources(local);
+  const stage=compileGuidedDocument(local);
+  if(cue.untilEnd&&cue.cycle){
+    stage.recipe.bindings[0].duration=cue.cycle;
+    stage.scenario.duration=Math.max(stage.scenario.duration,cue.cycle);
+  }
+  return stage;
+}
+
+export async function buildEngineKit(doc,{client,signal,onProgress=()=>{}}={}){
+  const stage={...compileGuidedDocument(doc),doc};
+  const cues=doc.cues.filter(c=>c.enabled);
+  if(!cues.length)throw Error('게임에 적용할 효과를 하나 이상 켜 주세요.');
+  const data={format:'pixel-studio/atlas-events@1',stationary:!!doc.scene,layers:[],
+    runs:[example(stage,193,'auto'),example(stage,393,'auto'),example(stage,393,'cancel')]};
+  const files={...gameNotices,...godotFiles,'work.guided.json':serializeGuidedDocument(doc)};
+  for(const [i,cue] of cues.entries()){
+    const atlas=await buildStageAtlas(layerStage(doc,cue),{client,signal,
+      onProgress:(n,count)=>onProgress(i+n/count,cues.length)});
+    const file='layer-'+i+'.png';
+    files[file]=await encodeAtlasPng(atlas);
+    signal?.throwIfAborted();
+    let duration=0;
+    const frames=atlas.metadata.frames.map(({frame,duration:ms})=>{
+      const phase=cue.cycle?cycleFraction(duration,cue.cycle):duration/cue.duration;
+      const motion=sampleMotion(cue.motion,phase);
+      duration+=ms/1000;
+      return {...frame,end:duration,dx:cue.offsetX+motion.x,dy:cue.offsetY+motion.y};
+    });
+    const order=cue.trigger==='move'?0:cue.trigger==='shot'&&cue.attachment==='follow'?1:2;
+    data.layers.push({file,frames,pivot:atlas.metadata.meta.vfx.pivot,duration,delay:cue.delay,order,
+      trigger:cue.trigger,reason:cue.reason??'',follow:cue.attachment==='follow',loop:!!cue.untilEnd,add:cue.blend==='add'});
+  }
+  const json=JSON.stringify(data);
+  files['events.json']=json;
+  files['game.html']=gameHtml;
+  files['game.js']='('+webGame.toString()+')('+json+');';
+  files['START-HERE-KO.txt']=[
+    '전체 압축 해제 후 game.html을 여세요. 첫 실행 예제는 근거리이며, 투사체는 원거리와 중간 취소도 비교할 수 있습니다.',
+    'Godot 4에서 project.godot을 가져와 F5로 실행하세요. 1 근거리, 2 원거리, 3 취소입니다. 제자리 VFX는 위치만 바뀝니다.',
+    'Godot에서는 main.gd의 reset()으로 기존 재생을 비우고 dispatch(event, elapsed)로 새 사건을 전달합니다. 시간 단위는 초입니다.',
+    'events.json의 runs는 시험 사건입니다. 실제 게임에서는 studioGame.reset() 후 dispatch(event, 초)와 draw(초)를 순서대로 호출하세요.',
+    'event는 id(발사마다 다른 정수), type(shot, move, contact, end), x, y, angle(도), reason(종료 원인)을 사용합니다.',
+    '스킬과 VFX의 각 레이어는 시간과 기준점이 있는 PNG 시트입니다. 블렌딩과 잔상은 엔진별로 조금씩 다를 수 있습니다.',
+    '편집 원본은 work.guided.json입니다. 실행 파일은 직접 내보낸 자료만 사용하세요.'
+  ].join('\n');
+  return zipBlob(files);
+}

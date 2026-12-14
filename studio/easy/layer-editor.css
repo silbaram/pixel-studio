@@ -90,6 +90,14 @@ body:not(.is-layers) .layers-only, .layer-tabs,
 .is-layers #preview-message {min-height:0;margin:0;padding:7px 0}
 .is-layers .preview-bottom {padding-top:7px}
 .is-layers .track-scroll {max-height:215px}
+.is-layers #batch-tools:not([hidden]) {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:9px;font-size:12px}
+#batch-tools :is(button,select,input) {padding:6px;font-size:12px;width:auto}
+#batch-tools #batch-delta {width:68px;margin:0 4px}
+#batch-count {color:var(--accent);font-weight:700}
+#batch-tools small {color:#bac9dc;width:100%;font-size:12px;word-break:keep-all}
+.is-layers .sequence:has(#batch-tools:not([hidden])) #timeline-actions {display:none}
+.is-layers .seq-name[data-primary=true] {box-shadow:inset 3px 0 var(--accent)}
+.is-layers .sequence-head {flex-wrap:wrap}
 .is-layers .seq-row {--clip:#91dafa}
 .is-layers .seq-row:nth-child(even) {--clip:#c3acff}
 .is-layers .seq-name[aria-pressed=true]+.seq-rail .seq-clip {background-color:var(--accent);outline-color:var(--accent)}

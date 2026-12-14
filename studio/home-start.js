@@ -23,6 +23,14 @@ if (location.protocol === 'file:') {
   }
   window.addEventListener('pageshow', refreshDrafts);
   window.addEventListener('storage', refreshDrafts);
+  window.addEventListener('project-restored',refreshDrafts);
+  const panel=document.getElementById('project-panel');
+  panel.hidden=false;
+  panel.addEventListener('toggle',async()=>{
+    if(!panel.open||panel.dataset.ready)return;
+    try{await import('./project-ui.js');panel.dataset.ready='yes';}
+    catch{document.getElementById('project-status').textContent='프로젝트 도구를 열 수 없습니다. 새로 고침해 주세요.';}
+  });
   refreshDrafts();
 }
 

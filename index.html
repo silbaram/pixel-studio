@@ -64,6 +64,23 @@
         <a id="recent-skill" href="pages/easy.html" hidden><span>스킬 제작</span><strong></strong></a>
       </div>
     </section>
+    <details id="project-panel" hidden>
+      <summary>프로젝트 백업 및 복원</summary>
+      <p>이 주소에 저장된 VFX·스킬 작업과 복구본, 두 보관함, 재료 라이브러리 설정을 한 파일로 옮깁니다. 고급 도구의 별도 작업은 해당 편집기에서 저장하세요.</p>
+      <div>
+        <label>프로젝트 이름 <input id="project-name" maxlength="100" value="나의 이펙트"></label>
+        <button id="project-save">전체 백업 저장</button>
+        <button id="project-open">프로젝트 열기</button>
+        <input type="file" id="project-file" accept=".json" hidden>
+      </div>
+      <p role="status" id="project-status"></p>
+      <div id="project-preview" hidden>
+        <p id="project-incoming"></p>
+        <p id="project-guidance"></p>
+        <button id="project-backup">교체 전 백업 저장</button>
+        <button id="project-restore">복원</button><button id="project-cancel">취소</button>
+      </div>
+    </details>
     <section class="examples" aria-labelledby="examples-title">
       <div class="section-title">
         <h2 id="examples-title">효과 예제</h2>
@@ -92,7 +109,7 @@
         </a>
       </div>
     </section>
-    <footer>Pixel Studio 1.3.0-dev.1<span>자동 저장한 작업과 내 VFX는 이 브라우저와 주소에 보관됩니다.</span></footer>
+    <footer>Pixel Studio 1.4.0-dev.1<span>자동 저장 작업과 내 VFX, 내 스킬은 이 브라우저와 주소에 보관됩니다.</span></footer>
   </main>
   <script src="studio/home-scene.js"></script>
   <script src="studio/home-start.js"></script>

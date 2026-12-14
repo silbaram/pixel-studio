@@ -26,6 +26,16 @@
     <button id="flight-loop" hidden type="button">비행 전체를 종료까지 반복</button>
   </div>
 </section>
+<details id="flight-pattern" hidden>
+  <summary>비행 연출 <span id="pattern-summary"></span></summary>
+  <div>
+    <label>이동 방식 <select id="pattern-path"><option value="straight">직선</option><option value="curve">곡선</option><option value="follow">유도</option></select></label>
+    <label>발사 횟수 <input id="pattern-count" type="number" min="1" max="4" required></label>
+    <label>발사 간격 <input id="pattern-interval" type="number" min="0.05" max="2" step="0.01" required> 초</label>
+    <label>명중 후 연쇄 <select id="pattern-links"><option value="0">없음</option><option value="1">1회</option><option value="2">2회</option></select></label>
+  </div>
+  <p>타임라인은 한 발의 기본 구성을 보여 줍니다. 경로와 연속 발사는 전투 테스트에서 확인하세요. 연쇄는 다른 표적이 있을 때 발동합니다.</p>
+</details>
 <div class="layout">
 <div class="layer-tabs" role="group" aria-label="편집 패널">
   <button type="button" aria-pressed="true" aria-controls="layer-browser">재료</button>
@@ -96,9 +106,19 @@
   <div class="sequence" id="timeline">
     <div class="sequence-head">
       <h3 id="timeline-name">예시 타임라인</h3><output id="clip-readout"></output>
+      <button id="batch-toggle" class="layers-only" aria-pressed="false" aria-controls="batch-tools">여러 선택</button>
       <button id="track-zoom" aria-pressed="false" title="시간 눈금 두 배 확대">눈금 확대</button>
     </div>
     <div id="timeline-actions" class="layers-only"></div>
+    <div id="batch-tools" hidden>
+      <span id="batch-count" role="status"></span><button id="batch-all">전체 선택</button>
+      <button id="batch-copy" title="Ctrl+C">복사</button><button id="batch-paste" title="Ctrl+V">붙여넣기</button>
+      <label>시간 이동 <input id="batch-delta" aria-label="이동할 시간 (초)" type="number" min="0.01" step="0.01" value="0.1" required>초</label>
+      <button id="batch-earlier">앞당기기</button><button id="batch-later">늦추기</button>
+      <select id="batch-align" aria-label="마지막 선택에 맞추기"><option value="">정렬 선택</option><option value="delay">시작 맞춤</option><option value="offsetX">가로 위치 맞춤</option><option value="offsetY">세로 위치 맞춤</option></select>
+      <button class="danger" id="batch-delete">선택 삭제</button>
+      <small>이름을 눌러 선택 · 마지막 선택에 정렬 · 속성은 마지막 행만 편집</small>
+    </div>
     <div class="track-scroll" id="track-scroll">
       <div id="track-table"></div>
     </div>
@@ -125,6 +145,8 @@
     <button id="export-composite" class="primary" type="button" aria-describedby="composite-info">고정 경로 시트 ZIP 저장</button>
     <p id="composite-info">보이는 효과의 위치와 타이밍을 투명 PNG 시트로 합칩니다. 투사체는 미리보기 경로를 그대로 따라갑니다. 재생기와 편집 원본도 포함됩니다.</p>
     <div id="sheet-progress" hidden><progress aria-label="전체 조립 렌더링"></progress><span></span><button id="cancel-composite" type="button">취소</button></div>
+    <button type="button" id="export-engine">웹 · Godot 테스트 ZIP 저장</button>
+    <p id="engine-info">ZIP을 풀고 웹에서는 game.html을 여세요. Godot 4에서는 project.godot을 가져와 실행하세요.</p>
     <output id="composite-status" role="status"></output>
   </div>
   <button id="export-package">스킬 이벤트 연동 ZIP 저장</button>
