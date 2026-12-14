@@ -1,3 +1,4 @@
+import {pickMaterial} from './revisions.js';
 import {composite} from '../../upstream/src/core/fx.js';
 import {materialSources} from '../../src/effects/material-parts/index.js';
 import {categoryOptions,thumbnail,paginate} from './browse.js';
@@ -5,6 +6,8 @@ import {materialCatalog,roles,getMaterial,searchMaterials} from '../../src/effec
 import {newBundle,normalizeBundle,readBundle,createBundlePlayer,peakOf,maxDelay,fps} from '../../src/effects/material-parts/bundle.js';
 import {loadShelf,saveBundle,removeBundle,saveFavorites,saveDraft} from './storage.js';
 import {sendSelection} from './transfer.js';
+import {qualityDescription,qualityLabel,adjustMaterial} from './quality.js';
+import {setQuality} from '../../src/effects/material-parts/quality.js';
 
 const $=id=>document.getElementById(id);
 function node(tag,text,cls){
@@ -24,6 +27,7 @@ const query=new URLSearchParams(location.search);
 const cards=new Map(),undo=[],ctx=$('canvas').getContext('2d');
 let favorites=new Set(),draft=newBundle(),role='',onlySaved=false;
 let active=getMaterial(query.get('part'))??searchMaterials()[0];
+let singleLayer;
 let mixing=false,player,image,frame=0,animation=null,noticeTimer,browseScroll=0,manualBackground=false;
 
 function message(text,error=false){
@@ -128,9 +132,23 @@ function play(){
   }
   animation=requestAnimationFrame(tick);
 }
-function selection(){
-  return mixing?draft:{...newBundle(),name:active.label,layers:[{id:active.id,delay:0,hidden:false}]};
+function previewLayer(p){
+  const existing=draft.layers.find(l=>l.id===p.id);
+  return existing?{...existing,delay:0,hidden:false}:pickMaterial(p.id);
 }
+function selection(){
+  if(mixing)return draft;
+  const settings=draft.layers.some(l=>l.id===active.id)?{options:draft.options,timing:draft.timing}:{};
+  return {...newBundle(),...settings,name:active.label,layers:[singleLayer]};
+}
+$('single-quality').onclick=()=>{
+  stop();
+  const i=draft.layers.findIndex(l=>l.id===active.id);
+  adjustMaterial(i<0?selection():draft,active,q=>{
+    if(i>=0)edit(doc=>setQuality(doc.layers[i],q),active.id);
+    else {setQuality(singleLayer,q);preview(frame);}
+  });
+};
 function send(target){
   try{location.href=sendSelection(sessionStorage,selection(),target);}
   catch{message('선택한 재료를 전달할 수 없습니다. 브라우저의 저장 공간을 확인하세요.',true);}
@@ -166,11 +184,15 @@ function preview(target){
   const info=mixing?sourceSettings.join(' · '):active.title+' · '+active.roleName;
   $('meta').textContent=info+' · '+(player.frames/fps).toFixed(2)+'초 · '+fps+' FPS';
   $('actions').hidden=mixing;
+  $('single-quality').hidden=mixing||!qualityDescription(active.id);
+  $('single-quality').textContent=qualityLabel(singleLayer.quality)+' · 조절';
+  $('single-quality').classList.toggle('enhanced',!!singleLayer.quality);
   $('origin').href='../docs/material-audit/split.html?source='+active.source+'&parts='+active.key;
   paint(Math.max(0,Math.min(player.frames-1,target??(first?peakOf(doc,first):0))));
   syncCards();
 }
 function choose(p,focus=true){
+  if(mixing||p.id!==active.id)singleLayer=previewLayer(p);
   active=p;mixing=false;preview();
   if(focus)showInspector(true);
 }
@@ -181,7 +203,7 @@ function rowView(layer,i){
   box.setAttribute('aria-label',label+' 표시');
   box.onchange=()=>edit(doc=>{doc.layers[i].hidden=!box.checked;},layer.hidden?p.id:null);
   const pick=button(p.label,()=>choose(p),'pick',label+' 개별 재생');
-  pick.append(node('small',p.title));
+  pick.append(node('small',p.title+(layer.quality?' · '+qualityLabel(layer.quality):'')));
   const delay=node('input');delay.type='number';delay.min=0;delay.max=maxDelay;delay.value=layer.delay;
   delay.setAttribute('aria-label',label+' 지연 프레임');
   delay.onchange=()=>{
@@ -192,6 +214,13 @@ function rowView(layer,i){
   const up=button('↑',()=>move(-1),'up',label+' 위로'),down=button('↓',()=>move(1),'down',label+' 아래로');
   up.disabled=i===0;down.disabled=i===draft.layers.length-1;
   row.append(box,pick,delay,up,down,button('×',()=>toggle(p),'remove',label+' 빼기'));
+  if(qualityDescription(p.id)){
+    const adjust=button(qualityLabel(layer.quality)+' · 조절',()=>{
+      stop();adjustMaterial(draft,p,q=>edit(doc=>setQuality(doc.layers[i],q),p.id));
+    },'adjust-quality',label+' 보정 강도 조절');
+    adjust.classList.toggle('enhanced',!!layer.quality);
+    row.append(adjust);
+  }
   return row;
 }
 function basket(){
@@ -211,6 +240,7 @@ function apply(next,focus=null,record=true){
   const previous=mixing?frame:null;
   draft=doc;mixing=!!doc.layers.length;
   if(mixing&&!doc.layers.some(l=>l.id===active.id))active=getMaterial(doc.layers[0].id);
+  singleLayer=previewLayer(active);
   basket();
   const target=doc.layers.find(l=>l.id===focus);
   preview(target?peakOf(doc,target):previous);
@@ -223,8 +253,9 @@ function edit(change,focus){
 function toggle(p){
   const i=draft.layers.findIndex(row=>row.id===p.id);
   if(i<0){
+    const row=!mixing&&p.id===active.id?singleLayer:pickMaterial(p.id);
     active=p;
-    edit(doc=>doc.layers.push({id:p.id,hidden:false,delay:0}),p.id);
+    edit(doc=>doc.layers.push(row),p.id);
     $('layers').scrollTop=$('layers').scrollHeight;
   }else edit(doc=>doc.layers.splice(i,1));
   if(mobile.matches&&!document.body.classList.contains('inspecting'))message(p.label+(i<0?' 담음':' 뺌'));
@@ -332,5 +363,9 @@ try{
   if(stored.damaged)message('열 수 없는 저장 항목 '+stored.damaged+'개를 건너뛰었습니다.',true);
 }catch{message('브라우저 저장소 사용이 제한되어 있습니다. JSON으로 저장하세요.',true);}
 mixing=!!draft.layers.length&&!query.has('part')&&!query.has('source');
+singleLayer=previewLayer(active);
 basket();filter(query.get('part'));preview();
-if(getMaterial(query.get('part')))showInspector(true);
+if(getMaterial(query.get('part'))){
+  showInspector(true);
+  if((query.get('adjust')==='1'||query.get('compare')==='1')&&qualityDescription(active.id))$('single-quality').click();
+}

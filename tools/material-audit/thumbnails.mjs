@@ -1,6 +1,7 @@
 import {deflateSync} from 'node:zlib';
 import {clearFrame,composite} from '../../upstream/src/core/fx.js';
-import {materialFrame,materialSources,createParts} from '../../src/effects/material-parts/index.js';
+import {materialFrame,materialSources,createPart,createParts} from '../../src/effects/material-parts/index.js';
+import {currentQuality,qualityStyle,enhance} from '../../src/effects/material-parts/quality.js';
 import {pngParts,pngScanlines} from '../../src/core/png.js';
 
 // The first column is the still. Eight further cells cover the active frames.
@@ -9,6 +10,26 @@ const cellW=168,cellH=104,steps=8,perPage=12;
 // The largest plume is already cold smoke. Show its rolling flame on the
 // card while retaining the measured energy peak in the source report.
 const posters={'explosions/big-explosion#plume':22};
+// The graded explosion fades to 0 alpha at 28F. Sample its visible glow
+// through 21F (alpha 7/255) on the card only, keeping the entire timeline.
+const previewEnds={'explosions/big-explosion#lights':21};
+// Keep the native measurement loop independent of the card artwork. This
+// runs before generated/frames.js exists, so derive the clock from the audit.
+function cardAdjustment(source,key,frames,windows){
+  const id=source+'#'+key,quality=currentQuality(id,{});
+  if(!quality)return;
+  const stylePass=qualityStyle(source,[{id,quality}]);
+  if(!stylePass){
+    const part={source,key,frames,first:windows[0][0],last:windows.at(-1)[1]};
+    return (frame,i)=>enhance(frame,part,i,quality);
+  }
+  const player=createPart(source,key,{stylePass});
+  let at=0;
+  return (frame,i)=>{
+    while(at<i){player.update(1/player.meta.fps);at++;}
+    player.draw(clearFrame(frame));
+  };
+}
 function bounds(frame){
   const {w,h,color,light}=frame;
   let x0=w,y0=h,x1=-1,y1=-1;
@@ -57,9 +78,11 @@ export function buildThumbnails(results,sources=materialSources){
     const report=results[id],fx=createParts(id),frame=materialFrame(id);
     const tracks=parts.map(({key})=>{
       const info=report.layers.find(l=>l.key===key);
-      const frames=info.windows.flatMap(([a,b])=>Array.from({length:b-a+1},(_,i)=>a+i));
+      const end=previewEnds[id+'#'+key]??report.frames-1;
+      const frames=info.windows.flatMap(([a,b])=>Array.from({length:Math.min(end,b)-a+1},(_,i)=>a+i));
       const samples=Array.from({length:steps},(_,i)=>frames[Math.floor((i+.5)*frames.length/steps)]);
-      return {key,info,poster:posters[id+'#'+key]??info.peak,samples,cells:new Map(),bounds:null};
+      const adjust=cardAdjustment(id,key,report.frames,info.windows);
+      return {key,info,poster:posters[id+'#'+key]??info.peak,samples,cells:new Map(),bounds:null,adjust};
     });
     for(let i=0;i<report.frames;i++){
       if(i)fx.update(1/fx.meta.fps);
@@ -71,6 +94,7 @@ export function buildThumbnails(results,sources=materialSources){
         if(!rect)throw Error('Missing thumbnail frame '+id+'#'+key+' '+i);
         track.bounds=union(track.bounds,rect);
         if(i===track.poster||samples.includes(i)){
+          track.adjust?.(frame,i);
           const rgba=new Uint8ClampedArray(frame.w*frame.h*4);
           composite(frame,rgba);
           cells.set(i,{rgba,rect});

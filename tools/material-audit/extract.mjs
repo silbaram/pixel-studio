@@ -112,7 +112,7 @@ function generate({id,title,note,hash,parts,streams={},backEnd=0}){
     filter='\nconst kinds = {'+mapping+'};\n'+
       'function visibleParticles(ps,o){\n'+
       '  const view=Object.create(ps);\n'+
-      '  view.list=ps.list.filter(q=>o.show('+back+'kinds[q.k]));\n  return view;\n}\n';
+      '  view.list=ps.list.filter(q=>o.show('+back+'kinds[q.k]'+(back?', true':'')+'));\n  return view;\n}\n';
   }
   const text=lines.filter((l,i)=>l||!occupied.has(i+1)).join('\n').replace(/from "(\..+?)"/g,(_,rel)=>{
     const dep=posix.join(posix.dirname(path),rel);

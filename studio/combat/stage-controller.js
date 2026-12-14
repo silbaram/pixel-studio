@@ -7,10 +7,14 @@ import {listSkills,skillPrefix} from '../easy/skill-library.js';
 import {composeMaterials,materialRows,materialSets} from '../easy/material-model.js';
 import {prepareStage,createStagePlayer,readStageLink,castSequence} from './stage-playback.js';
 import {practiceTargets} from '../../src/core/flight-pattern.js';
+import {fireExample} from './fire-example.js';
+import {elementExample} from './element-example.js';
 
 const $=id=>document.querySelector('#'+id);
 
 function practiceExample(type){
+  if(type.startsWith('element-'))return elementExample(type.slice(8));
+  if(type==='fire-enhanced')return fireExample();
   const doc=sceneExample(type);
   if(type!=='projectile')return doc;
   const mode={type:'new',id:'practice-fireball',name:materialSets[0].name};
@@ -232,7 +236,15 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake,onReset
         const link='easy.html?'+(layers?'layers=1&':'')+'resume='+encodeURIComponent(token);
         $('return-editor').href=$(layers?'layer-mode':'skill-mode').href=link;
         if(layers)$('return-editor').textContent='VFX 제작으로 돌아가기 →';
-      }else install(practiceExample(query.get('example')||'projectile'),'example');
+      }else{
+        const requested=query.get('example')||'projectile';
+        const id=requested==='fire-original'?'fire-enhanced':requested;
+        if(id==='fire-enhanced'){
+          speed.value='200';
+          distance.value=query.get('distance')==='60'?'60':'360';
+        }
+        install(practiceExample(id),'example');
+      }
     }catch(error){fail(error);}
     refreshSkills();
     if(query.has('savedSkill'))chooseSaved(query.get('savedSkill'));

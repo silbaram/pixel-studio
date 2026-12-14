@@ -1,5 +1,7 @@
 import {paintFrame} from '../../core/composition.js';
 import {createPart,materialFrame,materialSources} from './index.js';
+import {getMaterial} from './catalog.js';
+import {enhance,qualityStyle,validateQuality} from './quality.js';
 
 const lengths=new Map(materialSources.map(({id,meta})=>[id,Math.ceil(meta.fps*meta.duration-1e-9)]));
 
@@ -12,10 +14,14 @@ export function drawMaterial(p,t,ctx){
   const sample=Math.floor(t*30*s.speed+1e-8);
   if(!s.repeat&&sample>=count)return;
   const frame=first+sample%count;
-  const player=createPart(source,key,{seed:s.seed,palette:s.palette});
+  const id=source+'#'+key;
+  const quality=Object.hasOwn(s,'quality')&&validateQuality(id,s.quality);
+  const stylePass=quality&&qualityStyle(source,[{id,quality}]);
+  const player=createPart(source,key,{seed:s.seed,palette:s.palette,stylePass});
   const buffer=materialFrame(source);
   for(let i=0;i<frame;i++)player.update(1/30);
   player.draw(buffer);
+  if(quality&&!stylePass)enhance(buffer,getMaterial(id),frame,quality);
   tint(buffer,s);
   paintFrame(p,buffer);
 }

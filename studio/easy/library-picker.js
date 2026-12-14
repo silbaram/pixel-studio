@@ -1,3 +1,4 @@
+import {pickMaterial} from '../materials/revisions.js';
 import {composite} from '../../upstream/src/core/fx.js';
 import {roles,searchMaterials,getMaterial} from '../../src/effects/material-parts/catalog.js';
 import {categoryOptions,thumbnail,paginate} from '../materials/browse.js';
@@ -5,6 +6,8 @@ import {newBundle,createBundlePlayer,peakOf} from '../../src/effects/material-pa
 import {loadShelf} from '../materials/storage.js';
 import {receiveSelection} from '../materials/transfer.js';
 import {template} from '../materials/picker-template.js';
+import {adjustMaterial,qualityDescription,qualityLabel} from '../materials/quality.js';
+import {setQuality} from '../../src/effects/material-parts/quality.js';
 
 const element=(tag,text)=>{
   const node=document.createElement(tag);
@@ -75,7 +78,7 @@ export function createLibraryPicker(accept,capacity=16){
     if(existing)bundle.layers=bundle.layers.filter(l=>l!==existing);
     else{
       if(replacing())bundle=newBundle();
-      bundle.layers.push({id:p.id,delay:0,hidden:false});
+      bundle.layers.push(pickMaterial(p.id));
     }
     if(!bundle.layers.length)bundle=newBundle();
     ui('saved').value='';
@@ -115,6 +118,18 @@ export function createLibraryPicker(accept,capacity=16){
       remove.onclick=()=>choose(p);
       row.append(element('span',p.label),element('small',p.title+(layer.hidden?' · 숨김':'')+
         (layer.delay?' · +'+layer.delay+'f':'')),remove);
+      if(qualityDescription(p.id)){
+        const adjust=element('button',qualityLabel(layer.quality));
+        adjust.className='adjust-quality'+(layer.quality?' enhanced':'');
+        adjust.setAttribute('aria-label',p.label+' 보정 강도 조절');
+        adjust.onclick=()=>{
+          player.pause();
+          adjustMaterial(bundle,p,q=>{
+            setQuality(layer,q);ui('saved').value='';update();
+          });
+        };
+        row.insertBefore(adjust,remove);
+      }
       list.append(row);
     }
     ui('hint').textContent=replacing()?'선택한 줄의 구간, 배치, 표시와 시간을 유지합니다.':

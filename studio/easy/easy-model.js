@@ -7,6 +7,16 @@ import {STAGES,guidedCueWindows,lastGuidedCueEnd} from '../../src/core/stage-rou
 import {stagesFor} from '../../src/core/stage-scenes.js';
 export {STAGES,stagesFor};
 export const effectById=id=>catalog.effects.find(e=>e.id===id)??catalog.materials.find(e=>e.id===id)??partEffect(id);
+// Only supply a default at insertion. Loading a work, replacing a material
+// or changing its timing must keep the author's choice of playback.
+export function followFireball(cue,doc){
+ if(!doc?.scene&&cue.phase==='travel'&&cue.attachment==='follow'&&
+   partEffect(cue.effect)?.part.source==='fire/fireball'){
+  cue.untilEnd=true;
+  cue.cycle??=cue.duration;
+ }
+ return cue;
+}
 export function applyStage(cue,stageId,doc){
  const s=stagesFor(doc).find(s=>s.id===stageId);
  if(!s)throw Error('알 수 없는 구간입니다.');
@@ -22,7 +32,7 @@ export function createEasyCue(effect,id,stage,doc){
   if(!doc?.scene)cue.duration=Math.min(cue.duration,1.2);
   else if(effectById(effect).material)cue.duration=doc.scene.duration;
  }
- return cue;
+ return followFireball(cue,doc);
 }
 export function createEasyDocument(){const d=createDefaultGuidedDocument();d.id='my-fireball';d.name='나의 파이어볼';d.cues=[createEasyCue('pixelfx-fireball','fireball-1','travel')];return d;}
 // Default only for newly authored projectiles. Loaded documents keep their original timing.
@@ -47,9 +57,9 @@ export function replaceEffect(doc,cueId,effect){const next=structuredClone(doc),
  }
  next.cues[index]=replacement;pruneStageSources(next);validateGuidedDocument(next);return {document:next,cueId};}
 export function cueStart(cue,scenario){return guidedCueWindows(cue,scenario.events).next().value?.start??NaN;}
-export function cueFocusTime(cue,scenario){
+export function cueFocusTime(cue,scenario,frame){
  const part=partEffect(cue.effect)?.part;
- const age=part?representativeTime(cue,part):Math.min(previewTimes[cue.effect]??.25,cue.duration*.7);
+ const age=part?representativeTime(cue,part,frame):Math.min(previewTimes[cue.effect]??.25,cue.duration*.7);
  for(const {start,end} of guidedCueWindows(cue,scenario.events)){
   const until=Math.min(end,scenario.duration);
   if(until<=start)continue;

@@ -1,12 +1,19 @@
 import {createFrame,clearFrame} from '../../../upstream/src/core/fx.js';
 import {materialSources,createPart,createParts} from './index.js';
 import {getMaterial} from './catalog.js';
+import {enhance,currentQuality,qualityStyle,setQuality,validateQuality} from './quality.js';
 
 export const bundleSchema='pixel-studio/material-bundle@1';
 const commit=materialSources[0].commit;
 export const fps=30;
 export const maxDelay=300;
 export const newBundle=()=>({schema:bundleSchema,commit,name:'',timing:'active',layers:[]});
+
+export function newMaterialLayer(id){
+  const layer={id,delay:0,hidden:false};
+  setQuality(layer,currentQuality(id,layer));
+  return layer;
+}
 const check=(ok,message)=>{if(!ok)throw Error(message);};
 
 function options(input={}){
@@ -23,7 +30,15 @@ function options(input={}){
   }
   return out;
 }
-export function normalizeBundle(input,{empty=false}={}){
+export function normalizeBundle(input,options){
+  const doc=validateBundle(input,options);
+  for(const row of doc.layers)if(!row.quality)setQuality(row,currentQuality(row.id,row));
+  return doc;
+}
+
+// Raw simulation and offline pixel audits can supply ungraded passes.
+// The library normalizes saved bundles before they reach the player.
+function validateBundle(input,{empty=false}={}){
   check(input?.schema===bundleSchema&&input.commit===commit,'재료 묶음 형식이나 원본 버전이 다릅니다.');
   check(typeof input.name==='string'&&input.name.length<=80,'이름은 80자까지 입력할 수 있습니다.');
   check(input.timing==='active'||input.timing==='original','재생 기준을 확인하세요.');
@@ -36,7 +51,9 @@ export function normalizeBundle(input,{empty=false}={}){
     seen.add(row.id);
     check(Number.isInteger(row.delay)&&row.delay>=0&&row.delay<=maxDelay,'시작 지연은 0~'+maxDelay+'프레임입니다.');
     check(typeof row.hidden==='boolean','재료 표시 설정을 확인하세요.');
-    return {id:row.id,delay:row.delay,hidden:row.hidden};
+    const layer={id:row.id,delay:row.delay,hidden:row.hidden};
+    if(Object.hasOwn(row,'quality'))layer.quality=validateQuality(row.id,row.quality);
+    return layer;
   });
   return {schema:bundleSchema,commit,name:input.name.trim().normalize('NFC'),timing:input.timing,
     options:options(input.options),layers};
@@ -73,10 +90,71 @@ export function peakOf(bundle,layer){
 }
 const union=(a,b)=>a?[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])]:b;
 
+// Enhanced passes must stay between their own native neighbours. Splitting
+// an entire source into independently simulated layers would reorder the
+// front/back halves and interleaved particles. Preserve each untouched run.
+function qualityPasses(layers){
+  if(!layers.some(l=>l.quality))return null;
+  if(layers.length===1)return [{part:getMaterial(layers[0].id),quality:layers[0].quality}];
+  const passes=[];
+  for(const side of ['back','front']){
+    const ordered=[];
+    for(const layer of layers){
+      const part=getMaterial(layer.id),i=part.sides.indexOf(side);
+      if(i<0)continue;
+      let line=part.lines[i];
+      if(part.source==='explosions/big-explosion'){
+        // drawPs emits the front fire before other particles. Ground-fire
+        // particles and their later floor light straddle column and plume.
+        if(part.key==='fire'){
+          // Back-facing fire belongs to blazes. Even an empty pass here
+          // would split the interleaved smoke and ground particles.
+          if(side==='back')continue;
+          line-=.5;
+        }
+        if(part.key==='blazes'){
+          const smoke=getMaterial(part.source+'#smoke');
+          ordered.push({part,line:smoke.lines[smoke.sides.indexOf(side)],particlesOnly:true});
+          ordered.push({part,line,lightOnly:true});
+          continue;
+        }
+      }
+      ordered.push({part,line,quality:layer.quality});
+    }
+    for(const {part,quality,particlesOnly,lightOnly} of ordered.sort((a,b)=>a.line-b.line)){
+      let last=passes.at(-1);
+      if(quality||last?.side!==side||last.quality){
+        last={side,keys:[],particles:[],part,quality};
+        passes.push(last);
+      }
+      if(!particlesOnly)last.keys.push(part.key);
+      if(!lightOnly)last.particles.push(part.key);
+    }
+  }
+  return passes;
+}
+
+function overlay(frame,pass){
+  for(let i=0;i<frame.color.length;i++){
+    const c=pass.color[i],a=c>>>24,d=frame.color[i];
+    if(a===255||!d)frame.color[i]=c;
+    else if(a){
+      const k=(d>>>24)*(1-a/255);
+      const mix=s=>Math.round(((c>>>s&255)*a+(d>>>s&255)*k)/(a+k));
+      frame.color[i]=Math.round(a+k)<<24|mix(0)|mix(8)<<8|mix(16)<<16;
+    }
+    const l=pass.light[i];
+    if(!l)continue;
+    const old=frame.light[i];
+    const add=s=>Math.min(255,(l>>>s&255)+(old>>>s&255));
+    frame.light[i]=0xff000000|add(0)|add(8)<<8|add(16)<<16;
+  }
+}
+
 // Paint contiguous parts that share the same source clock in one pass. This
 // preserves occlusion, shared particles and the original back/front order.
 export function createBundlePlayer(input){
-  const doc=normalizeBundle(input),groups=[];
+  const doc=validateBundle(input),groups=[];
   let extents,crop,frames=1;
   for(const row of doc.layers){
     const item=getMaterial(row.id),[first,last]=span(item,doc.timing);
@@ -88,14 +166,23 @@ export function createBundlePlayer(input){
     const source=item.source,offset=first-row.delay;
     let group=groups.at(-1);
     if(!group||group.source!==source||group.offset!==offset||group.start!==row.delay){
-      group={source,offset,start:row.delay,end:last-offset,keys:[],at:-1,fx:null};
+      group={source,offset,start:row.delay,end:last-offset,keys:[],layers:[],at:-1,fx:null};
       groups.push(group);
     }
     group.end=Math.max(group.end,last-offset);
     group.keys.push(item.key);
+    group.layers.push(row);
   }
   const [x,y,x1,y1]=extents;
   const frame=createFrame(x1-x,y1-y,x,y);
+  for(const g of groups){
+    // Expanded sources can visit one part multiple times between other
+    // parts. Shade those writes in place without sorting by source line.
+    const stylePass=qualityStyle(g.source,g.layers);
+    g.options=stylePass?{...doc.options,stylePass}:doc.options;
+    if(!stylePass)g.passes=qualityPasses(g.layers);
+  }
+  const scratch=groups.some(g=>g.passes)?createFrame(frame.w,frame.h,x,y):null;
   // The bounds were measured using the default options. With another seed,
   // particles may move anywhere inside their native frame.
   const [l,t,r,b]=Object.keys(doc.options).length?extents:crop;
@@ -107,11 +194,20 @@ export function createBundlePlayer(input){
       if(index<g.start||index>g.end)continue;
       const goal=index+g.offset;
       if(!g.fx||goal<g.at){
-        g.fx=g.keys.length===1?createPart(g.source,g.keys[0],doc.options):createParts(g.source,doc.options,g.keys);
+        g.fx=g.keys.length===1?createPart(g.source,g.keys[0],g.options):createParts(g.source,g.options,g.keys);
         g.at=0;
       }
       while(g.at<goal){g.fx.update(1/fps);g.at++;}
-      g.fx.draw(frame);
+      if(!g.passes)g.fx.draw(frame);
+      else for(const pass of g.passes){
+        if(g.keys.length>1)g.fx.select(pass.keys,pass.particles);
+        if(!pass.quality)g.fx.draw(frame,pass.side);
+        else{
+          g.fx.draw(clearFrame(scratch),pass.side);
+          enhance(scratch,pass.part,goal,pass.quality);
+          overlay(frame,scratch);
+        }
+      }
     }
     return frame;
   }

@@ -49,18 +49,26 @@ export function materialFrame(id){
 export function createParts(id,options={},keys){
   const mod=getModule(id);
   const all=new Set(mod.parts.map(p=>p.key));
-  let enabled;
-  function select(next){
+  let enabled,particles;
+  function selection(next){
     if(next!==undefined&&!Array.isArray(next))throw TypeError('Expected an array of part keys');
     const set=new Set(next??all);
     for(const key of set)if(!all.has(key))throw RangeError('Unknown part in '+id+': '+key);
-    enabled=set;
+    return set;
+  }
+  // A ground fire emits particles behind the column and a source of light
+  // in front of it. Ordinary callers enable both with one selection.
+  function select(next,particleKeys){
+    const chosen=selection(next);
+    particles=particleKeys===undefined?chosen:selection(particleKeys);
+    enabled=chosen;
   }
   select(keys);
-  const show=key=>{
+  const show=(key,particle=false)=>{
     if(key===undefined)throw Error('Unclassified particle in '+id);
     // A variant can emit a kind absent from the default cycle.
-    return enabled.has(key)||(!all.has(key)&&enabled.size===all.size);
+    const set=particle?particles:enabled;
+    return set.has(key)||(!all.has(key)&&set.size===all.size);
   };
   const fx=createFx(mod,{...options,show});
   fx.select=select;

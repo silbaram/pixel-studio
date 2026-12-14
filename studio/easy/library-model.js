@@ -2,8 +2,9 @@ import {createGuidedCue,validateGuidedDocument} from '../../src/core/guided-auth
 import {sceneDefaults} from '../../src/core/stage-scenes.js';
 import {normalizeBundle,span,fps} from '../../src/effects/material-parts/bundle.js';
 import {getMaterial} from '../../src/effects/material-parts/catalog.js';
+import {setQuality} from '../../src/effects/material-parts/quality.js';
 import {partEffect,partEffectId} from '../../src/effects/material-parts/stage.js';
-import {applyStage,nextId,createEasyDocument,replaceEffect} from './easy-model.js';
+import {applyStage,followFireball,nextId,createEasyDocument,replaceEffect} from './easy-model.js';
 
 // Expand into ordinary, independently editable cues. Never mutate the shelf or
 // the original assembly, including when the final cue fails validation.
@@ -15,6 +16,7 @@ export function placeMaterialBundle(doc,input,mode){
     const result=replaceEffect(doc,mode.cueId,id);
     const cue=result.document.cues.find(c=>c.id===mode.cueId);
     Object.assign(cue.options,bundle.options,{timing:bundle.timing});
+    setQuality(cue.options,bundle.layers[0].quality);
     if(!partEffect(cue.effect).options.some(o=>o.key==='palette'))delete cue.options.palette;
     validateGuidedDocument(result.document);
     return result;
@@ -33,8 +35,9 @@ export function placeMaterialBundle(doc,input,mode){
     cue.duration=(last-first+1)/fps;
     cue.delay=layer.delay/fps;
     Object.assign(cue.options,structuredClone(bundle.options),{timing:bundle.timing});
+    setQuality(cue.options,layer.quality);
     if(!partEffect(cue.effect).options.some(o=>o.key==='palette'))delete cue.options.palette;
-    next.cues.push(cue);
+    next.cues.push(followFireball(cue,next));
     if(cue.enabled&&!focus)focus=cue.id;
   }
   validateGuidedDocument(next);

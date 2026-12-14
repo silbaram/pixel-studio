@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {inflateSync} from 'node:zlib';
 import {materialSources,createPart,createParts,materialFrame} from '../src/effects/material-parts/index.js';
 import {materialCatalog,getMaterial,searchMaterials,roles} from '../src/effects/material-parts/catalog.js';
-import {createBundlePlayer,newBundle,normalizeBundle,readBundle,peakOf} from '../src/effects/material-parts/bundle.js';
+import {createBundlePlayer,newBundle,newMaterialLayer,normalizeBundle,readBundle,peakOf} from '../src/effects/material-parts/bundle.js';
 import {thumbnailGrid,partFrames} from '../src/effects/material-parts/generated/frames.js';
 import {loadShelf,saveBundle,removeBundle,saveFavorites,saveDraft} from '../studio/materials/storage.js';
 import {splitResults} from '../docs/material-audit/split-data.js';
@@ -118,7 +118,7 @@ test('versioned bundles and earlier split selections round-trip without acceptin
   const selection={schema:'pixel-studio/material-selection@1',commit:newBundle().commit,source:strike,parts:['bolt','arcs'],
     frame:23,options:config,overlay:{source:blast,key:'wave',start:23,options:config}};
   const converted=readBundle(selection);
-  assert.deepEqual(converted.layers,[layer(bolt),layer(strike+'#arcs'),layer(wave,23)]);
+  assert.deepEqual(converted.layers,[newMaterialLayer(bolt),newMaterialLayer(strike+'#arcs'),{...newMaterialLayer(wave),delay:23}]);
   assert.equal(converted.timing,'original');
   assert.deepEqual(converted.options,config);
   assert.deepEqual(readBundle(JSON.parse(JSON.stringify(converted))),converted);
@@ -126,7 +126,11 @@ test('versioned bundles and earlier split selections round-trip without acceptin
   const group=createParts(strike,config,selection.parts);
   for(let i=0;i<24;i++)group.update(1/30);
   group.draw(expected);
-  assert.ok(same(expected,createBundlePlayer(readBundle({...selection,overlay:null})).render(24)));
+  const imported=readBundle({...selection,overlay:null});
+  assert.ok(same(createBundlePlayer({...converted,layers:converted.layers.slice(0,2)}).render(24),
+    createBundlePlayer(imported).render(24)));
+  for(const row of imported.layers)delete row.quality;
+  assert.ok(same(expected,createBundlePlayer(imported).render(24)));
   assert.throws(()=>readBundle({...selection,commit:'x'}));
   assert.throws(()=>readBundle({...selection,parts:['not-a-part']}));
   assert.throws(()=>readBundle({...selection,options:{palette:['x','y']}}));

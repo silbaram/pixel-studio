@@ -19,8 +19,15 @@
             <div class="practice-actions">
               <select id="stage-example" aria-label="조립 예제" disabled>
                 <option value="">예제 선택</option><option value="projectile">투사체 · 태양 불꽃</option>
+                <option value="fire-enhanced">파이어볼과 대폭발</option>
                 <option value="burst">단발 · 별빛 섬광</option><option value="area">범위 · 서리 파동</option>
                 <option value="sustain">지속 · 별빛 오라</option>
+                <optgroup label="속성별 효과">
+                  <option value="element-lightning">번개 · 낙뢰</option>
+                  <option value="element-ice">얼음 · 결정과 파쇄</option>
+                  <option value="element-water">물 · 낙하와 파문</option>
+                  <option value="element-wind">바람 · 회오리</option>
+                </optgroup>
               </select>
               <input type="file" id="stage-file" accept=".json,.zip" hidden disabled>
               <button id="stage-open" disabled>작업 파일 열기</button>

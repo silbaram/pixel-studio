@@ -49,6 +49,8 @@ with studio_server() as base,chromium() as browser:
     original=cues()
     assert len(original)==3 and original[-1]["delay"]==7/30
     assert original[-2]["effect"]=="extracted-lightning-strike-bolt"
+    assert original[-2]["options"]["quality"]=={"version":"enhanced-v2","strength":100}
+    assert "quality" not in original[-1]["options"]
     page.click("#undo")
     assert len(cues())==1
     page.click("#open-library")
@@ -108,6 +110,7 @@ with studio_server() as base,chromium() as browser:
     page.click("#part-apply")
     ready()
     assert len(cues())==2 and cues()[0]["effect"]=="extracted-fireball-body"
+    assert cues()[0]["options"]["quality"]["strength"]==100
     assert cues()[0]["delay"]==.21 and cues()[0]["placement"]["scale"]==.85
     page.set_input_files("#document-file",path)
     page.wait_for_function("()=>vfxEasy.document.cues[0].effect==='extracted-lightning-strike-bolt'")
@@ -136,6 +139,7 @@ with studio_server() as base,chromium() as browser:
     page.wait_for_selector("#part-library[open]")
     assert page.locator("#part-list>div").count()==1
     assert "advanced.html" in page.url
+    assert "보정 100%" in page.inner_text("#part-list")
     page.click("#part-close")
     page.wait_for_function("()=>window.vfxStudio?.layers.length")
     page.click("#advanced-library")
@@ -158,6 +162,8 @@ with studio_server() as base,chromium() as browser:
     assert current["layers"]["part1"]["x"]==16 and current["layers"]["part1"]["angle"]==7
     assert current["layers"]["part1"]["scale"]==.8 and current["layers"]["part1"]["timeScale"]==1.5
     assert current["composition"]["inputs"][1]["project"]["params"]["settings"]["color"]=="#33ff00"
+    assert current["composition"]["inputs"][1]["project"]["params"]["settings"]["quality"]["strength"]==100
+    assert "quality" not in current["composition"]["inputs"][2]["project"]["params"]["settings"]
     assert current["composition"]["inputs"][2]["project"]["params"]["settings"]["color"]=="#ffffff"
     page.click("#advanced-library")
     page.select_option("#part-saved",label="내 묶음 · 눈보라 · 2개")

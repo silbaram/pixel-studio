@@ -1,8 +1,11 @@
+import {pickMaterial} from '../materials/revisions.js';
 import {roles, searchMaterials} from '../../src/effects/material-parts/catalog.js';
 import {newBundle} from '../../src/effects/material-parts/bundle.js';
 import {categoryOptions, paginate} from '../materials/browse.js';
 import {loadShelf, saveFavorites} from '../materials/storage.js';
 import {createBundlePreview, partThumb} from './library-picker.js';
+import {adjustMaterial,qualityDescription,qualityLabel} from '../materials/quality.js';
+import {setQuality} from '../../src/effects/material-parts/quality.js';
 
 const $=id=>document.getElementById(id);
 const sample=id=>$('sample-'+id);
@@ -57,11 +60,27 @@ export function createLayerBrowser({read,title,pause,accept,notice}){
   function preview(part,card){
     const {doc,selectedId}=read(),cue=doc.cues.find(c=>c.id===selectedId);
     const bundle=newBundle();
-    bundle.layers.push({id:part.id,delay:0,hidden:false});
+    const layer=pickMaterial(part.id);
+    bundle.layers.push(layer);
     pause();
     selection={doc,selectedId,bundle,part,card};
     sample('title').textContent=part.label;
     sample('description').textContent=part.title+' · '+part.roleName;
+    const adjust=sample('quality');
+    adjust.hidden=!qualityDescription(part.id);
+    function updateQuality(){
+      adjust.textContent=qualityLabel(layer.quality)+' · 조절';
+      adjust.classList.toggle('enhanced',!!layer.quality);
+    }
+    updateQuality();
+    adjust.onclick=()=>{
+      player.pause();
+      adjustMaterial(bundle,part,q=>{
+        setQuality(layer,q);
+        updateQuality();
+        player.preview(bundle);
+      });
+    };
     sample('error').textContent='';
     sample('add').disabled=doc.cues.length>=16;
     sample('replace').hidden=!cue;
