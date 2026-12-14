@@ -5,11 +5,12 @@
   const prefix = home ? 'pages/' : '';
   const path = location.pathname.split('/').pop();
   const layers = new URLSearchParams(location.search).get('layers') === '1';
-  const current = path === 'easy.html' ? (layers ? 'layer' : 'skill') : path === 'combat.html' ? 'combat' : path==='shelf.html'?'shelf':'';
+  const current = path === 'easy.html' ? (layers ? 'layer' : 'skill') : path.replace(/\.html$/, '');
   const entries = [
     ['layer', 'VFX 제작', 'easy.html?layers=1', 'M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5'],
     ['shelf', '내 VFX', 'shelf.html', 'M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18'],
     ['skill', '스킬 제작', 'easy.html', 'M14 2 4 14h7l-1 8 10-12h-7z'],
+    ['skills', '내 스킬', 'skills.html', 'M6 3h12v18l-6-4-6 4zM9 9h6M12 6v6'],
     ['combat', '전투 테스트', 'combat.html', 'M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 2v5m0 10v5M2 12h5m10 0h5M12 12h.01']
   ];
   const nav = document.createElement('nav');

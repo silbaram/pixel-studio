@@ -2,7 +2,7 @@ import {spawnSync} from 'node:child_process';
 
 // Windows Python installs commonly expose python.exe alongside a python3 Store alias.
 const python=process.env.PYTHON || (process.platform==='win32'?'python':'python3');
-const release=['game-ready','recipe','guided','workspaces','navigation','vfx-library','stage-edit','materials','stage-scenes',
+const release=['game-ready','recipe','guided','workspaces','navigation','vfx-library','skill-library','stage-edit','materials','stage-scenes',
   'stage-combat','material-audit','material-split','material-library','stage-library','material-expansion','stage-atlas','assembly-vfx','layer-workflow','layer-editor',
   'studio-flow','studio-upgrade','studio-review'];
 for(const name of process.argv.slice(2).flatMap(s=>s==='release'?release:[s])){

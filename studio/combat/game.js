@@ -47,7 +47,7 @@ function use(x,y) {
   if (cast.disabled) return;
   const start=performance.now(), kind=skill.value;
   const aimed=Math.hypot(x-target.x,y-target.y)<=radius;
-  if(kind==='stage'){
+  if(stage.active){
     if(!stage.cast(x,y,start))return;
   } else if (kind==='bolt') {
     const dx=x-origin.x, dy=y-origin.y, distance=Math.hypot(dx,dy);

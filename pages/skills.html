@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixel Studio · 내 스킬</title>
+  <link rel="stylesheet" href="../studio/navigation.css">
+  <link rel="stylesheet" href="../studio/easy/shelf.css">
+</head>
+<body data-shelf="skills">
+<header class="studio-bar">
+  <a class="studio-logo" href="../index.html" aria-label="Pixel Studio 홈"><span aria-hidden="true"></span>Pixel Studio</a>
+  <script src="../studio/navigation.js"></script>
+</header>
+<main>
+  <h1>내 스킬 <span id="total"></span></h1>
+  <p>스킬 제작에서 ‘내 스킬에 저장’을 누르면 이 브라우저와 주소에 보관됩니다. 전투 테스트의 기술 목록에서도 바로 선택할 수 있어요.</p>
+  <p id="shelf-warning" role="alert" hidden></p>
+  <div class="workspace">
+    <section class="library" aria-label="보관한 스킬">
+      <label><input type="search" aria-label="스킬 이름 검색" id="shelf-search" placeholder="스킬 이름 검색" maxlength="120"></label>
+      <div id="shelf-list"></div>
+      <div id="shelf-empty" hidden>
+        <p role="status"></p>
+        <button id="clear-search">검색어 지우기</button>
+        <a href="easy.html" id="first-skill">스킬 제작으로 이동</a>
+      </div>
+    </section>
+    <section id="shelf-preview" aria-labelledby="shelf-title" hidden>
+      <header><div><h2 id="shelf-title"></h2><small id="shelf-kind"></small></div>
+        <button id="shelf-delete">삭제</button>
+      </header>
+      <div class="screen"><canvas id="shelf-canvas" aria-label="보관한 스킬 미리보기"></canvas></div>
+      <div class="playback">
+        <button id="shelf-play">일시정지</button>
+        <input type="range" min="0" step="0.01" id="shelf-seek" aria-label="미리보기 시간">
+        <output id="shelf-clock"></output>
+      </div>
+      <div class="actions">
+        <button id="skill-rename">이름 변경</button>
+        <button id="skill-duplicate">복제</button>
+        <a id="skill-edit" href="easy.html">스킬 편집</a>
+        <a id="skill-practice" class="primary" href="combat.html">전투 테스트 →</a>
+      </div>
+      <p id="destination">편집 중인 작업은 따로 자동 저장됩니다. 보관본을 바꾸려면 편집 후 ‘내 스킬에 저장’을 눌러 주세요.</p>
+    </section>
+  </div>
+  <p id="shelf-status" role="status"></p>
+</main>
+<dialog id="name-dialog" aria-labelledby="name-title">
+  <form id="name-form">
+    <h2 id="name-title"></h2>
+    <label>스킬 이름<input id="skill-name" autocomplete="off" maxlength="120" required></label>
+    <p id="name-error" role="alert"></p>
+    <div class="actions">
+      <button type="button" id="name-cancel">취소</button>
+      <button type="submit" class="primary" id="name-submit">저장</button>
+    </div>
+  </form>
+</dialog>
+<script type="module" src="../studio/easy/shelf.js"></script>
+</body>
+</html>

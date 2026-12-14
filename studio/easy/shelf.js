@@ -1,4 +1,5 @@
 import {isAssemblyVfx,listVfx,removeVfx,vfxKind} from './vfx-library.js';
+import {listSkills,removeSkill,saveSkill,skillKind,skillPrefix} from './skill-library.js';
 import {isLayerDocument} from '../../src/core/stage-scenes.js';
 import {assemblyPreview} from './assembly-vfx.js';
 import {createRenderClient} from '../../src/core/worker-client.js';
@@ -8,6 +9,10 @@ import {placeSource,previewEndTime} from './easy-model.js';
 const $=id=>document.getElementById(id);
 const canvas=$('shelf-canvas'),seek=$('shelf-seek'),search=$('shelf-search');
 const renderer=createRenderClient(),list=$('shelf-list');
+const skills=document.body.dataset.shelf==='skills';
+const library=skills?'내 스킬':'내 VFX',unit=skills?'스킬':'효과';
+const kindOf=skills?skillKind:vfxKind,readItems=skills?listSkills:listVfx;
+const keyOf=item=>skills?item?.id:item?.document.name;
 let shelf,selected,view,playing=false,at=0,last=0,dirty=false,busy=false,version=0;
 const status=message=>{$('shelf-status').textContent=message;};
 
@@ -27,15 +32,20 @@ function select(item){
   play(false);
   selected=item;
   $('shelf-preview').hidden=!item;
-  for(const button of list.children)button.setAttribute('aria-pressed',String(button.dataset.name===item?.document.name));
+  for(const button of list.children)button.setAttribute('aria-pressed',String(button.dataset.key===keyOf(item)));
   if(!item)return;
   const source=item.document;
   $('shelf-title').textContent=source.name;
-  $('shelf-kind').textContent=vfxKind(source);
-  const skill=isAssemblyVfx(source)&&!isLayerDocument(source);
-  $('shelf-copy').textContent=skill?'스킬 복사본 열기':'VFX 복사본 열기';
-  $('destination').textContent=skill?'스킬 조립은 한 줄로 합쳐 VFX에 넣거나 스킬에 원래 구간별로 펼칠 수 있어요.':
-    '스킬에 사용하면 다음 화면에서 대상과 발동 시점을 확인하고 적용합니다.';
+  $('shelf-kind').textContent=kindOf(source);
+  if(skills){
+    $('skill-edit').href='easy.html?editSkill='+item.id;
+    $('skill-practice').href='combat.html?savedSkill='+item.id;
+  }else{
+    const skill=isAssemblyVfx(source)&&!isLayerDocument(source);
+    $('shelf-copy').textContent=skill?'스킬 복사본 열기':'VFX 복사본 열기';
+    $('destination').textContent=skill?'스킬 조립은 한 줄로 합쳐 VFX에 넣거나 스킬에 원래 구간별로 펼칠 수 있어요.':
+      '스킬에 사용하면 다음 화면에서 대상과 발동 시점을 확인하고 적용합니다.';
+  }
   canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
   try{
     // Preview the original timeline directly, including assemblies too large to flatten.
@@ -48,7 +58,7 @@ function select(item){
     time(0);play(true);
   }catch(error){status('미리보기를 준비하지 못했습니다. '+error.message);}
 }
-function draw(preferred=selected?.document.name){
+function draw(preferred=keyOf(selected)){
   const query=search.value.trim().normalize('NFC').toLowerCase();
   const matches=shelf.items.filter(item=>item.document.name.toLowerCase().includes(query));
   list.replaceChildren();
@@ -56,25 +66,27 @@ function draw(preferred=selected?.document.name){
   for(const item of matches){
     const button=document.createElement('button'),kind=document.createElement('small');
     button.textContent=button.dataset.name=item.document.name;
-    kind.textContent=vfxKind(item.document);
+    button.dataset.key=keyOf(item);
+    kind.textContent=kindOf(item.document);
     button.append(kind);
     button.onclick=()=>{status('');select(item);};
     list.append(button);
   }
   const empty=$('shelf-empty');
   empty.hidden=!!matches.length;
-  empty.querySelector('p').textContent=query?'이 이름으로 보관한 효과가 없어요.':shelf.unreadable?
-    '읽을 수 있는 효과가 없습니다. 기존 항목은 그대로 두었습니다.':'아직 보관한 효과가 없어요.';
-  $('first-vfx').hidden=!!query||!!shelf.unreadable;
+  const subject=unit+(skills?'이':'가');
+  empty.querySelector('p').textContent=query?'이 이름으로 보관한 '+subject+' 없어요.':shelf.unreadable?
+    '읽을 수 있는 '+subject+' 없습니다. 기존 항목은 그대로 두었습니다.':'아직 보관한 '+subject+' 없어요.';
+  empty.querySelector('a').hidden=!!query||!!shelf.unreadable;
   $('clear-search').hidden=!query;
-  select(matches.find(item=>item.document.name===preferred)??matches[0]);
+  select(matches.find(item=>keyOf(item)===preferred)??matches[0]);
 }
 function refresh(preferred){
   try{
-    shelf=listVfx(localStorage);
+    shelf=readItems(localStorage);
     search.disabled=false;
     $('shelf-warning').hidden=!shelf.unreadable;
-    $('shelf-warning').textContent='보관본 '+shelf.unreadable+'개를 읽지 못했습니다. 나머지 효과를 사용할 수 있어요.';
+    $('shelf-warning').textContent='보관본 '+shelf.unreadable+'개를 읽지 못했습니다. 나머지 항목을 사용할 수 있어요.';
     draw(preferred);
     if(preferred)list.querySelector('[aria-pressed="true"]')?.scrollIntoView({block:'nearest'});
   }catch{
@@ -94,12 +106,41 @@ function open(action){
   params.set(action==='copy'?'copy':'use',source.name);
   location.href='easy.html?'+params;
 }
-$('shelf-copy').onclick=()=>open('copy');
-$('shelf-add').onclick=()=>open('add');
-$('shelf-skill').onclick=()=>open('skill');
+if(skills){
+  const dialog=$('name-dialog'),input=$('skill-name');
+  function nameSkill(copy){
+    const item=selected;
+    if(!item)return;
+    const {name}=item.document;
+    $('name-title').textContent=copy?'스킬 복제':'스킬 이름 변경';
+    $('name-submit').textContent=copy?'복제':'변경';
+    $('name-error').textContent='';
+    input.value=copy?name.slice(0,116)+' 복사본':name;
+    $('name-form').onsubmit=event=>{
+      event.preventDefault();
+      try{
+        const source=copy?{...item.document,id:'stage-'+crypto.randomUUID()}:item.document;
+        const saved=saveSkill(localStorage,source,input.value,copy?null:item);
+        dialog.close();
+        search.value='';
+        status(copy?'스킬을 복제했어요.':'이름을 변경했어요.');
+        refresh(saved.id);
+      }catch(error){$('name-error').textContent=error.message;}
+    };
+    dialog.showModal();input.select();
+  }
+  $('name-cancel').onclick=()=>dialog.close();
+  $('skill-rename').onclick=()=>nameSkill(false);
+  $('skill-duplicate').onclick=()=>nameSkill(true);
+}else{
+  $('shelf-copy').onclick=()=>open('copy');
+  $('shelf-add').onclick=()=>open('add');
+  $('shelf-skill').onclick=()=>open('skill');
+}
 $('shelf-delete').onclick=()=>{
-  if(!selected||!confirm('「'+selected.document.name+'」을 내 VFX에서 삭제할까요? 이미 사용한 작업은 유지됩니다.'))return;
-  try{removeVfx(localStorage,selected);status('보관본을 삭제했어요.');refresh();}
+  const item=selected;
+  if(!item||!confirm('「'+item.document.name+'」을 '+library+'에서 삭제할까요? '+(skills?'편집 중인 작업은 유지됩니다.':'이미 사용한 작업은 유지됩니다.')))return;
+  try{(skills?removeSkill:removeVfx)(localStorage,item);status('보관본을 삭제했어요.');refresh();}
   catch(error){status(error.message);}
 };
 search.oninput=()=>{status('');draw();};
@@ -128,5 +169,5 @@ async function tick(now){
 }
 window.addEventListener('pageshow',event=>{if(event.persisted)refresh();});
 window.addEventListener('pagehide',event=>{version++;view=null;event.persisted?renderer.cancel():renderer.dispose();});
-window.addEventListener('storage',event=>{if(!event.key||event.key.startsWith('pixel-vfx-studio.vfx-library.v1.'))refresh();});
+window.addEventListener('storage',event=>{if(!event.key||event.key.startsWith(skills?skillPrefix:'pixel-vfx-studio.vfx-library.v1.'))refresh();});
 refresh(new URLSearchParams(location.search).get('selected'));requestAnimationFrame(tick);

@@ -32,9 +32,10 @@
         <output id="flight-cues" hidden></output>
       </div>
     </section>
-    <div class="controls"><label>기술 <select id="skill"><option value="ice">얼음 기둥</option><option value="bolt">투사체</option><option value="sword">소환검</option><option id="stage-skill" value="stage" disabled>내 조립</option></select></label>
+    <div class="controls"><label>기술 <select id="skill"><option value="ice">얼음 기둥</option><option value="bolt">투사체</option><option value="sword">소환검</option><option id="stage-skill" value="stage" disabled>내 조립</option><optgroup id="saved-skills" label="내 스킬" hidden></optgroup></select></label>
       <button id="cast" disabled>표적에 사용</button><label><input type="checkbox" id="light"> 밝은 배경</label>
       <output id="score">명중 0 / 사용 0</output></div>
+    <p id="skill-warning" role="status"></p>
     <canvas id="field" width="480" height="216" aria-label="전투 테스트. 표적에 사용 버튼으로도 기술을 사용할 수 있습니다."></canvas>
     <div class="practice-playback">
       <output id="stage-events">조립 대기 중</output>

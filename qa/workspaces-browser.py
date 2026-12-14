@@ -4,14 +4,14 @@ import os
 from pathlib import Path
 from browser_tools import chromium, studio_server
 
-screens = ["index", "advanced", "particles", "easy", "layers", "shelf", "guided", "recipe", "skeleton", "components", "combat", "materials",
+screens = ["index", "advanced", "particles", "easy", "layers", "shelf", "skills", "guided", "recipe", "skeleton", "components", "combat", "materials",
            "guide", "audit", "classification", "split"]
 routes = {"index":"/", "layers":"/pages/easy.html?layers=1", "guide":"/docs/QUICK-START-KO.html", "audit":"/docs/material-audit/index.html",
           "classification":"/docs/material-audit/materials.html", "split":"/docs/material-audit/split.html"}
 output = Path(os.environ.get("PIXEL_STUDIO_UI_REPORT", "artifacts/workspace-ui"))
 output.mkdir(parents=True, exist_ok=True)
 checks = []
-workspace_names={"shelf":"내 VFX","advanced":"고급 효과 편집기","guided":"안내형 조립기","recipe":"스킬 레시피","easy":"스킬 제작","layers":"VFX 제작","particles":"파티클 작업실","skeleton":"뼈대 편집기","components":"구성요소 안내","combat":"전투 테스트","materials":"재료 라이브러리"}
+workspace_names={"skills":"내 스킬","shelf":"내 VFX","advanced":"고급 효과 편집기","guided":"안내형 조립기","recipe":"스킬 레시피","easy":"스킬 제작","layers":"VFX 제작","particles":"파티클 작업실","skeleton":"뼈대 편집기","components":"구성요소 안내","combat":"전투 테스트","materials":"재료 라이브러리"}
 
 with studio_server() as base, chromium() as browser:
     for width, height in [(320, 710), (390, 844), (768, 900), (1024, 768), (1440, 900)]:
@@ -33,11 +33,11 @@ with studio_server() as base, chromium() as browser:
                 if name in workspace_names or name=="index":
                     nav=page.get_by_role("navigation",name="기본 메뉴")
                     links=nav.get_by_role("link")
-                    assert links.all_text_contents()==["VFX 제작","내 VFX","스킬 제작","전투 테스트"], (name,width)
+                    assert links.all_text_contents()==["VFX 제작","내 VFX","스킬 제작","내 스킬","전투 테스트"], (name,width)
                     for link in links.all():
                         box=link.bounding_box()
                         assert box and box["x"]>=0 and box["x"]+box["width"]<=width+1, (name,width,box)
-                    if name in ("layers","easy","combat","shelf"):
+                    if name in ("layers","easy","combat","shelf","skills"):
                         assert nav.locator('[aria-current="page"]').inner_text()==workspace_names[name]
                 if name=="index":
                     assert page.locator(".examples-grid img").count()==5

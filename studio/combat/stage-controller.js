@@ -3,6 +3,7 @@ import {guidedCueWindows} from '../../src/core/stage-routes.js';
 import {createRenderClient} from '../../src/core/worker-client.js';
 import {readEditableArchive,readEditableSource,isZipFile} from '../export/editable-source.js';
 import {sceneExample} from '../easy/scene-model.js';
+import {listSkills,skillPrefix} from '../easy/skill-library.js';
 import {composeMaterials,materialRows,materialSets} from '../easy/material-model.js';
 import {prepareStage,createStagePlayer,readStageLink,castEvents} from './stage-playback.js';
 
@@ -72,12 +73,15 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake}){
   const timing=()=>({speed:Number(speed.value),outcome:outcome.value});
   const renderer=createRenderClient({timeoutMs:5000});
   let stage=null,player=null,frame=null,scale=1,epoch=0,reading=0,pending=false,last=0;
-  let sourceLabel='',stageSource='';
+  const saved=$('saved-skills');
+  const labels={editor:'편집 중인 작업',example:'테스트 예제',file:'가져온 작업 파일',saved:'내 스킬'};
+  let primary=null,stageSource='',savedItems=[],selectedItem=null,editorLink=false;
+  const active=()=>skill.value==='stage'||skill.value.startsWith('saved:');
   function reset(){
     epoch++;renderer.cancel();frame=null;pending=false;last=0;
     events.textContent='준비';
     events.dataset.event='ready';
-    const flight=stage&&skill.value==='stage'&&!stage.doc.scene;
+    const flight=stage&&active()&&!stage.doc.scene;
     $('flight-settings').hidden=!flight;
     target.x=flight?origin.x+radius+Number(distance.value):initialX;
     if(stage)player=createStagePlayer(stage,{origin,target,radius,onHit,...(flight?timing():{})});
@@ -94,30 +98,73 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake}){
     };
   }
   function describe(){
-    const active=skill.value==='stage';
-    $('stage-kind').dataset.source=active?stageSource:'single';
-    $('stage-kind').textContent=active?sourceLabel:'단일 효과 테스트';
-    name.textContent=active?stage.doc.name:skill.selectedOptions[0].textContent;
-    size.disabled=$('stage-stop').disabled=!active;
-    status.textContent=active?stage.type.label+' · '+stage.recipe.bindings.length+'개 효과 · '+
+    const assembled=active();
+    if(!editorLink){
+      $('return-editor').href=selectedItem?'easy.html?editSkill='+selectedItem.id:'easy.html';
+      $('return-editor').textContent=selectedItem?'이 스킬 편집 →':'스킬 제작으로 돌아가기 →';
+    }
+    $('skills-mode').href=selectedItem?'skills.html?selected='+selectedItem.id:'skills.html';
+    $('stage-kind').dataset.source=assembled?stageSource:'single';
+    $('stage-kind').textContent=assembled?labels[stageSource]:'단일 효과 테스트';
+    name.textContent=assembled?stage.doc.name:skill.selectedOptions[0].textContent;
+    size.disabled=$('stage-stop').disabled=!assembled;
+    status.textContent=assembled?stage.type.label+' · '+stage.recipe.bindings.length+'개 효과 · '+
       (stage.doc.scene?'클릭한 위치에서 발동':'클릭한 위치로 이동 · 표적에 닿으면 명중'):
       '다시 스킬을 시험하려면 기술 목록에서 열어 둔 스킬을 선택하세요.';
     reset();
   }
-  skill.onchange=()=>{reading++;describe();};
-  function install(doc,source='file'){
-    const next=prepareStage(doc);
+  function activate(next,source,item=null){
     stage=next;
-    const label=doc.name||'이름 없는 조립';
-    sourceLabel={editor:'편집 중인 작업',example:'테스트 예제',file:'가져온 작업 파일'}[source];
     stageSource=source;
-    option.textContent=sourceLabel+' · '+label;
-    option.disabled=false;skill.value='stage';
+    selectedItem=item;
+    skill.value=item?'saved:'+item.id:'stage';
     size.value=stage.type.id==='area'?'0.5':'1';
     scale=Number(size.value);
     example.value='';
     describe();
   }
+  // Saved entries never replace the editor/file slot or its return cursor.
+  function install(doc,source='file'){
+    const next=prepareStage(doc);
+    primary={stage:next,source};
+    option.textContent=labels[source]+' · '+(doc.name||'이름 없는 조립');
+    option.disabled=false;
+    activate(next,source);
+  }
+  function restorePrimary(){
+    if(primary)activate(primary.stage,primary.source);
+    else{skill.value='ice';selectedItem=null;describe();}
+  }
+  function chooseSaved(id){
+    const item=savedItems.find(entry=>entry.id===id);
+    try{
+      if(!item)throw Error('저장한 스킬을 찾을 수 없습니다. 내 스킬에서 목록을 확인하세요.');
+      activate(prepareStage(item.document),'saved',item);
+    }catch(error){restorePrimary();fail(error);}
+  }
+  skill.onchange=()=>{
+    reading++;
+    if(skill.value==='stage')restorePrimary();
+    else if(skill.value.startsWith('saved:'))chooseSaved(skill.value.slice(6));
+    else{selectedItem=null;describe();}
+  };
+  function refreshSkills(){
+    let library;
+    try{library=listSkills(localStorage);}
+    catch{$('skill-warning').textContent='내 스킬을 불러올 수 없습니다. 브라우저의 사이트 데이터 설정을 확인하세요.';return;}
+    $('skill-warning').textContent=library.unreadable?'읽을 수 없는 내 스킬 '+library.unreadable+'개가 있습니다.':'';
+    savedItems=library.items;
+    saved.replaceChildren(...savedItems.map(item=>new Option(item.document.name,'saved:'+item.id)));
+    saved.hidden=!savedItems.length;
+    if(selectedItem){
+      const current=savedItems.find(item=>item.id===selectedItem.id);
+      if(current?.text===selectedItem.text)skill.value='saved:'+current.id;
+      else chooseSaved(selectedItem.id);
+    }
+  }
+  window.addEventListener('storage',event=>{
+    if(!event.key||event.key.startsWith(skillPrefix))refreshSkills();
+  });
   function fail(error){
     if(!stage){$('stage-kind').textContent='불러오기 실패';name.textContent='예제를 선택하거나 작업 파일을 열어 주세요.';}
     status.textContent='조립을 열지 못했습니다. '+error.message;
@@ -155,7 +202,7 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake}){
   $('stage-stop').onclick=reset;
   $('stage-open').onclick=()=>file.click();
   window.addEventListener('pagehide',()=>{epoch++;renderer.cancel();pending=false;});
-  window.addEventListener('pageshow',e=>{if(e.persisted)wake();});
+  window.addEventListener('pageshow',e=>{if(e.persisted){refreshSkills();wake();}});
   function start(){
     file.disabled=$('stage-open').disabled=example.disabled=false;
     const query=new URLSearchParams(location.search);
@@ -163,12 +210,15 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake}){
       if(query.has('stage')){
         const token=query.get('stage'),doc=readStageLink(sessionStorage,token);
         install(doc,'editor');
+        editorLink=true;
         const layers=doc.scene?.type==='layers';
         const link='easy.html?'+(layers?'layers=1&':'')+'resume='+encodeURIComponent(token);
         $('return-editor').href=$(layers?'layer-mode':'skill-mode').href=link;
         if(layers)$('return-editor').textContent='VFX 제작으로 돌아가기 →';
       }else install(practiceExample(query.get('example')||'projectile'),'example');
     }catch(error){fail(error);}
+    refreshSkills();
+    if(query.has('savedSkill'))chooseSaved(query.get('savedSkill'));
   }
   function cast(x,y,now){
     try{
@@ -215,5 +265,5 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake}){
     if(frame)composite(ctx,frame);
     return true;
   }
-  return {start,cast,draw};
+  return {start,cast,draw,get active(){return active();}};
 }
