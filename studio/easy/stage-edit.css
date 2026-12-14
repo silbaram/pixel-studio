@@ -145,7 +145,11 @@
 .ws-easy .transport button { padding:7px 10px }
 #seek { display:block; margin:6px 0 10px }
 #preview-message { min-height:32px }
-#notice { pointer-events:none; bottom:16px; left:20px; transform:none; max-width:min(290px,90vw); z-index:4 }
+.editor-feedback { display:grid; min-width:0 }
+.editor-feedback > * { grid-area:1/1 }
+.editor-feedback:has(#notice:not([hidden])) #editing-tip { visibility:hidden }
+#notice { color:var(--accent); font-size:13px; line-height:1.5; overflow-wrap:anywhere }
+.handoff #notice:not([hidden]) { display:block; margin-top:4px; scroll-margin-block:8px }
 .placement { border-block:1px solid var(--line); padding:12px 0; margin:14px 0 0 }
 .placement-heading,.sequence-hint { justify-content:space-between }
 .placement-heading strong { font-size:14px }
@@ -222,7 +226,6 @@
  .ws-easy .inspector #inspector .placement { grid-column:1/-1; max-width:540px }
 }
 @media(max-width:700px){
- #notice { top:auto; bottom:calc(12px + env(safe-area-inset-bottom)); left:5%; max-width:90%; padding:9px 14px; font-size:12px; overflow-wrap:anywhere }
  .ws-easy main { padding:12px }
  .ws-easy .topbar { padding:10px 12px; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px }
  .ws-easy .topbar .component-guide { grid-area:1/2; padding:0; font-size:12px }

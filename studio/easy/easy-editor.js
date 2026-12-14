@@ -125,7 +125,20 @@ function cueTitle(cue){const effect=effectById(cue.effect);return titleOf(effect
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function button(text,fn,cls){const b=el('button',text,cls);b.onclick=fn;return b;}
 function thumb(effect,options){if(effect.part)return partThumb(effect.part);if(effect.material)return materialThumb(effect,options);if(effect.sourceKind)return el('span','✦','particle-thumb');const img=el('img');img.src=new URL('../thumbnails/'+effect.id+'.png',import.meta.url).href;img.alt='';img.loading='lazy';return img;}
-function notice(message){clearTimeout(noticeTimer);$('#notice').textContent=message;$('#notice').hidden=false;noticeTimer=setTimeout(()=>$('#notice').hidden=true,6000);}
+// Downloads can be several screens below the preview. Keep their status beside the action.
+const feedback=$('#notice'),feedbackHome=feedback.parentElement;
+function notice(message,action){
+ clearTimeout(noticeTimer);
+ const slot=action?.nextElementSibling??feedbackHome;
+ if(slot!==feedback.parentElement)slot.append(feedback);
+ feedback.textContent=message;
+ feedback.hidden=false;
+ if(slot!==feedbackHome){
+  const {top,bottom}=action.getBoundingClientRect();
+  if(bottom>0&&top<innerHeight)feedback.scrollIntoView({block:'nearest'});
+ }
+ noticeTimer=setTimeout(()=>{feedback.hidden=true;},6000);
+}
 function assertSlot(candidate){
  if(isLayerDocument(candidate)!==layerSlot)throw Error('VFX와 스킬의 저장 위치가 다릅니다. 올바른 편집기에서 열어 주세요.');
 }
@@ -1089,8 +1102,8 @@ $('#export-selected-particle').onclick=async()=>{
   downloadBlob(result.blob,result.filename);
   showExportedSheet(result.preview,result.filename);
   const sampling=result.fps!==result.sourceFps?' 시트 크기에 맞춰 '+result.sourceFps+' → '+result.fps+' fps로 저장했습니다.':'';
-  notice(result.filename+' 다운로드를 시작했습니다.'+sampling);
- }catch(error){notice('효과 내보내기 실패: '+error.message);}
+  notice(result.filename+' 다운로드를 시작했습니다.'+sampling,button);
+ }catch(error){notice('효과 내보내기 실패: '+error.message,button);}
  finally{client.dispose();exportWorker=null;syncSheetButtons();button.textContent=layerSlot?'선택 레이어만 ZIP 저장':'선택 효과 게임용 ZIP 저장';}
 };
 $('#practice-stage').onclick=()=>{
@@ -1101,11 +1114,12 @@ $('#practice-stage').onclick=()=>{
  }catch(error){notice('전투 테스트를 열지 못했습니다. '+error.message);}
 };
 $('#export-package').onclick=async()=>{
+ const button=$('#export-package');
  try{
   const snapshot=clone(doc);
   downloadBlob(await buildStagePackage(snapshot),gamePackageFilename(snapshot));
-  notice('게임 적용 준비 ZIP을 저장했습니다.');
- }catch(error){notice('내보내기 실패: '+error.message);}
+  notice('게임 적용 준비 ZIP을 저장했습니다.',button);
+ }catch(error){notice('내보내기 실패: '+error.message,button);}
 };
 window.addEventListener('pagehide',event=>{timeline.cancel();scene.cancel();exportWorker?.cancel();graph.dispose();if(mixer.active)mixer.close();if(parts.active)parts.close();if(layerBrowser?.active)layerBrowser.close();if(types.active)types.close();if(event.persisted){renderer.cancel();candidateRenderer.cancel();}else{renderer.dispose();candidateRenderer.dispose();}});
 Object.defineProperty(window,'vfxEasy',{value:Object.freeze({get document(){return clone(doc)},get recipe(){return clone(compiled.recipe)},get handoff(){return clone(compiled.handoff)},get state(){return clone(lastState)},get stats(){return clone(lastStats)},get time(){return time},get playing(){return playing},get selectedId(){return selectedId},get picker(){return pickerMode?{...pickerMode,candidateId,ready:candidateReady}:null},get historyLength(){return history.length}})});

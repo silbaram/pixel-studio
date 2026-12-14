@@ -31,6 +31,8 @@ export function setupLayerWorkspace({saveHint}){
   player.id='layer-player';
   $('.preview').prepend(player);
   player.append($('.stage-heading'),$('#preview-stage'),$('#scene-error'),$('.transport'),$('#seek'));
+  // Keep feedback with the sticky player even while the inspector scrolls.
+  player.append($('#notice'));
   const tracks=document.createElement('div');
   tracks.id='layer-tracks';
   $('.preview').append(tracks);
