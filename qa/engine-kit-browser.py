@@ -39,6 +39,7 @@ def capture_frames(game, data):
       const player=window.studioGame,draw=ctx.drawImage;
       let run,tick;
       ctx.drawImage=function(image,x,y,w,h,dx,dy,...rest){
+        if(ctx.imageSmoothingEnabled)throw Error('Expected nearest filtering for pixel art');
         const m=ctx.getTransform();
         frames.push([run,tick,image.src.split('/').pop(),x,y,w,h,dx,dy,m.e,m.f,m.a,m.b]);
         draw.call(this,image,x,y,w,h,dx,dy,...rest);

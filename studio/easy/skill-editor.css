@@ -8,7 +8,7 @@
 .is-skill #skill-output {display:flex;gap:7px;flex-wrap:wrap;max-width:100%;flex-shrink:0}
 .is-skill #skill-output button {font-size:13px}
 .is-skill #save-skill {color:var(--accent);border-color:#6e9257}
-.is-skill #notice {overflow-wrap:anywhere}
+.is-skill .intro>div:first-child {min-width:0}
 .is-skill .scene-bar {padding:8px 12px}
 #flight-pattern {margin:0 0 12px;font-size:13px;color:#c1d2e4}
 #flight-pattern summary {cursor:pointer;font-weight:600;padding:6px 0}
@@ -56,6 +56,20 @@
 #picker-destination label[hidden] {display:none}
 #picker-destination select {max-width:100%;min-width:0}
 #picker.shelf-only .picker-preview button {font-size:13px;white-space:normal}
+/* Keep both insert choices beside the preview, ahead of the secondary actions. */
+#picker.shelf-only .picker-body {grid-template-columns:minmax(0,1fr) minmax(360px,54%);gap:16px}
+#picker.shelf-only .picker-body>div {max-height:42dvh}
+#picker.shelf-only .picker-preview {
+  display:grid;grid-template-columns:40% minmax(0,1fr);gap:8px 12px;align-content:start;min-width:0
+}
+#picker.shelf-only .picker-preview :is(h3,p) {grid-column:1/-1;margin:0}
+#picker.shelf-only #candidate-canvas {width:100%;margin:0;grid-area:2/1/6/2;align-self:start}
+#picker.shelf-only .picker-preview button {grid-column:2;margin:0}
+#picker.shelf-only .picker-preview :is(#candidate-description,#candidate-status,.footnote) {order:1}
+#picker.shelf-only .picker-preview p:empty {display:none}
+#picker.shelf-only .picker-preview #assembly-action-error {grid-row:2;grid-column:2}
+#picker.shelf-only .picker-filters {margin:10px 0}
+#picker.shelf-only .vfx-actions {margin-top:8px}
 @media(max-width:1150px){
   .is-skill main {padding:12px}
   .is-skill .layout {grid-template-columns:230px minmax(0,1fr) 245px;gap:9px}
@@ -83,6 +97,12 @@
   .is-skill .scene-timing button {font-size:12px;padding:7px}
   .is-skill .layout .preview-column {display:contents}
   .is-skill .preview {order:-2}
+  .is-skill .stage-heading {gap:4px;margin-bottom:7px}
+  .is-skill .scene-tools button {padding-inline:5px}
+  .is-skill .scene-tools {gap:4px}
+  .is-skill #flight-pattern {margin-bottom:6px}
+  .is-skill .transport {margin-top:6px}
+  .is-skill .transport button {padding-inline:6px}
   .is-skill .composition {order:-1}
   .is-skill .inspector {order:0}
   .is-skill .handoff {order:1}
@@ -91,6 +111,10 @@
   .is-skill .stage .cue small {white-space:normal}
   .is-skill .inspector #inspector {display:block}
   .is-skill .inspector #inspector>.layer-controls {grid-template-columns:minmax(0,1fr)}
-  #picker-destination label {margin:0;white-space:normal;flex-wrap:wrap}
+  #picker-destination label {margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);width:100%}
   #picker-destination select {width:100%}
+  #picker.shelf-only .picker-body {grid-template-columns:minmax(0,1fr);gap:10px}
+  #picker.shelf-only .picker-body>div {max-height:clamp(98px,18dvh,180px)}
+  #picker.shelf-only .picker-preview {grid-template-columns:min(30%,112px) minmax(0,1fr);gap:6px 10px}
+  #picker.shelf-only .picker-preview button {width:100%;padding-inline:5px}
 }

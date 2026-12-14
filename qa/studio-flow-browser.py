@@ -13,6 +13,34 @@ name = "화염 폭발"
 key = prefix + "vfx-library.v1." + name
 errors, questions = [], []
 accept = True
+viewports = [(360,800), (390,844), (1280,720), (1366,768), (1536,864), (1920,1080)]
+
+def check_visible(*selectors, sizes=viewports):
+    """Measure before Playwright can scroll a clipped button into view."""
+    previous = page.viewport_size
+    try:
+        for width,height in sizes:
+            page.set_viewport_size({"width":width, "height":height})
+            clipped = page.evaluate("""selectors => new Promise(resolve => {
+                const pending = new Set(selectors.map(s => document.querySelector(s)));
+                const notice = document.querySelector('#notice:not([hidden])');
+                const n = notice?.getBoundingClientRect();
+                const problems = [];
+                const observer = new IntersectionObserver(entries => {
+                    for(const {target,intersectionRatio,boundingClientRect:r} of entries) {
+                        if(!pending.delete(target)) continue;
+                        const center = document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+                        const overlap = n && target!==notice && r.left<n.right && r.right>n.left && r.top<n.bottom && r.bottom>n.top;
+                        if(overlap || !r.width || !r.height || intersectionRatio < .999 || !target.contains(center))
+                            problems.push([target.id || target.textContent, intersectionRatio]);
+                    }
+                    if(!pending.size) {observer.disconnect();resolve(problems);}
+                });
+                pending.forEach(el => observer.observe(el));
+            })""", list(selectors))
+            assert not clipped, (width,height,clipped)
+    finally:
+        page.set_viewport_size(previous)
 
 def respond(dialog):
     questions.append(dialog.message)
@@ -53,6 +81,8 @@ with studio_server() as base, chromium() as browser, TemporaryDirectory() as tem
         page.fill("#material-query", "연기" if "smoke" in part else "불꽃")
         page.locator('#material-results [data-id="'+part+'"]').click()
         page.click("#sample-add")
+        if part.endswith("#fire"):
+            check_visible("#notice", ".layer-tabs button", sizes=[(390,844)])
     edit("시작을 늦추기 (초)", .12)
     page.fill("#document-name", name)
     page.click("#layer-save")
@@ -123,6 +153,7 @@ with studio_server() as base, chromium() as browser, TemporaryDirectory() as tem
     skill = document()
     assert len(skill["cues"])==1 and skill["cues"][0]["untilEnd"]
     assert skill["name"] in page.inner_text("#picker-target")
+    check_visible("#picker-skill","#picker-timing","#group-vfx-assembly","#confirm-pick")
     for width in [320,390,768,1024,1440]:
         page.set_viewport_size({"width":width,"height":900})
         assert page.locator("#picker").evaluate("el=>el.scrollWidth<=el.clientWidth+1"),width
@@ -149,6 +180,7 @@ with studio_server() as base, chromium() as browser, TemporaryDirectory() as tem
     assert page.input_value("#picker-timing")=="impact"
     page.click("#group-vfx-assembly")
     placed = document()
+    check_visible("#notice","#play")
     assert all(c["trigger"]=="contact" for c in placed["cues"][1:])
     assert [c["delay"] for c in placed["cues"][1:]] == [0,.12]
     assert placed["cues"][1]["options"]["color"] == "#ffffff" and stored(key)==raw
@@ -165,6 +197,7 @@ with studio_server() as base, chromium() as browser, TemporaryDirectory() as tem
     page.click("#practice-stage")
     page.wait_for_selector('#stage-kind[data-source="editor"]')
     assert page.inner_text("#stage-name")==placed["name"]
+    check_visible("#cast","#field","#score","#stage-events","#stage-stop")
     for distance,speed,seconds in [(60,200,.30),(360,200,1.80),(360,100,3.60)]:
         for field,value in [("distance",distance),("speed",speed)]:
             page.fill("#flight-"+field,str(value))
@@ -182,11 +215,17 @@ with studio_server() as base, chromium() as browser, TemporaryDirectory() as tem
         assert "명중 효과 없음" in page.inner_text("#flight-cues")
         page.click("#cast")
         page.wait_for_function("text=>document.querySelector('#stage-events').textContent.includes(text)",arg=text)
+        check_visible("#field","#score","#stage-events","#stage-stop")
     assert page.inner_text("#score")=="명중 3 / 사용 5"
     assert stored(key)==raw and json.loads(stored(prefix+"easy.v1"))==placed
     page.click("#return-editor")
     assert document()==placed and page.evaluate("[vfxEasy.selectedId,vfxEasy.time]")==cursor
     event_zip=save("#export-package")
+    assert page.is_visible("#export-package + p #notice")
+    page.set_viewport_size({"width":360, "height":800})
+    save("#export-selected-particle")
+    check_visible("#selected-export-info #notice", sizes=[(360,800)])
+    page.set_viewport_size({"width":1440, "height":900})
     fixed_zip=save("#export-composite")
     for archive,expected,sheet in [(vfx_zip,vfx,True),(event_zip,placed,False),(fixed_zip,placed,True)]:
         with ZipFile(archive) as z:
@@ -236,5 +275,32 @@ with studio_server() as base, chromium() as browser, TemporaryDirectory() as tem
     accept=True
     page.click("#undo")
     assert document()==placed
+
+    # Fill the remaining slots with staggered impacts, keeping the original skill intact.
+    cues = list(placed["cues"])
+    for i in range(len(cues),16):
+        cue = dict(cues[1], id=f"impact-{i}", delay=i/10)
+        cue.pop("group",None)
+        cues.append(cue)
+    page.goto(base+"/pages/combat.html")
+    page.wait_for_selector("#stage-open:enabled")
+    page.set_input_files("#stage-file", {
+        "name":"full.guided.json", "mimeType":"application/json",
+        "buffer":json.dumps(dict(placed,cues=cues)).encode()
+    })
+    page.wait_for_selector('#stage-kind[data-source="file"]')
+    assert "16개 효과" in page.inner_text("#stage-status")
+    check_visible("#cast","#field","#stage-events","#stage-stop")
+    page.set_viewport_size({"width":360,"height":800})
+    assert page.locator("#flight-cues").evaluate("""el => {
+        el.scrollTop=el.scrollHeight;
+        return el.scrollTop>0 && el.scrollTop+el.clientHeight>=el.scrollHeight-1;
+    }""")
+    page.set_viewport_size({"width":1280,"height":550})
+    assert page.locator("#field").evaluate("""el => {
+        const r=el.getBoundingClientRect();
+        return Math.abs(r.width*el.height/el.width-r.height)<1 &&
+               r.bottom<=document.querySelector('.practice-playback').getBoundingClientRect().top;
+    }""")
     assert not errors,errors
-    print("PASS creation, shelf, deletion, isolated edits, skill grouping, 5 flight cases, return cursor and 3 ZIP formats")
+    print("PASS creation, shelf, deletion, isolated edits, skill grouping, 5 flight cases, return cursor, ZIPs and 16-layer field layout")

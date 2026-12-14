@@ -1,6 +1,8 @@
 // Serialized as a standalone script. No editor modules, server or browser storage required.
 export function webGame(data){
   const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+  // Match Godot's nearest filtering when drawImage rotates or scales a sprite.
+  ctx.imageSmoothingEnabled=false;
   const status=document.querySelector('output'),buttons=[...document.querySelectorAll('button')];
   const images=data.layers.map(layer=>{const image=new Image();image.src=layer.file;return image;});
   const owners=new Map();
