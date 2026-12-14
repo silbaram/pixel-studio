@@ -104,6 +104,7 @@ export function frameToRGBA(frame, pass='composite', background=null) {
   for(let i=0; i<frame.color.length; i++) {
     const c = pass === 'light' ? 0 : frame.color[i];
     const l = pass === 'color' ? 0 : frame.light[i];
+    if(bg===null&&!(c>>>24)&&!(l&0xffffff))continue;
     const alpha = (c>>>24)/255;
     let r=(c&255)*alpha, g=((c>>>8)&255)*alpha, b=((c>>>16)&255)*alpha;
     const lr=l&255, lg=(l>>>8)&255, lb=(l>>>16)&255;
@@ -159,6 +160,8 @@ export function renderProject(project, time, options={}) {
   } else {
     for(const layer of orderedLayers) layers.push(describe(layer,sampleLayerConfig(project.layers?.[layer.id]??{},t)));
   }
+  // Intermediate layers are composited directly from the two planes.
+  if(options.planesOnly)return {frame};
   const stats={...inspectFrame(frame,options.pass),renderMs:performance.now()-startClock,time:t};
   return {width:frame.w,height:frame.h,rgba:frameToRGBA(frame,options.pass??'composite',options.background??null),frame,layers,stats};
 }

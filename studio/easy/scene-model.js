@@ -54,7 +54,7 @@ export function changeScene(doc,type){
   const next=structuredClone(doc);
   if(type===sceneType(doc).id)return next;
   const scene=sceneDefaults(type);
-  if(scene)next.scene=scene;
+  if(scene){next.scene=scene;delete next.flight;}
   else delete next.scene;
   for(const cue of next.cues){
     const stage=stageOf(cue,doc);

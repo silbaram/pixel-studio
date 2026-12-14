@@ -5,7 +5,8 @@ import {readEditableArchive,readEditableSource,isZipFile} from '../export/editab
 import {sceneExample} from '../easy/scene-model.js';
 import {listSkills,skillPrefix} from '../easy/skill-library.js';
 import {composeMaterials,materialRows,materialSets} from '../easy/material-model.js';
-import {prepareStage,createStagePlayer,readStageLink,castEvents} from './stage-playback.js';
+import {prepareStage,createStagePlayer,readStageLink,castSequence} from './stage-playback.js';
+import {practiceTargets} from '../../src/core/flight-pattern.js';
 
 const $=id=>document.querySelector('#'+id);
 
@@ -21,7 +22,7 @@ function practiceExample(type){
   return example;
 }
 
-function forecast(doc,run){
+function forecast(doc,run,caption='표적에 사용 시'){
   const end=run.events.at(-1);
   const labels={hit:'명중',expired:'빗나감',cancelled:'중간 취소'};
   const starts=[];
@@ -39,7 +40,7 @@ function forecast(doc,run){
   $('flight-cues').hidden=!summary;
   $('flight-cues').textContent=summary?'발사 기준 · '+summary:'';
   const short=doc.cues.some(c=>c.enabled&&c.trigger==='shot'&&c.attachment==='follow'&&!c.untilEnd&&c.delay+c.duration<end.at-1e-9);
-  $('flight-time').textContent='표적에 사용 시 '+labels[end.event.reason]+' 예상 '+end.at.toFixed(2)+'초'+
+  $('flight-time').textContent=caption+' '+labels[end.event.reason]+' 예상 '+end.at.toFixed(2)+'초'+
     (short?' · 일부 레이어가 먼저 끝납니다. 스킬 제작에서 종료까지 반복을 선택하세요.':'');
 }
 
@@ -64,12 +65,15 @@ function composite(ctx,frame){
   ctx.putImageData(surface,0,0);
 }
 
-export function bindStageController({ctx,origin,target,radius,onHit,wake}){
+export function bindStageController({ctx,origin,target,radius,onHit,wake,onReset}){
   const field=ctx.canvas,skill=$('skill'),option=$('stage-skill'),file=$('stage-file');
   const name=$('stage-name'),status=$('stage-status'),events=$('stage-events');
   const size=$('stage-scale'),example=$('stage-example');
   const distance=$('flight-distance'),speed=$('flight-speed'),outcome=$('flight-result');
   const initialX=target.x;
+  const count=$('target-count'),moving=$('target-moving');
+  const targets=now=>$('flight-settings').hidden?[target]:
+    practiceTargets(target,Number(count.value),moving.checked,now/1000);
   const timing=()=>({speed:Number(speed.value),outcome:outcome.value});
   const renderer=createRenderClient({timeoutMs:5000});
   let stage=null,player=null,frame=null,scale=1,epoch=0,reading=0,pending=false,last=0;
@@ -78,20 +82,28 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake}){
   let primary=null,stageSource='',savedItems=[],selectedItem=null,editorLink=false;
   const active=()=>skill.value==='stage'||skill.value.startsWith('saved:');
   function reset(){
+    onReset(active());
     epoch++;renderer.cancel();frame=null;pending=false;last=0;
     events.textContent='준비';
     events.dataset.event='ready';
     const flight=stage&&active()&&!stage.doc.scene;
     $('flight-settings').hidden=!flight;
     target.x=flight?origin.x+radius+Number(distance.value):initialX;
-    if(stage)player=createStagePlayer(stage,{origin,target,radius,onHit,...(flight?timing():{})});
-    if(flight){
-      const run=castEvents(stage,1,origin,target,target,radius,timing());
-      forecast(stage.doc,run);
+    const advanced=flight&&(moving.checked||count.value!=='1');
+    if(stage)player=createStagePlayer(stage,{origin,target,radius,onHit,targets:advanced?targets:undefined,
+      onCast:advanced?first=>forecast(stage.doc,first,'이번 사용 · 첫 발'):undefined,...(flight?timing():{})});
+    if(flight&&moving.checked){
+      $('flight-time').textContent='이동 표적 · 사용 시점에 도착 시간 계산';
+      $('flight-cues').textContent='';
+      $('flight-cues').hidden=true;
+    }else if(flight){
+      const now=performance.now(),options={...timing(),targets:advanced?at=>targets(now+at*1000):undefined};
+      const run=castSequence(stage,1,origin,targets(now)[0],target,radius,options);
+      forecast(stage.doc,run.first);
     }
     wake();
   }
-  for(const control of [speed,distance,outcome]){
+  for(const control of [speed,distance,outcome,count,moving]){
     control.onchange=()=>{
       if(!control.checkValidity())control.value=control.defaultValue;
       reset();
@@ -111,12 +123,17 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake}){
     status.textContent=assembled?stage.type.label+' · '+stage.recipe.bindings.length+'개 효과 · '+
       (stage.doc.scene?'클릭한 위치에서 발동':'클릭한 위치로 이동 · 표적에 닿으면 명중'):
       '다시 스킬을 시험하려면 기술 목록에서 열어 둔 스킬을 선택하세요.';
+    if(assembled&&stage.doc.flight){
+      const f=stage.doc.flight;
+      status.textContent+=' · '+({straight:'직선',curve:'곡선',follow:'유도'}[f.path])+' '+f.count+'발 · 연쇄 '+f.links+'회';
+    }
     reset();
   }
   function activate(next,source,item=null){
     stage=next;
     stageSource=source;
     selectedItem=item;
+    count.value=String(1+(stage.doc.flight?.links??0));
     skill.value=item?'saved:'+item.id:'stage';
     size.value=stage.type.id==='area'?'0.5':'1';
     scale=Number(size.value);
@@ -265,5 +282,5 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake}){
     if(frame)composite(ctx,frame);
     return true;
   }
-  return {start,cast,draw,get active(){return active();}};
+  return {start,cast,draw,targets,get moving(){return !$('flight-settings').hidden&&moving.checked;},get active(){return active();}};
 }

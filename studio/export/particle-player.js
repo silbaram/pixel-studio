@@ -36,6 +36,7 @@ export function createVfxPlayer(atlas, image, depthImages) {
       context.restore();
     },
     play(x, y, start = performance.now()) { active.push({x, y, start}); },
+    clear() { active.length = 0; },
     draw(context, now = performance.now()) { return drawSheet(image, context, now); }
   };
   if (depthImages) {

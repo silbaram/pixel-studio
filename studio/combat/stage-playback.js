@@ -2,6 +2,7 @@ import {compileGuidedDocument,parseGuidedDocument,serializeGuidedDocument} from 
 import {createSkillRuntime} from '../../src/core/skill-recipe.js';
 import {lastGuidedCueEnd} from '../../src/core/stage-routes.js';
 import {sceneType} from '../../src/core/stage-scenes.js';
+import {defaultFlight,flightPath,separation} from '../../src/core/flight-pattern.js';
 
 const storageKey='pixel-vfx-studio.combat-stage.v1';
 export function stageLink(storage,doc,cursor){
@@ -89,19 +90,77 @@ export function castEvents(stage,entityId,origin,aim,target,radius,{speed=260/1.
   return {events,contact,until:Math.max(end,lastGuidedCueEnd(stage.doc.cues,events))};
 }
 
-export function createStagePlayer(stage,{origin,target,radius,onHit=()=>{},speed,outcome}){
+export function castSequence(stage,id,origin,aim,target,radius,options={}){
+  const {speed=260/1.2,outcome='auto',targets=()=>[target]}=options;
+  const pattern=stage.doc.flight??defaultFlight;
+  if(stage.doc.scene||(!options.targets&&!stage.doc.flight)){
+    const run=castEvents(stage,id,origin,aim,target,radius,options);
+    return run&&{...run,first:run};
+  }
+  if(!Number.isFinite(speed)||speed<60||speed>1200||!['auto','miss','cancel'].includes(outcome))
+    throw Error('비행 조건을 확인하세요.');
+  const initial=targets(0),selected=initial.findIndex(p=>separation(p,aim)<=radius);
+  const events=[];
+  let first=null,until=0;
+  for(let shot=0;shot<pattern.count;shot++){
+    let start=pattern.interval*shot,from=origin,index=selected;
+    const visited=new Set();
+    for(let link=0;link<=pattern.links;link++){
+      const positions=targets(start);
+      const goal=positions[index]??aim;
+      const destination=outcome==='miss'?{x:goal.x,y:Math.max(0,goal.y-65)}:goal;
+      const path=pattern.path==='follow'&&(index<0||outcome==='miss')?'straight':pattern.path;
+      const trace=flightPath(from,destination,{path,speed,radius,outcome,locked:index,
+        targets:at=>targets(start+at)});
+      if(!trace)break;
+      const {points,hit}=trace,end=points.at(-1);
+      if(hit)index=trace.hitIndex;
+      const entityId=id+shot*3+link,actions=[];
+      let angle=0;
+      const emit=(type,p,extra={})=>{
+        const sequence=actions.length+1;
+        const event={type,entityId,sequence,origin:'gameplay',generation:1,angle,
+          eventId:'practice-'+entityId+'-'+sequence,x:p.x,y:p.y,...extra};
+        actions.push({at:p.at,event,score:type==='contact',targetIndex:index});
+      };
+      for(let i=0;i<points.length;i++){
+        const p=points[i],a=points[Math.max(0,i-1)],b=i?p:points[1];
+        angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+        if(i===0)emit('shot',p,{seed:stage.doc.seed,lifetime:Math.max(stage.recipe.bodyLifetime,end.at+.1)});
+        else emit('move',p);
+      }
+      if(hit)emit('contact',end,{confirmed:true});
+      emit('end',end,{reason:hit?'hit':outcome==='cancel'?'cancelled':'expired'});
+      first??={events:actions,contact:hit};
+      until=Math.max(until,start+end.at,start+lastGuidedCueEnd(stage.doc.cues,actions));
+      for(const action of actions)events.push({...action,at:start+action.at});
+      if(!hit||link===pattern.links)break;
+      visited.add(index);
+      from=end;start+=end.at;
+      index=targets(start).map((p,i)=>({i,d:separation(p,from)}))
+        .filter(t=>!visited.has(t.i)).sort((a,b)=>a.d-b.d)[0]?.i??-1;
+      if(index<0)break;
+    }
+  }
+  return first?{first,contact:first.contact,events:events.sort((a,b)=>a.at-b.at),until}:null;
+}
+
+export function createStagePlayer(stage,{origin,target,radius,onHit=()=>{},onCast,speed,outcome,targets}){
   const runtime=createSkillRuntime(stage.recipe,{allowedOrigins:['gameplay']});
-  let serial=0,clock=0,base=0,queue=[],active=[],last=null;
+  let serial=0,clock=0,base=0,queue=[],cursor=0,active=[],last=null;
   function cast(aim,now){
     if(active.length>=8)throw Error('조립 효과는 한 번에 8개까지 재생할 수 있어요.');
-    const run=castEvents(stage,serial+1,origin,aim,target,radius,{speed,outcome});
+    const run=castSequence(stage,serial*12+1,origin,aim,target,radius,{speed,outcome,
+      targets:targets?at=>targets(now+at*1000):undefined});
     if(!run)return false;
+    onCast?.(run.first);
     serial++;
     if(!active.length){
       runtime.clear();base=now;clock=0;last=null;
     }
     const start=Math.max(clock,(now-base)/1000);
     active.push(start+run.until);
+    if(cursor){queue=queue.slice(cursor);cursor=0;}
     for(const action of run.events)queue.push({...action,at:start+action.at});
     queue.sort((a,b)=>a.at-b.at);
     return true;
@@ -109,14 +168,15 @@ export function createStagePlayer(stage,{origin,target,radius,onHit=()=>{},speed
   function advance(now){
     const until=Math.max(clock,(now-base)/1000);
     // Process all crossed events in order, even on a slow or resumed frame.
-    while(queue.length&&queue[0].at<=until+1e-9){
-      const {at,event,score}=queue.shift();
+    while(cursor<queue.length&&queue[cursor].at<=until+1e-9){
+      const {at,event,score,targetIndex}=queue[cursor++];
       runtime.advance(Math.max(0,at-clock));clock=at;
       const result=runtime.dispatch(event);
       if(!result.accepted)throw Error('조립 사건을 재생할 수 없습니다. '+result.reason);
-      if(score)onHit(base+at*1000);
+      if(score)onHit(base+at*1000,targetIndex??0);
       last=event;
     }
+    if(cursor===queue.length){queue.length=0;cursor=0;}
     active=active.filter(end=>end>until+1e-9);
     runtime.advance(Math.min(120,Math.max(0,until-clock)));clock=until;
     return runtime.snapshot();

@@ -8,9 +8,10 @@ const fps=30;
 
 // Start a sampling run at each cue boundary. Keep a single transparent frame
 // for each gap, including any wait before the first event.
-function timeline(doc,scenario){
-  const windows=doc.cues.filter(c=>c.enabled)
-    .flatMap(c=>[...guidedCueWindows(c,scenario.events)]).filter(w=>w.end>w.start);
+function timeline(bindings,scenario){
+  // Compiled bindings contain only enabled cues. Engine exports can sample
+  // one complete loop without changing the original effect's source duration.
+  const windows=bindings.flatMap(c=>[...guidedCueWindows(c,scenario.events)]).filter(w=>w.end>w.start);
   if(!windows.length)throw Error('재생할 수 있는 구간 효과를 하나 이상 켜 주세요.');
   const cuts=[0,...windows.flatMap(w=>[w.start,w.end])].sort((a,b)=>a-b);
   const end=cuts.at(-1), samples=[];
@@ -57,7 +58,7 @@ function crop({rgba,width},box){
 // tools use the same renderer directly. No editor overlays or background.
 export async function buildStageAtlas({recipe,scenario,handoff},{client,signal,onProgress=()=>{}}={}){
   const doc=handoff.guidedDocument;
-  const {end,times}=timeline(doc,scenario);
+  const {end,times}=timeline(recipe.bindings,scenario);
   const requested=times.length;
   fitSamples(times,end,LIMITS.frames);
   const options={...recipe.preview,background:null,pass:'composite'};
@@ -106,6 +107,11 @@ export async function buildStageAtlas({recipe,scenario,handoff},{client,signal,o
     frames.push(atlasFrame(project,i,x,y,duration,{x:pivot.x/rect.width,y:pivot.y/rect.height}));
     if(!box)continue;
     const data=pixels??crop(await render(scenario.id,time,options),box);
+    // Cells start transparent. Only edge-touching pixels need extruded padding.
+    if(!padding||box.x>left&&box.y>top&&box.x+box.width<right&&box.y+box.height<bottom){
+      copyPixels(data,box.width,box.height,rgba,width,x+box.x-left,y+box.y-top);
+      continue;
+    }
     frame.fill(0);
     copyPixels(data,box.width,box.height,frame,rect.width,box.x-left,box.y-top);
     copyPixels(frame,rect.width,rect.height,rgba,width,x,y,padding);
