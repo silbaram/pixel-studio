@@ -1,4 +1,5 @@
 import {loadSheet, importedSheet} from './sheets.js';
+import {bindStageController} from './stage-controller.js';
 
 const field = document.querySelector('#field'), ctx = field.getContext('2d');
 const cast = document.querySelector('#cast'), upload = document.querySelector('#sheet');
@@ -12,6 +13,7 @@ const caster=new Image();
 let uses=0, hits=0, flashUntil=0, importRevision=0;
 let attacks=[], trails=[];
 let pendingFrame=false;
+const stage=bindStageController({ctx,origin,target,radius,onHit:hit,wake});
 
 function wake() {
   if(!pendingFrame){pendingFrame=true;requestAnimationFrame(draw);}
@@ -45,7 +47,9 @@ function use(x,y) {
   if (cast.disabled) return;
   const start=performance.now(), kind=skill.value;
   const aimed=Math.hypot(x-target.x,y-target.y)<=radius;
-  if (kind==='bolt') {
+  if(kind==='stage'){
+    if(!stage.cast(x,y,start))return;
+  } else if (kind==='bolt') {
     const dx=x-origin.x, dy=y-origin.y, distance=Math.hypot(dx,dy);
     if (distance<1) return;
     const ux=dx/distance, uy=dy/distance, tx=target.x-origin.x, ty=target.y-origin.y;
@@ -101,7 +105,8 @@ function draw(now) {
     } else a.sheet.player.drawFrame(ctx,a.x,a.y,age);
   }
   const impacts=sheets.impact.player.draw(ctx,now);
-  if(attacks.length || trails.length || impacts || now<flashUntil)wake();
+  const stagePlaying=stage.draw(now);
+  if(attacks.length || trails.length || impacts || stagePlaying || now<flashUntil)wake();
 }
 cast.onclick=()=>use(target.x,target.y);
 field.onpointerdown=e=>{
@@ -122,6 +127,7 @@ upload.onchange=async()=>{
     attacks=attacks.filter(a=>a.kind!=='ice');
     sheets.ice.image.close();sheets.ice=next;skill.value='ice';
     skill.selectedOptions[0].textContent=next.atlas.meta.frameTags?.[0]?.name===ids.ice?'얼음 기둥':'가져온 지면 효과';
+    skill.dispatchEvent(new Event('change'));
     describeGround();wake();
   }catch(error){if(revision===importRevision)status.textContent='교체 실패 · '+error.message;}
   finally{if(revision===importRevision)upload.value='';}
@@ -138,6 +144,6 @@ async function start() {
   caster.src=new URL('../particles/character-guide.png',import.meta.url).href;
   await caster.decode();
   light.onchange=wake;
-  cast.disabled=false;upload.disabled=false;describeGround();wake();
+  cast.disabled=false;upload.disabled=false;describeGround();stage.start();wake();
 }
 start().catch(error=>{status.textContent=error.message;});

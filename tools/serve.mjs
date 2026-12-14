@@ -53,6 +53,7 @@ server.on('error',async error=>{
       if(response.status===204 && response.headers.get('x-pixel-studio')===workspace){showStudio(url);return;}
     }catch{}
     console.error('Port '+port+' is in use. Close the service using this port and start Studio again. Your saved work stays in your browser.');
+    console.error('포트 '+port+'가 사용 중입니다. 이전 작업실이 열려 있으면 작업 파일을 저장하고 이전 실행 창을 닫은 뒤 다시 시작하세요.');
   }else console.error(error.message);
   process.exitCode=1;
 });

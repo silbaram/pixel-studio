@@ -3,87 +3,98 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101419">
-  <title>Pixel Studio · 작업실 선택</title>
+  <meta name="theme-color" content="#0b0f18">
+  <title>Pixel Studio · 홈</title>
   <link rel="stylesheet" href="studio/home.css">
+  <link rel="stylesheet" href="studio/navigation.css">
 </head>
-<body>
+<body class="studio-home">
   <header class="masthead">
-    <div class="bar">
-      <span class="brand" lang="en"><span class="brand-mark" aria-hidden="true">✳</span>Pixel Studio</span>
-      <a class="guide" href="pages/components.html">구성요소 안내 <span aria-hidden="true">→</span></a>
+    <div class="bar studio-bar">
+      <a class="studio-logo" href="index.html" aria-label="Pixel Studio 홈"><span aria-hidden="true"></span>Pixel Studio</a>
+      <script src="studio/navigation.js"></script>
+      <details id="studio-tools">
+        <summary>도구 및 도움말</summary>
+        <div class="tool-links">
+          <section>
+            <h2>고급 도구</h2>
+            <a href="pages/particles.html">파티클 작업실</a>
+            <a href="pages/advanced.html">고급 효과 편집기</a>
+            <a href="pages/recipe.html">스킬 레시피</a>
+            <a href="pages/skeleton.html">뼈대 편집기</a>
+          </section>
+          <section>
+            <h2>도움말과 예제</h2>
+            <a href="pages/advanced.html?lesson=ice">첫 효과 만들기 · 얼음 기둥</a>
+            <a href="pages/components.html">구성요소 안내</a>
+            <a href="docs/QUICK-START-KO.html">사용 안내</a>
+          </section>
+          <section>
+            <h2>기존 작업 열기</h2>
+            <a href="pages/guided.html">안내형 조립기</a>
+            <a href="docs/QUICK-START-KO.html#restore">이전 작업 복구</a>
+          </section>
+          <section>
+            <h2>개발 자료</h2>
+            <a href="docs/material-audit/index.html">원본 재료 분석</a>
+            <a href="docs/material-audit/materials.html">재료 분류와 추출 기준</a>
+            <a href="docs/material-audit/split.html">원본 재료 분해</a>
+          </section>
+        </div>
+      </details>
     </div>
   </header>
   <main>
-
     <section id="local-start" hidden aria-label="Studio 실행 안내">
       <strong>먼저 프로젝트 폴더에서 Studio를 실행하세요.</strong>
-      <p>Windows는 <b>01-START-WINDOWS.cmd</b>, macOS는 <b>01-START-MAC.command</b>, Linux는 <b>01-START-LINUX.sh</b>를 실행하세요. 새로 열린 브라우저에서 <b>첫 효과 만들기</b>를 누르세요. 작업 중에는 실행 창을 열어 두세요.</p>
+      <p>Windows는 <b>01-START-WINDOWS.cmd</b>, macOS는 <b>01-START-MAC.command</b>, Linux는 <b>01-START-LINUX.sh</b>를 실행하세요. 실행 창을 열어 두고 브라우저에서 VFX 제작을 시작하세요.</p>
     </section>
     <section class="welcome" aria-labelledby="welcome-title">
+      <canvas id="landscape" width="560" height="180" aria-hidden="true"></canvas>
       <div class="welcome-copy">
         <h1 id="welcome-title">픽셀 VFX 작업실</h1>
-        <p>얼음 기둥의 폭발 시점을 바꾸고, 만든 효과를 전투 장면에서 재생해 보세요.</p>
-        <nav class="quick-start" aria-label="첫 작업"><a href="pages/advanced.html?lesson=ice">첫 효과 만들기 <span aria-hidden="true">→</span></a><a href="pages/combat.html">전투 연습장 <span aria-hidden="true">↗</span></a></nav>
+        <p>불꽃, 빛, 연기를 겹쳐 나만의 효과를 만들고<br>스킬이 발동하는 순간에 연결하세요.</p>
+        <a class="start" href="pages/easy.html?layers=1"><span>VFX 제작 시작</span><span aria-hidden="true">→</span></a>
       </div>
-      <figure class="ice-sequence" aria-label="빙주 파열의 실제 출력 프레임">
-        <figcaption><strong>빙주 파열</strong><span>224 × 224 px · 24 fps</span></figcaption>
-        <div class="ice-frames">
-          <figure><img src="studio/thumbnails/ice-rise.png" width="144" height="144" alt=""><figcaption>상승 <time datetime="PT0.625S">0.63 s</time></figcaption></figure>
-          <figure><img src="studio/thumbnails/ice-burst.png" width="144" height="144" alt=""><figcaption>파열 <time datetime="PT1S">1.00 s</time></figcaption></figure>
-          <figure><img src="studio/thumbnails/ice-shards.png" width="144" height="144" alt=""><figcaption>파편 <time datetime="PT1.292S">1.29 s</time></figcaption></figure>
-        </div>
-      </figure>
     </section>
-    <h2 class="workspace-heading">작업실 선택</h2>
-    <div class="workspaces">
-      <a class="workspace" href="pages/particles.html">
-        <div class="preview fire" aria-hidden="true">
-          <img src="studio/thumbnails/pixelfx-fire-fire-tornado.png" width="160" height="100" alt="">
-        </div>
-        <div class="caption">
-          <h2>파티클 작업실</h2>
-          <p>불꽃과 연기 레이어를 쌓고 입자의 색과 움직임을 조절하세요.</p>
-          <span class="arrow" aria-hidden="true">↗</span>
-        </div>
-      </a>
-      <a class="workspace" href="pages/easy.html">
-        <div class="preview assembly" aria-hidden="true">
-          <img src="studio/thumbnails/pixelfx-fireball.png" width="160" height="100" alt="">
-          <span class="trajectory"></span>
-          <img src="studio/thumbnails/pixelfx-ice-frost-nova.png" width="160" height="100" alt="">
-        </div>
-        <div class="caption">
-          <h2>구간별 효과 조립</h2>
-          <p>발사부터 명중까지 효과를 배치하고 노드로 연결하세요.</p>
-          <span class="arrow" aria-hidden="true">↗</span>
-        </div>
-      </a>
-    </div>
-    <section class="tools" aria-labelledby="tools-title">
-      <h2 id="tools-title">편집 도구</h2>
-      <div class="tools-grid">
-        <a href="pages/advanced.html">
-          <strong>고급 효과 편집기</strong><span class="open" aria-hidden="true">↗</span>
-          <p>소스 코드, 레이어, 키프레임 편집</p>
+    <section id="recent" hidden aria-labelledby="recent-title">
+      <h2 id="recent-title">이어서 작업하기</h2>
+      <div class="drafts">
+        <a id="recent-vfx" href="pages/easy.html?layers=1" hidden><span>VFX 제작</span><strong></strong></a>
+        <a id="recent-skill" href="pages/easy.html" hidden><span>스킬 제작</span><strong></strong></a>
+      </div>
+    </section>
+    <section class="examples" aria-labelledby="examples-title">
+      <div class="section-title">
+        <h2 id="examples-title">효과 예제</h2>
+        <a href="pages/materials.html">재료 라이브러리 <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="examples-grid">
+        <a href="pages/easy.html?layers=1&amp;example=pixelfx-fire-fire-tornado">
+          <img src="studio/thumbnails/pixelfx-fire-fire-tornado.png" alt="" width="160" height="100">
+          <span>불꽃 회오리</span>
         </a>
-        <a href="pages/guided.html">
-          <strong>안내형 조립기</strong><span class="open" aria-hidden="true">↗</span>
-          <p>원본 효과 탐색과 단계별 옵션 조립</p>
+        <a href="pages/easy.html?layers=1&amp;example=pixelfx-ice-frost-nova">
+          <img src="studio/thumbnails/pixelfx-ice-frost-nova.png" alt="" width="160" height="100">
+          <span>서리 폭발</span>
         </a>
-        <a href="pages/recipe.html">
-          <strong>스킬 레시피</strong><span class="open" aria-hidden="true">↗</span>
-          <p>게임 이벤트별 효과 연결과 재생</p>
+        <a href="pages/easy.html?layers=1&amp;example=pixelfx-shadow-void-orb">
+          <img src="studio/thumbnails/pixelfx-shadow-void-orb.png" alt="" width="160" height="100">
+          <span>공허의 구체</span>
         </a>
-        <a href="pages/skeleton.html">
-          <strong>뼈대 편집기</strong><span class="open" aria-hidden="true">↗</span>
-          <p>검 휘두르기 · 관절 키프레임과 검 끝 잔상</p>
+        <a href="pages/easy.html?layers=1&amp;example=pixelfx-holy-sunburst">
+          <img src="studio/thumbnails/pixelfx-holy-sunburst.png" alt="" width="160" height="100">
+          <span>태양 섬광</span>
+        </a>
+        <a href="pages/easy.html?layers=1&amp;example=pixelfx-nature-healing-bloom">
+          <img src="studio/thumbnails/pixelfx-nature-healing-bloom.png" alt="" width="160" height="100">
+          <span>치유의 꽃</span>
         </a>
       </div>
     </section>
-    <details><summary>이전 터미널 작업 복구</summary><p>예전에 터미널로 시작한 작업이 보이지 않으면 프로젝트 폴더에서 Windows에서는 <code>.\01-START-WINDOWS.cmd --recover</code>, macOS·Linux에서는 <code>npm run recover</code>를 실행하세요. 같은 브라우저에서 기존 작업실을 열어 JSON으로 저장한 뒤, 기본 작업실의 열기 메뉴로 가져오세요.</p></details>
-    <footer>Pixel Studio 1.0.0<a href="docs/QUICK-START-KO.html">배포판 사용 안내</a></footer>
+    <footer>Pixel Studio 1.3.0-dev.1<span>자동 저장한 작업과 내 VFX는 이 브라우저와 주소에 보관됩니다.</span></footer>
   </main>
+  <script src="studio/home-scene.js"></script>
   <script src="studio/home-start.js"></script>
 </body>
 </html>

@@ -1,0 +1,44 @@
+* { box-sizing:border-box }
+:root { color-scheme:dark; font:14px/1.55 "Segoe UI","Malgun Gothic",sans-serif; background:#0b1018; color:#f3f6fc }
+body { margin:0 }
+[hidden] { display:none!important }
+main { max-width:1160px; margin:0 auto; padding:clamp(16px,4vw,48px) 24px }
+h1,h2,p { margin:0; overflow-wrap:anywhere }
+h1 { font-size:27px; letter-spacing:-.04em }
+h2 { font-size:20px }
+p,small { color:#aebfd2; word-break:keep-all }
+#total { font-size:16px; color:#bdf37f; margin-left:5px }
+.workspace { display:grid; grid-template-columns:minmax(238px,32%) minmax(0,1fr); gap:18px; margin-top:22px; align-items:start }
+section { background:#151e2a; padding:18px; border:1px solid #2d394b; border-radius:14px; min-width:0 }
+button,input,#first-vfx { font:inherit; border:1px solid #405169; background:#202d3e; color:inherit; border-radius:8px; padding:9px 14px }
+button,#first-vfx { cursor:pointer; font-weight:600 }
+button:hover,#first-vfx:hover { background:#30445a }
+button:focus-visible,input:focus-visible,a:focus-visible { outline:2px solid #b9f87c; outline-offset:2px }
+input { width:100%; background:#0d1620; min-width:0; accent-color:#bbf57c }
+.primary,#first-vfx { background:#bef77f; color:#142013; text-decoration:none }
+.primary:hover,#first-vfx:hover { background:#d1ffa3 }
+#shelf-list { display:grid; gap:7px; max-height:64dvh; overflow:auto; margin:10px -4px -4px; padding:4px; scrollbar-width:thin }
+#shelf-list button { text-align:left; display:grid; gap:2px; overflow-wrap:anywhere }
+#shelf-list button[aria-pressed=true] { background:#24392f; border-color:#92c06d; color:#c6ff94 }
+#shelf-list small { font-weight:400 }
+#shelf-empty p { margin:8px 0 18px }
+#shelf-preview header,.playback,.actions { display:flex; align-items:center; gap:10px; justify-content:space-between }
+#shelf-preview header div { min-width:0 }
+#shelf-delete { flex:none; color:#ffc1ad; font-size:13px; background:none }
+.screen { margin:14px 0; height:clamp(220px,41dvh,480px); background:#0d141f; border-radius:10px; overflow:hidden }
+canvas { width:100%; height:100%; object-fit:contain; image-rendering:pixelated }
+.playback { font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums }
+.playback button { padding:6px 9px; min-width:72px }
+.actions { flex-wrap:wrap; border-top:1px solid #314052; margin:15px 0 9px; padding-top:15px }
+.actions button { flex:auto; white-space:nowrap }
+#destination { font-size:13px }
+#shelf-warning,#shelf-status { margin-top:14px; color:#ffcf9f }
+@media(max-width:730px) {
+  main { padding:16px 12px }
+  .workspace { grid-template-columns:minmax(0,1fr); gap:10px; margin-top:12px }
+  section { padding:12px }
+  #shelf-list { max-height:160px }
+  .screen { height:clamp(160px,28dvh,300px) }
+  .actions { gap:6px }
+  .actions button { font-size:13px; padding-inline:7px }
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>원본 재료 분해 · Pixel Studio</title>
+  <link rel="stylesheet" href="audit.css">
+  <link rel="stylesheet" href="split.css">
+  <script type="module" src="split.js"></script>
+</head>
+<body>
+  <header><div class="bar">
+    <a class="brand" href="../../index.html"><b>✳</b> Pixel Studio</a>
+    <span class="tag">원본 재료 분해</span>
+    <nav><a href="index.html">원본별 분석</a><a href="materials.html">재료별 분류</a>
+      <button id="reset">초기화</button><button id="open">JSON 열기</button><button id="save">선택 JSON ↓</button>
+      <input type="file" accept=".json,application/json" id="file" hidden>
+    </nav>
+  </div></header>
+  <main>
+    <div class="intro">
+      <div><p class="eyebrow">PIXELFX &nbsp; / &nbsp; LAYERS</p>
+        <h1>원본 재료 분해</h1>
+        <p><span id="overview">로컬 서버에서 원본과 재료를 불러옵니다.</span> · <a id="libraryLink" class="switch" href="../../pages/materials.html">재료 라이브러리 ↗</a></p>
+      </div>
+      <div id="tabs" role="group" aria-label="원본 선택">
+        <select id="all-sources" aria-label="전체 원본 선택"></select>
+      </div>
+    </div>
+    <div id="error" role="alert" hidden></div>
+    <div class="bench">
+      <div class="player">
+        <section class="panel stage" aria-label="원본과 조합 비교">
+          <div class="row"><h2 id="title"></h2><span id="compare"></span></div>
+          <div class="pair">
+            <figure><figcaption>원본</figcaption><canvas id="original" aria-label="원본"></canvas></figure>
+            <figure><figcaption id="caption">선택한 재료</figcaption><canvas id="mix" aria-label="선택한 재료"></canvas></figure>
+          </div>
+          <div class="transport">
+            <button class="play" id="play">재생</button>
+            <button id="prev" aria-label="이전 프레임">‹</button>
+            <input id="time" type="range" min="0" max="1" value="0" aria-label="프레임">
+            <button id="next" aria-label="다음 프레임">›</button>
+            <output id="position" for="time"></output>
+            <select id="rate" aria-label="재생 속도"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select>
+          </div>
+          <div class="settings">
+            <label>시드<input id="seed" type="number" min="0" max="999999" step="1" aria-label="시드"></label>
+            <label>팔레트<select id="palette"><option value="native">원본</option><option value="aqua">청록</option><option value="violet">보라</option><option value="amber">황금</option></select></label>
+            <span class="meta" id="dimensions"></span>
+          </div>
+        </section>
+        <section class="panel overlay">
+          <div class="row"><h3>다른 원본의 재료 겹치기</h3><button id="example">조합 예시</button></div>
+          <div class="settings"><select id="extra" aria-label="추가 재료"></select>
+            <label>시작 프레임<input type="number" id="offset" min="1" step="1" value="1" disabled></label>
+          </div>
+          <p class="meta" id="mixInfo">두 재료의 기준점을 맞춥니다. 현재 원본의 캔버스 밖은 잘립니다.</p>
+        </section>
+      </div>
+      <section class="panel rack" id="rack" aria-label="재료 선택">
+        <div class="row"><h3>재료 <span id="count"></span></h3>
+          <div><button id="all">전체</button><button id="none">모두 끄기</button></div>
+        </div>
+        <p class="meta">재료 이름을 누르면 대표 프레임으로 이동합니다.</p>
+        <div id="parts"></div>
+        <div class="legend"><span>독립 실행</span><span>계산 공유</span><small>막대는 기본값에서 보이는 구간</small></div>
+      </section>
+    </div>
+    <section class="panel" id="guide">
+      <div class="row"><h2 id="sourceName"></h2><a id="sourceLink">원본별 분석 →</a></div>
+      <div class="guide">
+        <div><h3>재료 간 관계</h3><p id="relation"></p></div>
+        <div><h3>단독 재생</h3><p id="soloNote"></p></div>
+        <div><h3>원본과 비교</h3><p id="verified"></p></div>
+      </div>
+      <p id="source"><a href="materials.html">후보 960건 분류 →</a> · <a href="../../upstream/LICENSE">MIT 라이선스</a> · <a href="../../upstream/NOTICE.md">저작권 고지</a></p>
+    </section>
+    <p id="offline" class="note" hidden>실시간 분해는 로컬 서버에서 열어 주세요. <a href="http://127.0.0.1:4181/docs/material-audit/split.html">로컬 분해 화면 열기 →</a></p>
+  </main>
+  <script>if(location.protocol==='file:')document.getElementById('offline').hidden=false;</script>
+</body>
+</html>

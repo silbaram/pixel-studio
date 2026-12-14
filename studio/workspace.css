@@ -1,4 +1,9 @@
 /* Shared workspace typography, navigation and keyboard focus. */
+.vfx-save { min-width:0; margin:10px 0; padding:10px; background:#111b24; border:1px solid var(--line); border-radius:8px; }
+.vfx-save summary { cursor:pointer; color:var(--accent); font-weight:600; }
+.vfx-save label { display:grid; gap:4px; margin:10px 0; }
+.vfx-save input { min-width:0; width:100%; }
+.vfx-save p { font-size:13px; line-height:1.5; color:var(--muted); overflow-wrap:anywhere; margin-bottom:0; }
 :root {
   font-family: Inter, "Segoe UI", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
   --bg: #11171e; --panel: #19212b; --panel2: #212c37; --text: #edf2f5;
@@ -25,12 +30,26 @@ button, input, select, textarea, summary { font-family: inherit; }
 .ws-advanced .section-heading h2, .ws-advanced .property-heading h2 { font-size: 14px; }
 .ws-advanced .statusbar { height: auto; min-height: 32px; }
 .ws-advanced .tab-panel label, .ws-particles .inspector label { line-height: 1.45; }
+.ws-advanced #effect-controls:not(:empty) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(4.5rem, 36%);
+  align-items: center;
+  gap: 6px 10px;
+  margin-block: 12px;
+}
+.ws-advanced #effect-controls label { color: var(--muted); font-size: 13px; }
+.ws-advanced #effect-controls input { width: 100%; min-width: 0; }
+.ws-advanced .preview-range:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.ws-advanced .preview-range label { display: inline-flex; gap: 4px; align-items: center; }
 .ws-advanced #ice-lesson { border-color: #496050; background: #1a2926; }
 .ws-advanced #ice-lesson li { line-height: 1.6; }
 .ws-advanced #ice-lesson a { color: var(--accent); }
 .ws-recipe .panel, .ws-guided .panel { background-color: var(--panel); border-color: var(--line); }
 .ws-recipe .primary, .ws-guided .primary { color: #192513; background: var(--accent); }
 .ws-recipe .binding label { color: var(--muted); }
+.ws-recipe header { height: auto; min-height: 66px; flex-wrap: wrap; padding-block: 10px; }
+.ws-recipe header nav { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-inline-start: auto; letter-spacing: 0; }
+.ws-recipe header nav a { padding-block: 4px; white-space: nowrap; }
 .ws-components header { border-bottom: 1px solid var(--line); }
 .ws-components .component, .ws-components .notice { background: var(--panel); border-color: var(--line); }
 .ws-skeleton main { width: min(calc(100% - 2rem),70rem); }
@@ -63,3 +82,7 @@ button, input, select, textarea, summary { font-family: inherit; }
 @media(max-width:420px){
   .ws-advanced #ruler-labels span:not(:first-child):not(:last-child) { display: none; }
 }
+/* Paged results keep the live thumbnail set bounded on both editor surfaces. */
+.material-pager{display:flex;align-items:center;gap:6px;font-size:13px;font-variant-numeric:tabular-nums}
+.material-pager[hidden]{display:none}
+.material-pager button,.material-pager select{padding:5px 9px;font-size:13px;min-height:30px}

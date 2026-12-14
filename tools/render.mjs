@@ -5,11 +5,12 @@ import {parseArgs} from 'node:util';
 import {inspectParticleCanvas} from '../src/effects/particle-canvas-fit.js';
 import {gamePackageFilename} from '../studio/export/game-package-filename.js';
 import {createHash} from 'node:crypto';
-import {editableSchemas,SKELETON_SCHEMA} from '../src/core/document-schemas.js';
+import {editableSchemas,SKELETON_SCHEMA,PARTICLE_LAB_SCHEMA,GROUPED_PARTICLE_SCHEMA} from '../src/core/document-schemas.js';
 
 const {values: args} = parseArgs({options: {
   search: {type:'string'}, compare: {type:'boolean'}, scan: {type:'boolean'}, times: {type:'string'},
   cue: {type:'string'}, shared: {type:'boolean'}, 'save-guided': {type:'string'}, 'export-cue': {type:'boolean'},
+  'export-stage': {type:'boolean'},
   effect: {type:'string'}, project: {type:'string'}, preset: {type:'string'}, out: {type:'string'},
   edits: {type:'string'}, seed: {type:'string'}, 'view-angle': {type:'string'}, describe: {type:'boolean'},
   'inspect-canvas': {type:'boolean'}, 'fit-canvas': {type:'boolean'}, 'split-depth': {type:'boolean'},
@@ -47,7 +48,7 @@ async function applySourceOptions(doc,patchOptions){
   doc=patchOptions(doc,edits);
  }
  if(args['view-angle']!==undefined){
-  if(doc.schema===SKELETON_SCHEMA)throw Error('--view-angle requires a particle effect or particle document');
+  if(![PARTICLE_LAB_SCHEMA,GROUPED_PARTICLE_SCHEMA].includes(doc.schema))throw Error('--view-angle requires a particle effect or particle document');
   doc.viewElevation=parseViewAngle();
  }
  return doc;
@@ -62,7 +63,7 @@ async function renderStage(text,isCuePackage=false){
  if(isCuePackage && doc.cues.length!==1)throw Error('선택 효과 ZIP에는 구간이 하나만 있어야 합니다.');
  const cueId=args.cue??(isCuePackage?doc.cues[0].id:undefined);
  const cue=doc.cues.find(c=>c.id===cueId);
- const exportCue=args['export-cue']||isCuePackage;
+ const exportCue=args['export-cue']||(isCuePackage&&!args['export-stage']);
  const editing=args.edits!==undefined||args['view-angle']!==undefined;
  if((editing||exportCue||args.cue!==undefined)&&!cue)throw Error('Choose an existing --cue ID from --describe');
  if(editing){
@@ -112,7 +113,13 @@ async function renderStage(text,isCuePackage=false){
   await writeResult(path,new Uint8Array(await blob.arrayBuffer()));
   console.log(JSON.stringify({path,...stats}));return;
  }
- const {buildStagePackage}=await import('../studio/export/stage-package.js');
+ const {buildStagePackage,buildStageReadyPackage}=await import('../studio/export/stage-package.js');
+ if(args['export-stage']){
+  const {blob,filename,frameCount,requestedFrames,durationMs,clippedFrames}=await buildStageReadyPackage(doc);
+  const path=resolve(args.out??'artifacts',filename);
+  await writeResult(path,new Uint8Array(await blob.arrayBuffer()));
+  console.log(JSON.stringify({path,frames:frameCount,requestedFrames,durationMs,clippedFrames}));return;
+ }
  const path=resolve(args.out??'artifacts',gamePackageFilename(doc));
  await writeResult(path,new Uint8Array(await (await buildStagePackage(doc)).arrayBuffer()));console.log(JSON.stringify({path}));
 }
@@ -161,7 +168,7 @@ async function writeParticleGame(source) {
 
 async function renderSkeleton(doc) {
   if(particleExportOptions)throw Error('--fit-canvas and --split-depth require a particle effect');
-  for (const flag of ['cue','shared','save-guided','export-cue']) {
+  for (const flag of ['cue','shared','save-guided','export-cue','export-stage']) {
     if (args[flag] !== undefined) throw Error('--' + flag + ' is unsupported for skeleton projects');
   }
   const {validateSkeleton,patchSkeletonOptions}=await import('../src/core/skeleton.js');
@@ -233,6 +240,8 @@ async function main() {
   if(particleExportOptions&&outputs.some(flag=>flag!=='out'))throw Error('--fit-canvas and --split-depth write a game ZIP. Use --out to choose the directory.');
   if(args['export-cue']&&outputs.some(flag=>flag!=='out'))
     throw Error('--export-cue writes a game ZIP. Use --out <dir> to choose the directory.');
+  if(args['export-stage']&&(args['export-cue']||particleExportOptions||outputs.some(flag=>flag!=='out')))
+    throw Error('--export-stage writes a complete stage sheet. Use --out <dir> to choose the directory.');
   if (args.help) {
     console.log([
       'node tools/render.mjs --search <keywords> (pass an empty string to list all presets and particle examples)',
@@ -250,6 +259,7 @@ async function main() {
       'node tools/render.mjs --project <work.skeleton.json> [--edits <rig-edits.json>] [--seed N] [--describe | --out <dir>]',
       'node tools/render.mjs --project <work.guided.json> --cue <id> --edits <layer-edits.json> [--shared] [--save-guided <file> | --out <dir>]',
       'node tools/render.mjs --project <stage.zip> --cue <id> [--edits <options.json>] --export-cue [--out <dir>]',
+      'node tools/render.mjs --project <work.guided.json or stage.zip> --export-stage [--out <dir>]',
       'node tools/render.mjs --project <cue.zip> [--edits <options.json>] [--export-cue] [--out <dir>]',
       'node tools/render.mjs --list | --preset <id> [--out <dir>]',
       'node tools/render.mjs --project <file.vfx.json> --trust-source [--out <dir>]'
@@ -285,7 +295,7 @@ async function main() {
       project = input;
     }
   }
-  if(args.cue!==undefined||args.shared||args['export-cue']||args['save-guided']!==undefined)throw Error('Stage options require a guided stage or cue project');
+  if(args.cue!==undefined||args.shared||args['export-cue']||args['export-stage']||args['save-guided']!==undefined)throw Error('Stage options require a guided stage or cue project');
   if (particleDoc) return renderParticles(particleDoc);
   if(particleExportOptions)throw Error('--fit-canvas and --split-depth require a particle effect');
   if (args['view-angle'] !== undefined) throw Error('--view-angle requires a particle effect or particle document');

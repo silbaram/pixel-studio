@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixel Studio · 내 VFX</title>
+  <link rel="stylesheet" href="../studio/navigation.css">
+  <link rel="stylesheet" href="../studio/easy/shelf.css">
+</head>
+<body>
+<header class="studio-bar">
+  <a class="studio-logo" href="../index.html" aria-label="Pixel Studio 홈"><span aria-hidden="true"></span>Pixel Studio</a>
+  <script src="../studio/navigation.js"></script>
+</header>
+<main>
+  <h1>내 VFX <span id="total"></span></h1>
+  <p>이 브라우저와 주소에 보관한 효과입니다. 다른 작업에 넣어도 보관본은 그대로 남아요.</p>
+  <p id="shelf-warning" role="alert" hidden></p>
+  <div class="workspace">
+    <section class="library" aria-label="보관한 효과">
+      <label><input type="search" aria-label="보관한 이름 검색" id="shelf-search" placeholder="보관한 이름 검색" maxlength="120"></label>
+      <div id="shelf-list"></div>
+      <div id="shelf-empty" hidden>
+        <p role="status"></p>
+        <button id="clear-search">검색어 지우기</button>
+        <a href="easy.html?layers=1" id="first-vfx">첫 VFX 만들기</a>
+      </div>
+    </section>
+    <section id="shelf-preview" aria-labelledby="shelf-title" hidden>
+      <header><div><h2 id="shelf-title"></h2><small id="shelf-kind"></small></div>
+        <button id="shelf-delete">삭제</button>
+      </header>
+      <div class="screen"><canvas id="shelf-canvas" aria-label="보관한 효과 미리보기"></canvas></div>
+      <div class="playback">
+        <button id="shelf-play">일시정지</button>
+        <input type="range" min="0" step="0.01" id="shelf-seek" aria-label="미리보기 시간">
+        <output id="shelf-clock"></output>
+      </div>
+      <div class="actions">
+        <button id="shelf-copy">복사본 열기</button>
+        <button id="shelf-add">제작 중인 VFX에 추가</button>
+        <button id="shelf-skill" class="primary">스킬에 사용</button>
+      </div>
+      <p id="destination"></p>
+    </section>
+  </div>
+  <p id="shelf-status" role="status"></p>
+</main>
+<script type="module" src="../studio/easy/shelf.js"></script>
+</body>
+</html>

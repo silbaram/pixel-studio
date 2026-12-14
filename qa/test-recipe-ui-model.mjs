@@ -92,24 +92,24 @@ await change(source('trail'),'cinder-trail');await change(span(),31);await chang
 assert.equal(window.vfxRecipe.recipe.schema,'vfx-studio/skill-recipe@2');
 const contactId=window.vfxRecipe.recipe.bindings.find(b=>b.trigger==='contact').id;
 const originalContact=structuredClone(window.vfxRecipe.recipe.bindings.find(b=>b.id===contactId));
-await labelled(binding('contact'),'Contact duplicate').click();
+await labelled(binding('contact'),'접촉 복제').click();
 let contacts=window.vfxRecipe.recipe.bindings.filter(b=>b.trigger==='contact');
 assert.equal(contacts.length,2);assert.notEqual(contacts[0].id,contacts[1].id);
 const extraId=contacts[1].id;
 const cue=id=>document.querySelectorAll('.binding').find(el=>el.dataset.bindingId===id);
-await change(labelled(cue(extraId),'Contact 2 delay'),.15);
-await change(labelled(cue(extraId),'Contact 2 offsetX'),12);
-await change(labelled(cue(extraId),'Contact 2 offsetY'),-8);
-await change(labelled(cue(extraId),'Contact 2 phase'),'Echo');
+await change(labelled(cue(extraId),'접촉 2 지연 (초)'),.15);
+await change(labelled(cue(extraId),'접촉 2 가로 이동 (px)'),12);
+await change(labelled(cue(extraId),'접촉 2 세로 이동 (px)'),-8);
+await change(labelled(cue(extraId),'접촉 2 단계 이름'),'Echo');
 assert.deepEqual(window.vfxRecipe.recipe.bindings.find(b=>b.id===contactId),originalContact);
 let extra=window.vfxRecipe.recipe.bindings.find(b=>b.id===extraId);assert.equal(extra.delay,.15);assert.equal(extra.offsetX,12);assert.equal(extra.offsetY,-8);assert.equal(extra.phase,'Echo');
-const valid=JSON.stringify(window.vfxRecipe.recipe);await change(labelled(cue(extraId),'Contact 2 delay'),-1);assert.equal(JSON.stringify(window.vfxRecipe.recipe),valid);
+const valid=JSON.stringify(window.vfxRecipe.recipe);await change(labelled(cue(extraId),'접촉 2 지연 (초)'),-1);assert.equal(JSON.stringify(window.vfxRecipe.recipe),valid);
 await $('#recipe-save').click();assert.deepEqual(JSON.parse(await downloads.at(-1).blob.text()),window.vfxRecipe.recipe);
-await labelled(cue(extraId),'Contact 2 remove').click();assert.deepEqual(window.vfxRecipe.recipe.bindings.find(b=>b.id===contactId),originalContact);
+await labelled(cue(extraId),'접촉 2 삭제').click();assert.deepEqual(window.vfxRecipe.recipe.bindings.find(b=>b.id===contactId),originalContact);
 const bodyBefore=window.vfxRecipe.recipe.bodyLifetime;await change(duration('body'),1.6);assert.equal(window.vfxRecipe.recipe.bodyLifetime,bodyBefore);
-const emptyRoute=document.querySelectorAll('.binding-route').find(el=>el.dataset.route==='end-cancelled');await labelled(emptyRoute,'End · cancelled add effect').click();
+const emptyRoute=document.querySelectorAll('.binding-route').find(el=>el.dataset.route==='end-cancelled');await labelled(emptyRoute,'취소 효과 추가').click();
 assert.equal(window.vfxRecipe.recipe.bindings.filter(b=>b.trigger==='end'&&b.reason==='cancelled').length,1);
-await labelled(binding('end-cancelled'),'End · cancelled remove').click();
+await labelled(binding('end-cancelled'),'취소 삭제').click();
 // The authored original survives binding and save.
 saved.set('pixel-vfx-studio.project.v1',JSON.stringify(custom));await trust(()=>$('#source-current').click());await change(source('body'),custom.id);await seek(.2);assert.equal(window.vfxRecipe.recipe.assets.at(-1).project.source,custom.source);assert.ok(window.vfxRecipe.stats.colorPixels>0);
 $('#source-inspect').value=custom.id;await $('#source-download').click();assert.deepEqual(JSON.parse(await downloads.at(-1).blob.text()),custom);
@@ -127,9 +127,29 @@ assert.equal(window.vfxRecipe.stats,null);
 await seek(2.1);assert.equal(window.vfxRecipe.state.impacts[0].bindingId,'broken');
 await trust(()=>change('#recipe-example','fireball-enhanced'));assert.equal(window.vfxRecipe.recipe.id,'cinder-embers-smoke-recipe');await seek(1.4);assert.ok(window.vfxRecipe.stats.colorPixels>0);
 await trust(()=>change('#recipe-example','fireball-assembled'));assert.equal(window.vfxRecipe.recipe.schema,'vfx-studio/skill-recipe@2');assert.equal(window.vfxRecipe.recipe.bindings.filter(b=>b.trigger==='contact').length,3);await seek(1.4);assert.equal(window.vfxRecipe.state.impacts.length,3);assert.ok(window.vfxRecipe.stats.colorPixels>0);
+// A stage archive supplies an expanded preview, including in previous exports with no size metadata.
+const {createEasyDocument,addEffect}=await import('../studio/easy/easy-model.js');
+const {buildStagePackage}=await import('../studio/export/stage-package.js');
+const {readEditableSource}=await import('../studio/export/editable-source.js');
+const stage=addEffect(createEasyDocument(),'flash','impact').document;
+const archive=new File([await buildStagePackage(stage)],'stage.zip');
+const exported=JSON.parse(await readEditableSource(archive,'.skill.json'));
+assert.deepEqual(exported.preview,{width:768,height:560});
+for(const legacy of [false,true]){
+ if(legacy)delete exported.preview;
+ $('#recipe-file').files=[new File([JSON.stringify(exported)],'test.skill.json')];
+ await trust(()=>$('#recipe-file').emit('change'));
+ for(const at of [.75,1.25]){
+  await seek(at);
+  assert.equal($('#recipe-canvas').lastImage.width,768);
+  assert.equal($('#recipe-canvas').lastImage.height,560);
+  assert.ok(window.vfxRecipe.stats.colorPixels>0,'stage recipe shows visible pixels at '+at);
+ }
+}
 // Imported recipe cancel + successful restore of exact saved source / bindings.
 $('#recipe-file').files=[{size:JSON.stringify(downloaded).length,text:async()=>JSON.stringify(downloaded)}];before=JSON.stringify(window.vfxRecipe.recipe);task=$('#recipe-file').emit('change');await delay(10);await $('#trust-cancel').click();await task;assert.equal(JSON.stringify(window.vfxRecipe.recipe),before);
 await trust(()=>$('#recipe-file').emit('change'));assert.deepEqual(window.vfxRecipe.recipe,downloaded);await seek(.2);
+assert.equal($('#recipe-canvas').lastImage.width,400);
 // Trust interrupted by a newer edit must not import a stale recipe.
 task=$('#recipe-file').emit('change');await delay(10);await change('#recipe-name','Newer name');await $('#trust-ok').click();await task;assert.equal(window.vfxRecipe.recipe.name,'Newer name');
 // Syntax error, then rebind valid source.

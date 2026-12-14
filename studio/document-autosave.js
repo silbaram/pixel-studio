@@ -189,6 +189,7 @@ export function createDocumentAutosave(key, status, copies) {
   });
   return {
     save,
+    get hasUnsavedChanges() { return pending !== null; },
     // If the user declined the saved code, their next edit starts a new draft.
     preserveOriginal() {
       base = pending = restoreView = null;

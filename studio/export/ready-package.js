@@ -25,12 +25,12 @@ button{font:inherit;font-weight:600;color:#102423;background:#8de6d4;border:0;bo
 <p id="status" role="status">이미지를 여는 중…</p></main><script type="application/json" id="effect-data">${data}</script></body></html>`;
 }
 
-const usage = (workspace, sourceFile, reopenHint) => `ZIP 전체를 풀고 preview.html을 브라우저에서 여세요. 화면을 누르면 해당 위치에서 효과를 한 번 재생합니다.
+export const playerUsage = (workspace, sourceFile, reopenHint, runtimeProject = true) => `ZIP 전체를 풀고 preview.html을 브라우저에서 여세요. 화면을 누르면 해당 위치에서 효과를 한 번 재생합니다.
 
 ${reopenHint ?? `다시 편집하려면 ${workspace}에서 '열기'를 누르고 ZIP을 선택하세요.`}
 
 atlas.png와 atlas.json은 스프라이트 시트와 프레임 정보입니다. 각 프레임의 duration은 밀리초이고 pivot은 프레임 너비·높이에 대한 비율입니다.
-${sourceFile} 파일은 ${workspace}의 '열기' 또는 render --project 입력으로 사용합니다. effect.vfx.json은 Studio 실행 프로젝트입니다.
+${sourceFile} 파일은 ${workspace}의 '열기' 또는 render --project 입력으로 사용합니다.${runtimeProject?' effect.vfx.json은 Studio 실행 프로젝트입니다.':''}
 
 기존 웹 게임에 붙이기
 1. atlas.png, atlas.json, player.js를 게임으로 복사하고 <script src="player.js"></script>로 재생기를 읽으세요.
@@ -46,6 +46,16 @@ const vfx = createVfxPlayer(atlas, image);
 3. 명중이나 클릭 시 vfx.play(x, y)를 호출하세요. x, y는 게임 Canvas의 그리기 좌표입니다.
 4. 게임의 requestAnimationFrame 루프에서 배경을 그린 뒤 vfx.draw(context, now)를 호출하세요. now는 해당 프레임의 밀리초 타임스탬프입니다. 재생기는 완료된 효과를 제거합니다. 화면을 지우는 작업은 게임이 담당합니다.
 `;
+
+export function playerFiles(project, metadata, png) {
+  return {
+    'preview.html': previewHtml(project, metadata),
+    'preview.js': '(' + startParticlePreview.toString() + ')(createVfxPlayer);\n',
+    'player.js': createVfxPlayer.toString() + '\n',
+    'atlas.png': png,
+    'atlas.json': JSON.stringify(metadata, null, 2)
+  };
+}
 
 async function previewCharacter(){
   const url = new URL('../particles/character-guide.png', import.meta.url);
@@ -98,14 +108,10 @@ export async function buildReadyPackage(project, {sourceFile, sourceText, worksp
   }
   const entries = {
     ...extra,
-    'preview.html': previewHtml(project, metadata),
-    'preview.js': '(' + startParticlePreview.toString() + ')(createVfxPlayer);\n',
-    'player.js': createVfxPlayer.toString() + '\n',
-    'atlas.png': png,
-    'atlas.json': JSON.stringify(metadata, null, 2),
+    ...playerFiles(project, metadata, png),
     [sourceFile]: sourceText,
     'effect.vfx.json': JSON.stringify(project, null, 2),
-    'START-HERE-KO.txt': usage(workspace, sourceFile, reopenHint) + (depthLayers ? depthUsage : ''),
+    'START-HERE-KO.txt': playerUsage(workspace, sourceFile, reopenHint) + (depthLayers ? depthUsage : ''),
     ...gameNotices
   };
   return {

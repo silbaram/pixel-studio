@@ -54,16 +54,27 @@ test('finite metadata, UTF-8 source bytes, frame and atlas budgets reject before
   assert.throws(() => validateCandidate({ ...candidate(), metadata: { nested: Infinity } }), /finite/);
 });
 
-test('input/output traversal and symlink escapes are rejected without writing or executing', async () => {
+test('input/output traversal and symlink escapes are rejected without writing or executing', async t => {
   const options = await setup();
   await assert.rejects(reviewCandidate({ ...options, out: '../escape' }), /inside/);
   await assert.rejects(reviewCandidate({ ...options, project: '../input.json' }), /inside/);
   const external = await mkdtemp(join(tmpdir(), 'vfx-outside-'));
   await writeFile(join(external, 'other.json'), JSON.stringify(candidate()));
-  await symlink(external, join(options.root, 'linked'));
+  // Windows without Developer Mode may forbid symlinks. Directory junctions
+  // still exercise the same real lstat checks on ancestors and the final entry.
+  async function link(target,name,type){
+    const path=join(options.root,name);
+    try{await symlink(target,path,type);}
+    catch(error){
+      if(process.platform!=='win32'||error.code!=='EPERM')throw error;
+      t.diagnostic('Windows EPERM creating '+type+' symlink. Testing a directory junction at '+name);
+      await symlink(external,path,'junction');
+    }
+  }
+  await link(external,'linked','dir');
   await assert.rejects(reviewCandidate({ ...options, project: 'linked/other.json' }), /Symlink/);
   await assert.rejects(reviewCandidate({ ...options, out: 'linked/escaped' }), /Symlink/);
-  await symlink(join(options.root, 'input.json'), join(options.root, 'alias.json'));
+  await link(join(options.root,'input.json'),'alias.json','file');
   await assert.rejects(reviewCandidate({ ...options, project: 'alias.json' }), /Symlink/);
   await mkdir(join(options.root, 'occupied'));
   await assert.rejects(reviewCandidate({ ...options, out: 'occupied' }), /already exists/);
@@ -154,7 +165,7 @@ test('revision decision captures concrete next changes and cannot coexist with a
   const options = await setup(); await reviewCandidate({ ...options, trustSource: true });
   await assert.rejects(recordDecision(await decisionInput(options, { decision: 'revise', revisionPlan: '' })), /revisionPlan/);
   const result = await recordDecision(await decisionInput(options, { decision: 'revise', revisionPlan: 'Reduce the bright core and lengthen its final decay.' }));
-  assert.equal(result.status, 'revise'); assert.equal(result.artifact, 'review/revision-request.json');
+  assert.equal(result.status, 'revise'); assert.equal(result.artifact, join('review','revision-request.json'));
   await assert.rejects(recordDecision(await decisionInput(options)), /already has a decision/);
 });
 

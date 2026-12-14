@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>재료 분류와 추출 기준 · Pixel Studio</title>
+  <link rel="stylesheet" href="audit.css">
+  <link rel="stylesheet" href="materials.css">
+  <script defer src="data.js"></script>
+  <script defer src="common.js"></script>
+  <script defer src="materials.js"></script>
+</head>
+<body>
+  <header><div class="bar">
+    <a class="brand" href="../../index.html"><b>✳</b> Pixel Studio</a>
+    <span class="tag">재료별 분류</span>
+    <a class="switch" href="index.html">원본별 분석 ↗</a>
+    <a class="switch" href="split.html">재료 분해 ↗</a>
+    <nav><a href="#guide">분류 기준</a><button id="csv">목록 CSV ↓</button><button id="json">전체 JSON ↓</button></nav>
+  </div></header>
+  <main>
+    <div class="intro">
+      <div><p class="eyebrow">PIXELFX &nbsp; / &nbsp; MATERIALS</p>
+      <h1>재료 분류와 추출 기준</h1>
+      <p id="overview"></p></div>
+      <p class="summary" id="summary"></p>
+    </div>
+    <div id="statuses" role="group" aria-label="추출 기준별로 보기"></div>
+    <div class="workbench">
+      <section class="panel" id="library" aria-label="재료 목록">
+        <div class="filters">
+          <input id="search" type="search" aria-label="검색" placeholder="재료, 원본 효과, 프리셋 ID 검색">
+          <div><select id="role" aria-label="역할"></select><select id="family" aria-label="세부 분류"></select></div>
+          <div class="result"><span id="result" role="status"></span>
+            <label><input type="checkbox" id="repeat"> 같은 이름만</label>
+            <button id="reset">초기화</button>
+          </div>
+          <button id="exact" hidden></button>
+        </div>
+        <div id="list"></div>
+        <div class="paging"><button id="prev">← 이전</button><span id="page"></span><button id="next">다음 →</button></div>
+      </section>
+      <article class="panel" id="detail" tabindex="-1" aria-label="재료 상세"></article>
+    </div>
+    <section id="guide" class="panel">
+      <h2>어디까지 확인했나요?</h2>
+      <div class="guide">
+        <div><h3>분류</h3><p>원본에서 맡은 역할로 분류합니다. 예를 들어 ‘별’은 별똥별의 비행체, 의뢰 완료의 입자, 힘의 별의 아이템으로 구별합니다. 다른 효과를 호출하는 조합 12개는 원본별 분석에만 담았습니다.</p></div>
+        <div><h3>같은 이름과 중복</h3><p id="duplicates"></p></div>
+        <div><h3>추출 검증</h3><p>원본 한 부분만 표시한 결과와 주변 계산을 없애고 그린 결과를 비교합니다. 모든 시험에서 색과 발광이 일치하면 독립 검증으로 표시합니다. 편집기에 등록하기 전 단계입니다.</p></div>
+      </div>
+      <p id="source"><a href="index.html#guide">원본 재생과 분리 검증 방법 →</a></p>
+    </section>
+  </main>
+</body>
+</html>

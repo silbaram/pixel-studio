@@ -56,10 +56,21 @@ export function buildAtlas(project,options={}) {
     const x=(i%columns)*cellW+padding,y=Math.floor(i/columns)*cellH+padding;
     copyPixels(result.rgba,project.width,project.height,rgba,width,x,y,padding);
     if(result.stats.clipped)clippedFrames++; totalRenderMs+=result.stats.renderMs;
-    frames.push({filename:`${project.id}_${String(i).padStart(3,'0')}`,frame:{x,y,w:project.width,h:project.height},rotated:false,trimmed:false,spriteSourceSize:{x:0,y:0,w:project.width,h:project.height},sourceSize:{w:project.width,h:project.height},duration:durationMs,pivot:{x:.5,y:.5}});
+    frames.push(atlasFrame(project,i,x,y,durationMs));
   }
-  const pass=options.pass??'composite';
+  const metadata=atlasMetadata(project,frames,{width,height,padding},options.pass);
+  const stats={frameCount:count,clippedFrames,totalRenderMs,rgbaBytes:rgba.byteLength};
+  return {width,height,rgba,metadata,stats};
+}
+
+export function atlasFrame({id,width:w,height:h},i,x,y,duration,pivot={x:.5,y:.5}) {
+  return {filename:`${id}_${String(i).padStart(3,'0')}`,frame:{x,y,w,h},rotated:false,trimmed:false,
+    spriteSourceSize:{x:0,y:0,w,h},sourceSize:{w,h},duration,pivot};
+}
+
+export function atlasMetadata(project,frames,{width,height,padding},pass='composite') {
+  const count=frames.length;
   let fingerprint=2166136261;for(let i=0;i<project.source.length;i++)fingerprint=Math.imul(fingerprint^project.source.charCodeAt(i),16777619)>>>0;
   const metadata={frames,meta:{app:'Pixel VFX Studio',version:'1',image:`${project.id}.${pass}.png`,format:'RGBA8888',size:{w:width,h:height},scale:'1',frameTags:[{name:project.id,from:0,to:count-1,direction:'forward'}],vfx:{schema:'vfx-studio/atlas@1',sourceFingerprint:`fnv1a32:${fingerprint.toString(16).padStart(8,'0')}`,options:{...project.params},composition:project.composition?{schema:project.composition.schema,groups:project.composition.inputs.map(x=>({id:x.id,name:x.name,sourceId:x.project.id,seed:x.project.seed,duration:x.project.duration}))}:undefined,layers:structuredClone(project.layers??{}),layerOrder:[...(project.layerOrder??[])],renderer:{name:'pixelfx painter',revision:'a84159688af3ca37a4be05a0d422b94451b2e24e',license:'MIT',notice:'vendor/pixelfx/LICENSE'},durationMs:project.duration*1000,fps:project.fps,seed:project.seed,loop:!!project.loop,pivot:{x:project.width/2,y:project.height/2},pass,alphaMode:'straight',colorSpace:'srgb',filter:'nearest',padding,extrudedPixels:padding,lightEncoding:pass==='light'?'straight-rgb-normalized-by-max-channel-alpha':'none',compositeWarning:'Composite PNG is alpha-compatible, not exact additive over arbitrary backgrounds. Preserve color/light passes for exact additive compositing.',sourceProject:`${project.id}.vfx.json`}}};
-  return {width,height,rgba,metadata,stats:{frameCount:count,clippedFrames,totalRenderMs,rgbaBytes:rgba.byteLength}};
+  return metadata;
 }

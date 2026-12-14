@@ -2,9 +2,9 @@
 export function createRenderClient({timeoutMs=2000,atlasTimeoutMs=30000}={}) {
   let worker=null,serial=0,disposed=false;
   const pending=new Map();
-  let lastRecipe=null;
+  let lastRecipe=null,liveRecipe=null;
   function reset(reason='Render cancelled') {
-    worker?.terminate();worker=null;lastRecipe=null;
+    worker?.terminate();worker=null;lastRecipe=null;liveRecipe=null;
     for(const item of pending.values()){clearTimeout(item.timer);item.reject(new Error(reason));}pending.clear();
   }
   function ensure() {
@@ -25,6 +25,7 @@ export function createRenderClient({timeoutMs=2000,atlasTimeoutMs=30000}={}) {
       try{
         worker.postMessage({id,type,project,time,options});
         if(type==='scenario' && Object.hasOwn(project,'recipe'))lastRecipe=project.recipe;
+        if(type==='live-scene'&&project.recipe)liveRecipe=project.recipe;
       }
       catch(error){clearTimeout(timer);pending.delete(id);reject(error);}
     });
@@ -37,6 +38,13 @@ export function createRenderClient({timeoutMs=2000,atlasTimeoutMs=30000}={}) {
       const project=lastRecipe===recipe ? {scenarioId} : {recipe,scenarioId};
       return request('scenario',project,time,options).catch(error=>{
         if(lastRecipe===recipe)lastRecipe=null;
+        throw error;
+      });
+    },
+    renderLive(snapshot,recipe,options={}){
+      const project=liveRecipe===recipe?{snapshot}:{snapshot,recipe};
+      return request('live-scene',project,0,options).catch(error=>{
+        if(liveRecipe===recipe)liveRecipe=null;
         throw error;
       });
     },

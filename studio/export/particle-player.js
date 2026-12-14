@@ -56,7 +56,7 @@ export function startParticlePreview(makePlayer) {
   document.querySelector('h1').textContent = name;
   const meta = atlas.meta.vfx;
   document.querySelector('#timing').textContent =
-    atlas.frames.length + '프레임 · ' + meta.fps + ' fps · ' + (meta.durationMs / 1000).toFixed(2) + '초';
+    atlas.frames.length + '프레임 · ' + (meta.stage ? '가변 간격' : meta.fps + ' fps') + ' · ' + (meta.durationMs / 1000).toFixed(2) + '초';
   const background = document.querySelector('#light');
   background.onchange = () => { canvas.classList.toggle('light', background.checked); };
 

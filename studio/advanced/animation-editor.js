@@ -5,6 +5,7 @@ const STEPS={x:1,y:1,angle:5,scale:.05,opacity:.05,timeOffset:.033333333,timeSca
 /** UI-only curve controller. Source execution stays in the existing render worker. */
 export function createAnimationEditor({getProject,getLayerId,getLayers,getTime,commitTrack,seek,notify}){
   const $=selector=>document.querySelector(selector),canvas=$('#curve-canvas'),ctx=canvas.getContext('2d');
+  const propertyNames=new Map(Array.from($('#animation-property').options, option=>[option.value,option.textContent]));
   let property='opacity',selected=-1,layout=null,drag=null,handles=[];
   function config(){return getProject().layers?.[getLayerId()]??{};}
   function keys(){return config().tracks?.[property]??[];}
@@ -20,8 +21,8 @@ export function createAnimationEditor({getProject,getLayerId,getLayers,getTime,c
   function refresh({resetSelection=false}={}){
     if(resetSelection){cancel();selected=findKeyIndex(keys(),getTime());}
     const track=keys();if(selected>=track.length)selected=track.length-1;
-    const layer=getLayers().find(item=>item.id===getLayerId());$('#animation-layer-label').textContent=layer?`${layer.name} · ${property}`:'Select a timeline layer to begin.';
-    $('#animation-track-info').textContent=track.length?`${track.length}/64 keys · ${totalKeys()}/1024 in project`:'Static property';$('#animation-property').value=property;$('#animation-add-key').disabled=!layer;$('#animation-delete-key').disabled=selected<0;$('#animation-clear-track').disabled=!track.length;$('#animation-prev-key').disabled=selected<=0;$('#animation-next-key').disabled=selected<0||selected>=track.length-1;
+    const layer=getLayers().find(item=>item.id===getLayerId());$('#animation-layer-label').textContent=layer?`${layer.name} · ${propertyNames.get(property)}`:'타임라인에서 레이어를 선택하세요.';
+    $('#animation-track-info').textContent=track.length?`속성 키 ${track.length}/64개 · 전체 키 ${totalKeys()}/1024개`:'고정값';$('#animation-property').value=property;$('#animation-add-key').disabled=!layer;$('#animation-delete-key').disabled=selected<0;$('#animation-clear-track').disabled=!track.length;$('#animation-prev-key').disabled=selected<=0;$('#animation-next-key').disabled=selected<0||selected>=track.length-1;
     for(const id of ['animation-key-time','animation-key-value','animation-key-easing'])$('#'+id).disabled=selected<0;
     const key=track[selected],range=TRACK_PROPERTIES[property];$('#animation-key-time').max=getProject().duration;$('#animation-key-time').step=1/getProject().fps;$('#animation-key-value').min=range[0];$('#animation-key-value').max=range[1];$('#animation-key-value').step=property==='timeOffset'?1/getProject().fps:STEPS[property];
     if(key){field('#animation-key-time',Number(key.time.toFixed(6)));field('#animation-key-value',Number(key.value.toFixed(5)));field('#animation-key-easing',Array.isArray(key.easing)?'bezier':key.easing??'linear');}
@@ -56,5 +57,5 @@ export function createAnimationEditor({getProject,getLayerId,getLayers,getTime,c
   $('#animation-pop-preset').addEventListener('click',()=>{if(!getLayerId())return;cancel();property='scale';const scale=config().scale??1,duration=getProject().duration;selected=0;write({keys:[{time:0,value:Math.max(.1,scale*.5),easing:'ease-out'},{time:duration*.15,value:Math.min(3,scale*1.25),easing:'ease-in-out'},{time:duration*.45,value:scale},{time:duration,value:scale}],index:0});});
   canvas.addEventListener('pointerdown',pointerDown);document.addEventListener('pointermove',pointerMove);document.addEventListener('pointerup',()=>finish());document.addEventListener('pointercancel',()=>finish(true));canvas.addEventListener('blur',cancel);canvas.addEventListener('dblclick',event=>{const p=point(event);addAt(layout.xToTime(p.x),layout.yToValue(p.y));});
   canvas.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();cancel();return;}if(['Delete','Backspace'].includes(event.key)){event.preventDefault();event.stopPropagation();removeSelected();return;}if(selected<0)return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();event.stopPropagation();const key=keys()[selected],multiplier=event.shiftKey?10:1;if(event.key==='ArrowLeft'||event.key==='ArrowRight')editSelected({time:key.time+(event.key==='ArrowLeft'?-1:1)*multiplier/getProject().fps});else editSelected({value:key.value+(event.key==='ArrowDown'?-1:1)*STEPS[property]*multiplier});}});
-  return {refresh,cancel,selectKey(nextProperty,time){cancel();property=nextProperty;selected=findKeyIndex(keys(),time);if(selected>=0)seek(keys()[selected].time);refresh();},get property(){return property;},get selectedIndex(){return selected;},get dragging(){return !!drag;}};
+  return {refresh,cancel,propertyLabel:key=>propertyNames.get(key),selectKey(nextProperty,time){cancel();property=nextProperty;selected=findKeyIndex(keys(),time);if(selected>=0)seek(keys()[selected].time);refresh();},get property(){return property;},get selectedIndex(){return selected;},get dragging(){return !!drag;}};
 }

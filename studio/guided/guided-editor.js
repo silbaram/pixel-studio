@@ -1,3 +1,4 @@
+import {stagesFor,sceneType} from '../../src/core/stage-scenes.js';
 import {pruneStageSources} from '../../src/core/stage-sources.js';
 import {upstreamInventory} from '../../src/effects/upstream-inventory.js';
 import {effectStatusReport} from '../../src/effects/effect-status.js';
@@ -19,6 +20,7 @@ function accept(candidate,{resetTime=false,persist=true}={}){validateGuidedDocum
 function edit(change){try{const candidate=clone(doc);change(candidate);accept(candidate);}catch(e){notice(e.message);drawAll();}}
 function setTime(value){time=Math.max(0,Math.min(compiled.scenario.duration,value));revision++;dirty=true;updateTransport();}
 function updateTransport(){$('#scenario-play').textContent=playing?'Ⅱ 일시정지':'▶ 재생';$('#scenario-seek').max=compiled.scenario.duration;$('#scenario-seek').value=time;$('#scenario-time').textContent=`${time.toFixed(2)} / ${compiled.scenario.duration.toFixed(2)} s`;}
+const phaseLabels=()=>doc.scene?stagesFor(doc):catalog.phases;
 const triggers=[['shot','발사 · Shot'],['move','이동 · Move'],['contact','접촉 · Contact'],['end','종료 · End']];
 const attachments=[['follow','따라가기 · Follow'],['snapshot','사건 위치 · Snapshot'],['detached','분리 · Detached']];
 function field(label,value,options,commit){
@@ -34,7 +36,7 @@ function field(label,value,options,commit){
 }
 function drawEffectOptions(row,cue,effect){
  if(effect.sourceKind){const note=document.createElement('p');note.textContent='원본 옵션과 연결은 구간 편집기의 노드 편집에서 수정할 수 있습니다.';row.append(note);return;}
- const verificationNote=document.createElement('p');verificationNote.className='verification-summary';verificationNote.textContent=verificationSummary(verification.forEffect(effect.id));row.append(verificationNote);
+ const verificationNote=document.createElement('p');verificationNote.className='verification-summary';verificationNote.textContent=effect.part?'원본 재료 · '+effect.part.title:effect.material?'독립 재료 · '+cue.options.style:verificationSummary(verification.forEffect(effect.id));row.append(verificationNote);
  const header=document.createElement('div');header.className='option-heading';const title=document.createElement('h4');title.textContent='효과 옵션';const reset=document.createElement('button');reset.textContent='옵션 기본값 복원';reset.setAttribute('aria-label',cue.id+' reset options');reset.onclick=()=>edit(next=>{next.cues.find(c=>c.id===cue.id).options=clone(createGuidedCue(cue.effect,cue.id).options);});header.append(title,reset);row.append(header);
  const groups=[['upstream-declared','pixelfx 원본 선언 옵션'],['studio-transform','Studio 공통 변환'],['studio-existing','기존 Studio 옵션']];
  for(const [provenance,label]of groups){const options=effect.options.filter(o=>(o.provenance??'studio-existing')===provenance);if(!options.length)continue;const section=document.createElement('section');section.className='option-section';section.dataset.provenance=provenance;const heading=document.createElement('h4');heading.textContent=label;const grid=document.createElement('div');grid.className='option-grid';for(const option of options)grid.append(field(cue.id+' '+option.label+(option.unit?' ('+option.unit+')':''),cue.options[option.key],option,v=>edit(next=>next.cues.find(c=>c.id===cue.id).options[option.key]=v)));section.append(heading,grid);row.append(section);}
@@ -45,21 +47,33 @@ function drawCues(){const list=$('#cue-list');list.replaceChildren();$('#cue-cou
  if(!doc.cues.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='효과가 없습니다. 위에서 원하는 효과 하나를 추가하세요. 빈 조립도 저장할 수 있습니다.';list.append(empty);}
  for(const cue of doc.cues){const effect=guidedEffect(doc,cue.effect),row=document.createElement('article');row.className='cue';row.dataset.cueId=cue.id;row.dataset.enabled=String(cue.enabled);const head=document.createElement('div');head.className='cue-heading';const title=document.createElement('h3');title.textContent=effect.label;const enabledLabel=document.createElement('label'),enabled=document.createElement('input');enabled.type='checkbox';enabled.checked=cue.enabled;enabled.setAttribute('aria-label',cue.id+' enabled');enabled.onchange=()=>edit(next=>next.cues.find(c=>c.id===cue.id).enabled=enabled.checked);enabledLabel.append(enabled,document.createTextNode('활성'));const remove=document.createElement('button');remove.textContent='제거';remove.setAttribute('aria-label',cue.id+' remove');remove.onclick=()=>edit(next=>{next.cues=next.cues.filter(c=>c.id!==cue.id);pruneStageSources(next);});head.append(title,enabledLabel,remove);row.append(head);
  const set=(key,value)=>edit(next=>{const c=next.cues.find(c=>c.id===cue.id);c[key]=value;if(key==='trigger'){if(value==='move')c.attachment='detached';if(value==='end'){c.reason??='hit';if(c.attachment==='follow')c.attachment='snapshot';}else delete c.reason;}});
- const grid=document.createElement('div');grid.className='cue-grid';grid.append(field(cue.id+' 단계 · Phase',cue.phase,{values:catalog.phases.map(p=>[p.id,p.label+' · '+p.id])},v=>set('phase',v)),field(cue.id+' 사건 · Trigger',cue.trigger,{values:triggers},v=>set('trigger',v)),field(cue.id+' 위치 · Attachment',cue.attachment,{values:attachments.filter(([v])=>cue.trigger==='move'?v==='detached':cue.trigger==='end'?v!=='follow':true)},v=>set('attachment',v)));
+ const grid=document.createElement('div');grid.className='cue-grid';grid.append(field(cue.id+' 단계 · Phase',cue.phase,{values:phaseLabels().map(p=>[p.id,p.label+' · '+p.id])},v=>set('phase',v)),field(cue.id+' 사건 · Trigger',cue.trigger,{values:triggers},v=>set('trigger',v)),field(cue.id+' 위치 · Attachment',cue.attachment,{values:attachments.filter(([v])=>cue.trigger==='move'?v==='detached':cue.trigger==='end'?v!=='follow':true)},v=>set('attachment',v)));
  if(cue.trigger==='end')grid.append(field(cue.id+' 종료 이유 · Reason',cue.reason,{values:['hit','expired','broken','cancelled','completed']},v=>set('reason',v)));
- for(const [key,label,min,max,step]of [['delay','지연 · Delay (s)',0,3,.01],['duration','수명 · Duration (s)',effect.minDuration??.05,cueDurationLimit(effect),effect.sourceKind==='skeleton'?'any':.01],['offsetX','가로 위치 · Offset X',-128,128,1],['offsetY','세로 위치 · Offset Y',-128,128,1]])grid.append(field(cue.id+' '+label,cue[key],{min,max,step},v=>set(key,v)));row.append(grid);
+ for(const [key,label,min,max,step]of [['delay','지연 · Delay (s)',0,effect.delayLimit??3,effect.part?'any':.01],['duration','수명 · Duration (s)',effect.minDuration??.05,cueDurationLimit(effect),effect.sourceKind||effect.material||effect.part?'any':.01],['offsetX','가로 위치 · Offset X',-128,128,1],['offsetY','세로 위치 · Offset Y',-128,128,1]])grid.append(field(cue.id+' '+label,cue[key],{min,max,step},v=>set(key,v)));row.append(grid);
  drawEffectOptions(row,cue,effect);list.append(row);
  }
 }
-function drawTimeline(){$('#phase-timeline').replaceChildren(...doc.cues.map(c=>{const n=document.createElement('div');n.className='timeline-cue'+(!c.enabled?' muted':'');n.textContent=`${catalog.phases.find(p=>p.id===c.phase).label} · ${guidedEffect(doc,c.effect).label} · ${c.trigger} +${c.delay}s / ${c.duration}s${c.enabled?'':' · 꺼짐'}`;return n;}));}
+function drawTimeline(){
+ const guide=$('#scenario-guide');
+ if(guide)guide.textContent=sceneType(doc).label+' · '+sceneType(doc).hint+' 아래 시간표는 각 효과의 사건 기준 지연과 수명입니다.';
+ $('#phase-timeline').replaceChildren(...doc.cues.map(c=>{const n=document.createElement('div');n.className='timeline-cue'+(!c.enabled?' muted':'');n.textContent=`${phaseLabels().find(p=>p.id===c.phase).label} · ${guidedEffect(doc,c.effect).label} · ${c.trigger} +${c.delay}s / ${c.duration}s${c.enabled?'':' · 꺼짐'}`;return n;}));}
 function drawAll(){const preview=compiled.handoff.preview??{width:400,height:216};if(canvas.width!==preview.width||canvas.height!==preview.height){canvas.width=preview.width;canvas.height=preview.height;}canvas.style.aspectRatio=`${preview.width}/${preview.height}`;for(const button of $('#effect-catalog').children)button.disabled=doc.cues.length>=16;$('#effect-add-selected').disabled=doc.cues.length>=16;$('#document-name').value=doc.name;drawCues();drawTimeline();$('#handoff-preview').textContent=JSON.stringify(compiled.handoff,null,2);updateTransport();}
 const categoryOf=effect=>effect.category??'studio';
 const categories=catalog.categories??[...new Set(catalog.effects.map(categoryOf))].map(id=>({id,label:id}));
 const archiveCategoryLabels={moves:'동작 · Moves',spawn:'등장·소환 · Spawn',status:'상태 · Status',weather:'날씨 · Weather',ui:'인터페이스 · UI',pickups:'획득 · Pickups',transitions:'전환 · Transitions',critters:'작은 생물 · Critters'};
 let inspectedEffect=catalog.effects[0].id;
 function categoryLabel(id){const c=categories.find(c=>c.id===id);return c?c.label+(c.labelEn?' · '+c.labelEn:''):(archiveCategoryLabels[id]??id);}
-function phaseHint(effect){const cue=createGuidedCue(effect.id);return `기본 제안: ${catalog.phases.find(p=>p.id===cue.phase).label} · ${triggers.find(([id])=>id===cue.trigger)[1]} · ${cue.duration}s. 단계와 사건은 추가 후 자유롭게 변경할 수 있습니다. 단계 표시는 설명용이며 원본 내부 타임라인을 분할하지 않습니다.`;}
-function addEffect(effect){inspectedEffect=effect.id;drawInspector();edit(next=>{let n=1,id=effect.id+'-'+n;while(next.cues.some(c=>c.id===id))id=effect.id+'-'+(++n);next.cues.push(createGuidedCue(effect.id,id));});}
+function suggestedCue(effect,id){
+ const cue=createGuidedCue(effect.id,id);
+ if(doc.scene){
+  const stage=stagesFor(doc).find(s=>s.id===cue.phase);
+  cue.trigger=stage.trigger;cue.attachment=stage.attachment;
+  if(stage.reason)cue.reason=stage.reason;
+ }
+ return cue;
+}
+function phaseHint(effect){const cue=suggestedCue(effect);return `기본 제안: ${phaseLabels().find(p=>p.id===cue.phase).label} · ${triggers.find(([id])=>id===cue.trigger)[1]} · ${cue.duration}s. 단계와 사건은 추가 후 자유롭게 변경할 수 있습니다. 단계 표시는 설명용이며 원본 내부 타임라인을 분할하지 않습니다.`;}
+function addEffect(effect){inspectedEffect=effect.id;drawInspector();edit(next=>{let n=1,id=effect.id+'-'+n;while(next.cues.some(c=>c.id===id))id=effect.id+'-'+(++n);next.cues.push(suggestedCue(effect,id));});}
 function drawVerification(root,state){
  const section=document.createElement('section');section.className='verification-panel';section.setAttribute('aria-label','효과별 검증 단계');
  if(!state){const note=document.createElement('p');note.className='hint';note.textContent=verificationSummary(state);section.append(note);root.append(section);return;}
@@ -113,7 +127,7 @@ function drawArchive(){
 $('#archive-category').add(new Option('전체 · All','all'));for(const id of [...new Set(upstreamInventory.map(e=>e.category))])$('#archive-category').add(new Option(categoryLabel(id)+' ('+upstreamInventory.filter(e=>e.category===id).length+')',id));$('#archive-category').value='all';
 $('#archive-verification').onchange=drawArchive;$('#archive-category').onchange=drawArchive;$('#archive-search').oninput=drawArchive;$('#archive-status').onchange=drawArchive;$('#archive-list').onchange=()=>{archiveSelection=$('#archive-list').value;drawArchiveDetails();};drawArchive();
 for(const term of catalog.unsupported){const p=document.createElement('p');p.textContent=term.label+' · 미구현: '+term.reason;$('#unsupported').append(p);}
-async function render(){if(pending||!dirty)return;pending=true;dirty=false;const epoch=revision;try{const result=await renderer.renderScenario(compiled.recipe,compiled.scenario.id,time,{width:canvas.width,height:canvas.height,pass:'composite',background:'#090e18'});if(epoch!==revision)return;context.putImageData(new ImageData(result.rgba,result.width,result.height),0,0);const state=result.state;lastState=state;lastStats=result.stats;$('#scene-error').hidden=true;$('#scene-stats').textContent=`${state.bodies.length} 본체 · ${state.trails.length} 궤적 · ${state.impacts.length} 사건 효과 · ${result.stats.colorPixels??0} color pixels`;}catch(e){if(epoch===revision){playing=false;$('#scene-error').hidden=false;$('#scene-error').textContent='미리보기 중지: '+e.message;updateTransport();}}finally{pending=false;}}
+async function render(){if(pending||!dirty)return;pending=true;dirty=false;const epoch=revision;try{const result=await renderer.renderScenario(compiled.recipe,compiled.scenario.id,time,{width:canvas.width,height:canvas.height,pass:'composite',background:'#090e18'});if(epoch!==revision)return;context.putImageData(new ImageData(result.rgba,result.width,result.height),0,0);const state=result.state;lastState=state;lastStats=result.stats;$('#scene-error').hidden=true;$('#scene-stats').textContent=`${state.bodies.length} 본체 · ${state.trails.length} 궤적 · ${state.impacts.length} 사건 효과 · ${result.stats.colorPixels??0} color pixels · ${result.stats.lightPixels??0} light pixels`;}catch(e){if(epoch===revision){playing=false;$('#scene-error').hidden=false;$('#scene-error').textContent='미리보기 중지: '+e.message;updateTransport();}}finally{pending=false;}}
 function tick(now){const dt=last?Math.min((now-last)/1000,.1):0;last=now;if(playing){time=Math.min(compiled.scenario.duration,time+dt);dirty=true;if(time>=compiled.scenario.duration)playing=false;updateTransport();}render();requestAnimationFrame(tick);}
 $('#document-name').onchange=()=>edit(next=>next.name=$('#document-name').value);
 $('#document-save').onclick=()=>downloadBlob(new Blob([serializeGuidedDocument(doc)],{type:'application/json'}),doc.id+'.guided.json');

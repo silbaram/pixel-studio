@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101419">
+  <title>재료 라이브러리 · Pixel Studio</title>
+  <link rel="stylesheet" href="../studio/materials/library.css">
+  <script type="module" src="../studio/materials/main.js"></script>
+<link rel="stylesheet" href="../studio/navigation.css"></head>
+<body>
+  <div class="studio-bar"><a class="studio-logo" href="../index.html" aria-label="Pixel Studio 홈"><span aria-hidden="true"></span>Pixel Studio</a><script src="../studio/navigation.js"></script></div>
+<header>
+    <div class="bar">
+      <a class="split-link" href="../docs/material-audit/split.html">원본 재료 분해 ↗</a>
+      <nav>
+        <button id="import">JSON 열기</button><input type="file" id="file" accept=".json,application/json" hidden>
+        <button id="shelf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 2h9v11H3z"/></svg>내 묶음 <span id="savedCount">0</span></button>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <p id="offline" hidden>로컬 서버에서 <a href="http://127.0.0.1:4181/pages/materials.html">재료 라이브러리</a>를 열어 주세요.</p>
+    <script>if(location.protocol==='file:')document.getElementById('offline').hidden=false;</script>
+    <div class="mobile" aria-label="화면 선택">
+      <button id="browse" aria-pressed="true">재료 찾기</button>
+      <button id="inspect" aria-pressed="false">미리보기 · 담은 재료 <span id="mobileCount">0</span></button>
+    </div>
+    <div class="desk">
+      <section id="browser" aria-labelledby="heading">
+        <div class="heading">
+          <div><p class="eyebrow">PIXELFX &nbsp; / &nbsp; MATERIALS</p>
+            <h1 id="heading">재료 라이브러리</h1></div>
+          <button id="favorites" aria-pressed="false"><span aria-hidden="true">★</span> 즐겨찾기 <b id="favCount">0</b></button>
+        </div>
+        <div class="filters">
+          <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+            <input id="search" type="search" aria-label="재료 검색" placeholder="재료 이름, 원본, 태그 검색">
+          </label>
+          <select id="category" aria-label="원본 분류"><option value="">모든 분류</option></select>
+          <select id="source" aria-label="원본"><option value="">모든 원본</option></select>
+          <select id="mode" aria-label="실행 방식"><option value="">실행 방식</option><option value="solo">독립 실행</option><option value="shared">계산 공유</option></select>
+        </div>
+        <div id="roles" role="group" aria-label="역할별 필터"></div>
+        <div class="results">
+          <span id="count" role="status"></span><button class="link" id="reset" hidden>필터 초기화</button>
+          <select id="sort" aria-label="정렬"><option value="featured">추천순</option><option value="source">원본순</option><option value="name">이름순</option><option value="short">짧은 순</option></select>
+        </div>
+        <nav class="material-pager" id="browse-pages" aria-label="재료 목록 페이지"></nav>
+        <div id="grid"></div>
+        <nav class="material-pager" id="browse-end" aria-label="다음 재료 목록"></nav>
+        <div id="empty" hidden><p></p><button id="showAll">모든 재료 보기</button></div>
+      </section>
+      <aside id="inspector" aria-label="재료 미리보기와 묶음">
+        <section class="panel">
+          <div class="tabs" role="group" aria-label="미리보기 대상">
+            <button id="single">개별 재료</button>
+            <button id="mix">묶음 미리보기 <b id="mixCount">0</b></button>
+          </div>
+          <div id="stage">
+            <canvas id="canvas" aria-label="재료 애니메이션 미리보기"></canvas>
+            <span id="size"></span><button id="background" aria-label="밝은 배경" title="배경 전환" aria-pressed="false"></button>
+            <span id="muted" hidden>모든 재료가 숨겨졌습니다.</span>
+          </div>
+          <div class="transport">
+            <button id="play" aria-label="재생" title="재생">▶</button>
+            <input type="range" min="0" max="1" value="0" id="time" aria-label="프레임">
+            <output id="position" for="time"></output>
+            <select id="speed" aria-label="재생 속도"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option selected value="1">1×</option></select>
+          </div>
+          <div class="about">
+            <div class="line"><h2 id="title"></h2><span id="badge"></span></div>
+            <p class="sub" id="meta"></p>
+            <div class="line" id="actions"><a id="origin">원본과 비교 ↗</a><button id="add" class="primary">＋ 묶음에 담기</button></div>
+            <div class="send-selection">
+              <button id="send-stage" class="primary">스킬 제작으로 보내기 →</button>
+              <button id="send-advanced">고급 편집기로 →</button>
+            </div>
+          </div>
+        </section>
+        <section class="panel basket">
+          <div class="line">
+            <h2>담은 재료 <b id="total">0</b></h2>
+            <button class="link" id="undo">실행 취소</button>
+            <button class="link" id="clear">비우기</button>
+          </div>
+          <p id="hint">카드의 ＋를 눌러 여러 재료를 함께 재생하세요.</p>
+          <div id="contents" hidden>
+            <div class="line timing">
+              <select id="timing" aria-label="재생 기준"><option value="active">바로 시작</option><option value="original">원본 시점 유지</option></select>
+              <span class="sub">지연 단위 · 프레임</span>
+            </div>
+            <div id="layers"></div>
+            <input id="name" maxlength="80" type="text" aria-label="묶음 이름" placeholder="묶음 이름">
+            <div class="save-actions"><button id="save" class="primary">내 묶음에 저장</button><button id="export">JSON 저장 ↓</button></div>
+          </div>
+        </section>
+        <p class="fine">내 묶음과 즐겨찾기는 이 브라우저에 저장됩니다.</p>
+      </aside>
+    </div>
+    <footer><a href="../docs/material-audit/index.html">원본 분석</a>
+      <a href="../docs/material-audit/materials.html">재료 분류와 검증 기준</a>
+      <a href="../upstream/LICENSE">MIT 라이선스</a><a href="../upstream/NOTICE.md">출처</a></footer>
+  </main>
+  <dialog id="saved" aria-labelledby="shelfTitle">
+    <div class="line"><h2 id="shelfTitle">내 묶음</h2><button id="close" aria-label="닫기">✕</button></div>
+    <p class="sub">열면 저장한 묶음으로 전환합니다. 추가하면 겹치는 재료를 제외하고 현재 묶음의 재생 기준과 색상 설정을 적용합니다.</p>
+    <div id="items"></div><p id="shelfMessage" role="status"></p>
+  </dialog>
+  <p role="status" id="notice" hidden></p>
+</body>
+</html>

@@ -18,7 +18,7 @@ try {
   const zip=join(temp,file);
   git('archive','--format=zip','-9','--prefix='+name+'/', '--output='+zip,commit,'--',
     '01-START-WINDOWS.cmd','01-START-LINUX.sh','01-START-MAC.command','CHANGELOG.md','LICENSE','README.md',
-    'package.json','package-lock.json','index.html','docs','pages','src','studio','tools','tests','qa','upstream','vendor');
+    'package.json','package-lock.json','index.html','docs','pages','plans','src','studio','tools','tests','qa','upstream','vendor');
   const sha256=createHash('sha256').update(await readFile(zip)).digest('hex');
   // Keep distinct revisions of the same candidate addressable.
   const output=join(directory,commit);

@@ -2,6 +2,8 @@ import {frameSchedule,validateProject,createEventProjects,createFerrumBundle,FER
 import {gameNotices, rendererNotice} from './game-notices.js';
 import {FERRUM_GUIDE,AUTHORING_GUIDE,EVENTS_GUIDE,AI_WORKFLOW_GUIDE} from './export-docs.js';
 import {consumerRuntimeFiles} from './export-runtime.js';
+const passNames = {composite:'합성', color:'색상', light:'발광'};
+const roleNames = {body:'본체', trail:'잔상', impact:'명중'};
 const json=value=>JSON.stringify(value,null,2);
 async function sourceHash(source){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source)))].map(b=>b.toString(16).padStart(2,'0')).join('');}
 /** Packaging is separate from downloading so the exact archive can be tested without a browser. */
@@ -18,7 +20,7 @@ export async function buildExportPackage(input,{kind='atlas',pass='composite',co
     const renderColumns=columns===null ? undefined : Math.min(columns,frameSchedule(effect).length);
     entries[`${prefix}${effect.id}.vfx.json`]=json(effect);let bundle;
     for(const layerPass of passes){
-      onProgress(`Rendering ${role??effect.name} · ${layerPass}…`);
+      onProgress(`${roleNames[role]??effect.name} · ${passNames[layerPass]} 렌더링 중…`);
       const showSheet=kind==='atlas' || (layerPass==='composite' && (!role || role==='impact'));
       const options={pass:layerPass,columns:renderColumns,padding};
       const atlas=pngEncoder ? await client.atlas(effect,options) : await client.atlasPng(effect,options,includePreview && showSheet);

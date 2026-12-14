@@ -1,0 +1,62 @@
+import {catalog,validateGuidedDocument} from '../../src/core/guided-authoring.js';
+import {materialById} from '../../src/effects/stage-materials.js';
+import {createEasyCue,createEasyDocument,nextId,replaceEffect,stageOf} from './easy-model.js';
+
+export const materialSets=[
+  {name:'태양 불꽃',colors:['#ff983d','#ff541f','#ff7521','#ffde77','#ff9e40','#c18b77']},
+  {name:'서리 결정',colors:['#38c2ff','#52efff','#3794ff','#99e9ff','#61ddff','#a1d6ed']},
+  {name:'별빛 소용돌이',colors:['#ff86cd','#bc7bff','#8550ff','#ee9bff','#fff4b0','#bd81ed']}
+];
+
+const suggested={launch:'shards',travel:'body',impact:'wave',residual:'smoke'};
+export function materialRows(doc,mode,setIndex=0){
+  const set=materialSets[setIndex];
+  const existing=mode.type==='replace'?doc.cues.find(c=>c.id===mode.cueId):null;
+  const focus=existing?stageOf(existing,doc):mode.stage;
+  const initial=materialById(existing?.effect)?.material??suggested[focus]??'body';
+  return catalog.materials.map((m,i)=>{
+    const original=existing?.effect===m.id && mode.keepStyle;
+    return {
+      id:m.id,enabled:(!existing&&!focus)||initial===m.material,
+      stage:doc.scene?.type==='layers'?'impact':focus??m.suggestedPhase,
+      style:original?existing.options.style:m.options[0].values[setIndex],
+      color:original?existing.options.color:set.colors[i]
+    };
+  });
+}
+
+// One commit per batch. A replacement never recreates the cue or its event route.
+export function composeMaterials(doc,mode,rows){
+  const chosen=rows.filter(r=>r.enabled);
+  if(!chosen.length)throw Error('한 가지 이상 골라 주세요.');
+  if(new Set(chosen.map(r=>r.id)).size!==chosen.length)throw Error('같은 재료는 한 번에 하나씩 추가해 주세요.');
+  if(chosen.some(row=>!materialById(row.id)))throw Error('알 수 없는 재료입니다.');
+  if(mode.type==='replace'){
+    if(chosen.length!==1)throw Error('교체할 재료 하나를 고르세요.');
+    const [row]=chosen;
+    const {document:next,cueId}=replaceEffect(doc,mode.cueId,row.id);
+    const old=doc.cues.find(c=>c.id===cueId);
+    const cue=next.cues.find(c=>c.id===cueId);
+    if(old.effect===row.id)cue.options=structuredClone(old.options);
+    Object.assign(cue.options,{style:row.style,color:row.color});
+    validateGuidedDocument(next);
+    return {document:next,cueId};
+  }
+  if(mode.type!=='new'&&mode.type!=='add')throw Error('잘못된 추가 방식입니다.');
+  const next=mode.type==='new'?{...createEasyDocument(),id:mode.id,name:mode.name,...(doc.scene?{scene:structuredClone(doc.scene)}:{}),cues:[]}:structuredClone(doc);
+  if(next.cues.length+chosen.length>16)throw Error('한 조립에는 최대 16개까지 넣을 수 있어요. 선택한 재료 수를 줄여 주세요.');
+  // Back-to-front drawing order inside one event. Keep the other tracks in place.
+  const order=['smoke','glow','trail','body','wave','shards'];
+  let firstId;
+  for(const type of order){
+    const row=chosen.find(r=>r.id==='part-'+type);
+    if(!row)continue;
+    const cue=createEasyCue(row.id,nextId(next,row.id),row.stage,next);
+    Object.assign(cue.options,{style:row.style,color:row.color});
+    if(row.stage==='residual'&&type==='smoke')cue.delay=.12;
+    if(!firstId||type==='body')firstId=cue.id;
+    next.cues.push(cue);
+  }
+  validateGuidedDocument(next);
+  return {document:next,cueId:firstId};
+}

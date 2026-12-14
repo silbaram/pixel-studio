@@ -25,6 +25,7 @@ try{
  report.bundling=stage('pass',{sourceCharacters:b.source.length,width,height});await save();
  dir=await mkdtemp(resolve(root,'.verify-stage-'));
  await cp(resolve(root,'src'),resolve(dir,'src'),{recursive:true});await symlink(resolve(root,'vendor'),resolve(dir,'vendor'),'dir');
+ await symlink(resolve(root,'upstream'),resolve(dir,'upstream'),'dir');
  await writeFile(resolve(dir,'src/effects/upstream-bundles.js'),'export const upstreamBundles='+JSON.stringify([b])+';\n');
  const guided=await import(pathToFileURL(resolve(dir,'src/core/guided-authoring.js')));
  const runtime=await import(pathToFileURL(resolve(dir,'src/core/runtime.js')));

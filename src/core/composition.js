@@ -57,18 +57,23 @@ export function composeDefinition(inputs){
    if(count>COMPOSITION_LIMITS.childLayers)throw new Error('Composition exceeds 24 original source layers');
    return{id:input.id,name:input.name,sourceDuration:child.duration,sourceLoop:!!child.loop,draw(p,time){
     const result=renderProject(child,time,{compiled}),frame=result.frame;
-    p.each(-frame.w/2,-frame.h/2,frame.w/2,frame.h/2,(lx,ly,sx,sy)=>{
-     const x=Math.floor(lx+frame.w/2),y=Math.floor(ly+frame.h/2);if(x<0||y<0||x>=frame.w||y>=frame.h)return;
-     const j=y*frame.w+x,c=frame.color[j],l=frame.light[j],i=(sy-p.oy)*p.w+(sx-p.ox);
-     const alpha=(c>>>24)/255*p.fade;
-     if(alpha>0){const d=p.C[i],da=(d>>>24)/255;
-      if(p.fade===1&&da===0)p.C[i]=c;
-      else{const oa=alpha+da*(1-alpha),ch=s=>Math.round((((c>>>s)&255)*alpha+((d>>>s)&255)*da*(1-alpha))/oa);p.C[i]=(Math.round(oa*255)<<24)|(ch(16)<<16)|(ch(8)<<8)|ch(0);}
-     }
-     const k=p.fade*p.lightK;
-     if(l!==0&&k>0){const d=p.L[i],ch=s=>Math.min(255,((d>>>s)&255)+((l>>>s)&255)*k)|0;p.L[i]=(255<<24)|(ch(16)<<16)|(ch(8)<<8)|ch(0);}
-    });
+    paintFrame(p,frame);
    }};
   });return{layers};
  }finally{compiling--;}
+}
+
+// Composite a native color/light pair through the current layer transform.
+export function paintFrame(p,frame){
+  p.each(-frame.w/2,-frame.h/2,frame.w/2,frame.h/2,(lx,ly,sx,sy)=>{
+   const x=Math.floor(lx+frame.w/2),y=Math.floor(ly+frame.h/2);if(x<0||y<0||x>=frame.w||y>=frame.h)return;
+   const j=y*frame.w+x,c=frame.color[j],l=frame.light[j],i=(sy-p.oy)*p.w+(sx-p.ox);
+   const alpha=(c>>>24)/255*p.fade;
+   if(alpha>0){const d=p.C[i],da=(d>>>24)/255;
+    if(p.fade===1&&da===0)p.C[i]=c;
+    else{const oa=alpha+da*(1-alpha),ch=s=>Math.round((((c>>>s)&255)*alpha+((d>>>s)&255)*da*(1-alpha))/oa);p.C[i]=(Math.round(oa*255)<<24)|(ch(16)<<16)|(ch(8)<<8)|ch(0);}
+   }
+   const k=p.fade*p.lightK;
+   if(l!==0&&k>0){const d=p.L[i],ch=s=>Math.min(255,((d>>>s)&255)+((l>>>s)&255)*k)|0;p.L[i]=(255<<24)|(ch(16)<<16)|(ch(8)<<8)|ch(0);}
+  });
 }
