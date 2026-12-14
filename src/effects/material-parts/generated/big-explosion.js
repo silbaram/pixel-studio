@@ -228,7 +228,7 @@ export function create(o) {
 const kinds = {[P.FIRE]: "fire", [P.SMOKE]: "smoke", [P.SPARK]: "sparks", [P.EMBER]: "embers", [P.BRAND]: "brands", [P.GRIT]: "grit", [P.DUST]: "dust", [P.FLAKE]: "ash"};
 function visibleParticles(ps,o){
   const view=Object.create(ps);
-  view.list=ps.list.filter(q=>o.show(q.flag & PF.BACK ? "blazes" : kinds[q.k]));
+  view.list=ps.list.filter(q=>o.show(q.flag & PF.BACK ? "blazes" : kinds[q.k], true));
   return view;
 }
 

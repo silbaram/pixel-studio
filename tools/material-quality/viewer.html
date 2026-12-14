@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Studio · 재료 품질 검토</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--lime:#c0f689;--line:#304056;--muted:#b6c7da}
+body{margin:0;color:#eff6fc;background:#0b111a;font:14px/1.55 system-ui,'Malgun Gothic',sans-serif;word-break:keep-all}
+main{max-width:1480px;margin:auto;padding:26px clamp(12px,3vw,48px) 48px}
+header,.tools,.inline{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:22px}
+h1,h2,p,figure,dl,dd{margin:0}h1{font-size:26px;letter-spacing:-.045em}h2{font-size:22px}
+strong,.brand{color:var(--lime)}.brand{font-weight:700;letter-spacing:.08em;font-size:12px}
+small,dt,summary,figcaption,p,.sub{color:var(--muted)}small,dt{font-size:12px}
+select,button,input{border:1px solid #40536b;border-radius:7px;padding:8px 10px;color:inherit;background:#1b293a;font:inherit;max-width:100%;min-width:0}
+button,select,summary{cursor:pointer}button:disabled{opacity:.48;cursor:default}
+button:hover:enabled,button[aria-pressed=true]{color:var(--lime);border-color:#84ab63;background:#233729}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.work{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:18px;align-items:start}
+aside,section{min-width:0;background:#131d2a;border:1px solid var(--line);border-radius:14px;padding:16px}
+aside{display:grid;gap:9px}
+.filters,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#list{overflow:auto;max-height:54vh;scrollbar-width:thin;padding:3px;display:grid;gap:5px;grid-template-columns:minmax(0,1fr)}
+#list button{text-align:left;display:flex;justify-content:space-between;align-items:center;width:100%;gap:8px}
+#list b{display:block;font-size:14px}#list span{overflow-wrap:anywhere}#list small{display:block}
+em{font-style:normal;font-size:12px;color:#ffc883}
+#meta{font:12px/1.7 ui-monospace,monospace;overflow-wrap:anywhere;margin:3px 0 10px}
+.tools{justify-content:space-between;border-top:1px solid var(--line);padding:12px 0}
+figure{min-width:0}figcaption{margin-bottom:5px}
+.stage{overflow:hidden;display:grid;place-items:center;aspect-ratio:1.35;border-radius:9px;border:1px solid var(--line);background:#101722}
+canvas{display:block;image-rendering:pixelated;max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain}
+.timeline{display:flex;align-items:center;gap:8px;margin:12px 0}
+#time{flex:1;accent-color:var(--lime);padding:0}output{font-variant-numeric:tabular-nums}
+dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:14px 0;border-block:1px solid var(--line);margin:14px 0}
+dd{font-weight:bold;font-variant-numeric:tabular-nums}
+#reason{color:#ffd595}#impact{color:#eaf3fe;margin-top:6px}
+details{margin-top:14px}details p{margin-top:8px}summary{color:#a3d8ff}
+@media(max-width:920px){.work{grid-template-columns:1fr}#list{max-height:158px}main{padding-top:14px}aside,section{padding:12px}dl{grid-template-columns:1fr 1fr}header{margin-bottom:12px}}
+@media(max-width:540px){h1{font-size:22px}h2{font-size:19px}.tools button,.timeline button{padding:7px 9px}.timeline{flex-wrap:wrap}.timeline output{width:100%}.pair{gap:5px}.stage{aspect-ratio:1.15}}
+</style>
+<main>
+<header>
+ <div><div class="brand">PIXEL STUDIO　/　1.5.0 ORIGINAL</div><h1>재료 품질 검토</h1></div>
+ <p id="total"></p>
+</header>
+<div class="work">
+ <aside aria-label="재료 찾기">
+  <input id="search" type="search" placeholder="재료명, 원본명, ID 검색" aria-label="재료 검색">
+  <div class="filters">
+   <select id="category" aria-label="분류"><option value="">모든 분류</option></select>
+   <select id="role" aria-label="역할"><option value="">모든 역할</option></select>
+   <select id="scope" aria-label="검토 단계"><option value="">전체 단계</option><option value="pilot">첫 30개</option></select>
+   <select id="signal" aria-label="자동 측정"><option value="">모든 신호</option><option value="some">검토 후보</option><option value="none">신호 없음</option></select>
+  </div>
+  <div class="inline"><strong id="count" role="status"></strong><button id="reset">초기화</button></div>
+  <div id="list"></div>
+ </aside>
+ <section aria-label="같은 시점에서 비교">
+  <div id="empty" hidden>조건에 맞는 재료가 없습니다. 검색어나 필터를 바꿔 보세요.</div>
+  <div id="detail">
+   <h2 id="name"></h2><p id="meta"></p>
+   <div class="tools">
+    <div class="inline"><button id="dark" aria-pressed="true">어두운 배경</button><button id="bright" aria-pressed="false">밝은 배경</button></div>
+    <div class="inline"><button id="solo" aria-pressed="true">재료 단독</button><button id="mute" aria-pressed="false">이 재료만 제외</button></div>
+   </div>
+   <div class="pair">
+    <figure><figcaption>원본 전체</figcaption><div class="stage"><canvas aria-label="원본 전체"></canvas></div></figure>
+    <figure><figcaption id="mode"></figcaption><div class="stage"><canvas aria-label="선택 재료 비교"></canvas></div></figure>
+   </div>
+   <div class="timeline"><button id="prev" aria-label="이전 표본">◀</button>
+     <input type="range" id="time" min="0" value="0" aria-label="표본 시점"><button id="next" aria-label="다음 표본">▶</button><output id="position"></output>
+   </div>
+   <p id="hint"></p>
+   <dl id="stats"></dl>
+   <p id="reason"></p><p id="impact"></p>
+   <details><summary>측정 방식과 해석</summary>
+    <p>기본 시드와 팔레트에서 전 프레임을 검사했습니다. 프레임 번호는 0부터 시작합니다. 위 슬라이더는 대표 시점만 보여 주며 간격이 일정하지 않습니다. 전체 조합은 재료의 기본 원본입니다.</p>
+    <p>배경과 RGB 채널 하나 이상이 24 이상 다른 픽셀을 셉니다. 배경 한쪽의 누적 면적이 다른 쪽의 ¼ 미만이면 배경 검토, 양쪽 최대가 모두 8px 이하면 작은 표현으로 표시합니다.</p>
+    <p>활성 프레임의 ¼ 이상에서 화면 가장자리에 닿거나, 3프레임 이하로 노출되거나, 중간에 출력이 끊기면 표시합니다. 어두운 배경에서 마지막과 첫 프레임의 RGB 변화량이 평상시 인접 변화량의 95백분위수의 3배와 최대 배경 차이의 10%를 모두 넘으면 반복 경계를 표시합니다.</p>
+    <p>제외 차이는 첫 30개에서 해당 재료만 끈 조합과 전체 조합 사이의 누적 차이입니다. 섬광, 그림자, 날씨 등은 의도적으로 신호가 나타날 수 있습니다. 자동 측정만으로 개선 여부를 결정하지 않습니다.</p>
+   </details>
+  </div>
+ </section>
+</div>
+</main>
+<script id="data" type="application/json"><!--data--></script>
+<!--pictures-->
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {rows,samples,roles,categories,reviewGroups,signals}=JSON.parse($('data').textContent);
+const fmt=n=>n.toLocaleString('ko-KR');
+const filters=['category','role','scope','signal'];
+for(const [id,values] of Object.entries({category:categories,role:roles,signal:signals}))
+ for(const [key,value] of Object.entries(values)) $(id).add(new Option(value,key));
+for(const i of [3,4,5,6]) $('scope').add(new Option(i+'단계',i));
+$('total').textContent=new Set(rows.map(r=>r.source)).size+'개 원본　·　'+fmt(rows.length)+'개 재료　·　검토 후보 '+rows.filter(r=>r.flags.length).length+'개';
+const order=new Map(reviewGroups.flat().map((id,i)=>[id,i]));
+const group=new Map(reviewGroups.flatMap((ids,i)=>ids.map(id=>[id,i+1])));
+const rank=r=>order.get(r.id)??(order.size+r.stage);
+rows.sort((a,b)=>rank(a)-rank(b));
+let current,filtered,bright=false,muted=false,revision=0;
+const canvases=[...document.querySelectorAll('canvas')];
+function paint(){
+ const track=samples[current.id], i=Number($('time').value), [frame,part,full,off]=track[i];
+ const token=++revision,[w,h]=current.size;
+ $('position').textContent=frame+' F　·　'+(frame/current.fps).toFixed(2)+'초　·　'+(i+1)+' / '+track.length;
+ $('prev').disabled=i===0;$('next').disabled=i===track.length-1;
+ $('mode').textContent=muted?'이 재료만 제외':'재료 단독';
+ for(const [key,active] of Object.entries({bright,dark:!bright,solo:!muted,mute:muted})) $(key).setAttribute('aria-pressed',active);
+ const images=[full,muted?off:part].map(key=>{
+   const img=new Image();
+   img.src='data:image/png;base64,'+$('p'+key).textContent;
+   return img;
+ });
+ for(const canvas of canvases)canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+ Promise.all(images.map(img=>img.decode())).then(()=>{
+   if(token!==revision)return;
+   canvases.forEach((canvas,n)=>{
+     canvas.width=w;canvas.height=h;
+     canvas.parentElement.style.background=bright?'#d8dce3':'#101722';
+     canvas.getContext('2d').drawImage(images[n],0,bright?h:0,w,h,0,0,w,h);
+   });
+   fit();
+ });
+}
+function fit(){
+ for(const canvas of canvases){
+   const box=canvas.parentElement;
+   const scale=Math.floor(Math.min(box.clientWidth/canvas.width,box.clientHeight/canvas.height));
+   canvas.style.width=scale?canvas.width*scale+'px':'100%';
+ }
+}
+function select(r){
+ current=r;
+ for(const button of $('list').querySelectorAll('[data-id]')) button.setAttribute('aria-pressed',button.dataset.id===r.id);
+ $('name').textContent=r.title+'　/　'+r.label;
+ $('meta').textContent=r.id+'　·　'+roles[r.role]+'　·　'+r.size.join(' × ')+'　·　'+r.stage+'단계';
+ $('mute').disabled=!r.contribution;
+ if(!r.contribution)muted=false;
+ const track=samples[r.id];
+ $('time').max=track.length-1;$('time').value=track.findIndex(t=>t[0]===r.poster);$('time').disabled=track.length===1;
+ $('hint').textContent=r.contribution?'검토 순서 '+group.get(r.id)+' / '+reviewGroups.length+'　·　이 재료만 제외하면 전체 조합에서 어떤 부분이 달라지는지 볼 수 있습니다.':r.flags.includes('seam')?'반복의 처음과 끝을 대표 시점과 비교하세요.':'대표 시점을 표시합니다. 재료 제외 비교는 첫 30개에서 제공합니다.';
+ $('stats').replaceChildren();
+ for(const [label,value] of [['활성 / 전체',r.active+' / '+r.frames+' F'],['출력 정점',r.peak+' F'],['어두운 배경 최대',fmt(r.maxDark)+' px'],['밝은 배경 최대',fmt(r.maxBright)+' px']]){
+   const box=document.createElement('div');
+   for(const [tag,text] of [['dt',label],['dd',value]]){const el=document.createElement(tag);el.textContent=text;box.append(el)}
+   $('stats').append(box);
+ }
+ $('reason').textContent=r.flags.length?'검토 신호　'+r.flags.map(f=>signals[f]).join(' · '):'측정 기준에 걸린 신호가 없습니다.';
+ $('impact').textContent=r.contribution?'제외 시 달라지는 면적 합계　어두운 배경 '+fmt(r.contribution.dark)+' px · 밝은 배경 '+fmt(r.contribution.bright)+' px':'';
+ paint();
+}
+function page(start){
+ $('more')?.remove();
+ const fragment=document.createDocumentFragment();
+ for(const r of filtered.slice(start,start+50)){
+   const button=document.createElement('button'),span=document.createElement('span'),title=document.createElement('b'),info=document.createElement('small');
+   title.textContent=r.label;info.textContent=r.title+' · '+roles[r.role];
+   span.append(title,info);button.append(span);button.dataset.id=r.id;
+   button.setAttribute('aria-pressed',current?.id===r.id);
+   if(r.flags.length){const mark=document.createElement('em');mark.textContent='검토 '+r.flags.length;button.append(mark)}
+   button.onclick=()=>select(r);fragment.append(button);
+ }
+ if(filtered.length>start+50){
+   const more=document.createElement('button');more.id='more';more.textContent='더 보기';
+   more.onclick=()=>{page(start+50);$('list').children[start+50].focus()};fragment.append(more);
+ }
+ $('list').append(fragment);
+}
+function filter(){
+ const query=$('search').value.trim().toLowerCase().split(/\s+/),signal=$('signal').value,scope=$('scope').value;
+ filtered=rows.filter(r=>(!$('category').value||$('category').value===r.category)&&(!$('role').value||$('role').value===r.role)
+   &&(!scope||(scope==='pilot'?r.contribution:String(r.stage)===scope))
+   &&(!signal||(signal==='some'?r.flags.length:signal==='none'?!r.flags.length:r.flags.includes(signal)))
+   &&query.every(q=>[r.id,r.title,r.label,roles[r.role],categories[r.category]].join(' ').toLowerCase().includes(q)));
+ $('count').textContent=fmt(filtered.length)+'개 재료';
+ $('list').replaceChildren();$('list').scrollTop=0;
+ $('detail').hidden=!filtered.length;$('empty').hidden=!!filtered.length;
+ if(filtered.length){page(0);select(filtered[0])}
+}
+$('time').oninput=paint;
+$('prev').onclick=()=>{$('time').stepDown();paint()};$('next').onclick=()=>{$('time').stepUp();paint()};
+$('dark').onclick=()=>{bright=false;paint()};$('bright').onclick=()=>{bright=true;paint()};
+$('solo').onclick=()=>{muted=false;paint()};$('mute').onclick=()=>{muted=true;paint()};
+$('reset').onclick=()=>{for(const id of [...filters,'search'])$(id).value='';bright=false;muted=false;filter()};
+$('search').oninput=filter;for(const id of filters)$(id).onchange=filter;
+window.addEventListener('resize',fit);filter();
+</script>
+</html>

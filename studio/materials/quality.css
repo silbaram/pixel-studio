@@ -1,0 +1,45 @@
+#quality-dialog {
+  color-scheme:dark; color:#eef4fa; background:#151e29; border:1px solid #435366;
+  width:min(780px,96vw); max-width:96vw; max-height:94dvh; overflow:auto;
+  border-radius:14px; padding:clamp(12px,2vw,24px); margin:auto; box-sizing:border-box;
+  font:14px/1.5 system-ui,"Malgun Gothic",sans-serif; word-break:keep-all;
+}
+#quality-dialog::backdrop {background:#030811c9}
+#quality-dialog :is(button,select),button.adjust-quality {
+  width:auto; color:#e9f0fc; background:#212e3e; border:1px solid #41546a;
+  padding:7px 11px; font:inherit; font-size:13px; font-weight:600; border-radius:7px; cursor:pointer;
+}
+#quality-dialog :is(button,select):hover,button.adjust-quality:hover {border-color:#b2ed79}
+button.adjust-quality.enhanced {color:#bdf786;border-color:#759951}
+button.adjust-quality {margin-block:5px}
+#quality-dialog :is(.quality-top,.quality-options,.quality-line,.quality-end) {
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:14px;
+}
+#quality-dialog .quality-top {justify-content:space-between;margin:0}
+#quality-title {font-size:19px;margin:0}
+#quality-dialog p {margin:6px 0;color:#b9cada}
+#quality-dialog #quality-error {color:#ffc69d}
+#quality-dialog .quality-preview {
+  margin-top:14px;
+  background:#101722;display:flex;overflow:auto;height:clamp(154px,34dvh,340px);
+  border-radius:9px;scrollbar-width:thin;overscroll-behavior:contain;
+}
+#quality-dialog canvas {flex:none;max-width:none;max-height:none;margin:auto;image-rendering:pixelated;display:block}
+#quality-dialog input {flex:1;min-width:40px;width:0;accent-color:#b8f47e;padding:0;cursor:pointer}
+#quality-dialog output {font-size:13px;min-width:96px;text-align:right;font-variant-numeric:tabular-nums}
+#quality-dialog .quality-end {border-top:1px solid #324153;padding-top:14px;justify-content:flex-end}
+#quality-history {margin-top:14px;background:#101722;padding:10px 12px;border-radius:8px;font-size:13px}
+#quality-summary {cursor:pointer;color:#c4ddfb}
+#quality-dialog #quality-versions {width:100%}
+#quality-dialog #quality-note {border:1px solid #41546a;background:#151e29;color:inherit;padding:7px;border-radius:7px;cursor:text}
+#quality-dialog #quality-save-version:disabled {opacity:.55;cursor:default}
+#quality-dialog #quality-version-status {color:#bdddff;font-size:13px}
+#quality-dialog #quality-version-status:empty {display:none}
+#quality-current {color:#c1d0e1;margin-right:auto;font-size:13px}
+#quality-dialog #quality-apply {background:#b9f47a;color:#182214;border-color:#b9f47a}
+@media(max-width:540px){
+  #quality-dialog .quality-preview {height:clamp(130px,24dvh,195px)}
+  #quality-dialog :is(button,select) {font-size:12px;padding:7px}
+  #quality-dialog .quality-options {gap:4px}
+  #quality-current {width:100%}
+}

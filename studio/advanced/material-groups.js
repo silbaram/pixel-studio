@@ -1,6 +1,7 @@
 import {getCompositionInputs,composeProjects,COMPOSITION_LIMITS} from '../../src/core/composition.js';
 import {LIMITS,validateProject} from '../../src/core/runtime.js';
 import {getMaterial} from '../../src/effects/material-parts/catalog.js';
+import {setQuality} from '../../src/effects/material-parts/quality.js';
 import {normalizeBundle,span,fps,peakOf} from '../../src/effects/material-parts/bundle.js';
 import {nativePlacement,partCue,partEffect,partEffectId,partProject,materialDrawSource} from '../../src/effects/material-parts/stage.js';
 
@@ -32,6 +33,7 @@ export function materialGroups(project,selection,fresh=false){
     const [first,last]=span(p,bundle.timing);
     cue.duration=(last-first+1)/fps;
     Object.assign(cue.options,bundle.options,{timing:bundle.timing});
+    setQuality(cue.options,layer.quality);
     const child=partProject(cue);
     child.loop=true;
     const {pivotX,pivotY}=nativePlacement(p),start=layer.delay/fps,end=start+cue.duration;

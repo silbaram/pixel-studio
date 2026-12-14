@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>선과 파편 보완 · Pixel VFX Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d121a;color:#edf3fa;font:15px/1.55 system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:28px 18px 72px}
+h1{font-size:26px;margin:0}p{color:#b9cbdd;margin:6px 0 14px}a{color:#c1f58a;text-decoration:none}a:hover{text-decoration:underline}
+nav{display:flex;gap:10px;align-items:center;position:sticky;top:0;background:#0d121af7;padding:12px 0;z-index:1;flex-wrap:wrap}
+select,input{color:inherit;background:#192433;border:1px solid #425265;border-radius:6px;font:inherit;padding:7px 10px;min-width:0}input{flex:1}
+article{margin-top:16px;background:#1a2431;border:1px solid #344354;border-radius:10px;padding:16px}
+header{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}h2{font-size:17px;margin:0}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+figure{margin:0;min-width:0;background:#101722;border-radius:5px;text-align:center;padding:10px}
+figcaption{margin-bottom:10px;color:#c4d2e1}figure+figure figcaption,output{color:#bdf77e}
+div{display:grid;min-height:130px;place-items:center}img{display:block;image-rendering:pixelated;max-width:100%;height:auto}
+[hidden]{display:none}small{color:#aabdd0}button{cursor:pointer}
+@media(max-width:540px){main{padding:18px 10px}article{padding:10px}nav{gap:6px}input{flex-basis:110px}figure{padding:6px}}
+</style>
+<main>
+<h1>선과 파편 보완 전후</h1>
+<p>같은 프레임의 재료를 나란히 확대했습니다. 재생 화면에서 강도를 조절하거나 다른 재료와 겹쳐 볼 수 있습니다.</p>
+<nav><select aria-label="분류"><option value="">전체 분류</option></select>
+<input type="search" aria-label="재료 검색" placeholder="효과 이름 또는 재료 ID"><output aria-live="polite"></output></nav>
+<aside></aside>
+</main>
+<script type="application/json" id="data">/*PREVIEWS*/</script>
+<script src="contours.js"></script></html>

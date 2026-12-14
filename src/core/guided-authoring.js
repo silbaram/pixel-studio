@@ -1,4 +1,5 @@
 import {partCue,partEffect,partProject} from '../effects/material-parts/stage.js';
+import {currentQuality,setQuality,validateQuality} from '../effects/material-parts/quality.js';
 import {materials,materialById,materialProject} from '../effects/stage-materials.js';
 import {upstreamEffects,upstreamCategories,createUpstreamProject} from '../effects/upstream-options.js';
 import {createOriginalFireballProject} from '../examples/guided-fireball.js';
@@ -122,7 +123,11 @@ function validateCue(c,s){
  if(!phases.some(p=>p.id===c.phase)||!['shot','move','contact','end'].includes(c.trigger)||!['follow','snapshot','detached'].includes(c.attachment)||typeof c.enabled!=='boolean')throw new Error('Unknown phase, trigger, attachment or enabled');
  if(c.trigger==='end'?!['hit','expired','broken','cancelled','completed'].includes(c.reason):Object.hasOwn(c,'reason'))throw new Error('End reason must be explicit and only on end');
  if(c.trigger==='move'&&c.attachment!=='detached'||c.trigger==='end'&&c.attachment==='follow')throw new Error('Invalid event attachment');
- finite(c.delay,0,s.delayLimit??3,'cue delay');finite(c.duration,s.minDuration??.05,cueDurationLimit(s),'cue duration');finite(c.offsetX,-128,128,'offsetX');finite(c.offsetY,-128,128,'offsetY');object(c.options,s.options.map(o=>o.key),'options');
+ finite(c.delay,0,s.delayLimit??3,'cue delay');finite(c.duration,s.minDuration??.05,cueDurationLimit(s),'cue duration');finite(c.offsetX,-128,128,'offsetX');finite(c.offsetY,-128,128,'offsetY');
+ const keys=s.options.map(o=>o.key);
+ if(s.part)keys.push('quality');
+ object(c.options,keys,'options');
+ if(s.part&&Object.hasOwn(c.options,'quality'))validateQuality(s.part.id,c.options.quality);
  for(const o of s.options){const v=c.options[o.key];if(o.type==='select'){if(!o.values.includes(v))throw new Error(`Unsupported ${o.key}`);}else if(o.type==='color'){if(typeof v!=='string'||!/^#[0-9a-f]{6}$/i.test(v))throw new Error('Invalid color');}else if(o.type==='palette'){if(!Array.isArray(v)||v.length<o.minLength||v.length>o.maxLength)throw new Error('Invalid palette length');for(let i=0;i<v.length;i++){const desc=Object.getOwnPropertyDescriptor(v,String(i));if(!desc||!('value' in desc)||typeof desc.value!=='string'||!/^#[0-9a-f]{6}$/i.test(desc.value))throw new Error('Invalid palette color');}if(Reflect.ownKeys(v).length!==v.length+1)throw new Error('Unsafe palette fields');}else if(o.type==='boolean'){if(typeof v!=='boolean')throw new Error('Boolean required');}else{finite(v,o.min,o.max,o.key);if((o.integer||o.key==='count')&&!Number.isInteger(v))throw new Error('Integer count required');}}
 }
 export function serializeGuidedDocument(d){
@@ -141,6 +146,10 @@ export function parseGuidedDocument(text){
  const d=JSON.parse(text);
  if(d?.schema===GUIDED_SCHEMA&&size>legacyLimit)throw Error('Guided document exceeds 64 KiB');
  validateGuidedDocument(d);
+ for(const cue of d.cues){
+  const effect=partEffect(cue.effect);
+  if(effect)setQuality(cue.options,currentQuality(effect.part.id,cue.options));
+ }
  for(const source of stageSources(d))source.document=stageFormat(source.document).normalize(source.document);
  return d;
 }

@@ -6,7 +6,7 @@ import {defaultPlacement} from '../../src/core/placement.js';
 import {frameSchedule} from '../../src/core/export.js';
 import {bakeFrames} from '../../src/core/frame-source.js';
 import {createFrame,LIMITS,SCHEMA} from '../../src/core/runtime.js';
-import {applySource,applyStage,nextId,stageOf} from './easy-model.js';
+import {applySource,applyStage,followFireball,nextId,stageOf} from './easy-model.js';
 
 // A reusable effect can consist entirely of a missed shot, a cancellation or
 // a late flight layer. Change only the library preview, never the saved cues.
@@ -67,6 +67,7 @@ export function expandAssembly(doc,snapshot,{atStage}={}){
    cue.delay=span.start;
    cue.group={id:groupId('whole'),name:snapshot.name,seed:original.group?.seed??snapshot.seed};
    applyStage(cue,atStage,next);
+   followFireball(cue,next);
   }else{
    if(cue.group)cue.group.id=groupId(cue.group.id);
    const stage=stageOf(original,snapshot);

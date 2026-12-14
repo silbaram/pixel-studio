@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {partEffect,partEffectId,nativePlacement} from '../src/effects/material-parts/stage.js';
 import {createPart,materialFrame} from '../src/effects/material-parts/index.js';
 import {materialCatalog,getMaterial} from '../src/effects/material-parts/catalog.js';
-import {newBundle,fps} from '../src/effects/material-parts/bundle.js';
+import {qualityDescription} from '../src/effects/material-parts/quality.js';
+import {newBundle,fps,createBundlePlayer,newMaterialLayer} from '../src/effects/material-parts/bundle.js';
 import {createGuidedCue,createCatalogCueProject,compileGuidedDocument,parseGuidedDocument,
   serializeGuidedDocument,validateGuidedDocument} from '../src/core/guided-authoring.js';
 import {renderProject} from '../src/core/runtime.js';
@@ -22,6 +23,12 @@ const fresh={type:'new'},add={type:'add',stage:'impact'};
 const current=()=>createEasyDocument();
 function matches(item,project,time,frame,options){
   const actual=renderProject(project,time).frame;
+  if(project.params.settings.quality){
+    const player=createBundlePlayer({...newBundle(),timing:'original',options,layers:[newMaterialLayer(item.id)]});
+    const expected=player.render(frame);
+    for(const plane of ['color','light'])assert.deepEqual(actual[plane],expected[plane]);
+    return;
+  }
   const ref=materialFrame(item.source),player=createPart(item.source,item.key,options);
   for(let i=0;i<frame;i++)player.update(1/fps);
   player.draw(ref);
@@ -32,6 +39,9 @@ test('every stage material matches native poster and last frame color and light 
   assert.equal(materialCatalog.length,1890);
   for(const item of materialCatalog){
     const cue=createGuidedCue(partEffectId(item),'part-1');
+    assert.equal(!!cue.options.quality,!!qualityDescription(item.id));
+    // Explicitly bypass grading for this native extraction parity check.
+    delete cue.options.quality;
     const project=createCatalogCueProject(cue,42);
     assert.deepEqual(cue.placement,nativePlacement(item));
     matches(item,project,(item.poster-item.first)/fps,item.poster);

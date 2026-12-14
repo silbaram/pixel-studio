@@ -4,7 +4,7 @@ import {Painter} from '../../../upstream/src/core/painter.js';
 import {Particles,P} from '../../../upstream/src/core/sim.js';
 import {chain} from '../../../upstream/src/core/chain.js';
 
-const select=Symbol('pass'),selected=Symbol('inside'),views=Symbol('views');
+const select=Symbol('pass'),selected=Symbol('inside'),views=Symbol('views'),style=Symbol('style'),finish=Symbol('finish');
 const kinds=Object.fromEntries(Object.entries(P).map(([name,id])=>[id,'sim-'+name.toLowerCase()]));
 const primitives={
   pixels:'px put dot blend blendPx',glow:'glow add light',rays:'glowLine',aura:'glowRing',
@@ -18,7 +18,11 @@ for(const [key,names] of Object.entries(primitives))for(const name of names.spli
     const group=this[selected];
     // Nested calls (e.g. glow -> add) belong to the outer drawing operation.
     if(group)return draw.apply(this,args);
-    if(this[select](key,this.layer))return draw.apply(pass(this,key),args);
+    if(this[select](key,this.layer)){
+      const view=pass(this,key);
+      // A style can also adjust an outer primitive (e.g. the clipped rune lines).
+      return (Object.hasOwn(view,name)?view[name]:draw).apply(view,args);
+    }
   };
 }
 
@@ -30,6 +34,10 @@ export function pass(p,key){
     view[selected]=key;
     const on=key==='stream'||p[select](key,p.layer);
     if(!on)for(const name of Object.keys(methods))view[name]=skip;
+    else if(p[style]){
+      const done=p[style](view,key);
+      if(typeof done==='function')view[finish]=done;
+    }
     cache.set(key,view);
   }
   return cache.get(key);
@@ -45,19 +53,26 @@ export class LayerParticles extends Particles{
   }
 }
 
-function painter(p,show){
+function painter(p,show,stylePass,t){
   const view=Object.assign(Object.create(p),methods);
   view[select]=show;
   view[views]=new Map();
+  if(stylePass)view[style]=(pass,key)=>stylePass(pass,key,t);
   return view;
 }
 function wrap(mod,show){
   return {meta:mod.meta,create(o){
     const impl=mod.create?mod.create(o):mod;
+    function render(method,p,t,opts){
+      const view=painter(p,show,o.stylePass,t);
+      impl[method](view,t,opts);
+      // Resolve holes only after the native neighbours on this side exist.
+      if(o.stylePass)for(const part of view[views].values())part[finish]?.();
+    }
     return {
       update:impl.update?.bind(impl),
-      drawBack:impl.drawBack&&((p,t,opts)=>impl.drawBack(painter(p,show),t,opts)),
-      draw:(p,t,opts)=>impl.draw(painter(p,show),t,opts)
+      drawBack:impl.drawBack&&((p,t,opts)=>render('drawBack',p,t,opts)),
+      draw:(p,t,opts)=>render('draw',p,t,opts)
     };
   }};
 }

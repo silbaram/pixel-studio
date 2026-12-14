@@ -1,6 +1,7 @@
 import {SCHEMA,validateProject,LIMITS} from '../../core/runtime.js';
 import {materialCatalog} from './catalog.js';
 import {materialSources} from './index.js';
+import {currentQuality,setQuality} from './quality.js';
 import {fps,maxDelay,span} from './bundle.js';
 
 const sources=new Map(materialSources.map(s=>[s.id,s]));
@@ -33,15 +34,17 @@ export function nativePlacement(p){
 }
 export function partCue(effect,id){
   const {part:p,options,suggestedPhase:phase}=effect;
+  const settings=Object.fromEntries(options.map(o=>[o.key,structuredClone(o.default)]));
+  setQuality(settings,currentQuality(p.id,settings));
   return {id,effect:effect.id,phase,trigger:phase==='travel'?'shot':'contact',
     attachment:phase==='travel'?'follow':'snapshot',delay:0,duration:(p.last-p.first+1)/fps,
     enabled:true,offsetX:0,offsetY:0,placement:nativePlacement(p),
-    options:Object.fromEntries(options.map(o=>[o.key,structuredClone(o.default)]))};
+    options:settings};
 }
 
-export function representativeTime(cue,p){
+export function representativeTime(cue,p,frame=p.poster){
   const [first]=span(p,cue.options.timing);
-  const target=(p.poster-first)/fps/cue.options.speed;
+  const target=(frame-first)/fps/cue.options.speed;
   if(target<cue.duration)return target;
   const onset=(p.first-first)/fps/cue.options.speed;
   return onset<cue.duration?(onset+cue.duration)/2:0;
