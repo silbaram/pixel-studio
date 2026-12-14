@@ -5,8 +5,10 @@
 .is-skill #editing-tip {line-height:1.55;color:#acbfd2;word-break:keep-all}
 .is-skill .doc-name {margin-left:auto;min-width:0;display:flex;align-items:center;flex-direction:row;white-space:nowrap}
 .is-skill #document-name {width:clamp(135px,16vw,260px);font-size:14px}
-.is-skill #skill-output {display:flex;gap:7px;flex-shrink:0}
+.is-skill #skill-output {display:flex;gap:7px;flex-wrap:wrap;max-width:100%;flex-shrink:0}
 .is-skill #skill-output button {font-size:13px}
+.is-skill #save-skill {color:var(--accent);border-color:#6e9257}
+.is-skill #notice {overflow-wrap:anywhere}
 .is-skill .scene-bar {padding:8px 12px}
 .is-skill .layout {grid-template-columns:clamp(242px,21vw,330px) minmax(0,1fr) clamp(270px,23vw,340px);gap:12px}
 .is-skill .layout .panel {padding:14px}
@@ -66,7 +68,7 @@
   .is-skill .layout {display:flex;flex-direction:column}
   .is-skill .intro {gap:7px;margin-bottom:8px}
   .is-skill #skill-output {width:100%}
-  .is-skill #skill-output button {flex:auto;padding:8px}
+  .is-skill #skill-output button {flex:auto;padding:8px 5px;font-size:12px}
   .is-skill #document-name {flex:1}
   .is-skill .scene-bar {gap:6px;margin-bottom:8px}
   .is-skill .scene-timing {margin-left:0;gap:6px}

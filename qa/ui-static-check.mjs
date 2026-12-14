@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile,stat} from 'node:fs/promises';
 import {zipBlob} from '../studio/export/download.js';
 const assetPattern = /<(?:script|link|img)\b[^>]*\b(?:src|href)="([^"]+)"/g;
-const workspaces = ['particles', 'easy', 'advanced', 'guided', 'recipe', 'components', 'skeleton', 'combat', 'materials', 'shelf'];
+const workspaces = ['particles', 'easy', 'advanced', 'guided', 'recipe', 'components', 'skeleton', 'combat', 'materials', 'shelf', 'skills'];
 const home = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const navigation = await readFile(new URL('../studio/navigation.js',import.meta.url),'utf8');
 const pkg = JSON.parse(await readFile(new URL('../package.json',import.meta.url)));

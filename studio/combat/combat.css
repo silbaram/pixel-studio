@@ -21,6 +21,8 @@ canvas { display: block; width: 100%; background: #141d27; image-rendering: pixe
 #stage-events{margin:0 auto 0 0;color:var(--accent)}
 #stage-stop{background:#20292e;color:inherit}
 #skill{max-width:min(265px,65vw)}
+#skill-warning:empty{display:none}
+#skill-warning{color:#ffcf9f;font-size:13px}
 .ws-combat :disabled{opacity:.6;cursor:default}
 .ws-combat main{padding-top:22px}
 .ws-combat h1{margin:0;font-size:28px}

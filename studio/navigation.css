@@ -1,4 +1,4 @@
-/* The four primary actions stay in one row even on a phone. */
+/* Keep the primary actions in one row even on a phone. */
 .studio-bar {
   display:flex; align-items:center; flex-wrap:wrap; gap:10px 24px; box-sizing:border-box;
   min-height:68px; padding:10px 24px; background:#101520; color:#f3f6fc;
@@ -66,7 +66,7 @@
   .studio-bar .studio-logo { font-size:18px; gap:7px }
   .studio-logo span { width:23px; height:23px }
   .studio-bar .studio-nav {
-    order:3; width:100%; display:grid; grid-template-columns:repeat(3,1fr) 1.16fr; gap:2px;
+    order:3; width:100%; display:grid; grid-template-columns:1fr .85fr 1fr .85fr 1.18fr; gap:2px;
   }
   .studio-bar .studio-nav a { padding:0 3px; font-size:13px }
   .ws-easy .studio-bar .file-actions { font-size:12px }
@@ -77,9 +77,12 @@
   .ws-easy .studio-bar #save-status { margin-right:auto }
   .ws-easy .studio-bar .file-actions :is(button,summary) { padding:6px 8px; font-size:12px }
 }
-@media(max-width:490px) {
+@media(max-width:540px) {
   .studio-bar .studio-nav a { gap:3px; font-size:12px; flex-direction:column; min-height:46px }
   .studio-bar .studio-nav svg { width:16px; height:16px }
   .ws-easy .studio-bar #save-status { flex-basis:100%; font-size:11px }
   .ws-easy .studio-bar .file-actions { justify-content:space-between }
+}
+@media(max-width:360px) {
+  .studio-bar .studio-nav a { padding-inline:0; font-size:11px }
 }

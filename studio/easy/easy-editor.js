@@ -20,6 +20,7 @@ import {stageLink,stageCursor,prepareStage} from '../combat/stage-playback.js';
 import {gamePackageFilename} from '../export/game-package-filename.js';
 import {createParticleLabDocument} from '../../src/effects/particle-lab.js';
 import {isAssemblyVfx,namedVfx,saveVfx,vfxSavePanel} from './vfx-library.js';
+import {listSkills,readSkill,saveSkill,skillName} from './skill-library.js';
 import {applyAssembly,expandAssembly,prepareAssembly} from './assembly-vfx.js';
 import {createVfxPicker} from './vfx-picker.js';
 import {createNodeEditor} from './node-editor.js';
@@ -47,6 +48,17 @@ const assemblyName=$('#assembly-vfx-name'),assemblyStatus=$('#assembly-vfx-statu
 const assemblyHint=layerSlot?'이 브라우저의 내 VFX에 독립된 복사본을 보관합니다. 이후 편집은 보관본에 반영되지 않습니다.':assemblyStatus.textContent;
 const layerWorkspace=layerSlot?setupLayerWorkspace({saveHint:assemblyHint}):null;
 const skillWorkspace=!layerSlot&&$('#skill-mode')?setupSkillEditor(openShelf):null;
+let savedSkill=null;
+if(skillWorkspace)$('#save-skill').onclick=()=>{
+ try{
+  const name=skillName(doc.name);
+  const current=savedSkill?.document.name===name?savedSkill:listSkills(localStorage).items.find(item=>item.document.name===name);
+  if(current&&!window.confirm('내 스킬의 「'+name+'」을 현재 작업으로 덮어쓸까요? 따로 저장하려면 취소한 뒤 작업 이름을 바꾸세요.'))return;
+  savedSkill=saveSkill(localStorage,doc,name,current);
+  $('#skills-mode').href='skills.html?selected='+savedSkill.id;
+  notice('「'+name+'」을 내 스킬에 저장했어요. 전투 테스트의 기술 목록에서 선택할 수 있어요.');
+ }catch(error){notice('스킬을 저장하지 못했습니다. '+error.message);}
+};
 let layerBrowser,solo=false,soloView=null,unsaved=false,restoreFailed=false;
 window.addEventListener('beforeunload',event=>{
  if(!unsaved)return;
@@ -1118,7 +1130,21 @@ if(query.has('resume')&&!restoreFailed){
  url.searchParams.delete('resume');
  window.history.replaceState(window.history.state,'',url);
 }
-if(!restoreFailed&&!transferToken&&(query.has('use')||query.has('copy'))){
+if(skillWorkspace&&!restoreFailed&&!transferToken&&query.has('editSkill')){
+ const url=new URL(window.location.href);
+ url.searchParams.delete('editSkill');
+ window.history.replaceState(window.history.state,'',url);
+ try{
+  const item=readSkill(localStorage,query.get('editSkill')),snapshot=item.document;
+  const same=serializeGuidedDocument(snapshot)===serializeGuidedDocument(doc);
+  if(same||window.confirm('「'+snapshot.name+'」을 편집할까요? 현재 작업 「'+doc.name+'」은 이전 작업 복구에 보관됩니다.')){
+   if(!same)commit(snapshot,{focusId:snapshot.cues.find(c=>c.enabled)?.id,replace:true});
+   savedSkill=item;
+   $('#skills-mode').href='skills.html?selected='+item.id;
+   notice('편집 후 ‘내 스킬에 저장’을 누르면 보관본을 갱신합니다. 작업 이름을 바꾸면 별도로 저장해요.');
+  }
+ }catch(error){notice('스킬을 열 수 없습니다. '+error.message);}
+}else if(!restoreFailed&&!transferToken&&(query.has('use')||query.has('copy'))){
  const copy=query.has('copy'),name=query.get(copy?'copy':'use'),id='stored:'+name;
  const url=new URL(window.location.href);
  url.searchParams.delete('use');url.searchParams.delete('copy');
