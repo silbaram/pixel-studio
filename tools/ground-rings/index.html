@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>지면 고리 비교 · Pixel VFX Studio</title>
+<link rel="stylesheet" href="review.css">
+<link rel="icon" href="data:,">
+<main>
+  <header><strong>PIXEL VFX STUDIO　 /　 재료 검토</strong><a href="../../pages/easy.html?layers=1">VFX 제작 열기 ↗</a></header>
+  <h1>지면 고리 프리셋 비교</h1>
+  <p>왼쪽은 라이브러리의 보정 100% 재료, 오른쪽은 기본 고리로 만든 프리셋입니다. 각각 처음 보이는 프레임부터 맞췄습니다.</p>
+  <nav id="presets" aria-label="비교할 프리셋"></nav>
+  <section class="switches">
+    <label><input type="checkbox" id="actor" checked> 캐릭터 합성</label>
+    <label><input type="checkbox" id="bright"> 밝은 배경</label>
+    <label><input type="checkbox" id="highlight"> 다른 픽셀 강조</label>
+  </section>
+  <div class="pair">
+    <figure><figcaption>기존 개선판 <span id="native"></span></figcaption><canvas id="reference"></canvas></figure>
+    <figure><figcaption>지면 고리 <span id="profile"></span></figcaption><canvas id="result"></canvas></figure>
+  </div>
+  <section class="transport">
+    <button id="play" class="primary">재생</button>
+    <input aria-label="비교 프레임" id="frame" type="range" min="0" value="0" step="1">
+    <output id="clock"></output>
+  </section>
+  <section class="jumps">
+    <button id="start">시작</button><button id="peak">최대 반경</button><button id="end">마지막</button>
+    <button id="diff" hidden>첫 차이 보기</button>
+    <span id="metric"></span>
+  </section>
+  <article>
+    <h2 id="summary"></h2>
+    <p id="detail"></p>
+    <small>0.5배속으로 반복합니다. 차이는 배경을 합성하기 전의 색상·발광 채널에서 각각 셉니다. 강조 표시를 켜면 다른 픽셀이 분홍색으로 표시됩니다.</small>
+  </article>
+</main>
+<script type="module" src="review.js"></script>
+</html>

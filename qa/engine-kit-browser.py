@@ -64,7 +64,7 @@ def capture_frames(game, data):
     assert {f[2] for f in frames}=={layer["file"] for layer in data["layers"]}
     if not data["stationary"]:
         impacts={layer["file"] for layer in data["layers"] if layer["trigger"]=="contact"}
-        assert len(impacts)==2 and all(f[2] not in impacts for f in frames if f[0]==2)
+        assert len(impacts)==3 and all(f[2] not in impacts for f in frames if f[0]==2)
         body=next(layer for layer in data["layers"] if layer["follow"])
         assert abs(body["duration"]-.7)<1e-6
         for run,tick,file,x,y,w,h,dx,dy,px,py,*_ in frames:
@@ -94,6 +94,16 @@ with studio_server(isolated=True) as base, chromium() as browser:
             page.fill("#material-query","불꽃")
             page.click('#material-results [data-id="fire/campfire#flame-tongue"]')
             page.click("#sample-add")
+            page.select_option("#material-family","")
+            for part in ['explosions/big-explosion#wave','ice/frost-nova#ring','impacts/ground-slam#ring']:
+                page.fill('#material-query',part)
+                page.click('#material-results [data-id="'+part+'"]')
+                page.click('#sample-add')
+                page.click('#convert-part')
+                assert page.evaluate('vfxEasy.document.cues.at(-1).originalPart')==part
+            for role in ['glow','body','trail','shards','smoke']:
+                page.click('[data-add-material="'+role+'"]')
+                page.click('[data-material-preset="1"]')
             page.click("#layer-export")
         else:
             # The owner loop deliberately differs from the 1.2 s preview clip.
@@ -108,6 +118,13 @@ with studio_server(isolated=True) as base, chromium() as browser:
             for part in ["wave","shards"]:
                 page.check(f'[data-material="{part}"] .material-pick input')
             page.click("#material-apply")
+            page.get_by_role("button",name="맞았을 때 효과 추가").click()
+            page.click("#picker-library")
+            page.fill("#part-search","ice/frost-nova#ring")
+            page.click('#part-grid [data-id="ice/frost-nova#ring"]')
+            page.click("#part-apply")
+            page.click("#convert-part")
+            assert page.evaluate('vfxEasy.document.cues.at(-1).originalPart')=="ice/frost-nova#ring"
             page.click("#flight-pattern summary")
             page.select_option("#pattern-path","curve")
         with page.expect_download(timeout=60000) as task:

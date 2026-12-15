@@ -1,6 +1,6 @@
 # 같은 재료의 여러 옵션 쓰기
 
-[개발계획](../1.5.0.md) · [보정과 버전 관리](ENHANCED.md) · [묶음별 재료 ID 목록](../../studio/materials/variant-groups.js)
+[개발계획](../archive/v1.5.0/README.md) · [보정과 버전 관리](ENHANCED.md) · [묶음별 재료 ID 목록](../../studio/materials/variant-groups.js)
 
 ## 선택과 편집
 

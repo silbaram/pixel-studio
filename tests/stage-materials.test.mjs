@@ -13,9 +13,9 @@ const mix=(doc,mode,set=0)=>composeMaterials(doc,mode,materialRows(doc,mode,set)
 const digest=frame=>createHash('sha256').update(frame.rgba).digest('hex');
 const draw=cue=>renderProject(createCatalogCueProject(cue,5),cue.duration*.34);
 
-test('six separate materials expose 18 deterministic shapes and keep additive light separate',()=>{
+test('seven separate materials expose 21 deterministic shapes and keep additive light separate',()=>{
   assert.equal(catalog.effects.length,175);
-  assert.deepEqual(catalog.materials.map(m=>m.material),['body','trail','glow','wave','shards','smoke']);
+  assert.deepEqual(catalog.materials.map(m=>m.material),['body','trail','glow','wave','shards','smoke','ring']);
   const shapes=new Set();
   for(const spec of catalog.materials){
     const cue=createGuidedCue(spec.id);
@@ -23,9 +23,8 @@ test('six separate materials expose 18 deterministic shapes and keep additive li
       cue.options.style=style;
       const frame=draw(cue);
       assert.ok(frame.stats.bounds,style);
-      const light=spec.material==='glow';
-      assert.equal(frame.stats.colorPixels>0,!light);
-      assert.equal(frame.stats.lightPixels>0,light);
+      assert.equal(frame.stats.colorPixels>0,spec.material!=='glow');
+      assert.equal(frame.stats.lightPixels>0,['glow','ring'].includes(spec.material));
       assert.equal(digest(frame),digest(draw(cue)));
       shapes.add(digest(frame));
       const recolored=structuredClone(cue);
@@ -35,7 +34,7 @@ test('six separate materials expose 18 deterministic shapes and keep additive li
     cue.options.opacity=0;
     assert.equal(draw(cue).stats.bounds,null);
   }
-  assert.equal(shapes.size,18);
+  assert.equal(shapes.size,21);
 });
 
 test('a new combination plays independent event bindings and survives a data-only round trip',()=>{

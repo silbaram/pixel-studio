@@ -1,0 +1,77 @@
+import {band} from '../../upstream/src/core/sim.js';
+import {createFrame,painterFor} from '../../upstream/src/core/fx.js';
+import {hex,rgb} from '../../upstream/src/core/color.js';
+import {paintFrame} from '../core/composition.js';
+import {bridge} from './material-parts/contour-quality.js';
+import {gradeFire} from './material-parts/fire-quality.js';
+import {ringPreset} from './ground-ring-presets.js';
+
+// The original bands advance in 120 Hz steps. Reconstruct only their clock,
+// including the phase before the first visible frame, for random access.
+function sampleTime(d,frame){
+  const ticks=(d.first+frame)*4;
+  if(d.releaseTick){
+    let remaining=d.life;
+    for(let i=d.releaseTick;i<ticks;i++)remaining-=1/120;
+    return {age:d.life-remaining,left:remaining/d.life};
+  }
+  let age=0;
+  for(let i=0;i<ticks;i++)age+=1/120;
+  age-=d.delay??0;
+  return {age,left:1-age/d.life};
+}
+
+// Map the base colour onto the user's swatch. Keep the relative positions
+// of highlights and shadows in each ramp, including mid-flight changes.
+function recolor(ramp,base,tint){
+  if(base===tint)return ramp;
+  return ramp.map(sample=>{
+    const c=hex(sample);
+    function channel(s){
+      const v=c>>>s&255,b=base>>>s&255,t=tint>>>s&255;
+      if(v===b)return t;
+      return Math.round(v<b?v*t/b:t+(v-b)*(255-t)/(255-b));
+    }
+    return rgb(channel(0),channel(8),channel(16));
+  });
+}
+
+// One projected band and colour ramp for all four profiles. Coordinates
+// stay local so moving the layer never changes the ordered dither pattern.
+export function drawRingBand(p,o,u,side,index){
+  const d=ringPreset(o.profile);
+  const frame=Math.min(d.frames-1,Math.floor(u*d.frames+1e-8));
+  const {age,left}=sampleTime(d,frame),life=age/d.life;
+  const start=d.start??0,end=d.outer??d.reach;
+  const remaining=d.spread?Math.max(0,1-age/d.spread):left;
+  // A projected sphere has already reached the floor at the first visible
+  // frame. Changing the easing must not move its start back into the air.
+  const anchor=d.altitude?sampleTime(d,0).left:1;
+  const outer=start+(end-start)*(1-remaining**o.ease*anchor**(3-o.ease));
+  const radius=(d.altitude?Math.sqrt(Math.max(0,outer*outer-d.altitude*d.altitude)):outer)
+    *(o.radius/d.reach)*(1-.1*index);
+  const thickness=Math.max(Math.min(o.width,d.minWidth??1),o.width*left**(d.taper??1));
+  const fadeEnd=d.fadeEnd??1;
+  const power=life<d.fadeAt?(d.initialAlpha??1):(fadeEnd-life)/(d.fadeLength??(fadeEnd-d.fadeAt));
+  const tint=hex(o.color);
+  const ramp=recolor(d.lateRamp&&life>=d.changeAt?d.lateRamp:d.ramp,hex(d.color),tint);
+  // Only visit the active strip. The origin stays pixel-aligned as it grows.
+  const halfWidth=Math.ceil(radius+(d.halo??20))+2;
+  const halfHeight=Math.ceil(Math.max(radius*o.aspect/100,d.halo??20))+4;
+  const buffer=createFrame(halfWidth*2,halfHeight*2,-halfWidth,-halfHeight);
+  for(const back of [true,false]){
+    if((side===1&&back)||(side===2&&!back))continue;
+    const brush=Object.create(painterFor(buffer));
+    const finish=d.warm?null:bridge(brush,{kind:'ring'},1);
+    band(brush,0,d.y??.5,radius,o.aspect/100,thickness,power,ramp,
+      angle=>(Math.sin(angle)<0)===back,age<d.flash);
+    finish?.();
+    if(!back&&o.glow){
+      for(const sign of [-1,1])brush.glow(sign*radius,-2,d.halo??20,tint,o.glow*left);
+    }
+  }
+  if(d.warm)gradeFire(buffer,{key:'wave',first:0,last:d.frames-1,frames:d.frames},frame,100);
+  const dest=Object.create(p);
+  dest.fade*=o.opacity*(1-.15*index);
+  paintFrame(dest,buffer);
+}

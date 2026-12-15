@@ -1,5 +1,9 @@
 import {createLibraryPicker,partThumb} from './library-picker.js';
 import {createLayerBrowser} from './layer-browser.js';
+import {ringPresets,ringPreset,applyRingPreset,conversionFor} from '../../src/effects/ground-ring-presets.js';
+import {personalMaterials,supportsPreset} from '../../src/effects/stage-materials.js';
+import {materialPresets,applyMaterialPreset,snapshotMaterial} from '../../src/effects/material-presets.js';
+import {conversionStatus,convertPart,restorePart} from './material-conversion.js';
 import {qualityDescription,qualityLabel,openQuality,adjustmentFrame} from '../materials/quality.js';
 import {setQuality} from '../../src/effects/material-parts/quality.js';
 import {setupLayerWorkspace} from './layer-workspace.js';
@@ -31,6 +35,8 @@ import {createVfxPicker} from './vfx-picker.js';
 import {createNodeEditor} from './node-editor.js';
 import {stageSources,stageSource,detachStageSource,pruneStageSources,stageProject} from '../../src/core/stage-sources.js';
 import {createMaterialEditor,materialThumb} from './material-editor.js';
+import {createPresetDialog} from './preset-dialog.js';
+import {placePreset} from './material-model.js';
 import {readStageTransfer} from './stage-transfer.js';
 import {components,matchesComponent,componentLabels,capabilityMessage,effectMetadata,effectSearchText,isStageRecommended,primaryKinds} from '../components/component-taxonomy.js';
 import {catalog,guidedEffect,cueDurationLimit,createGuidedCue,createCatalogCueProject,parseGuidedDocument,serializeGuidedDocument,compileGuidedDocument} from '../../src/core/guided-authoring.js';
@@ -118,16 +124,51 @@ function acceptMaterials(original,mode,result){
  return true;
 }
 const mixer=createMaterialEditor({accept:acceptMaterials});
+const myMaterials=createPresetDialog({
+ notify:message=>notice(message),
+ accept(original,mode,preset,label){
+  if(original!==doc)throw Error('작업이 바뀌었습니다. 내 재료를 다시 열어 주세요.');
+  const result=placePreset(doc,mode,preset);
+  commit(result.document,{focusId:result.cueId,message:label+' 적용 · 편집용 복사본입니다.',persistFirst:true});
+ }
+});
+function openMyMaterials(mode,cue){
+ playing=false;updateTransport();
+ myMaterials.open(doc,mode,cue);
+}
+$('#open-my-materials').onclick=()=>openMyMaterials({type:'add',stage:'impact'});
+$('#picker-my-materials').onclick=()=>{const mode=pickerMode;closePicker();openMyMaterials(mode);};
 const acceptBundle=(original,mode,bundle)=>acceptMaterials(original,mode,placeMaterialBundle(original,bundle,mode));
 const parts=createLibraryPicker(acceptBundle);
 const library=createVfxPicker({select:selectCandidate,clear:clearCandidate,redraw:drawCatalog});
 $('#layer-add').onclick=()=>openPicker({type:'add',stage:'impact'});
+const materialButtons=[];
+if(layerSlot){
+ for(const spec of personalMaterials){
+  const ring=spec.material==='ring',label=spec.material==='body'?'구체':spec.label;
+  const add=ring?$('#add-ground-ring'):el('button',label);
+  add.type='button';
+  add.dataset.addMaterial=spec.material;
+  add.title=label+' 레이어 추가';
+  add.prepend(thumb(spec,createGuidedCue(spec.id)));
+  add.onclick=()=>{
+   try{acceptMaterials(doc,{type:'add'},addEffect(doc,spec.id,'impact'));}
+   catch(error){notice(error.message);}
+  };
+  if(!ring)$('#base-materials').append(add);
+  materialButtons.push(add);
+ }
+}
 const effectById=id=>guidedEffect(doc,id);
 const titleOf=e=>e.id==='pixelfx-fireball'?'파이어볼':e.id==='flash'?'섬광':e.id==='embers'?'불티':e.id==='smoke'?'연기':e.label.replace(/^pixelfx · /,'');
-function cueTitle(cue){const effect=effectById(cue.effect);return titleOf(effect)+(effect.material?' · '+cue.options.style:'');}
+function cueTitle(cue){
+ const effect=effectById(cue.effect);
+ const preset=effect.material==='ring'&&ringPreset(cue.options.profile);
+ return titleOf(effect)+(effect.material?' · '+(preset?.name??cue.options.style):'');
+}
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function button(text,fn,cls){const b=el('button',text,cls);b.onclick=fn;return b;}
-function thumb(effect,options){if(effect.part)return partThumb(effect.part);if(effect.material)return materialThumb(effect,options);if(effect.sourceKind)return el('span','✦','particle-thumb');const img=el('img');img.src=new URL('../thumbnails/'+effect.id+'.png',import.meta.url).href;img.alt='';img.loading='lazy';return img;}
+function thumb(effect,cue){if(effect.part)return partThumb(effect.part);if(effect.material)return materialThumb(effect,cue?.options,cue?.duration,cue?.group?.seed??doc.seed);if(effect.sourceKind)return el('span','✦','particle-thumb');const img=el('img');img.src=new URL('../thumbnails/'+effect.id+'.png',import.meta.url).href;img.alt='';img.loading='lazy';return img;}
 // Downloads can be several screens below the preview. Keep their status beside the action.
 const feedback=$('#notice'),feedbackHome=feedback.parentElement;
 function notice(message,action){
@@ -224,10 +265,11 @@ function commit(candidate,{focusId=selectedId,message='',redraw=true,record=true
  if(redraw){drawComposition();drawInspector();}
  else if(selected()){
   refreshLayerTiming?.(doc,selected());
+  refreshConversion?.(selected());
   const effect=effectById(selected().effect);
   if(effect.material){
    for(const selector of ['#inspector .material-thumb','#stage-list .cue[aria-pressed="true"] .material-thumb']){
-    $(selector)?.replaceWith(materialThumb(effect,selected().options));
+    $(selector)?.replaceWith(thumb(effect,selected()));
    }
   }
   $('#inspector .placement output').textContent=transformReadout(selected());
@@ -395,6 +437,7 @@ function syncMode(){
  $('#export-composite').textContent=layers?'VFX 시트 ZIP 저장':doc.scene?'미리보기 시트 ZIP 저장':'고정 경로 시트 ZIP 저장';
  $('#composite-info').textContent=layers?'켜진 레이어의 위치와 시간을 한 장의 투명 PNG 시트에 담습니다. 재생기와 편집 원본이 포함된 ZIP을 다운로드합니다.':'보이는 효과의 위치와 타이밍을 투명 PNG 시트로 합칩니다. 투사체는 미리보기 경로를 그대로 따라갑니다. 재생기와 편집 원본도 포함됩니다.';
  $('#layer-add').disabled=doc.cues.length>=16;
+ for(const btn of materialButtons)btn.disabled=doc.cues.length>=16;
  layerWorkspace?.sync(doc);skillWorkspace?.sync(doc,selected());syncSolo();
  syncSheetButtons();
  const following=doc.scene?[]:doc.cues.filter(c=>stageOf(c,doc)==='travel');
@@ -459,7 +502,7 @@ function drawComposition(){
    b.setAttribute('aria-label',cueTitle(cue)+' 수정');
    const text=el('span');
    text.append(el('strong',cueTitle(cue)),el('small',cueSummary(cue)));
-   b.append(thumb(effectById(cue.effect),cue.options),text);
+   b.append(thumb(effectById(cue.effect),cue),text);
    section.append(b);
   }
   if(stage!==custom){
@@ -526,7 +569,122 @@ function adjustLayer(cue,part){
   }
  });
 }
+function ringPicker(cue,effect){
+ const group=el('div',undefined,'ring-picker');
+ const heading=el('div',undefined,'ring-heading');
+ const apply=preset=>{
+  const changed=edit(d=>{
+   const target=d.cues.find(c=>c.id===cue.id);
+   if(preset)applyRingPreset(target,preset.id);
+   else{
+    const base=createGuidedCue(target.effect);
+    target.options={...base.options,style:target.options.style};
+    target.duration=base.duration;
+   }
+  },{message:(preset?.name??'기본 고리')+' 적용 · 실행 취소로 이전 설정을 복원할 수 있어요.'});
+  if(changed)$('#inspector [data-ring-preset="'+(preset?.id??'base')+'"]')?.focus({preventScroll:true});
+ };
+ const reset=button('기본 고리',()=>apply(null));
+ reset.dataset.ringPreset='base';
+ heading.append(el('strong','고리 프리셋'),reset);
+ group.append(heading);
+ for(const preset of ringPresets){
+  const sample=applyRingPreset(createGuidedCue(cue.effect),preset.id);
+  const pick=button(preset.name,()=>apply(preset));
+  pick.dataset.ringPreset=preset.id;
+  pick.setAttribute('aria-pressed',String(cue.options.profile===preset.id));
+  pick.title=preset.name+' · '+sample.duration.toFixed(2)+'초';
+  pick.prepend(thumb(effect,sample));
+  group.append(pick);
+ }
+ group.append(el('small','선택하면 고리 설정과 재생 길이가 바뀝니다. 앞뒤 선택은 유지됩니다.'));
+ return group;
+}
+function materialPicker(cue,effect){
+ const group=el('div',undefined,'material-picker');
+ const hints={
+  glow:'감쇠가 100%면 재생이 끝날 때 빛이 사라집니다.',
+  body:'맥동은 크기를 바꾸고 표면 움직임은 회전과 흔들림을 조절합니다.',
+  trail:'끝 높이를 올리면 꼬리가 위로 휘어집니다.',
+  shards:'방향은 오른쪽 0°, 위 90°, 왼쪽 180°, 아래 270°입니다.',
+  smoke:'수명은 재생 길이의 비율입니다. 바람이 양수면 오른쪽으로 흐릅니다.'
+ };
+ function apply(sample,index){
+  const changed=edit(d=>applyMaterialPreset(d.cues.find(c=>c.id===cue.id),sample),
+   {message:sample.name+' 적용 · 실행 취소로 이전 설정을 복원할 수 있어요.'});
+  if(changed)$('#inspector [data-material-preset="'+index+'"]')?.focus({preventScroll:true});
+ }
+ const heading=el('div',undefined,'ring-heading');
+ const base={...createGuidedCue(cue.effect),name:'기본값'};
+ const reset=button('기본값',()=>apply(base,'base'));
+ reset.dataset.materialPreset='base';
+ heading.append(el('strong','프리셋 · 모양과 재생 길이'),reset);
+ group.append(heading);
+ const current=snapshotMaterial(cue,doc.seed);
+ for(const [i,sample] of materialPresets(cue.effect).entries()){
+  const pick=button(sample.name,()=>apply(sample,i));
+  pick.dataset.materialPreset=i;
+  pick.title=sample.options.style+' · '+sample.duration.toFixed(2)+'초';
+  const preview=applyMaterialPreset(structuredClone(current),sample);
+  pick.prepend(materialThumb(effect,preview.options,preview.duration));
+  group.append(pick);
+ }
+ group.append(el('small',hints[effect.material]));
+ return group;
+}
+function personalActions(cue){
+ const personal=el('div',undefined,'material-personal');
+ const save=button('내 재료로 저장',()=>openMyMaterials({type:'save'},selected()));
+ save.id='save-my-material';
+ const load=button('내 재료 열기',()=>openMyMaterials({type:'apply',cueId:cue.id},selected()));
+ load.id='load-my-material';
+ personal.append(save,load);
+ return personal;
+}
+let refreshConversion=null;
+function conversionPanel(cue,part){
+ const profile=cue.originalPart?conversionFor(cue.originalPart):ringPresets.find(p=>p.reference===part?.id);
+ if(!profile)return null;
+ const panel=el('div',undefined,'conversion-panel');
+ const note=el('small');
+ if(cue.originalPart){
+  const undo=button('분리 재료로 복원',()=>{
+   if(!window.confirm(profile.name+'의 분리 재료와 전환 전 길이로 복원할까요? 고리 설정은 사라지고 현재 배치와 시작 시점은 유지됩니다.'))return;
+   try{commit(restorePart(doc,cue.id),{persistFirst:true,message:'원래 분리 재료로 복원했습니다.'});}
+   catch(error){notice(error.message);}
+  });
+  undo.id='restore-part';
+  note.textContent=profile.name+'에서 전환한 고리입니다.';
+  panel.append(note,undo);
+ }else if(conversionFor(part.id)){
+  const convert=button('지면 고리로 전환',()=>{
+   try{commit(convertPart(doc,cue.id),{persistFirst:true,message:'고리 두께와 확산 속도를 조절해 보세요. 분리 재료로 다시 복원할 수 있습니다.'});}
+   catch(error){notice(error.message);}
+  });
+  convert.id='convert-part';
+  // Swapping a variant intentionally keeps the old clip length. Offer the
+  // precise frame fraction instead of asking users to retype rounded seconds.
+  const length=profile.frames/30;
+  const resize=button('기본 길이 적용 · '+profile.frames+'프레임',()=>edit(d=>{
+   d.cues.find(c=>c.id===cue.id).duration=length;
+  },{persistFirst:true,message:'재생 길이를 기본값으로 맞췄습니다. 실행 취소로 되돌릴 수 있습니다.'}));
+  resize.id='part-native-length';
+  refreshConversion=current=>{
+   const status=conversionStatus(current);
+   convert.disabled=!status||!!status.reason;
+   resize.hidden=current.duration===length;
+   note.textContent=status?.reason??('기본 설정 '+profile.frames+'프레임 일치 · 이 레이어만 바뀝니다.');
+  };
+  refreshConversion(cue);
+  panel.append(convert,note,resize);
+ }else{
+  note.textContent='처음 두 프레임의 빛 가림을 유지하기 위해 이 고리는 분리 재료로 사용합니다.';
+  panel.append(note);
+ }
+ return panel;
+}
 function drawInspector(){
+ refreshConversion=null;
  refreshLayerTiming=null;
  $('#export-selected-particle').hidden=!selected();
  $('#selected-export-info').hidden=!selected();
@@ -538,7 +696,7 @@ function drawInspector(){
  const previousKeys=root.dataset.cueId===cue?.id?root.querySelector('.layer-keys'):null;
  const showPivot=layerSlot&&root.dataset.cueId===cue?.id&&root.querySelector('.placement-more')?.open;
  root.dataset.cueId=cue?.id??'';root.replaceChildren();
- if(!cue){root.append(el('p',layerSlot?'재료를 추가하면 여기서 시작 시간, 크기와 색상을 바꿀 수 있어요.':'「＋ 효과 추가」에서 시작하세요.','empty'));return;}const effect=effectById(cue.effect),head=el('div',undefined,'selected-title'),text=el('div');text.append(el('h3',titleOf(effect)),el('p',effect.part?effect.part.roleName+(cue.options.quality?' · '+qualityLabel(cue.options.quality):''):effect.material?cue.options.style:'이 효과 하나만 수정합니다'));head.append(thumb(effect,cue.options),text);root.append(head);
+ if(!cue){root.append(el('p',layerSlot?'재료를 추가하면 여기서 시작 시간, 크기와 색상을 바꿀 수 있어요.':'「＋ 효과 추가」에서 시작하세요.','empty'));return;}const effect=effectById(cue.effect),head=el('div',undefined,'selected-title'),text=el('div');text.append(el('h3',titleOf(effect)),el('p',effect.part?effect.part.roleName+(cue.options.quality?' · '+qualityLabel(cue.options.quality):''):effect.material?cue.options.style:'이 효과 하나만 수정합니다'));head.append(thumb(effect,cue),text);root.append(head);
  let settings,appearance;
  if(effect.part){
   const control=variantControl(effect.part,next=>{
@@ -554,6 +712,8 @@ function drawInspector(){
    root.append(settings);
   }
  }
+ const conversion=conversionPanel(cue,effect.part);
+ if(conversion)(settings??root).append(conversion);
  if(qualityDescription(effect.part?.id)){
   const adjust=button('보정 강도 조절',()=>adjustLayer(cue,effect.part),'adjust-quality');
   adjust.id='layer-quality';(settings??root).append(adjust);
@@ -602,22 +762,28 @@ function drawInspector(){
  const layerPanel=layerSlot?root.querySelector('.layer-controls'):null;
  if(layerSlot)timelineActions.prepend(toggle);
  // Timing is always editable in layer mode, even for particle and imported effects.
- const timing=layerSlot||effect.part?el('div',undefined,'placement-fields part-timing'):advanced;
+ const personal=supportsPreset(effect.id);
+ const timing=layerSlot||effect.part||personal?el('div',undefined,'placement-fields part-timing'):advanced;
  const coordinates=layerSlot?el('div',undefined,'placement-fields'):null;
- if(layerSlot)root.append(timing);
+ if(layerSlot||personal)root.append(timing);
  // A changed start or duration affects group timing and keyframe seeking.
  const set=(k,v)=>edit(d=>d.cues.find(c=>c.id===cue.id)[k]=v,{redraw:false,keepTime:layerSlot&&k.startsWith('offset')?time:null});
  for(const [k,label,min,max,step]of [['delay','시작을 늦추기 (초)',0,effect.delayLimit??3,effect.part?'any':.01],['duration','보이는 시간 (초)',effect.minDuration??.05,cueDurationLimit(effect),effect.sourceKind||effect.material||effect.part?'any':.01],['offsetX','가로 위치',-128,128,1],['offsetY','세로 위치',-128,128,1]])advancedInput(coordinates&&k.startsWith('offset')?coordinates:timing,label,cue[k],{min,max,step},v=>set(k,v));
+ if(personal){
+  settings=el('div',undefined,'material-controls');
+  settings.append(effect.material==='ring'?ringPicker(cue,effect):materialPicker(cue,effect),personalActions(cue));
+  root.append(settings);
+ }
  drawPlacement(root,cue,coordinates,showPivot,appearance);
  if(effect.material){
   const shape=el('div',undefined,'material-inspector');
   advancedInput(shape,'재료 모양',cue.options.style,effect.options[0],value=>edit(d=>d.cues.find(c=>c.id===cue.id).options.style=value));
-  root.append(shape);
+  (settings??root).append(shape);
  }
  const simple=effect.material?effect.options.filter(o=>o.type==='number'):easyOptions(effect);
  for(const option of simple)slider(settings??root,cue,option,effect.material||effect.part?option.label:simpleLabels[option.key]??option.label);
  const palettes=paletteOptions(effect);
- if(palettes[0])paletteControl(appearance??root,cue,palettes[0]);
+ if(palettes[0])paletteControl(appearance??settings??root,cue,palettes[0]);
  if(!effect.sourceKind&&!palettes.length)root.append(el('p','이 효과에는 바꿀 수 있는 색상 옵션이 없습니다.','subtle'));
 
  if(effect.part){
@@ -685,7 +851,7 @@ function openNodes(){
  const sourceNode=adapter?.(source.document,cue);
  graph.open({particle:effect.particle,value:sourceNode?.value??source?.document??cue,name:titleOf(effect),options:sourceNode?.options??effect.options,
   uses:source?doc.cues.filter(c=>c.effect===source.id).length:1,
-  build:sourceNode?.build??(draft=>createCatalogCueProject(draft,original.seed)),
+  build:sourceNode?.build??(draft=>createCatalogCueProject(draft,draft.group?.seed??original.seed)),
   apply(draft,local){
    if(doc!==original)throw Error('작업이 변경되었습니다. 노드 창을 다시 여세요.');
    const next=clone(doc);
@@ -1035,9 +1201,9 @@ async function render(){
  }finally{pending=false;}
 }
 async function renderCandidate(now){if(!pickerMode||!candidateProject||candidatePending)return;if(lastCandidate&&now-lastCandidate<65)return;lastCandidate=now;candidatePending=true;const epoch=candidateRevision;try{const r=await candidateRenderer.render(candidateProject,candidateTime,{pass:'composite',background:'#101722'});if(epoch!==candidateRevision)return;const c=$('#candidate-canvas'),cx=c.getContext('2d'),tmp=document.createElement('canvas');tmp.width=r.width;tmp.height=r.height;tmp.getContext('2d').putImageData(new ImageData(r.rgba,r.width,r.height),0,0);cx.fillStyle='#101722';cx.fillRect(0,0,256,256);cx.imageSmoothingEnabled=false;const scale=Math.min(256/r.width,256/r.height);cx.drawImage(tmp,(256-r.width*scale)/2,(256-r.height*scale)/2,r.width*scale,r.height*scale);candidateTime=(candidateTime+.07)%(candidateProject.duration+.35);candidateReady=true;$('#confirm-pick').disabled=!canInsert();$('#candidate-status').textContent=candidateStatus();}catch(e){if(epoch===candidateRevision){candidateReady=false;candidateProject=null;$('#confirm-pick').disabled=true;$('#candidate-status').textContent='이 효과 미리보기 실패: '+e.message;}}finally{candidatePending=false;}}
-function tick(now){graph.render();mixer.render(now);types.render(now);const dt=last?Math.min((now-last)/1000,.08):0;last=now;if(playing&&!pickerMode){time+=dt;if(time>=previewDuration()){if($('#loop').checked)time=0;else{time=previewDuration();playing=false;}}dirty=true;updateTransport();}render();renderCandidate(now);requestAnimationFrame(tick);}
+function tick(now){graph.render();mixer.render(now);myMaterials.render(now);types.render(now);const dt=last?Math.min((now-last)/1000,.08):0;last=now;if(playing&&!pickerMode){time+=dt;if(time>=previewDuration()){if($('#loop').checked)time=0;else{time=previewDuration();playing=false;}}dirty=true;updateTransport();}render();renderCandidate(now);requestAnimationFrame(tick);}
 $('#play').onclick=()=>{if(!playing){time=0;revision++;dirty=true;$('#preview-message').textContent='전체 구성을 처음부터 재생합니다. 효과를 선택하거나 수정하면 해당 구간을 바로 보여 줍니다.';}playing=!playing;updateTransport();};$('#focus-preview').onclick=()=>focusSelected();$('#seek').oninput=()=>api.seek(Number($('#seek').value));$('#background').onchange=()=>{revision++;dirty=true;};
-$('#undo').onclick=()=>{if(!history.length)return;const previous=history.pop();commit(previous,{record:false,message:'바로 전 변경을 되돌렸어요.'});};document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&!pickerMode&&!graph.openNow&&!mixer.active&&!parts.active&&!layerBrowser?.active&&!types.active){e.preventDefault();$('#undo').click();}});
+$('#undo').onclick=()=>{if(!history.length)return;const previous=history.pop();commit(previous,{record:false,message:'바로 전 변경을 되돌렸어요.'});};document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&!pickerMode&&!graph.openNow&&!mixer.active&&!myMaterials.active&&!parts.active&&!layerBrowser?.active&&!types.active){e.preventDefault();$('#undo').click();}});
 $('#document-name').onchange=()=>edit(d=>d.name=$('#document-name').value,{keepTime:layerSlot?time:null,redraw:!layerSlot});
 $('#save-document').onclick=()=>{
  downloadBlob(new Blob([serializeGuidedDocument(doc)],{type:'application/json'}),doc.id+'.guided.json');
@@ -1047,7 +1213,7 @@ $('#open-document').onclick=()=>$('#document-file').click();
 bindGuidedFileOpen({
  input:$('#document-file'), getRevision:()=>doc,
  onOpen(candidate){
-  if(pickerMode||graph.openNow||mixer.active||parts.active||layerBrowser?.active||types.active)throw Error('유형 선택, 효과 선택, 재료 조합, 노드 편집 창을 닫은 뒤 작업 파일을 열어 주세요.');
+  if(pickerMode||graph.openNow||mixer.active||myMaterials.active||parts.active||layerBrowser?.active||types.active)throw Error('유형 선택, 효과 선택, 내 재료, 재료 조합, 노드 편집 창을 닫은 뒤 작업 파일을 열어 주세요.');
   compileGuidedDocument(candidate);
   if(transferWorkspace(candidate))return;
   if(!window.confirm('현재 작업을 가져온 파일로 바꿀까요? 현재 내용은 실행 취소와 이전 작업 복구에 보관합니다.'))return;
@@ -1177,7 +1343,7 @@ $('#export-package').onclick=async()=>{
   notice('게임 적용 준비 ZIP을 저장했습니다.',button);
  }catch(error){notice('내보내기 실패: '+error.message,button);}
 };
-window.addEventListener('pagehide',event=>{timeline.cancel();scene.cancel();exportWorker?.cancel();graph.dispose();if(mixer.active)mixer.close();if(parts.active)parts.close();if(layerBrowser?.active)layerBrowser.close();if(types.active)types.close();if(event.persisted){renderer.cancel();candidateRenderer.cancel();}else{renderer.dispose();candidateRenderer.dispose();}});
+window.addEventListener('pagehide',event=>{timeline.cancel();scene.cancel();exportWorker?.cancel();graph.dispose();if(mixer.active)mixer.close();if(myMaterials.active)myMaterials.close();if(parts.active)parts.close();if(layerBrowser?.active)layerBrowser.close();if(types.active)types.close();if(event.persisted){renderer.cancel();candidateRenderer.cancel();}else{renderer.dispose();candidateRenderer.dispose();}});
 Object.defineProperty(window,'vfxEasy',{value:Object.freeze({get document(){return clone(doc)},get recipe(){return clone(compiled.recipe)},get handoff(){return clone(compiled.handoff)},get state(){return clone(lastState)},get stats(){return clone(lastStats)},get time(){return time},get playing(){return playing},get selectedId(){return selectedId},get picker(){return pickerMode?{...pickerMode,candidateId,ready:candidateReady}:null},get historyLength(){return history.length}})});
 try{
  restoredText=localStorage.getItem(KEY);

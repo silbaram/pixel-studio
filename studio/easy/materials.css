@@ -5,10 +5,66 @@
 .open-materials span{color:var(--accent);font-weight:700}
 .open-materials small{color:#c9d5e5;line-height:1.6;word-break:keep-all}
 #picker-materials{color:var(--accent)}
+.conversion-panel{display:grid;gap:6px;grid-column:1/-1;padding:10px;margin:8px 0;border:1px solid #3c5265;border-radius:8px;background:#16212e}
+.conversion-panel small{font-size:12px;line-height:1.5;color:#bfcee1;word-break:keep-all}
+.conversion-panel button{font-size:13px;padding:8px}
+#convert-part:enabled{color:var(--accent)}
 .material-thumb{display:block;width:54px;height:41px;image-rendering:pixelated;background:#101722;border-radius:6px}
 .selected-title .material-thumb{width:64px;height:48px}
 .material-inspector{margin:16px 0}
 .material-inspector label{display:grid;gap:7px}
+.material-thumb.ring-thumb{image-rendering:auto}
+.material-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;grid-column:1/-1}
+.material-controls .material-inspector{grid-column:1/-1;margin:0}
+#inspector .material-controls>.option,.is-layers #inspector .material-controls>.option{margin:0;display:grid;align-content:space-between;min-width:0}
+.material-controls .option label{gap:2px;word-break:keep-all}
+.material-controls input{min-width:0;width:100%;margin-inline:0}
+.material-controls input[type=color]{height:27px}
+.material-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;grid-column:1/-1}
+.material-picker button{padding:5px;font-size:12px}
+.material-picker>button{display:grid;justify-items:center;align-content:start;gap:4px;word-break:keep-all}
+.material-picker .material-thumb{width:48px;height:36px;max-width:100%}
+.ring-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;grid-column:1/-1}
+.ring-heading,.ring-picker small{grid-column:1/-1}
+.ring-heading{display:flex;align-items:center;justify-content:space-between;font-size:13px}
+.ring-picker button{padding:5px;font-size:12px}
+.ring-picker>button{display:flex;align-items:center;gap:5px;justify-content:center;word-break:keep-all}
+.ring-picker>button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.ring-picker .ring-thumb{width:36px;height:27px;flex:none}
+.material-controls small{grid-column:1/-1;color:var(--muted);font-size:11px;line-height:1.5;word-break:keep-all}
+.material-personal{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.material-personal button{padding:8px 2px;word-break:keep-all}
+#save-my-material,#picker-my-materials{color:var(--accent)}
+#preset-dialog{width:min(750px,94vw);max-height:94dvh;overflow:auto;color:#eef5ff;background:#141e2a;
+  border:1px solid #43566b;border-radius:14px;padding:20px;word-break:keep-all;overscroll-behavior:contain}
+#preset-dialog::backdrop{background:#060910bf}
+#preset-dialog [hidden]{display:none}
+#preset-dialog h2{margin:0;font-size:20px}
+#preset-dialog p{font-size:13px;line-height:1.6;color:var(--muted);margin:5px 0;overflow-wrap:anywhere}
+.preset-bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.preset-bar button{white-space:nowrap}
+#preset-body{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);align-items:start;gap:22px;margin:15px 0}
+#preset-preview{display:block;width:100%;image-rendering:pixelated;border-radius:9px;background:#0a1019}
+.preset-transport{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:10px 0}
+.preset-transport button{font-size:12px;padding:7px}
+.preset-transport output{font-size:12px;font-variant-numeric:tabular-nums}
+.preset-fields,.preset-fields label{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.preset-fields label{gap:6px;font-size:13px}
+#preset-dialog :is(input,select){width:100%;min-width:0;margin:0;font-size:14px}
+#preset-restore{font-size:13px}
+#preset-dialog #preset-warning,#preset-delete{color:#ffb5ae}
+#preset-dialog #preset-status{color:var(--accent);min-height:1.6em}
+#preset-dialog footer{border-top:1px solid var(--line);padding-top:14px}
+#preset-submit{margin-left:auto}
+#preset-empty{margin:16px 0;padding:16px;background:#1e2a39;border-radius:10px}
+@media(max-width:670px){
+  #preset-dialog{padding:14px}
+  #preset-body{grid-template-columns:minmax(0,1fr);gap:10px;margin:12px 0}
+  #preset-preview{height:clamp(96px,20dvh,160px);object-fit:contain}
+  .preset-fields{gap:7px}
+  #preset-dialog footer button{padding:9px;font-size:13px}
+  #preset-dialog footer{gap:6px}
+}
 #material-editor{
   padding:0;max-width:1024px;max-height:94dvh;overflow:hidden;
   background:#121c29;box-shadow:0 28px 90px #0008;

@@ -1,5 +1,6 @@
 import {pickMaterial} from '../materials/revisions.js';
-import {roles} from '../../src/effects/material-parts/catalog.js';
+import {conversionFor} from '../../src/effects/ground-ring-presets.js';
+import {roles,getMaterial} from '../../src/effects/material-parts/catalog.js';
 import {newBundle} from '../../src/effects/material-parts/bundle.js';
 import {categoryOptions,paginate,groupCount,optionBadge,variantControl} from '../materials/browse.js';
 import {searchMaterialGroups} from '../materials/variants.js';
@@ -67,7 +68,8 @@ export function createLayerBrowser({read,title,pause,accept,notice}){
     pause();
     selection={doc,selectedId,bundle,part,card};
     sample('title').textContent=part.label;
-    sample('description').textContent=part.title+' · '+part.roleName;
+    sample('description').textContent=part.title+' · '+part.roleName+
+      (conversionFor(part.id)?' · 기본 설정으로 추가하면 속성에서 지면 고리로 전환할 수 있어요.':'');
     const control=variantControl(part,next=>{
       if(matches.includes(next))showCard(card,next);
       preview(next,card,choices);
@@ -122,7 +124,7 @@ export function createLayerBrowser({read,title,pause,accept,notice}){
     card.setAttribute('aria-label',card.title+' 미리보기');
     card.setAttribute('aria-haspopup','dialog');
     card.classList.toggle('favorite',favorites.has(part.id));
-    card.replaceChildren(partThumb(part),text('strong',part.label),text('small',part.title));
+    card.replaceChildren(partThumb(part),text('strong',part.label),text('small',part.title+(conversionFor(part.id)?' · 전환 가능':'')));
     optionBadge(card,part);
     card.onclick=()=>preview(part,card);
   }
@@ -164,7 +166,10 @@ export function createLayerBrowser({read,title,pause,accept,notice}){
     if(selection)displayStar();
     results(grid.querySelector('button[data-id]')?.dataset.id);
   });
-  results();
-  showPanel(read().doc.cues.length?'layer-properties':'layer-browser');
+  // A link from the audit can narrow the list but never edits the draft.
+  const initial=getMaterial(new URLSearchParams(globalThis.location?.search??'').get('material'));
+  if(initial)search.value=initial.id;
+  results(initial?.id);
+  showPanel(!initial&&read().doc.cues.length?'layer-properties':'layer-browser');
   return {showPanel,get active(){return dialog.open;},close(){dialog.close();player.stop();}};
 }

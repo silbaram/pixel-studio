@@ -34,6 +34,13 @@ body:not(.is-layers) .layers-only, .layer-tabs,
 #layer-browser .panel-heading {margin:0;justify-content:flex-start}
 #layer-browser input, #layer-browser select {padding:8px;font-size:13px;width:100%}
 #layer-browser button {font-size:12px;padding:7px}
+#layer-browser #add-ground-ring {display:flex;align-items:center;gap:8px;text-align:left;padding:4px 7px;word-break:keep-all}
+#add-ground-ring .material-thumb {width:44px;height:33px;flex:none}
+#add-ground-ring strong {color:var(--accent);white-space:nowrap}
+.material-shortcuts {display:grid;grid-template-columns:minmax(128px,1.35fr) minmax(76px,1fr);gap:7px}
+#base-materials {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#layer-browser #base-materials button {display:grid;justify-items:center;gap:4px;padding:4px 2px;word-break:keep-all}
+#base-materials .material-thumb {width:100%;max-width:48px;height:auto;aspect-ratio:4/3}
 #material-total {color:#b8cadd;font-size:12px}
 #material-favorites {margin-left:auto;white-space:nowrap}
 .material-filters, #layer-sources, #material-results {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
