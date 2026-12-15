@@ -1,4 +1,5 @@
 import {revisionPrefix,parseRevisions} from './materials/revisions.js';
+import {presetPrefix,parsePreset} from './materials/preset-library.js';
 import {parseGuidedDocument,compileGuidedDocument} from '../src/core/guided-authoring.js';
 import {isLayerDocument} from '../src/core/stage-scenes.js';
 import {listSkills,skillPrefix} from './easy/skill-library.js';
@@ -13,7 +14,7 @@ const slots=['easy','layers'].flatMap(slot=>['','.previous'].map(end=>prefix+slo
 export const projectLimit=32*1024*1024;
 function allowed(key){
   return typeof key==='string'&&(slots.includes(key)||key===materials+'favorites'||key===materials+'draft'||
-    [materials+'saved.',vfx,skillPrefix,revisionPrefix].some(p=>key.startsWith(p)&&key.length>p.length));
+    [materials+'saved.',vfx,skillPrefix,revisionPrefix,presetPrefix].some(p=>key.startsWith(p)&&key.length>p.length));
 }
 
 export function projectEntries(storage){
@@ -40,7 +41,7 @@ export function parseProject(text){
   if(data?.schema!==schema||typeof data.name!=='string'||!data.name.trim()||data.name.length>100||
     !Array.isArray(data.entries)||!data.entries.length)throw Error('지원하지 않는 프로젝트 파일입니다.');
   const values=new Map();
-  let revisions=0;
+  let revisions=0,presets=0,presetVersions=0;
   for(const entry of data.entries){
     if(!Array.isArray(entry)||entry.length!==2||!allowed(entry[0])||typeof entry[1]!=='string'||values.has(entry[0]))
       throw Error('지원하지 않거나 중복된 저장 항목이 있습니다.');
@@ -52,6 +53,10 @@ export function parseProject(text){
     }else if(key===materials+'favorites'){
       const list=JSON.parse(value);
       if(!Array.isArray(list)||list.some(id=>typeof id!=='string'||!getMaterial(id)))throw Error('즐겨찾기 재료를 확인하세요.');
+    }else if(key.startsWith(presetPrefix)){
+      const item=parsePreset(key.slice(presetPrefix.length),value);
+      presets++;
+      presetVersions+=item.entries.length;
     }else if(key.startsWith(revisionPrefix)){
       const history=parseRevisions(key.slice(revisionPrefix.length),value);
       revisions+=history.entries.length-1;
@@ -74,7 +79,8 @@ export function parseProject(text){
   const drafts=slots.filter(key=>values.has(key)).length;
   return {name:data.name,entries:data.entries,summary:'작업·복구본 '+drafts+'개 · 내 VFX '+effects.items.length+
     '개 · 내 스킬 '+skills.items.length+'개 · 재료 묶음 '+shelf.items.length+'개 · 즐겨찾기 '+shelf.favorites.size+'개'+
-    (revisions?' · 재료 버전 '+revisions+'개':'')};
+    (revisions?' · 재료 버전 '+revisions+'개':'')+
+    (presets?' · 내 재료 '+presets+'개 (버전 '+presetVersions+'개)':'')};
 }
 
 // Only replace Studio workspace keys. Keep the exact old strings for rollback.

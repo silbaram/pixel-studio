@@ -1,7 +1,9 @@
 import {pickMaterial} from '../materials/revisions.js';
-import {roles, searchMaterials} from '../../src/effects/material-parts/catalog.js';
+import {conversionFor} from '../../src/effects/ground-ring-presets.js';
+import {roles,getMaterial} from '../../src/effects/material-parts/catalog.js';
 import {newBundle} from '../../src/effects/material-parts/bundle.js';
-import {categoryOptions, paginate} from '../materials/browse.js';
+import {categoryOptions,paginate,groupCount,optionBadge,variantControl} from '../materials/browse.js';
+import {searchMaterialGroups} from '../materials/variants.js';
 import {loadShelf, saveFavorites} from '../materials/storage.js';
 import {createBundlePreview, partThumb} from './library-picker.js';
 import {adjustMaterial,qualityDescription,qualityLabel} from '../materials/quality.js';
@@ -19,7 +21,7 @@ export function createLayerBrowser({read,title,pause,accept,notice}){
   const search=$('material-query'),family=$('material-family'),role=$('material-role');
   const grid=$('material-results'),filter=$('material-favorites'),dialog=sample('dialog');
   const player=createBundlePreview(sample,'재료');
-  let favorites=new Set(),onlyFavorites=false,selection;
+  let favorites=new Set(),onlyFavorites=false,selection,matches=[];
 
   function showPanel(id){
     for(const button of document.querySelectorAll('.layer-tabs button')){
@@ -54,18 +56,25 @@ export function createLayerBrowser({read,title,pause,accept,notice}){
       favorites=next;
       displayStar();
       if(onlyFavorites)results(id);
-      else selection.card.classList.toggle('favorite',next.has(id));
+      else selection.card.classList.toggle('favorite',next.has(selection.card.dataset.id));
     }catch{sample('error').textContent='즐겨찾기를 저장할 수 없습니다. 브라우저 저장 공간을 확인하세요.';}
   };
-  function preview(part,card){
+  function preview(part,card,choices=new Map()){
     const {doc,selectedId}=read(),cue=doc.cues.find(c=>c.id===selectedId);
     const bundle=newBundle();
-    const layer=pickMaterial(part.id);
+    const layer=choices.get(part.id)??pickMaterial(part.id);
+    choices.set(part.id,layer);
     bundle.layers.push(layer);
     pause();
     selection={doc,selectedId,bundle,part,card};
     sample('title').textContent=part.label;
-    sample('description').textContent=part.title+' · '+part.roleName;
+    sample('description').textContent=part.title+' · '+part.roleName+
+      (conversionFor(part.id)?' · 기본 설정으로 추가하면 속성에서 지면 고리로 전환할 수 있어요.':'');
+    const control=variantControl(part,next=>{
+      if(matches.includes(next))showCard(card,next);
+      preview(next,card,choices);
+    });
+    sample('variants').replaceChildren(...(control?[control]:[]));
     const adjust=sample('quality');
     adjust.hidden=!qualityDescription(part.id);
     function updateQuality(){
@@ -89,7 +98,8 @@ export function createLayerBrowser({read,title,pause,accept,notice}){
     displayStar();
     try{
       player.preview(bundle);
-      dialog.showModal();
+      if(!dialog.open)dialog.showModal();
+      else control?.querySelector('select').focus({preventScroll:true});
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches)player.play();
     }catch(error){player.stop();notice('재료를 미리 볼 수 없어요. '+error.message);}
   }
@@ -107,18 +117,22 @@ export function createLayerBrowser({read,title,pause,accept,notice}){
   sample('cancel').onclick=()=>dialog.close();
   dialog.onclose=()=>{if(!dialog.open){player.stop();selection=null;}};
 
+  function showCard(card,part){
+    card.type='button';
+    card.dataset.id=part.id;
+    card.title=part.label+' · '+part.title+' · '+part.roleName;
+    card.setAttribute('aria-label',card.title+' 미리보기');
+    card.setAttribute('aria-haspopup','dialog');
+    card.classList.toggle('favorite',favorites.has(part.id));
+    card.replaceChildren(partThumb(part),text('strong',part.label),text('small',part.title+(conversionFor(part.id)?' · 전환 가능':'')));
+    optionBadge(card,part);
+    card.onclick=()=>preview(part,card);
+  }
   function draw(list){
     grid.replaceChildren();
     for(const part of list){
       const card=document.createElement('button');
-      card.type='button';
-      card.dataset.id=part.id;
-      card.title=part.label+' · '+part.title+' · '+part.roleName;
-      card.setAttribute('aria-label',card.title+' 미리보기');
-      card.setAttribute('aria-haspopup','dialog');
-      card.classList.toggle('favorite',favorites.has(part.id));
-      card.append(partThumb(part),text('strong',part.label),text('small',part.title));
-      card.onclick=()=>preview(part,card);
+      showCard(card,part);
       grid.append(card);
     }
     if(!list.length){
@@ -134,11 +148,12 @@ export function createLayerBrowser({read,title,pause,accept,notice}){
     grid.scrollTop=0;
   }
   function results(initialId){
-    const list=searchMaterials({search:search.value,role:role.value,category:family.value,
-      favorites:onlyFavorites?favorites:null});
-    $('material-total').textContent=list.length.toLocaleString('ko-KR')+'개';
+    const list=searchMaterialGroups({search:search.value,role:role.value,category:family.value,
+      favorites:onlyFavorites?favorites:null},initialId);
+    matches=list.matches;
+    $('material-total').textContent=groupCount(list);
     filter.setAttribute('aria-pressed',String(onlyFavorites));
-    paginate(list,[$('material-pages')],draw,initialId);
+    paginate(list.items,[$('material-pages')],draw,initialId);
   }
   readFavorites();
   categoryOptions(family);
@@ -151,7 +166,10 @@ export function createLayerBrowser({read,title,pause,accept,notice}){
     if(selection)displayStar();
     results(grid.querySelector('button[data-id]')?.dataset.id);
   });
-  results();
-  showPanel(read().doc.cues.length?'layer-properties':'layer-browser');
+  // A link from the audit can narrow the list but never edits the draft.
+  const initial=getMaterial(new URLSearchParams(globalThis.location?.search??'').get('material'));
+  if(initial)search.value=initial.id;
+  results(initial?.id);
+  showPanel(!initial&&read().doc.cues.length?'layer-properties':'layer-browser');
   return {showPanel,get active(){return dialog.open;},close(){dialog.close();player.stop();}};
 }

@@ -1,0 +1,30 @@
+.variant-badge {
+  position:absolute;top:7px;left:7px;border-radius:5px;padding:3px 6px;
+  color:#c9e7ff;background:#122537ed;border:1px solid #436383;
+  font:600 11px/1.25 system-ui,"Malgun Gothic",sans-serif;pointer-events:none
+}
+#part-library .variant-control,.variant-control {
+  display:flex;align-items:center;gap:8px;font-size:12px;color:#bcd6ee;
+  font-weight:600;margin:8px 0;min-width:0;white-space:nowrap
+}
+#part-library .variant-control select,.variant-control select {
+  min-width:0;width:0;flex:1;padding:6px;font-size:13px;border-radius:6px;
+  background:#162434;color:#edf6fc;border:1px solid #486079;text-overflow:ellipsis
+}
+#inspector .variant-control select:focus-visible,.variant-control select:focus-visible {outline:2px solid #bcf692}
+#material-total {line-height:1.4;word-break:keep-all}
+#inspector .variant-settings {
+  padding:10px 12px;margin-block:10px;border-radius:9px;
+  background:#14202d;border:1px solid #364d65
+}
+#inspector .variant-settings .variant-control {margin-top:0}
+#inspector .variant-appearance {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end;
+  margin-bottom:6px
+}
+#inspector .variant-appearance label {display:block;color:#cbd9e6;font-size:13px;margin:0}
+#inspector .variant-appearance input {width:100%;margin-top:4px;display:block;height:34px;padding:4px 7px}
+#inspector .variant-appearance input[type=color] {padding:2px;cursor:pointer;margin-bottom:0}
+#inspector .variant-settings .option {margin:7px 0 0}
+#inspector .variant-settings .variant-appearance .option {margin:0;padding:0;border:0}
+#inspector .variant-settings .subtle {margin:4px 0 0;font-size:12px}

@@ -1,4 +1,5 @@
 @import url("../materials/quality.css");
+@import url("../materials/variants.css");
 #picker-library{color:var(--accent)}
 #part-playback{display:flex;gap:8px;align-items:center}
 #part-time{width:0;flex:1;accent-color:var(--accent)}
@@ -71,6 +72,8 @@
 #part-list{flex:auto;overflow-y:auto;min-height:48px}
 #part-list>div{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
 #part-list small{margin-left:auto}
+#part-list>div:has(.variant-control){flex-wrap:wrap;gap:5px}
+#part-list .variant-control{flex-basis:100%;margin:0}
 #part-list button.adjust-quality{white-space:nowrap;padding:4px 6px;font-size:12px}
 #part-hint{margin:0}
 .part-footer{flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--line)}

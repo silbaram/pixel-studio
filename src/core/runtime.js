@@ -1,4 +1,5 @@
 import {drawMaterial} from '../effects/material-parts/draw.js';
+import {drawRingBand} from '../effects/ground-ring-band.js';
 import {rendererControls,validateEffectControls} from './effect-controls.js';
 import {composeDefinition,validateCompositionMetadata} from './composition.js';
 import {validateLayerTracks,sampleLayerConfig,TRACK_LIMITS} from './animation.js';
@@ -8,7 +9,7 @@ import * as color from '../../vendor/pixelfx/color.js';
 
 export const SCHEMA = 'vfx-studio/project@1';
 export const LIMITS = Object.freeze({ dimension: 512, pixels: 262144, frames: 256, layers: 24, sourceBytes: 100000, atlasPixels: 16777216 });
-export const fx = Object.freeze({ ...math, ...color, compose:composeDefinition, drawMaterial,
+export const fx = Object.freeze({ ...math, ...color, compose:composeDefinition, drawMaterial,drawRingBand,
   bezier: (a, b, c, d, t) => [0, 1].map(i => (1-t)**3*a[i] + 3*(1-t)**2*t*b[i] + 3*(1-t)*t*t*c[i] + t**3*d[i]),
 });
 const safeLayerId=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,48}$/.test(id)&&!['__proto__','prototype','constructor'].includes(id);

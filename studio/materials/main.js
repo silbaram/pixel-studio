@@ -1,7 +1,8 @@
 import {pickMaterial} from './revisions.js';
 import {composite} from '../../upstream/src/core/fx.js';
 import {materialSources} from '../../src/effects/material-parts/index.js';
-import {categoryOptions,thumbnail,paginate} from './browse.js';
+import {categoryOptions,thumbnail,paginate,groupCount,optionBadge,variantControl} from './browse.js';
+import {baseOf,searchMaterialGroups,switchBundleVariant} from './variants.js';
 import {materialCatalog,roles,getMaterial,searchMaterials} from '../../src/effects/material-parts/catalog.js';
 import {newBundle,normalizeBundle,readBundle,createBundlePlayer,peakOf,maxDelay,fps} from '../../src/effects/material-parts/bundle.js';
 import {loadShelf,saveBundle,removeBundle,saveFavorites,saveDraft} from './storage.js';
@@ -27,7 +28,7 @@ const query=new URLSearchParams(location.search);
 const cards=new Map(),undo=[],ctx=$('canvas').getContext('2d');
 let favorites=new Set(),draft=newBundle(),role='',onlySaved=false;
 let active=getMaterial(query.get('part'))??searchMaterials()[0];
-let singleLayer;
+let singleLayer,matches=[];
 let mixing=false,player,image,frame=0,animation=null,noticeTimer,browseScroll=0,manualBackground=false;
 
 function message(text,error=false){
@@ -58,8 +59,12 @@ function changeFavorite(p){
 function syncCards(){
   $('favCount').textContent=favorites.size;
   const chosen=new Set(draft.layers.map(row=>row.id));
-  for(const [id,{open,fav,quick}] of cards){
-    const p=getMaterial(id),saved=favorites.has(id),added=chosen.has(id);
+  const shown=cards.get(baseOf(active).id);
+  if(!mixing&&shown&&shown.part!==active&&matches.includes(active)){
+    shown.holder.replaceWith(card(active));
+  }
+  for(const {part:p,open,fav,quick} of cards.values()){
+    const saved=favorites.has(p.id),added=chosen.has(p.id);
     press(open,p===active&&!mixing);press(fav,saved);press(quick,added);
     fav.textContent=saved?'★':'☆';quick.textContent=added?'✓':'＋';
     const label=p.title+' '+p.label;
@@ -81,24 +86,26 @@ function card(p){
   const label=node('span',null,'card-body');
   label.append(node('strong',p.label),node('small',p.title+' · '+p.roleName));
   open.append(art,label);
+  optionBadge(open,p);
   const quick=button('',()=>toggle(p),'quick'),fav=button('',()=>changeFavorite(p),'favorite');
-  holder.append(open,fav,quick);cards.set(p.id,{open,fav,quick});
+  holder.append(open,fav,quick);cards.set(baseOf(p).id,{part:p,holder,open,fav,quick});
   return holder;
 }
 function filter(initialId){
   const category=$('category').value;
   const search=$('search').value,source=$('source').value,mode=$('mode').value;
-  const results=searchMaterials({search,source,category,role,mode,sort:$('sort').value,favorites:onlySaved?favorites:null});
-  $('count').textContent=results.length.toLocaleString('ko-KR')+'개 재료'+(results.length===materialCatalog.length?' · '+materialSources.length+'개 원본':' / 전체 '+materialCatalog.length.toLocaleString('ko-KR')+'개');
+  const results=searchMaterialGroups({search,source,category,role,mode,sort:$('sort').value,favorites:onlySaved?favorites:null},initialId??active.id);
+  matches=results.matches;
+  $('count').textContent=groupCount(results)+(matches.length===materialCatalog.length?' · '+materialSources.length+'개 원본':'');
   $('reset').hidden=!(search||role||category||source||mode||onlySaved);
-  $('empty').hidden=!!results.length;
+  $('empty').hidden=!!matches.length;
   $('empty').querySelector('p').textContent=onlySaved&&!favorites.size?'카드의 별을 눌러 자주 쓰는 재료를 모아 보세요.':'조건에 맞는 재료가 없습니다.';
   for(const b of $('roles').children)press(b,b.dataset.role===role);
   press($('favorites'),onlySaved);
-  paginate(results,[$('browse-pages'),$('browse-end')],items=>{
+  paginate(results.items,[$('browse-pages'),$('browse-end')],items=>{
     cards.clear();$('grid').replaceChildren(...items.map(card));syncCards();
   },initialId);
-  if(!mixing&&results.length&&!results.includes(active))choose(results[0],false);
+  if(!mixing&&matches.length&&!matches.includes(active))choose(matches[0],false);
   else syncCards();
 }
 function reset(){
@@ -184,6 +191,11 @@ function preview(target){
   const info=mixing?sourceSettings.join(' · '):active.title+' · '+active.roleName;
   $('meta').textContent=info+' · '+(player.frames/fps).toFixed(2)+'초 · '+fps+' FPS';
   $('actions').hidden=mixing;
+  const variant=mixing?null:variantControl(active,next=>{
+    choose(next,false);
+    $('single-variants').querySelector('select').focus({preventScroll:true});
+  });
+  $('single-variants').replaceChildren(...(variant?[variant]:[]));
   $('single-quality').hidden=mixing||!qualityDescription(active.id);
   $('single-quality').textContent=qualityLabel(singleLayer.quality)+' · 조절';
   $('single-quality').classList.toggle('enhanced',!!singleLayer.quality);
@@ -214,6 +226,11 @@ function rowView(layer,i){
   const up=button('↑',()=>move(-1),'up',label+' 위로'),down=button('↓',()=>move(1),'down',label+' 아래로');
   up.disabled=i===0;down.disabled=i===draft.layers.length-1;
   row.append(box,pick,delay,up,down,button('×',()=>toggle(p),'remove',label+' 빼기'));
+  const variant=variantControl(p,next=>{
+    edit(doc=>switchBundleVariant(doc.layers,i,next),next.id);
+    $('layers').children[i].querySelector('select').focus({preventScroll:true});
+  },draft.layers);
+  if(variant)row.append(variant);
   if(qualityDescription(p.id)){
     const adjust=button(qualityLabel(layer.quality)+' · 조절',()=>{
       stop();adjustMaterial(draft,p,q=>edit(doc=>setQuality(doc.layers[i],q),p.id));
@@ -239,7 +256,7 @@ function apply(next,focus=null,record=true){
   }
   const previous=mixing?frame:null;
   draft=doc;mixing=!!doc.layers.length;
-  if(mixing&&!doc.layers.some(l=>l.id===active.id))active=getMaterial(doc.layers[0].id);
+  if(mixing&&!doc.layers.some(l=>l.id===active.id))active=getMaterial(focus)??getMaterial(doc.layers[0].id);
   singleLayer=previewLayer(active);
   basket();
   const target=doc.layers.find(l=>l.id===focus);
@@ -339,7 +356,7 @@ $('clear').onclick=()=>apply(newBundle());
 $('undo').onclick=()=>{if(undo.length)apply(undo.pop(),null,false);};
 $('timing').onchange=()=>edit(doc=>{doc.timing=$('timing').value;},draft.layers.find(l=>!l.hidden)?.id);
 $('favorites').onclick=()=>{onlySaved=!onlySaved;filter();};
-$('search').oninput=$('mode').onchange=$('source').onchange=$('sort').onchange=filter;
+$('search').oninput=$('mode').onchange=$('source').onchange=$('sort').onchange=()=>filter();
 $('reset').onclick=$('showAll').onclick=reset;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 categoryOptions($('category'));

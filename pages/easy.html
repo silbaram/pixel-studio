@@ -48,6 +48,11 @@
   <div class="panel-heading"><h2 id="layer-browser-name">재료</h2><span id="material-total" role="status"></span>
     <button id="material-favorites" aria-pressed="false" type="button">☆ 즐겨찾기</button>
   </div>
+  <div class="material-shortcuts">
+    <button id="add-ground-ring" type="button"><strong>＋ 지면 고리</strong></button>
+    <button id="open-my-materials" type="button">내 재료</button>
+  </div>
+  <div id="base-materials" role="group" aria-label="기본 재료 추가"></div>
   <input type="search" id="material-query" aria-label="재료 검색" placeholder="재료 검색  ·  불꽃, 연기, 번개">
   <div class="material-filters">
     <select id="material-family" aria-label="재료 분류"><option value="">전체 분류</option></select>
@@ -59,7 +64,7 @@
   <details id="layer-more"><summary>직접 만들기</summary></details>
 </section>
 <section class="composition panel"><div class="panel-heading"><h2>1. 내 효과 구성</h2><span id="cue-count" class="badge"></span></div><button id="create-vfx" class="create-vfx">＋ 새 VFX 만들기</button>
-<button id="open-materials" class="open-materials" type="button"><span>재료 조합</span><small>본체 · 잔상 · 발광 · 충격파 · 파편 · 연기</small></button>
+<button id="open-materials" class="open-materials" type="button"><span>재료 조합</span><small>본체 · 잔상 · 발광 · 충격파 · 지면 고리 · 파편 · 연기</small></button>
 <button id="open-library" class="open-materials" type="button"><span>＋ 재료 라이브러리</span><small>원본에서 분리한 재료 · 내 묶음 불러오기</small></button>
 <div class="layer-tools">
   <button id="layer-add" class="primary" type="button">＋ 효과 · 내 VFX</button>
@@ -164,6 +169,7 @@
 <dialog id="sample-dialog" aria-labelledby="sample-title">
   <header class="panel-heading"><h2 id="sample-title"></h2><button id="sample-star" type="button" aria-pressed="false">☆ 즐겨찾기</button></header>
   <p id="sample-description"></p>
+  <div id="sample-variants"></div>
   <button id="sample-quality" type="button" class="adjust-quality" hidden></button>
   <div class="sample-view"><canvas id="sample-preview" aria-label="선택한 재료 미리보기"></canvas><span id="sample-empty" hidden></span></div>
   <div id="sample-playback">
@@ -276,6 +282,7 @@
 <div class="vfx-actions">
   <button id="picker-create" class="create-vfx">＋ 새 VFX 만들기</button>
   <button type="button" id="picker-materials">재료 추가</button>
+  <button type="button" id="picker-my-materials">내 재료</button>
   <button type="button" id="picker-library">재료 라이브러리</button>
   <button id="picker-import">VFX 파일 가져오기</button>
   <input id="vfx-file" type="file" accept=".json,.zip" hidden>
@@ -285,5 +292,55 @@
 <button id="confirm-pick" class="primary" disabled>선택 적용</button>
 <button id="expand-vfx-assembly" type="button" hidden>원래 구간별로 펼쳐 추가</button><button id="open-vfx-assembly" type="button" hidden>조립 복사본 열기</button><button id="cancel-pick">취소</button><button id="forget-vfx" hidden>보관함에서 삭제</button><p class="footnote">카드 클릭은 미리보기만 합니다. 적용 버튼을 눌러야 내 작업이 바뀝니다.</p></aside></div></dialog>
 <dialog id="part-library" aria-labelledby="part-heading"></dialog>
+<dialog id="preset-dialog" aria-labelledby="preset-title">
+  <header class="preset-bar">
+    <div><h2 id="preset-title">내 재료</h2><p id="preset-description"></p></div>
+    <button type="button" id="preset-close">닫기</button>
+  </header>
+  <div id="preset-empty" hidden>
+    <strong id="preset-empty-title">아직 보관한 재료가 없습니다.</strong>
+    <p>지면 고리, 발광, 구체, 잔상, 파편 또는 연기를 편집한 뒤 ‘내 재료로 저장’을 눌러 보세요.</p>
+  </div>
+  <div id="preset-body">
+    <div class="preset-player">
+      <canvas id="preset-preview" width="320" height="192" aria-label="재료 미리보기"></canvas>
+      <div class="preset-transport">
+        <button type="button" id="preset-play">재생</button>
+        <input id="preset-seek" type="range" min="0" max="1" step="0.001" value="0" aria-label="내 재료 미리보기 위치">
+        <output id="preset-clock"></output>
+      </div>
+      <p id="preset-settings"></p>
+    </div>
+    <div class="preset-fields">
+      <label id="preset-save-mode">저장 방식
+        <select id="preset-mode">
+          <option value="new">새 이름으로 저장</option>
+          <option value="version">기존 재료에 새 버전 추가</option>
+        </select>
+      </label>
+      <label id="preset-name-field">재료 이름
+        <input id="preset-name" type="text" maxlength="60" placeholder="예) 서리빛 삼중 파문" autocomplete="off">
+      </label>
+      <label id="preset-item-field">저장한 재료
+        <select id="preset-item"></select>
+      </label>
+      <label id="preset-note-field">메모 (선택)
+        <input id="preset-note" type="text" maxlength="100" placeholder="이번 설정의 특징">
+      </label>
+      <div id="preset-history">
+        <label>버전 미리보기<select id="preset-version"></select></label>
+        <p id="preset-info"></p>
+        <button type="button" id="preset-restore">이 버전 복원</button>
+      </div>
+      <p id="preset-hint"></p>
+    </div>
+  </div>
+  <p id="preset-warning" hidden></p>
+  <p id="preset-status" role="status"></p>
+  <footer class="preset-bar">
+    <button type="button" id="preset-delete">재료 삭제</button>
+    <button type="button" class="primary" id="preset-submit">레이어로 추가</button>
+  </footer>
+</dialog>
 <script type="module" src="../studio/easy/easy-editor.js"></script>
 </body></html>

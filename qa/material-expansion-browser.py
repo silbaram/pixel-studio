@@ -15,8 +15,9 @@ with studio_server() as base,chromium() as browser:
     page.wait_for_selector("#grid .card")
     assert page.locator("#category option").count()==22
     assert page.locator("#source option").count()==245
-    page.select_option("#browse-pages select","78")
-    assert page.locator(".card").count()==18
+    assert page.locator("#browse-pages option").count()==66
+    page.select_option("#browse-pages select","65")
+    assert page.locator(".card").count()==24
     page.locator('.card .quick').last.click()
     assert page.inner_text("#total")=="1"
     page.locator('.card .quick').last.click()
@@ -34,7 +35,8 @@ with studio_server() as base,chromium() as browser:
     page.click("#send-stage")
     page.wait_for_selector("#part-library[open]")
     page.select_option("#part-category","weather")
-    assert page.locator("#part-grid button").count()==24
+    assert page.locator("#part-grid button").count()==17
+    assert "옵션 포함 24개" in page.inner_text("#part-count")
     page.fill("#part-search","aurora")
     assert page.locator("#part-grid button").count()==2
     page.locator('[data-id="weather/aurora#plane-light"]').click()

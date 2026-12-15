@@ -1,14 +1,30 @@
 import {catalog,validateGuidedDocument} from '../../src/core/guided-authoring.js';
-import {materialById} from '../../src/effects/stage-materials.js';
-import {createEasyCue,createEasyDocument,nextId,replaceEffect,stageOf} from './easy-model.js';
+import {materialById,supportsPreset} from '../../src/effects/stage-materials.js';
+import {addEffect,createEasyCue,createEasyDocument,nextId,replaceEffect,stageOf} from './easy-model.js';
 
 export const materialSets=[
-  {name:'태양 불꽃',colors:['#ff983d','#ff541f','#ff7521','#ffde77','#ff9e40','#c18b77']},
-  {name:'서리 결정',colors:['#38c2ff','#52efff','#3794ff','#99e9ff','#61ddff','#a1d6ed']},
-  {name:'별빛 소용돌이',colors:['#ff86cd','#bc7bff','#8550ff','#ee9bff','#fff4b0','#bd81ed']}
+  {name:'태양 불꽃',colors:['#ff983d','#ff541f','#ff7521','#ffde77','#ff9e40','#c18b77','#ffac51']},
+  {name:'서리 결정',colors:['#38c2ff','#52efff','#3794ff','#99e9ff','#61ddff','#a1d6ed','#56daff']},
+  {name:'별빛 소용돌이',colors:['#ff86cd','#bc7bff','#8550ff','#ee9bff','#fff4b0','#bd81ed','#ca8bff']}
 ];
 
 const suggested={launch:'shards',travel:'body',impact:'wave',residual:'smoke'};
+
+// Copy settings, never a reference to the shelf. Replacing a different
+// effect keeps its timeline window, just like the other picker actions.
+export function placePreset(doc,mode,preset){
+  if(!supportsPreset(preset.effect))throw Error('지원하지 않는 내 재료입니다.');
+  if(!['add','apply','replace'].includes(mode.type))throw Error('재료 적용 방법을 확인하세요.');
+  if(mode.type==='apply'&&!doc.cues.some(c=>c.id===mode.cueId&&c.effect===preset.effect))
+    throw Error('같은 종류의 기본 재료를 선택하세요.');
+  const next=mode.type==='add'?addEffect(doc,preset.effect,mode.stage):
+    replaceEffect(doc,mode.cueId,preset.effect);
+  const cue=next.document.cues.find(c=>c.id===next.cueId);
+  cue.options=structuredClone(preset.options);
+  if(mode.type!=='replace')cue.duration=preset.duration;
+  validateGuidedDocument(next.document);
+  return next;
+}
 export function materialRows(doc,mode,setIndex=0){
   const set=materialSets[setIndex];
   const existing=mode.type==='replace'?doc.cues.find(c=>c.id===mode.cueId):null;
@@ -16,10 +32,13 @@ export function materialRows(doc,mode,setIndex=0){
   const initial=materialById(existing?.effect)?.material??suggested[focus]??'body';
   return catalog.materials.map((m,i)=>{
     const original=existing?.effect===m.id && mode.keepStyle;
+    // Keep the six-layer starter intact. Ring halves specify occlusion,
+    // so selecting a colour theme must not switch which half is visible.
+    const ring=m.material==='ring';
     return {
-      id:m.id,enabled:(!existing&&!focus)||initial===m.material,
+      id:m.id,enabled:(!existing&&!focus&&!ring)||initial===m.material,
       stage:doc.scene?.type==='layers'?'impact':focus??m.suggestedPhase,
-      style:original?existing.options.style:m.options[0].values[setIndex],
+      style:original?existing.options.style:m.options[0].values[ring?0:setIndex],
       color:original?existing.options.color:set.colors[i]
     };
   });
@@ -46,7 +65,7 @@ export function composeMaterials(doc,mode,rows){
   const next=mode.type==='new'?{...createEasyDocument(),id:mode.id,name:mode.name,...(doc.scene?{scene:structuredClone(doc.scene)}:{}),cues:[]}:structuredClone(doc);
   if(next.cues.length+chosen.length>16)throw Error('한 조립에는 최대 16개까지 넣을 수 있어요. 선택한 재료 수를 줄여 주세요.');
   // Back-to-front drawing order inside one event. Keep the other tracks in place.
-  const order=['smoke','glow','trail','body','wave','shards'];
+  const order=['smoke','ring','glow','trail','body','wave','shards'];
   let firstId;
   for(const type of order){
     const row=chosen.find(r=>r.id==='part-'+type);

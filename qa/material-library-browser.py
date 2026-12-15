@@ -23,7 +23,8 @@ with studio_server() as base,chromium() as browser:
     def shot(name):
         page.mouse.move(1,1)
         page.screenshot(path=out/(name+".png"),animations="disabled")
-    assert cards()==24 and visible() and '1890' in page.inner_text("#count").replace(",","")
+    assert cards()==24 and visible()
+    assert '1,584종' in page.inner_text("#count") and '1,890개' in page.inner_text("#count")
     page.locator("#browse-pages button").last.click()
     assert page.locator("#browse-pages select").input_value()=="1"
     page.locator("#browse-pages button").first.click()

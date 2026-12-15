@@ -101,8 +101,10 @@ with studio_server(isolated=True) as base, chromium() as browser, TemporaryDirec
     page.click("#material-toggle")
     page.click('[data-material="glow"] .material-pick')
     assert page.locator('[data-material="glow"] .material-stage option:checked').inner_text()=="예고할 때"
+    sample=page.locator('[data-material="glow"] .material-thumb').evaluate('c=>c.toDataURL()')
     page.click("#material-apply")
     assert work()["cues"][-1]["duration"]==1.35
+    assert page.locator('#inspector .selected-title .material-thumb').evaluate('c=>c.toDataURL()')==sample
     page.click("#undo")
     assert work()==area
 
@@ -151,10 +153,12 @@ with studio_server(isolated=True) as base, chromium() as browser, TemporaryDirec
     timing("interval",1)
     for cue in ("part-wave-1","part-shards-2"):
         page.locator('#stage-list [data-cue-id="'+cue+'"]').click()
-        page.locator("#inspector .advanced summary").click()
-        field=page.locator("#inspector .advanced input[type=number]").first
+        field=page.locator('#inspector [aria-label="시작을 늦추기 (초)"]')
+        if not field.is_visible():
+            page.locator("#inspector .advanced summary").click()
         field.fill(".3")
         field.press("Tab")
+        assert next(c for c in work()["cues"] if c["id"]==cue)["delay"]==.3
     page.eval_on_selector("#seek","s=>{s.value='2.8';s.dispatchEvent(new Event('input'))}")
     page.click("#scene-jump")
     assert .3<page.evaluate("vfxEasy.time")<1

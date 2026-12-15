@@ -51,6 +51,7 @@ option{background:#19212a;color:white}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:13px}
 .card,.panel,dialog{border-radius:13px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
 .card{position:relative;min-width:0}
+.layer .variant-control{grid-column:2/-1}
 .card:hover{border-color:#647787}
 .card:has(.card-open[aria-pressed=true]){border-color:var(--lime);box-shadow:0 0 0 1px var(--lime)}
 .card-open{display:block;padding:0;width:100%;text-align:left}

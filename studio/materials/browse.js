@@ -1,5 +1,44 @@
 import {thumbnailGrid} from '../../src/effects/material-parts/generated/frames.js';
 import {categories} from '../../src/effects/material-parts/catalog.js';
+import {variantsOf} from './variants.js';
+
+export function groupCount({items,matches}){
+  const count=n=>n.toLocaleString('ko-KR');
+  return count(items.length)+'종'+(matches.length>items.length?' · 옵션 포함 '+count(matches.length)+'개':'');
+}
+
+export function optionBadge(card,part){
+  const n=variantsOf(part).length;
+  if(n===1)return;
+  const badge=document.createElement('span');
+  badge.className='variant-badge';
+  badge.textContent='옵션 '+n;
+  card.append(badge);
+  if(card.hasAttribute('aria-label'))card.setAttribute('aria-label',card.getAttribute('aria-label')+' · 옵션 '+n+'개');
+}
+
+export function variantControl(part,onChoose,layers=[]){
+  const variants=variantsOf(part);
+  if(variants.length===1)return null;
+  const label=document.createElement('label'),select=document.createElement('select');
+  label.className='variant-control';
+  label.textContent='재료 옵션 '+variants.length+'개';
+  select.setAttribute('aria-label',part.title+' '+part.label+' 재료 옵션');
+  const taken=new Set(layers.map(l=>l.id));
+  for(const p of variants){
+    const disabled=p!==part&&taken.has(p.id);
+    const option=new Option(p.title+' · '+p.label+(disabled?' (담음)':''),p.id);
+    option.disabled=disabled;
+    select.add(option);
+  }
+  select.value=part.id;
+  select.onchange=()=>{
+    const next=variants.find(p=>p.id===select.value);
+    if(!next||taken.has(next.id)||onChoose(next)===false)select.value=part.id;
+  };
+  label.append(select);
+  return label;
+}
 
 const pageSize=24;
 export function categoryOptions(select){

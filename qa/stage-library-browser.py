@@ -37,7 +37,8 @@ with studio_server() as base,chromium() as browser:
     page.click("#send-stage")
     page.wait_for_selector("#part-library[open]")
     assert len(cues())==1 and page.locator("#part-list>div").count()==2
-    assert page.locator("#part-grid button").count()==24 and '1890' in page.inner_text('#part-count').replace(',','')
+    assert page.locator("#part-grid button").count()==24
+    assert '1,584종' in page.inner_text('#part-count') and '1,890개' in page.inner_text('#part-count')
     assert page.locator("#part-preview").evaluate("c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v=>v)")
     check_size()
     shot("stage-library")

@@ -1,6 +1,6 @@
 # 1.5.0 재료 품질 기준과 개선 순서
 
-[개발계획](../1.5.0.md) · [작업 목록](../TASKS.md) · [재료 1,890개 측정표](Original.csv) · [원본 분해 방법](../../docs/material-audit/README.md)
+[개발계획](../archive/v1.5.0/README.md) · [작업 목록](../archive/v1.5.0/TASKS.md) · [재료 1,890개 측정표](Original.csv) · [원본 분해 방법](../../docs/material-audit/README.md)
 
 ## 먼저 바꿔 볼 부분
 

@@ -73,7 +73,7 @@
 #picker.example-only #candidate-canvas { width:min(280px,100%,38vh); margin:14px auto }
 #picker.example-only .picker-preview button { width:100%; margin-top:8px }
 #picker.example-only .picker-preview h3 { text-align:center }
-#picker.shelf-only :is(.picker-filters select,#component-hint,#picker-create,#picker-materials,#picker-library,.eyebrow) { display:none }
+#picker.shelf-only :is(.picker-filters select,#component-hint,#picker-create,#picker-materials,#picker-my-materials,#picker-library,.eyebrow) { display:none }
 #picker.shelf-only #effect-grid { display:block }
 #picker.shelf-only #effect-grid a { display:inline-block; color:var(--accent); font-weight:700; padding:12px 2px }
 #picker.shelf-only #library-picks button { overflow-wrap:anywhere; max-width:100% }

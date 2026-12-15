@@ -1,5 +1,6 @@
 import {addStageSource,stageSource,stageProject,pruneStageSources} from '../../src/core/stage-sources.js';
 import {partEffect,representativeTime,nativePlacement} from '../../src/effects/material-parts/stage.js';
+import {materialById} from '../../src/effects/stage-materials.js';
 import {defaultPlacement} from '../../src/core/placement.js';
 import {previewTimes} from './preview-times.js';
 import {catalog,cueDurationLimit,guidedEffect,createGuidedCue,createDefaultGuidedDocument,validateGuidedDocument,compileGuidedDocument} from '../../src/core/guided-authoring.js';
@@ -48,6 +49,7 @@ export function replaceEffect(doc,cueId,effect){const next=structuredClone(doc),
  const options=custom?{}:createGuidedCue(effect,old.id).options;
  const previous=partEffect(old.effect)?.part;
  const replacement={...old,effect,options,delay:Math.min(old.delay,definition.delayLimit??3),duration:Math.max(definition.minDuration??.05, Math.min(old.duration,cueDurationLimit(definition)))};
+ if(effect!==old.effect)delete replacement.originalPart;
  if(previous||definition.part){
   const before=previous?nativePlacement(previous):defaultPlacement;
   const after=definition.part?nativePlacement(definition.part):defaultPlacement;
@@ -57,9 +59,20 @@ export function replaceEffect(doc,cueId,effect){const next=structuredClone(doc),
  }
  next.cues[index]=replacement;pruneStageSources(next);validateGuidedDocument(next);return {document:next,cueId};}
 export function cueStart(cue,scenario){return guidedCueWindows(cue,scenario.events).next().value?.start??NaN;}
+// Keep the preview after the last ring starts, while the first is still bright.
+export function materialPreviewTime(cue,period=cue.duration){
+ if(cue.effect==='part-ring')return period*(.32+.08*(cue.options.count-1));
+ if(cue.effect==='part-smoke')return period*.34*((cue.options.lifetime??100)/100);
+ return period*.34;
+}
 export function cueFocusTime(cue,scenario,frame){
  const part=partEffect(cue.effect)?.part;
- const age=part?representativeTime(cue,part,frame):Math.min(previewTimes[cue.effect]??.25,cue.duration*.7);
+ // The renderer maps a complete source clip onto each playback cycle.
+ // Seek into its first cycle even when the layer spans many repetitions.
+ const period=cue.cycle??cue.duration;
+ const age=part?representativeTime(cue,part,frame)*(period/cue.duration):
+  materialById(cue.effect)?materialPreviewTime(cue,period):
+  Math.min(previewTimes[cue.effect]??.25,cue.duration*.7);
  for(const {start,end} of guidedCueWindows(cue,scenario.events)){
   const until=Math.min(end,scenario.duration);
   if(until<=start)continue;

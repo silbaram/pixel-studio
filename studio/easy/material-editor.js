@@ -1,7 +1,7 @@
 import {createDialogPreview,displayFrame} from './dialog-preview.js';
 import {renderProject} from '../../src/core/runtime.js';
 import {catalog,createCatalogCueProject,createGuidedCue,compileGuidedDocument} from '../../src/core/guided-authoring.js';
-import {stagesFor,cueFocusTime} from './easy-model.js';
+import {createEasyCue,createEasyDocument,stagesFor,cueFocusTime,materialPreviewTime} from './easy-model.js';
 import {composeMaterials,materialRows,materialSets} from './material-model.js';
 
 const $=id=>document.querySelector('#'+id);
@@ -19,13 +19,15 @@ function button(text,fn){
 
 // Thumbnails are sampled from the same bundled material as the exported asset.
 const thumbnails=new Map();
-export function materialThumb(spec,options){
-  const key=JSON.stringify([spec.id,options]);
+export function materialThumb(spec,options,duration=spec.duration,seed=42){
+  const key=JSON.stringify([spec.id,options,duration,seed]);
   let item=thumbnails.get(key);
   if(!item){
     const cue=createGuidedCue(spec.id);
     Object.assign(cue.options,options);
-    const result=renderProject(createCatalogCueProject(cue,42),cue.duration*.34);
+    cue.duration=duration;
+    const time=materialPreviewTime(cue);
+    const result=renderProject(createCatalogCueProject(cue,seed),time);
     const source=node('canvas');
     displayFrame(source,result);
     item={source,bounds:result.stats.bounds};
@@ -39,7 +41,9 @@ export function materialThumb(spec,options){
   if(b){
     const scale=Math.min(84/b.width,60/b.height);
     const ctx=canvas.getContext('2d');
-    ctx.imageSmoothingEnabled=false;
+    // Preserve subpixel coverage of a thin ellipse in small UI samples.
+    ctx.imageSmoothingEnabled=spec.material==='ring'&&scale<1;
+    if(spec.material==='ring')canvas.classList.add('ring-thumb');
     ctx.drawImage(item.source,b.x,b.y,b.width,b.height,48-b.width*scale/2,36-b.height*scale/2,b.width*scale,b.height*scale);
   }
   return canvas;
@@ -59,9 +63,9 @@ export function createMaterialEditor({accept}){
     const selected=rows.filter(r=>r.enabled);
     const count=selected.length;
     const replace=mode.type==='replace',fresh=mode.type==='new';
-    $('material-count').textContent=replace?'교체할 재료 한 가지':count+'개 선택 · 총 6종';
+    $('material-count').textContent=replace?'교체할 재료 한 가지':count+'개 선택 · 총 '+rows.length+'종';
     $('material-toggle').hidden=replace;
-    $('material-toggle').textContent=count===rows.length?'전체 해제':'전체 선택';
+    $('material-toggle').textContent=count?'전체 해제':'전체 선택';
     $('material-destination').hidden=replace||!!mode.stage;
     $('material-name-row').hidden=!fresh;
     $('material-scene').textContent=fresh?'새 조립':'현재 조립에 반영한 모습';
@@ -102,7 +106,9 @@ export function createMaterialEditor({accept}){
   }
 
   function drawRows(){
-    const {rows,mode}=session;
+    const {rows,mode,doc}=session;
+    const current=mode.type==='replace'?doc.cues.find(c=>c.id===mode.cueId):null;
+    const seed=mode.type==='new'?createEasyDocument().seed:current?.group?.seed??doc.seed;
     const list=$('material-list');list.replaceChildren();
     rows.forEach((row,i)=>{
       const spec=catalog.materials[i];
@@ -114,7 +120,11 @@ export function createMaterialEditor({accept}){
       check.setAttribute('aria-label',spec.label+' 선택');
       const label=node('label','material-pick');
       const thumb=node('span','material-sample');
-      const drawThumb=()=>thumb.replaceChildren(materialThumb(spec,{style:row.style,color:row.color}));
+      const drawThumb=()=>{
+        const duration=current?.duration??createEasyCue(row.id,'sample',row.stage,doc).duration;
+        const options=current?.effect===row.id?current.options:{};
+        thumb.replaceChildren(materialThumb(spec,{...options,style:row.style,color:row.color},duration,seed));
+      };
       drawThumb();label.append(check,thumb,node('strong','',spec.label));
       const select=node('select','material-shape');
       select.setAttribute('aria-label',spec.label+' 모양');
@@ -140,7 +150,7 @@ export function createMaterialEditor({accept}){
         stage.setAttribute('aria-label',spec.label+' 구간');
         for(const s of stagesFor(session.doc))stage.add(new Option(s.label,s.id));
         stage.value=row.stage;
-        stage.onchange=()=>{row.stage=stage.value;activate(true);};
+        stage.onchange=()=>{row.stage=stage.value;drawThumb();activate(true);};
         entry.append(stage);
       }
       list.append(entry);
@@ -155,12 +165,13 @@ export function createMaterialEditor({accept}){
   }
   switchView.onclick=()=>previewPane(!dialog.classList.contains('show-preview'));
   $('material-toggle').onclick=()=>{
-    const on=!session.rows.every(r=>r.enabled);
+    const on=!session.rows.some(r=>r.enabled);
     for(const r of session.rows)r.enabled=on;
     drawRows();refresh(on?'part-body':null);
   };
   $('material-mode').onchange=()=>{
     session.mode.type=$('material-mode').value;
+    drawRows();
     refresh('part-body');
   };
   $('material-close').onclick=close;$('material-cancel').onclick=close;
@@ -193,7 +204,8 @@ export function createMaterialEditor({accept}){
       const b=button(set.name,()=>{
         const preset=materialRows(doc,mode,index);
         for(const [i,row] of rows.entries()){
-          row.style=preset[i].style;row.color=preset[i].color;
+          if(row.id!=='part-ring')row.style=preset[i].style;
+          row.color=preset[i].color;
         }
         if(name.value===mode.name)name.value=set.name;
         mode.name=set.name;
@@ -201,7 +213,7 @@ export function createMaterialEditor({accept}){
       });
       const swatch=node('span','material-swatch');
       swatch.style.background='linear-gradient(120deg,'+set.colors[2]+','+set.colors[3]+')';
-      b.append(swatch);b.title='선택과 구간을 유지하고 여섯 재료의 모양과 색을 바꿉니다.';
+      b.append(swatch);b.title='선택과 구간을 유지하고 모양과 색을 바꿉니다. 지면 고리는 색만 바뀝니다.';
       sets.append(b);
     });
     drawRows();

@@ -1,6 +1,6 @@
 # 3단계 · 파이어볼과 대폭발
 
-[개발계획](../1.5.0.md) · [검증 기록](../TASKS.md) · [원본 분석](README.md) · [보정 창 사용법](ENHANCED.md)
+[개발계획](../archive/v1.5.0/README.md) · [검증 기록](../archive/v1.5.0/TASKS.md) · [원본 분석](README.md) · [보정 창 사용법](ENHANCED.md)
 
 ## 전투에서 확인하기
 
