@@ -64,7 +64,7 @@ def capture_frames(game, data):
     assert {f[2] for f in frames}=={layer["file"] for layer in data["layers"]}
     if not data["stationary"]:
         impacts={layer["file"] for layer in data["layers"] if layer["trigger"]=="contact"}
-        assert len(impacts)==3 and all(f[2] not in impacts for f in frames if f[0]==2)
+        assert len(impacts)==4 and all(f[2] not in impacts for f in frames if f[0]==2)
         body=next(layer for layer in data["layers"] if layer["follow"])
         assert abs(body["duration"]-.7)<1e-6
         for run,tick,file,x,y,w,h,dx,dy,px,py,*_ in frames:
@@ -90,6 +90,7 @@ with studio_server(isolated=True) as base, chromium() as browser:
         page.goto(base+"/pages/easy.html"+("?layers=1" if mode=="layers" else ""))
         page.wait_for_function("!!window.vfxEasy")
         if mode=="layers":
+            page.click("#tab-catalog")
             page.select_option("#material-family","fire")
             page.fill("#material-query","불꽃")
             page.click('#material-results [data-id="fire/campfire#flame-tongue"]')
@@ -101,9 +102,11 @@ with studio_server(isolated=True) as base, chromium() as browser:
                 page.click('#sample-add')
                 page.click('#convert-part')
                 assert page.evaluate('vfxEasy.document.cues.at(-1).originalPart')==part
-            for role in ['glow','body','trail','shards','smoke']:
+            page.click("#tab-basic")
+            for role in ['glow','body','trail','shards','smoke','ring','beam']:
                 page.click('[data-add-material="'+role+'"]')
-                page.click('[data-material-preset="1"]')
+                sample=2 if role in ('body','trail','shards','smoke') else 1
+                page.click(f'[data-material-preset="{sample}"]')
             page.click("#layer-export")
         else:
             # The owner loop deliberately differs from the 1.2 s preview clip.
@@ -115,7 +118,7 @@ with studio_server(isolated=True) as base, chromium() as browser:
             page.click("#open-materials")
             page.select_option("#material-mode","add")
             page.click("#material-toggle")
-            for part in ["wave","shards"]:
+            for part in ["wave","shards","beam"]:
                 page.check(f'[data-material="{part}"] .material-pick input')
             page.click("#material-apply")
             page.get_by_role("button",name="맞았을 때 효과 추가").click()

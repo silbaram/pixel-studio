@@ -1,3 +1,5 @@
+import {materialById,materialDefaults} from './material-options.js';
+
 // The comparison tool and reversible conversion use the source ID.
 // The renderer uses the preset data without running the source simulation.
 const definitions=[
@@ -44,6 +46,7 @@ export function applyRingPreset(cue,id){
   if(cue.effect!=='part-ring'||!preset)throw Error('지면 고리 프리셋을 확인하세요.');
   cue.options={style:cue.options.style,profile:preset.id,color:preset.color,
     radius:preset.reach,width:preset.width,aspect:16,count:1,ease:3,glow:preset.glow??0,opacity:1};
+  materialDefaults(materialById(cue.effect),cue.options);
   cue.duration=preset.frames/30;
   return cue;
 }

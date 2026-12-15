@@ -29,7 +29,9 @@ function matches(item,project,time,frame,options){
     for(const plane of ['color','light'])assert.deepEqual(actual[plane],expected[plane]);
     return;
   }
-  const ref=materialFrame(item.source),player=createPart(item.source,item.key,options);
+  const ref=materialFrame(item.source,{size:[actual.w,actual.h],
+    origin:item.origin.map((v,i)=>v+([actual.w,actual.h][i]-item.size[i])/2)});
+  const player=createPart(item.source,item.key,options);
   for(let i=0;i<frame;i++)player.update(1/fps);
   player.draw(ref);
   for(const plane of ['color','light'])

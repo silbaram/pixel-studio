@@ -8,7 +8,7 @@ import {createBundlePlayer,newBundle,newMaterialLayer,normalizeBundle,readBundle
 import {thumbnailGrid,partFrames} from '../src/effects/material-parts/generated/frames.js';
 import {loadShelf,saveBundle,removeBundle,saveFavorites,saveDraft} from '../studio/materials/storage.js';
 import {splitResults} from '../docs/material-audit/split-data.js';
-import {clearFrame,createFx} from '../upstream/src/core/fx.js';
+import {clearFrame,createFx,createFrame} from '../upstream/src/core/fx.js';
 import {buildThumbnails} from '../tools/material-audit/thumbnails.mjs';
 
 const strike='lightning/lightning-strike',blast='explosions/big-explosion';
@@ -69,10 +69,18 @@ test('the actual atlas and measured bounds regenerate, including sparse and glow
   }
 });
 
+function referenceFrame({frame:{w,h,ox,oy}},source){
+  const native=materialFrame(source);
+  assert.ok(w>=native.w&&h>=native.h);
+  assert.equal(ox,native.ox-(w-native.w)/2);
+  assert.equal(oy,native.oy-(h-native.h)/2);
+  return createFrame(w,h,ox,oy);
+}
+
 test('every single preview removes the initial wait without changing the representative pixels',()=>{
   for(const item of materialCatalog){
     const bundle=doc(layer(item.id)),player=createBundlePlayer(bundle);
-    const fx=createPart(item.source,item.key),frame=materialFrame(item.source);
+    const fx=createPart(item.source,item.key),frame=referenceFrame(player,item.source);
     for(let i=0;i<item.poster;i++)fx.update(1/item.fps);
     fx.draw(frame);
     assert.ok(visible(frame),item.id);
@@ -87,7 +95,7 @@ test('an original-timing bundle retains native occlusion and colors in both seek
     bundle.timing='original';
     const player=createBundlePlayer(bundle);
     const original=await import('../upstream/src/fx/'+source.id+'.js');
-    const frame=materialFrame(source.id);
+    const frame=referenceFrame(player,source.id);
     for(const i of [0,Math.floor(player.frames*.3),player.frames-1,3]){
       const fx=createFx(original);
       for(let j=0;j<i;j++)fx.update(1/source.meta.fps);

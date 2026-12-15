@@ -4,16 +4,17 @@ import {ringPreset} from '../../src/effects/ground-ring-presets.js';
 import {materialById} from '../../src/effects/stage-materials.js';
 import {snapshotMaterial} from '../../src/effects/material-presets.js';
 import {listPresets,presetCue,readPresetVersion,savePreset,savePresetVersion,
-  restorePresetVersion,deletePreset} from '../materials/preset-library.js';
+  restorePresetVersion,renamePreset,deletePreset} from '../materials/preset-library.js';
 import {materialPreviewTime} from './easy-model.js';
 import {displayFrame} from './dialog-preview.js';
 
 const field=id=>document.querySelector('#preset-'+id);
 
-export function createPresetDialog({accept,notify}){
+export function createPresetDialog({accept,notify,onChange}){
   const dialog=field('dialog'),items=field('item'),versions=field('version');
   const name=field('name'),note=field('note'),mode=field('mode');
   const submit=field('submit'),status=field('status'),seek=field('seek');
+  const rename=field('rename'),renameForm=field('rename-form'),newName=field('new-name');
   let session=null,lastName='',project=null,playing=false,position=0,last=0;
   const selected=()=>session.items[items.selectedIndex];
   const version=()=>Number(versions.value);
@@ -42,7 +43,7 @@ export function createPresetDialog({accept,notify}){
     project=createCatalogCueProject(cue,42);
     position=materialPreviewTime(cue)/cue.duration;
     const o=cue.options,spec=materialById(cue.effect);
-    const details=spec.options.filter(s=>s.type==='number'&&s.key!=='opacity')
+    const details=spec.options.filter(s=>!['style','color','opacity'].includes(s.key))
       .map(s=>s.label.replace(/ \((.+)\)$/,'')+' '+(o[s.key]??s.default)+(s.label.match(/\((.+)\)$/)?.[1]??''));
     field('settings').textContent=[ringPreset(o.profile)?.name??spec.label,o.style,o.color,...details,
       ...(o.opacity!==1?['불투명도 '+o.opacity]:[])].join(' · ');
@@ -59,9 +60,21 @@ export function createPresetDialog({accept,notify}){
     field('restore').textContent='v'+n+'을 v'+(item.entries.length+1)+'으로 복원';
     preview(presetCue(item,n));
   }
+  function editingName(edit){
+    renameForm.hidden=!edit;
+    rename.setAttribute('aria-expanded',String(edit));
+    items.disabled=versions.disabled=field('delete').disabled=field('restore').disabled=submit.disabled=edit;
+    if(edit){
+      newName.value=selected().name;
+      newName.focus();
+      newName.select();
+    }
+  }
   function refresh(){
     const item=selected(),save=saving(),fresh=save&&mode.value==='new';
     const empty=!item&&!save;
+    editingName(false);
+    rename.hidden=save||empty;
     field('empty').hidden=!empty;
     field('body').hidden=empty;
     field('delete').hidden=save||empty;
@@ -112,15 +125,16 @@ export function createPresetDialog({accept,notify}){
   function close(){
     play(false);project=null;session=null;dialog.close();
   }
-  function open(doc,action,cue){
+  function open(doc,action,cue,preferred){
     session={doc,mode:action,cue:cue?snapshotMaterial(cue,doc.seed):null};
     name.value=note.value=status.textContent='';
     mode.value='new';
-    field('title').textContent=saving()?'내 재료로 저장':'내 재료';
+    field('title').textContent=saving()?'내 프리셋 저장':cue?'내 프리셋 관리':'내 재료';
     field('description').textContent=saving()?'현재 설정을 다른 VFX와 스킬에서 다시 사용할 수 있습니다.':
       (cue?'선택한 재료와 같은 종류만 표시합니다. ':'')+'복원하면 보관함에 새 버전이 생깁니다.';
     try{
-      load(lastName);
+      load(preferred??lastName);
+      if(preferred&&selected()?.name!==preferred)throw Error('선택한 재료가 변경되었습니다. 목록을 다시 확인하세요.');
       dialog.showModal();
       (saving()?name:items).focus();
     }catch(error){
@@ -135,10 +149,32 @@ export function createPresetDialog({accept,notify}){
   mode.onchange=items.onchange=()=>run(refresh);
   versions.onchange=()=>run(showVersion);
   field('close').onclick=close;
-  dialog.oncancel=e=>{e.preventDefault();close();};
+  dialog.oncancel=e=>{
+    e.preventDefault();
+    if(!renameForm.hidden)field('rename-cancel').click();
+    else close();
+  };
+  rename.onclick=field('rename-cancel').onclick=()=>run(()=>{
+    editingName(renameForm.hidden);
+    if(renameForm.hidden)rename.focus();
+  });
+  renameForm.onsubmit=event=>{
+    event.preventDefault();
+    run(()=>{
+      const n=version(),updated=renamePreset(localStorage,selected(),newName.value);
+      lastName=updated.name;
+      onChange(updated);
+      load(updated.name);
+      versions.value=String(n);
+      showVersion();
+      rename.focus();
+      status.textContent='「'+updated.name+'」 이름으로 모든 버전을 보관했습니다.';
+    });
+  };
   field('restore').onclick=()=>run(()=>{
     const n=version();
     const updated=restorePresetVersion(localStorage,selected(),n);
+    onChange(updated);
     load(updated.name);
     status.textContent='v'+n+'을 v'+updated.entries.length+'으로 복원했습니다. 편집 중인 작업은 그대로입니다.';
   });
@@ -146,6 +182,7 @@ export function createPresetDialog({accept,notify}){
     const item=selected();
     if(!window.confirm('「'+item.name+'」의 모든 버전 '+item.entries.length+'개를 삭제할까요? 이미 사용한 VFX와 스킬은 그대로 남습니다.'))return;
     deletePreset(localStorage,item);
+    onChange(null);
     load();
     status.textContent='「'+item.name+'」을 삭제했습니다.';
   });
@@ -154,6 +191,7 @@ export function createPresetDialog({accept,notify}){
       const saved=mode.value==='new'?savePreset(localStorage,name.value,session.cue,note.value):
         savePresetVersion(localStorage,selected(),session.cue,note.value);
       lastName=saved.name;
+      onChange(saved);
       close();
       notify('내 재료 「'+saved.name+'」 v'+saved.entries.length+' 저장 완료');
       return;
@@ -163,6 +201,9 @@ export function createPresetDialog({accept,notify}){
     const label=item?'「'+item.name+'」 v'+version():'기본 지면 고리';
     accept(session.doc,session.mode,cue,label);
     lastName=item?.name??'';
+    // Applying from the version dialog can select a different preset than
+    // the last thumbnail. Default the next version save to that preset.
+    if(item)onChange(item);
     close();
   });
   return {open,close,render,get active(){return !!session;}};

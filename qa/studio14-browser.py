@@ -19,6 +19,7 @@ with studio_server(isolated=True) as base, chromium() as browser, browser.new_co
 
     p.goto(base+"/pages/easy.html?layers=1")
     editor()
+    p.click("#tab-catalog")
     p.select_option("#material-family","fire")
     for part,query in [("flame-tongue","불꽃"),("smoke-puff","연기")]:
         p.fill("#material-query",query)

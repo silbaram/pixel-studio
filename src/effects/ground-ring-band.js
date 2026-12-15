@@ -1,6 +1,6 @@
 import {band} from '../../upstream/src/core/sim.js';
 import {createFrame,painterFor} from '../../upstream/src/core/fx.js';
-import {hex,rgb} from '../../upstream/src/core/color.js';
+import {hex,mix,rgb} from '../../upstream/src/core/color.js';
 import {paintFrame} from '../core/composition.js';
 import {bridge} from './material-parts/contour-quality.js';
 import {gradeFire} from './material-parts/fire-quality.js';
@@ -38,12 +38,13 @@ function recolor(ramp,base,tint){
 
 // One projected band and colour ramp for all four profiles. Coordinates
 // stay local so moving the layer never changes the ordered dither pattern.
-export function drawRingBand(p,o,u,side,index){
+export function drawRingBand(p,o,u,side,index,travel=u){
   const d=ringPreset(o.profile);
   const frame=Math.min(d.frames-1,Math.floor(u*d.frames+1e-8));
   const {age,left}=sampleTime(d,frame),life=age/d.life;
   const start=d.start??0,end=d.outer??d.reach;
-  const remaining=d.spread?Math.max(0,1-age/d.spread):left;
+  const motion=travel===u?{age,left}:sampleTime(d,Math.min(d.frames-1,Math.floor(travel*d.frames+1e-8)));
+  const remaining=d.spread?Math.max(0,1-motion.age/d.spread):motion.left;
   // A projected sphere has already reached the floor at the first visible
   // frame. Changing the easing must not move its start back into the air.
   const anchor=d.altitude?sampleTime(d,0).left:1;
@@ -54,7 +55,12 @@ export function drawRingBand(p,o,u,side,index){
   const fadeEnd=d.fadeEnd??1;
   const power=life<d.fadeAt?(d.initialAlpha??1):(fadeEnd-life)/(d.fadeLength??(fadeEnd-d.fadeAt));
   const tint=hex(o.color);
-  const ramp=recolor(d.lateRamp&&life>=d.changeAt?d.lateRamp:d.ramp,hex(d.color),tint);
+  let ramp=recolor(d.lateRamp&&life>=d.changeAt?d.lateRamp:d.ramp,hex(d.color),tint);
+  const custom=o.accentColor&&o.accentColor.toLowerCase()!=='#ffffff';
+  if(custom){
+    const accent=hex(o.accentColor);
+    ramp=[ramp[0],ramp[1],mix(hex(ramp[2]),accent,.4),accent];
+  }
   // Only visit the active strip. The origin stays pixel-aligned as it grows.
   const halfWidth=Math.ceil(radius+(d.halo??20))+2;
   const halfHeight=Math.ceil(Math.max(radius*o.aspect/100,d.halo??20))+4;
@@ -64,7 +70,7 @@ export function drawRingBand(p,o,u,side,index){
     const brush=Object.create(painterFor(buffer));
     const finish=d.warm?null:bridge(brush,{kind:'ring'},1);
     band(brush,0,d.y??.5,radius,o.aspect/100,thickness,power,ramp,
-      angle=>(Math.sin(angle)<0)===back,age<d.flash);
+      angle=>(Math.sin(angle)<0)===back,!custom&&age<d.flash);
     finish?.();
     if(!back&&o.glow){
       for(const sign of [-1,1])brush.glow(sign*radius,-2,d.halo??20,tint,o.glow*left);

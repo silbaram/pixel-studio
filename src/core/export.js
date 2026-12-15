@@ -59,6 +59,17 @@ export function buildAtlas(project,options={}) {
     frames.push(atlasFrame(project,i,x,y,durationMs));
   }
   const metadata=atlasMetadata(project,frames,{width,height,padding},options.pass);
+  // Standalone catalog sheets have no binding to carry the origin of an
+  // off-centre source. Record it in pixels and normalized frame coordinates.
+  // Authored layer translations move the image, never its attachment point.
+  const offset=project.params?.upstream&&project.provenance?.renderOffset;
+  if(offset&&Number.isFinite(offset.x)&&Math.abs(offset.x)<=project.width/2&&
+      Number.isFinite(offset.y)&&Math.abs(offset.y)<=project.height/2){
+    const pivot=metadata.meta.vfx.pivot;
+    pivot.x+=offset.x;
+    pivot.y+=offset.y;
+    for(const frame of frames)frame.pivot={x:pivot.x/project.width,y:pivot.y/project.height};
+  }
   const stats={frameCount:count,clippedFrames,totalRenderMs,rgbaBytes:rgba.byteLength};
   return {width,height,rgba,metadata,stats};
 }

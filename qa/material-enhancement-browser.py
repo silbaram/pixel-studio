@@ -40,6 +40,7 @@ with studio_server() as base, chromium() as browser, TemporaryDirectory() as tmp
 
     page.goto(base+"/pages/easy.html?layers=1")
     page.wait_for_function("!!window.vfxEasy")
+    page.click("#tab-catalog")
     page.locator('#material-results [data-id="'+body+'"]').click()
     assert "보정 100%" in page.inner_text("#sample-quality")
     page.click("#sample-quality")
@@ -187,6 +188,7 @@ with studio_server() as base, chromium() as browser, TemporaryDirectory() as tmp
     page.wait_for_function("!!window.vfxEasy")
     assert (value(),value(1))==(72,32)
     def pick():
+        page.click("#tab-catalog")
         page.locator('#material-results [data-id="'+body+'"]').click()
         page.click("#sample-quality")
         wait_preview()

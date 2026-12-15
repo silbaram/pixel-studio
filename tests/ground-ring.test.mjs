@@ -69,6 +69,25 @@ test('thin and thick ground rings remain centred, visible and within source boun
   }
 });
 
+test('ring travel controls the radius separately from age and keeps both halves aligned',()=>{
+  const inward={expansion:'안쪽으로',ease:1.5},returning={expansion:'퍼졌다 모이기',ease:1.5};
+  assert.ok(extent(inward,.2).width>extent(inward,.8).width);
+  assert.ok(extent(returning,.5).width>extent(returning,.2).width);
+  assert.ok(extent(returning,.5).width>extent(returning,.8).width);
+  const options={...returning,count:3,spacing:10,ending:'중심으로 수축',accentColor:'#ff927a'};
+  const [full,near,far]=['전체 고리','앞쪽 절반','뒤쪽 절반'].map(style=>make({...options,style}));
+  for(const time of [.18,.39,.72,.85,.94]){
+    const frames=[full,near,far].map(project=>sample(project,time).frame);
+    for(const pass of ['color','light']){
+      const [one,a,b]=frames.map(f=>f[pass]);
+      const mid=one.length/2;
+      assert.deepEqual(one.subarray(0,mid),b.subarray(0,mid));
+      assert.deepEqual(one.subarray(mid),a.subarray(mid));
+      assert.ok(!a.subarray(0,mid).some(Boolean)&&!b.subarray(mid).some(Boolean));
+    }
+  }
+});
+
 test('a single ring stays connected without relying on glow, including at flat tips',()=>{
   for(const [radius,width,aspect] of [[104,7,22],[138,1,7],[138,1,48],[30,1,7],[30,14,7],[118,10,32]]){
     const project=make({radius,width,aspect,glow:0});

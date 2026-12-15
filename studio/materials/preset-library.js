@@ -1,5 +1,5 @@
 import {createGuidedCue,createCatalogCueProject} from '../../src/core/guided-authoring.js';
-import {supportsPreset,usesPattern} from '../../src/effects/stage-materials.js';
+import {materialById,materialDefaults,supportsPreset,usesPattern} from '../../src/effects/material-options.js';
 
 // Personal presets are snapshots of procedural materials. Native part
 // corrections and named layer bundles have separate keys and lifetimes.
@@ -23,7 +23,7 @@ export function presetCue(item,version){
   if(!Number.isInteger(version)||!row)throw Error('저장된 버전을 선택하세요.');
   const cue=createGuidedCue(item.effect);
   cue.duration=row.duration;
-  cue.options=structuredClone(row.options);
+  cue.options=materialDefaults(materialById(item.effect),structuredClone(row.options));
   return cue;
 }
 
@@ -73,15 +73,23 @@ export function readPresetVersion(storage,expected,version){
   return presetCue(current(storage,expected),version);
 }
 
+// Material options contain only scalar values. Ignore placement and event timing.
+export function samePresetSettings(a,b){
+  return a.effect===b.effect&&a.duration===b.duration&&
+    Object.keys(a.options).length===Object.keys(b.options).length&&
+    Object.entries(a.options).every(([k,v])=>b.options[k]===v);
+}
+
 function append(storage,name,entries,cue,note){
   if(!supportsPreset(cue.effect))throw Error('저장할 수 있는 기본 재료를 선택하세요.');
   if(typeof note!=='string'||note.length>100)throw Error('메모를 100자 이내로 적어 주세요.');
   const row={renderer:1,options:structuredClone(cue.options),duration:cue.duration,savedAt:Date.now(),note:note.trim()};
   const item={schema,name,effect:cue.effect,entries:[...entries,row]};
   verify(item);
-  const last=entries.at(-1);
-  if(last&&last.duration===row.duration&&Object.keys(row.options).length===Object.keys(last.options).length&&
-     Object.entries(row.options).every(([k,v])=>last.options[k]===v))throw Error('최신 버전과 설정이 같습니다.');
+  if(entries.length){
+    const last=presetCue(item,entries.length),next=presetCue(item,item.entries.length);
+    if(samePresetSettings(last,next))throw Error('최신 버전과 설정이 같습니다.');
+  }
   const text=JSON.stringify(item);
   try{storage.setItem(presetPrefix+name,text);}
   catch{throw Error('내 재료를 저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.');}
@@ -104,6 +112,27 @@ export function savePresetVersion(storage,expected,cue,note=''){
 export function restorePresetVersion(storage,expected,version){
   const item=current(storage,expected);
   return append(storage,item.name,item.entries,presetCue(item,version),'v'+version+' 복원');
+}
+
+export function renamePreset(storage,expected,name){
+  const item=current(storage,expected);
+  name=cleanName(name);
+  if(name===item.name)return item;
+  const from=presetPrefix+item.name,to=presetPrefix+name;
+  if(storage.getItem(to)!==null)throw Error('이미 사용 중인 이름입니다. 다른 이름을 입력하세요.');
+  // A name is also a storage key. Keep the original until all versions are copied.
+  const text=JSON.stringify({schema,name,effect:item.effect,entries:item.entries});
+  try{storage.setItem(to,text);}
+  catch{throw Error('이름을 변경할 수 없습니다. 브라우저의 저장 공간을 확인하세요.');}
+  try{
+    if(storage.getItem(from)!==item.text||storage.getItem(to)!==text)throw Error(changed);
+    storage.removeItem(from);
+  }catch(error){
+    try{if(storage.getItem(to)===text)storage.removeItem(to);}
+    catch{throw Error('이름 변경을 취소하지 못했습니다. 보관함에서 두 이름을 확인하세요.');}
+    throw Error(error.message===changed?changed:'이름을 변경할 수 없습니다. 기존 이름을 유지합니다.');
+  }
+  return {...item,name,text};
 }
 
 export function deletePreset(storage,expected){

@@ -44,6 +44,7 @@ with studio_server() as base, chromium() as browser:
     p.set_viewport_size({"width":1280,"height":880})
     p.goto(base+"/pages/easy.html?layers=1")
     p.wait_for_function("!!window.vfxEasy")
+    p.click("#tab-catalog")
     for term,id in (("낙뢰","lightning/lightning-strike#bolt"),("ice-spikes","ice/ice-spikes#blade"),
                     ("drip","water/drip#ring"),("nature/tornado","nature/tornado#body"),
                     ("룬 마법진","arcane/rune-circle#line"),("마력 구체","arcane/arcane-orb#ring"),

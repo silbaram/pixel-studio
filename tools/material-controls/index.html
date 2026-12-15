@@ -7,17 +7,20 @@
 <link rel="stylesheet" href="../ground-rings/review.css">
 <style>
   main{max-width:1010px;padding-block:22px}
-  nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+  nav{grid-template-columns:repeat(7,minmax(0,1fr))}
   nav button{padding:8px 2px}
   .switches{margin-top:10px}
   #comparison{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
   section>h2{font-size:14px;text-align:center;color:#b2c2d6}
   figure+figure{margin-top:8px;color:#bef789}
   figcaption{font-size:14px;padding:5px 10px;gap:3px}
-  canvas{height:auto;aspect-ratio:4/3}
+  canvas{height:auto;aspect-ratio:auto}
+  /* Thin ellipses lose an entire row when downsampled with nearest neighbour. */
+  canvas[data-effect="part-ring"]{image-rendering:auto}
   .transport{margin-block:12px}
   #hint{margin:12px 0 0}
   @media(max-width:700px){
+    nav{grid-template-columns:repeat(4,minmax(0,1fr))}
     #comparison{grid-template-columns:1fr}
     #comparison section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
     #comparison h2{grid-column:1/-1;text-align:left;margin:0}
@@ -39,7 +42,7 @@
   <div class="switches">
     <label><input type="checkbox" id="bright"> 밝은 배경</label>
     <label><input type="checkbox" id="slow" checked> 느리게 재생</label>
-    <a href="../ground-rings/index.html">지면 고리 비교 ↗</a>
+    <a href="../ground-rings/index.html">원본과 지면 고리 대조 ↗</a>
   </div>
   <div id="comparison"></div>
   <p id="hint"></p>

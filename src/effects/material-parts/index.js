@@ -39,8 +39,7 @@ function getModule(id){
   return mod;
 }
 
-export function materialFrame(id){
-  const {size,origin}=getModule(id).meta;
+export function materialFrame(id,{size,origin}=getModule(id).meta){
   return createFrame(...size,-origin[0],-origin[1]);
 }
 

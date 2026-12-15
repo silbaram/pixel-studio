@@ -4,6 +4,7 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {materialCatalog} from '../src/effects/material-parts/catalog.js';
+import {partRenderBounds} from '../src/effects/material-parts/render-bounds.js';
 import {materialSources} from '../src/effects/material-parts/index.js';
 import {partEffectId} from '../src/effects/material-parts/stage.js';
 import {materialPresets,applyMaterialPreset} from '../src/effects/material-presets.js';
@@ -42,7 +43,7 @@ function differs(a,b){
   for(const id of b.keys())if(!a.has(id))n++;
   return n;
 }
-const roles={body:'part-body',trail:'part-trail',fragment:'part-shards',smoke:'part-smoke',light:'part-glow',wave:'part-ring'};
+const roles={body:'part-body',trail:'part-trail',fragment:'part-shards',smoke:'part-smoke',light:'part-glow',wave:'part-ring',line:'part-beam'};
 function candidates(id){
   const init=()=>createGuidedCue(id);
   const defaults=materialById(id).options[0].values.map(style=>{
@@ -50,14 +51,16 @@ function candidates(id){
     cue.options.style=style;
     return {name:style,cue};
   });
-  if(id==='part-ring')return [defaults[0],...ringPresets.map(p=>({name:p.name,cue:applyRingPreset(init(),p.id)}))];
-  return [...defaults,...materialPresets(id).map(p=>({name:p.name,cue:applyMaterialPreset(init(),p)}))];
+  const presets=materialPresets(id).map(p=>({name:p.name,cue:applyMaterialPreset(init(),p)}));
+  if(id==='part-ring')return [defaults[0],...presets,...ringPresets.map(p=>({name:p.name,cue:applyRingPreset(init(),p.id)}))];
+  return [...defaults,...presets];
 }
 const samples=new Map(Object.values(roles).map(id=>[id,candidates(id)]));
 function screen(part,target){
   const source=createCatalogCueProject(createGuidedCue(partEffectId(part)),42);
   const t=(part.poster-part.first)/30;
-  const ref=shape(source,t,part.origin);
+  const {origin}=partRenderBounds(part);
+  const ref=shape(source,t,origin);
   const matches=samples.get(target).map(({name,cue})=>{
     const project=createCatalogCueProject({...cue,duration:source.duration},42);
     return {name,project,count:differs(ref,shape(project,t))};
@@ -66,7 +69,7 @@ function screen(part,target){
   for(const m of similar){
     for(let f=part.first;f<=part.last;f++){
       const age=(f-part.first)/30;
-      if(differs(shape(source,age,part.origin),shape(m.project,age))){
+      if(differs(shape(source,age,origin),shape(m.project,age))){
         m.rejected=f;
         break;
       }

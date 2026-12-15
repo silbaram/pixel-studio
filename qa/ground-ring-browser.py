@@ -82,7 +82,8 @@ with studio_server(isolated=True) as base, chromium() as browser, TemporaryDirec
     page.click('#undo')
     page.get_by_role('button',name='맞았을 때 효과 추가').click()
     page.click('#picker-materials')
-    assert page.locator('.material-row').count()==7
+    assert page.locator('.material-row').count()==8
+    assert not page.is_checked('[data-material="beam"] .material-pick input')
     page.click('#material-toggle')
     page.select_option('[data-material="ring"] .material-shape','뒤쪽 절반')
     page.locator('#material-sets button').nth(1).click()

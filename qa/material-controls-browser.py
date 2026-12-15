@@ -1,4 +1,4 @@
-"""Exercise the five procedural materials in the real layer and skill editors."""
+"""Exercise procedural material presets in the real layer and skill editors."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
@@ -40,8 +40,8 @@ def export(button):
     return ZipFile(path)
 
 
-controls=[('glow','fade',75),('body','pulseSpeed',2.3),('trail','bend',-28),
-          ('shards','direction',125),('smoke','lifetime',20)]
+controls=[('glow','rays',9),('body','satellites',4),('trail','sway',11),
+          ('shards','twist',125),('smoke','turbulence',12),('ring','spacing',21),('beam','startWidth',17)]
 saved={}
 errors=[]
 with studio_server(isolated=True) as base,chromium() as browser,TemporaryDirectory() as temp:
@@ -51,7 +51,8 @@ with studio_server(isolated=True) as base,chromium() as browser,TemporaryDirecto
     page.on("dialog",lambda d:d.accept())
     layer=base+'/pages/easy.html?layers=1'
     page.goto(layer)
-    assert page.locator('#base-materials button').count()==5
+    assert page.locator('#base-materials [data-add-material]').count()==len(controls)
+    assert page.locator('#base-materials #add-ground-ring').count()==1
     for role,key,value in controls:
         name='시험 '+role
         page.click('[data-add-material="'+role+'"]')
@@ -62,11 +63,29 @@ with studio_server(isolated=True) as base,chromium() as browser,TemporaryDirecto
         for n in range(3):
             pick(n)
             ready()
-            samples.append(selected()['options']['style'])
+            samples.append(selected()['options']['expansion' if role=='ring' else 'style'])
         assert len(set(samples))==3
         pick('base')
         assert selected()==initial
         pick(0)
+        if role=='beam':
+            page.select_option('#inspector [aria-label="소멸 방식"]','끝으로 수축')
+            page.fill('#inspector [aria-label="외부 색상"]','#11aaff')
+            page.fill('#inspector [aria-label="내부 색상"]','#e0ffee')
+            options=selected()['options']
+            assert (options['color'],options['coreColor'],options['ending'])==('#11aaff','#e0ffee','끝으로 수축')
+            capture('beam-layer')
+        else:
+            page.select_option('#inspector [aria-label="소멸 방식"]','중심으로 수축')
+            page.fill('#inspector [aria-label="강조 색상"]','#adfcff')
+            options=selected()['options']
+            assert (options['accentColor'],options['ending'])==('#adfcff','중심으로 수축')
+            if role=='ring':
+                page.select_option('#inspector [aria-label="고리 진행"]','안쪽으로')
+                assert selected()['options']['expansion']=='안쪽으로'
+            if role=='smoke':
+                page.fill('#inspector [data-option-key="lifetime"]','20')
+            check_width('.material-controls')
         page.fill('#inspector [data-option-key="'+key+'"]',str(value))
         ready()
         edited=selected()
@@ -91,6 +110,10 @@ with studio_server(isolated=True) as base,chromium() as browser,TemporaryDirecto
         page.select_option('#preset-version','1')
         page.click('#preset-restore')
         assert page.input_value('#preset-version')=='3'
+        if role=='beam':
+            assert '#e0ffee' in page.inner_text('#preset-settings') and '끝으로 수축' in page.inner_text('#preset-settings')
+        else:
+            assert '#adfcff' in page.inner_text('#preset-settings') and '중심으로 수축' in page.inner_text('#preset-settings')
         page.click('#preset-submit')
         ready()
         saved[role]=selected()
@@ -108,6 +131,14 @@ with studio_server(isolated=True) as base,chromium() as browser,TemporaryDirecto
     page.click('[aria-controls="layer-browser"]')
     check_width('html')
     check_width('#base-materials')
+    page.click('[data-add-material="beam"]')
+    pick(2)
+    ready()
+    page.locator('.material-picker').scroll_into_view_if_needed()
+    check_width('.material-controls')
+    check_width('html')
+    capture('beam-mobile')
+    page.click('[aria-controls="layer-browser"]')
     page.click('[data-add-material="smoke"]')
     page.locator('.material-picker').scroll_into_view_if_needed()
     capture('controls-mobile')
@@ -122,11 +153,23 @@ with studio_server(isolated=True) as base,chromium() as browser,TemporaryDirecto
     with export('#export-selected-particle') as archive:
         assert 'atlas.png' in archive.namelist()
         assert json.loads(archive.read('effect.guided.json'))['cues'][0]['options']==saved['smoke']['options']
+    beams=page.evaluate("vfxEasy.document.cues.filter(c=>c.effect==='part-beam').map(c=>c.options)")
+    assert len(beams)==2 and beams[0]!=beams[1]
+    page.click('#layer-save')
+    page.fill('#assembly-vfx-name','광선 두 겹')
+    page.click('#save-assembly-vfx')
+    page.wait_for_function("document.querySelector('#assembly-vfx-status').textContent.includes('보관 완료')")
     page.goto(base+'/pages/easy.html')
+    page.get_by_role('button',name='맞았을 때 효과 추가').click()
+    page.fill('#effect-search','광선 두 겹')
+    page.locator('#library-picks button').filter(has_text='광선 두 겹').click()
+    page.click('#group-vfx-assembly')
+    assert page.evaluate("vfxEasy.document.cues.filter(c=>c.effect==='part-beam').map(c=>c.options)")==beams
+    page.click('#undo')
     for role,_,_ in controls:
         page.get_by_role('button',name='맞았을 때 효과 추가').click()
         page.click('#picker-my-materials')
-        assert page.locator('#preset-item option').count()==5
+        assert page.locator('#preset-item option').count()==len(controls)
         page.select_option('#preset-item','시험 '+role)
         assert page.input_value('#preset-version')=='3'
         if role=='shards':
@@ -139,15 +182,23 @@ with studio_server(isolated=True) as base,chromium() as browser,TemporaryDirecto
         recipe=json.loads(archive.read(skill['id']+'.skill.json'))
         for asset,cue in zip(recipe['assets'][1:],skill['cues'][1:],strict=True):
             assert asset['project']['params']['material']==cue['options']
-    page.goto(base+'/tools/material-controls/index.html')
+    page.click('#practice-stage')
+    page.wait_for_url('**/pages/combat.html?stage=*')
+    page.click('#cast:enabled')
+    page.wait_for_function("document.querySelector('#score').textContent==='명중 1 / 사용 1'")
+    capture('beam-impact')
+    page.goto(base+'/tools/material-controls/index.html#beam')
+    assert page.locator('nav [data-role="beam"]').get_attribute('aria-pressed')=='true'
     for role,_,_ in controls:
         page.click('nav [data-role="'+role+'"]')
         shots=page.locator('canvas').evaluate_all('views=>views.map(view=>view.toDataURL())')
-        assert len(set(shots))==6,role
-        if role=='shards':
-            capture('controls-comparison')
+        assert len(shots)==len(set(shots))==6,role
+        assert '#'+role in page.url
+        capture('base-'+role+'-comparison')
         page.check('#bright')
         assert page.locator('canvas').first.evaluate('c=>c.toDataURL()')!=shots[0]
+        if role=='beam':
+            capture('beam-bright')
         page.uncheck('#bright')
     page.click('#play')
     page.wait_for_function('Number(document.querySelector("#time").value)>.6')
@@ -156,4 +207,4 @@ with studio_server(isolated=True) as base,chromium() as browser,TemporaryDirecto
     page.set_viewport_size({'width':360,'height':800})
     check_width('html')
     assert not errors,errors
-    print('PASS five base materials, 15 presets, changes, undo, filtered versions, reload, mobile, skill reuse, ZIP and comparison')
+    print('PASS seven base materials, 21 presets, undo, versions, reload, mobile, VFX and skill reuse, combat, ZIP and comparison')

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {getMaterial,materialCatalog} from '../src/effects/material-parts/catalog.js';
 import {createPart,materialFrame} from '../src/effects/material-parts/index.js';
+import {partRenderBounds} from '../src/effects/material-parts/render-bounds.js';
 import {createBundlePlayer,newBundle} from '../src/effects/material-parts/bundle.js';
 import {qualityVersion,qualityDescription} from '../src/effects/material-parts/quality.js';
 import {contours,bridge} from '../src/effects/material-parts/contour-quality.js';
@@ -19,8 +20,9 @@ const player=(...layers)=>createBundlePlayer({...newBundle(),timing:'original',l
 test('every filled cell belongs to a sampled gap and stays within the active silhouette',()=>{
   assert.equal(contours.size,126);
   for(const [id,rule] of contours){
-    const p=getMaterial(id),[l,top,r,bottom]=p.bounds;
-    const native=materialFrame(p.source),{color,w}=native;
+    const p=getMaterial(id),box=partRenderBounds(p);
+    const [l,top,r,bottom]=p.bounds.map((v,i)=>v+box.origin[i%2]-p.origin[i%2]);
+    const native=materialFrame(p.source,box),{color,w}=native;
     const samples=new Map();
     const fx=createPart(p.source,p.key,{stylePass(view,key){
       if(key!==p.key)return;

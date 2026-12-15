@@ -15,9 +15,9 @@ const quality={version:qualityVersion,strength:100};
 const same=(a,b)=>['color','light'].every(k=>Buffer.from(a[k].buffer).equals(Buffer.from(b[k].buffer)));
 const painted=f=>f.color.some(Boolean)||f.light.some(v=>v&0xffffff);
 const idsOf=source=>materialCatalog.filter(p=>p.source===source).map(p=>p.id);
-function player(ids,selected,seed,palette){
+function player(ids,selected,seed,palette,solo){
   return createBundlePlayer({...newBundle(),timing:'original',options:{seed,palette},
-    layers:ids.map(id=>({id,hidden:false,delay:0,...(selected.includes(id)?{quality}:{})}))});
+    layers:ids.map(id=>({id,hidden:!!solo&&id!==solo,delay:0,...(selected.includes(id)?{quality}:{})}))});
 }
 function bounds(frame){
   let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
@@ -65,7 +65,8 @@ for(const [type,{source,loop}] of Object.entries(elementExamples)){
     for(const id of chosen){
       const t=getMaterial(id).poster;
       const a=original.render(t),b=player(ids,[id],seed,palette).render(t);
-      const part=player([id],[],seed,palette).render(t);
+      // Keep the group's canvas when comparing a single pass by pixel index.
+      const part=player(ids,[],seed,palette,id).render(t);
       for(const plane of ['color','light']){
         assert.ok(a[plane].every((v,i)=>v===b[plane][i]||part[plane][i]),id+' changed another '+plane+' pass');
       }

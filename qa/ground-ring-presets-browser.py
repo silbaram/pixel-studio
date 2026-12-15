@@ -36,6 +36,12 @@ with studio_server(isolated=True) as base, chromium() as browser, TemporaryDirec
     page.click("#add-ground-ring")
     page.select_option(".material-inspector select","앞쪽 절반")
     initial=cue()
+    for i,travel in enumerate(["바깥으로","안쪽으로","퍼졌다 모이기"]):
+        page.click(f'[data-material-preset="{i}"]')
+        assert cue()["options"]["expansion"]==travel and cue()["options"]["style"]=="앞쪽 절반"
+        assert "profile" not in cue()["options"]
+    pick("base")
+    assert cue()==initial
     for key,n in [("blast-v1",17),("frost-v1",23),("slam-v1",19),("shadow-v1",12)]:
         pick(key)
         selected=cue()
@@ -48,6 +54,13 @@ with studio_server(isolated=True) as base, chromium() as browser, TemporaryDirec
     page.select_option(".material-inspector select","전체 고리")
     pick("frost-v1")
     capture("frost-preset")
+    page.select_option('#inspector [aria-label="고리 진행"]','퍼졌다 모이기')
+    page.fill('#inspector [aria-label="강조 색상"]','#dd88fe')
+    assert cue()["options"]["profile"]=="frost-v1"
+    page.click('[data-material-preset="1"]')
+    assert "profile" not in cue()["options"]
+    page.click("#undo")
+    assert cue()["options"]["profile"]=="frost-v1" and cue()["options"]["accentColor"]=="#dd88fe"
     page.fill('#inspector [data-option-key="count"]',"3")
     page.fill('#inspector [data-option-key="radius"]',"121")
     edited=cue()

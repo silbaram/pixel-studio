@@ -8,7 +8,7 @@ import {createStarterSkill} from '../studio/easy/easy-model.js';
 import {placePreset} from '../studio/easy/material-model.js';
 import {projectEntries,projectText,parseProject,restoreProject} from '../studio/project.js';
 import {presetPrefix,listPresets,savePreset,savePresetVersion,readPresetVersion,
-  presetCue,restorePresetVersion,deletePreset} from '../studio/materials/preset-library.js';
+  presetCue,restorePresetVersion,renamePreset,deletePreset} from '../studio/materials/preset-library.js';
 
 function store(){
   const entries=new Map();
@@ -41,6 +41,47 @@ test('a preset holds only material settings and length, including the built-in p
   restored.options.width=3;
   assert.equal(v1.entries[0].options.width,7);
   assert.equal(listPresets(s).items[0].entries[0].options.width,7);
+});
+
+test('renaming preserves complete version history and cannot replace existing or stale presets',()=>{
+  const s=store(),cue=example(),v1=savePreset(s,'첫 고리',cue,'원본');
+  cue.options.width=10;
+  const v2=savePresetVersion(s,v1,cue,'굵게');
+  const other=savePreset(s,'다른 고리',cue);
+  for(const invalid of [' ','x'.repeat(61),'다른 고리'.normalize('NFD'),'x\ny']){
+    assert.throws(()=>renamePreset(s,v2,invalid));
+  }
+  assert.throws(()=>renamePreset(s,v1,'잘못된 이름'),/다른 탭/);
+  assert.deepEqual(renamePreset(s,v2,' 첫 고리 '),v2);
+  const renamed=renamePreset(s,v2,'  새 고리  '.normalize('NFD'));
+  assert.equal(renamed.name,'새 고리');
+  assert.equal(s.getItem(presetPrefix+v2.name),null);
+  assert.equal(s.getItem(presetPrefix+other.name),other.text);
+  assert.throws(()=>readPresetVersion(s,v2,1),/다른 탭/);
+  assert.deepEqual(renamed.entries,v2.entries);
+  const copy=store();
+  restoreProject(copy,projectText('이름 변경',projectEntries(s)),[]);
+  assert.equal(listPresets(copy).items.length,2);
+  assert.deepEqual(readPresetVersion(copy,renamed,2),presetCue(v2,2));
+  assert.equal(restorePresetVersion(copy,renamed,1).entries.length,3);
+});
+
+test('a failed rename keeps the original, including when storage changes during the copy',()=>{
+  const s=store(),v1=savePreset(s,'기존',example());
+  const from=presetPrefix+v1.name,to=presetPrefix+'변경';
+  const {setItem,removeItem}=s;
+  s.setItem=()=>{throw Error('quota');};
+  assert.throws(()=>renamePreset(s,v1,'변경'),/저장 공간/);
+  assert.equal(s.getItem(from),v1.text);
+  s.setItem=setItem;
+  s.removeItem=k=>{if(k===from)throw Error('blocked');removeItem(k);};
+  assert.throws(()=>renamePreset(s,v1,'변경'),/기존 이름/);
+  assert.equal(s.getItem(from),v1.text);
+  assert.equal(s.getItem(to),null);
+  s.setItem=(k,v)=>{setItem(k,v);setItem(from,'new snapshot');};
+  assert.throws(()=>renamePreset(s,v1,'변경'),/다른 탭/);
+  assert.equal(s.getItem(from),'new snapshot');
+  assert.equal(s.getItem(to),null);
 });
 
 test('restore appends history, preserves later edits, and stale tabs cannot overwrite, restore, apply or delete',()=>{

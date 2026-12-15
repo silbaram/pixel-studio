@@ -31,39 +31,55 @@ body:not(.is-layers) .layers-only, .layer-tabs,
 
 /* Material palette */
 .is-layers #layer-browser {display:flex;flex-direction:column;gap:10px;height:var(--panel-height);min-width:0}
-#layer-browser .panel-heading {margin:0;justify-content:flex-start}
-#layer-browser input, #layer-browser select {padding:8px;font-size:13px;width:100%}
+#layer-browser .panel-heading {margin:0;justify-content:space-between}
+#layer-browser input, #layer-browser select {padding:8px;font-size:13px;width:100%;min-width:0}
 #layer-browser button {font-size:12px;padding:7px}
-#layer-browser #add-ground-ring {display:flex;align-items:center;gap:8px;text-align:left;padding:4px 7px;word-break:keep-all}
-#add-ground-ring .material-thumb {width:44px;height:33px;flex:none}
-#add-ground-ring strong {color:var(--accent);white-space:nowrap}
-.material-shortcuts {display:grid;grid-template-columns:minmax(128px,1.35fr) minmax(76px,1fr);gap:7px}
-#base-materials {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-#layer-browser #base-materials button {display:grid;justify-items:center;gap:4px;padding:4px 2px;word-break:keep-all}
-#base-materials .material-thumb {width:100%;max-width:48px;height:auto;aspect-ratio:4/3}
 #material-total {color:#b8cadd;font-size:12px}
-#material-favorites {margin-left:auto;white-space:nowrap}
+#material-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;border-radius:9px;background:#0d1521}
+#layer-browser #material-tabs button {border:1px solid transparent;background:transparent;color:#b4c3d4;min-height:35px;padding:6px 1px;white-space:nowrap}
+#layer-browser #material-tabs button:hover {color:#fff;background:#213043}
+#layer-browser #material-tabs [aria-selected=true] {color:var(--accent);background:#24372f;border-color:#54774e}
+#layer-browser [role=tabpanel] {display:flex;flex-direction:column;flex:1;min-height:0;gap:10px}
+#layer-browser .material-help {margin:0;font-size:12px;line-height:1.6;color:#b6c6d7;word-break:keep-all}
+#layer-browser #saved-material-warning {color:#ffcc8d}
+#base-materials {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;overflow:auto;scrollbar-width:thin;align-content:start;padding:3px;margin:-3px}
+#layer-browser #base-materials button {display:grid;justify-items:center;align-content:center;gap:6px;padding:5px 5px 8px;word-break:keep-all;background:#1b2838;border-color:#37495e;min-width:0}
+#base-materials .material-thumb {width:100%;height:auto;max-height:76px;aspect-ratio:4/3;object-fit:contain}
+#base-materials strong {font-size:13px}
+#layer-browser #base-materials #open-materials {grid-column:span 2;margin:0;text-align:center;border-style:dashed;background:#152231;gap:2px}
+#base-materials #open-materials small {font-size:11px}
+.material-search {display:flex;gap:6px}
+#material-favorites {white-space:nowrap}
 .material-filters, #layer-sources, #material-results {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 #layer-sources {grid-template-columns:1.3fr 1fr;border-top:1px solid var(--line);padding-top:10px}
-#layer-sources button, #layer-more button {margin:0;width:100%;text-align:center;display:block;word-break:keep-all}
-#material-results {
+#layer-sources button {margin:0;width:100%;text-align:center;display:block;word-break:keep-all}
+#layer-browser #create-vfx {grid-column:1/-1;color:#c6d4e5;border:1px dashed #41566d;background:transparent}
+#layer-browser :is(#material-results,#saved-material-results) {
   flex:1 1 auto;min-height:118px;align-content:start;overflow:auto;padding:4px;scrollbar-width:thin;
   scrollbar-color:#475b70 transparent;margin:-3px
 }
+#saved-material-results {display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+#saved-material-results button[data-preset-name] {display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:9px;align-items:center;text-align:left;background:#1b2838;border-color:#37495e}
+#saved-material-results span {display:grid;gap:4px;min-width:0}
+#saved-material-results strong {overflow:hidden;text-overflow:ellipsis;font-size:13px;white-space:nowrap}
+#saved-material-results small {font-weight:400;color:#bfcee0;font-size:12px}
+#saved-material-results b {color:var(--accent);font-size:11px}
+.saved-empty {text-align:center;padding:24px 12px;border:1px dashed #41556c;border-radius:9px;font-size:13px;line-height:1.55;word-break:keep-all}
+.saved-empty p {margin:8px 0 0;color:#b8cadd}
+.saved-empty button {display:block;margin:14px auto 0;color:var(--accent)}
 #material-results button {
   display:flex;flex-direction:column;text-align:left;min-width:0;position:relative;gap:3px;
   background:#1a2534;border:1px solid #344458;padding:5px 5px 7px
 }
-#material-results button:hover {border-color:#a3d97a;background:#233243}
+#layer-browser :is(#base-materials,#saved-material-results,#material-results) button:not(:disabled):is(:hover,:focus-visible),
+#layer-browser #base-materials #open-materials:is(:hover,:focus-visible),#layer-browser #create-vfx:hover {border-color:#a3d97a;background:#233243}
 #material-results .favorite:after {content:"★";position:absolute;right:10px;top:7px;color:#ffd77c;text-shadow:0 1px 4px #000}
 #material-results :is(strong,small) {padding-inline:3px;line-height:1.35;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;width:100%}
 #material-results strong {margin-top:2px;font-size:13px}
 #material-results small {font-size:11px;font-weight:400;color:#b2c1d3}
 #material-results :is(p,button:not([data-id])) {grid-column:1/-1;font-size:13px;word-break:keep-all;align-items:center}
-#material-pages:not([hidden]) {display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:5px}
-#material-pages select {padding:5px;font-size:12px;text-align:center}
-#layer-more summary {font-size:13px;cursor:pointer;color:#bed0e4}
-#layer-more button {margin-top:6px}
+:is(#material-pages,#saved-material-pages):not([hidden]) {display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:5px}
+#layer-browser :is(#material-pages,#saved-material-pages) select {padding:5px;font-size:12px;text-align:center}
 @media(prefers-reduced-motion:no-preference){
   #material-results button:is(:hover,:focus-visible) .part-thumb {animation:library-frames .98s steps(8,end) infinite}
 }
@@ -157,11 +173,17 @@ body:not(.is-layers) .layers-only, .layer-tabs,
   .is-layers .layer-tabs {display:flex;gap:6px;order:-1}
   .is-layers .layer-tabs button {flex:1;font-size:13px}
   .is-layers .layout :is(#layer-browser,#layer-properties).inactive-panel {display:none}
+  .is-layers #layer-browser:has(#basic-materials:not([hidden])) {height:auto;max-height:none}
+  .is-layers #basic-materials {flex:none}
   .is-layers #material-results {grid-template-columns:repeat(auto-fill,minmax(109px,1fr))}
   .is-layers #layer-properties {max-height:none}
   .is-layers .track-scroll {max-height:156px}
   .is-layers .intro {flex-wrap:wrap;gap:8px}
   .is-layers .preview-bottom, .is-layers #preview-message {font-size:11px}
+}
+@media(min-width:580px) and (max-width:969px){
+  #base-materials {grid-template-columns:repeat(4,minmax(0,1fr))}
+  #layer-browser #base-materials #open-materials {grid-column:auto}
 }
 @media(max-width:969px) and (min-height:660px){
   /* Keep the controls visible while scrolling down a long inspector. */
