@@ -36,6 +36,7 @@ import {createNodeEditor} from './node-editor.js';
 import {stageSources,stageSource,detachStageSource,pruneStageSources,stageProject} from '../../src/core/stage-sources.js';
 import {createMaterialEditor,materialThumb} from './material-editor.js';
 import {createPresetDialog} from './preset-dialog.js';
+import {createPersonalPresets} from './personal-presets.js';
 import {placePreset} from './material-model.js';
 import {readStageTransfer} from './stage-transfer.js';
 import {components,matchesComponent,componentLabels,capabilityMessage,effectMetadata,effectSearchText,isStageRecommended,primaryKinds} from '../components/component-taxonomy.js';
@@ -124,19 +125,22 @@ function acceptMaterials(original,mode,result){
  return true;
 }
 const mixer=createMaterialEditor({accept:acceptMaterials});
-const myMaterials=createPresetDialog({
- notify:message=>notice(message),
- accept(original,mode,preset,label){
-  if(original!==doc)throw Error('작업이 바뀌었습니다. 내 재료를 다시 열어 주세요.');
-  const result=placePreset(doc,mode,preset);
-  commit(result.document,{focusId:result.cueId,message:label+' 적용 · 편집용 복사본입니다.',persistFirst:true});
- }
-});
-function openMyMaterials(mode,cue){
- playing=false;updateTransport();
- myMaterials.open(doc,mode,cue);
+function acceptPreset(original,mode,preset,label){
+ if(original!==doc)throw Error('작업이 바뀌었습니다. 내 재료를 다시 열어 주세요.');
+ const result=placePreset(doc,mode,preset);
+ commit(result.document,{focusId:result.cueId,message:label+' 적용 · 편집용 복사본입니다.',persistFirst:true});
 }
-$('#open-my-materials').onclick=()=>openMyMaterials({type:'add',stage:'impact'});
+const personalPresets=createPersonalPresets({
+ selected,seed:()=>doc.seed,open:openMyMaterials,notify:notice,
+ apply:(preset,label)=>acceptPreset(doc,{type:'apply',cueId:selected().id},preset,label)
+});
+const myMaterials=createPresetDialog({
+ notify:notice,accept:acceptPreset,onChange:personalPresets.refresh
+});
+function openMyMaterials(mode,cue,preferred){
+ playing=false;updateTransport();
+ myMaterials.open(doc,mode,cue,preferred);
+}
 $('#picker-my-materials').onclick=()=>{const mode=pickerMode;closePicker();openMyMaterials(mode);};
 const acceptBundle=(original,mode,bundle)=>acceptMaterials(original,mode,placeMaterialBundle(original,bundle,mode));
 const parts=createLibraryPicker(acceptBundle);
@@ -146,16 +150,17 @@ const materialButtons=[];
 if(layerSlot){
  for(const spec of personalMaterials){
   const ring=spec.material==='ring',label=spec.material==='body'?'구체':spec.label;
-  const add=ring?$('#add-ground-ring'):el('button',label);
+  const add=el('button');
+  if(ring)add.id='add-ground-ring';
   add.type='button';
   add.dataset.addMaterial=spec.material;
   add.title=label+' 레이어 추가';
-  add.prepend(thumb(spec,createGuidedCue(spec.id)));
+  add.append(thumb(spec,createGuidedCue(spec.id)),el('strong',label));
   add.onclick=()=>{
    try{acceptMaterials(doc,{type:'add'},addEffect(doc,spec.id,'impact'));}
    catch(error){notice(error.message);}
   };
-  if(!ring)$('#base-materials').append(add);
+  $('#open-materials').before(add);
   materialButtons.push(add);
  }
 }
@@ -268,6 +273,7 @@ function commit(candidate,{focusId=selectedId,message='',redraw=true,record=true
   refreshConversion?.(selected());
   const effect=effectById(selected().effect);
   if(effect.material){
+   if(supportsPreset(effect.id))personalPresets.sync();
    for(const selector of ['#inspector .material-thumb','#stage-list .cue[aria-pressed="true"] .material-thumb']){
     $(selector)?.replaceWith(thumb(effect,selected()));
    }
@@ -571,43 +577,33 @@ function adjustLayer(cue,part){
 }
 function ringPicker(cue,effect){
  const group=el('div',undefined,'ring-picker');
- const heading=el('div',undefined,'ring-heading');
- const apply=preset=>{
-  const changed=edit(d=>{
-   const target=d.cues.find(c=>c.id===cue.id);
-   if(preset)applyRingPreset(target,preset.id);
-   else{
-    const base=createGuidedCue(target.effect);
-    target.options={...base.options,style:target.options.style};
-    target.duration=base.duration;
-   }
-  },{message:(preset?.name??'기본 고리')+' 적용 · 실행 취소로 이전 설정을 복원할 수 있어요.'});
-  if(changed)$('#inspector [data-ring-preset="'+(preset?.id??'base')+'"]')?.focus({preventScroll:true});
- };
- const reset=button('기본 고리',()=>apply(null));
- reset.dataset.ringPreset='base';
- heading.append(el('strong','고리 프리셋'),reset);
- group.append(heading);
+ group.append(el('strong','원본에서 가져온 고리','ring-heading'));
  for(const preset of ringPresets){
   const sample=applyRingPreset(createGuidedCue(cue.effect),preset.id);
-  const pick=button(preset.name,()=>apply(preset));
+  sample.options.style=cue.options.style;
+  const pick=button(preset.name,()=>{
+   const changed=edit(d=>applyRingPreset(d.cues.find(c=>c.id===cue.id),preset.id),
+    {message:preset.name+' 적용 · 실행 취소로 이전 설정을 복원할 수 있어요.'});
+   if(changed)$('#inspector [data-ring-preset="'+preset.id+'"]')?.focus({preventScroll:true});
+  });
   pick.dataset.ringPreset=preset.id;
   pick.setAttribute('aria-pressed',String(cue.options.profile===preset.id));
   pick.title=preset.name+' · '+sample.duration.toFixed(2)+'초';
   pick.prepend(thumb(effect,sample));
   group.append(pick);
  }
- group.append(el('small','선택하면 고리 설정과 재생 길이가 바뀝니다. 앞뒤 선택은 유지됩니다.'));
  return group;
 }
 function materialPicker(cue,effect){
  const group=el('div',undefined,'material-picker');
  const hints={
-  glow:'감쇠가 100%면 재생이 끝날 때 빛이 사라집니다.',
-  body:'맥동은 크기를 바꾸고 표면 움직임은 회전과 흔들림을 조절합니다.',
-  trail:'끝 높이를 올리면 꼬리가 위로 휘어집니다.',
-  shards:'방향은 오른쪽 0°, 위 90°, 왼쪽 180°, 아래 270°입니다.',
-  smoke:'수명은 재생 길이의 비율입니다. 바람이 양수면 오른쪽으로 흐릅니다.'
+  beam:'왼쪽에서 오른쪽으로 뻗습니다. 회전으로 방향을 바꾸고 소멸 방식으로 끝 장면을 정하세요.',
+  glow:'빛살을 추가하거나 반경 변화를 올려 빛이 숨 쉬듯 커졌다 작아지게 하세요.',
+  body:'위성은 구체 앞뒤를 돕니다. 표면 움직임을 올리면 더 빨리 돕니다.',
+  trail:'끝 높이로 꼬리를 휘고 물결 높이로 출렁임을 더하세요.',
+  shards:'오른쪽은 0°, 위는 90°입니다. 낙하 거리가 음수면 위로 휩니다.',
+  smoke:'가로 퍼짐을 줄이면 연기가 모입니다. 소멸은 연기 수명에 맞춰 시작됩니다.',
+  ring:'고리가 2개 이상이면 시차로 간격을 조절하세요. 프리셋을 바꿔도 앞뒤 선택은 유지됩니다.'
  };
  function apply(sample,index){
   const changed=edit(d=>applyMaterialPreset(d.cues.find(c=>c.id===cue.id),sample),
@@ -616,30 +612,22 @@ function materialPicker(cue,effect){
  }
  const heading=el('div',undefined,'ring-heading');
  const base={...createGuidedCue(cue.effect),name:'기본값'};
- const reset=button('기본값',()=>apply(base,'base'));
+ const reset=button(effect.material==='ring'?'기본 고리':'기본값',()=>apply(base,'base'));
+ if(effect.material==='ring')reset.dataset.ringPreset='base';
  reset.dataset.materialPreset='base';
- heading.append(el('strong','프리셋 · 모양과 재생 길이'),reset);
+ heading.append(el('strong','기본 프리셋'),reset);
  group.append(heading);
  const current=snapshotMaterial(cue,doc.seed);
  for(const [i,sample] of materialPresets(cue.effect).entries()){
   const pick=button(sample.name,()=>apply(sample,i));
   pick.dataset.materialPreset=i;
-  pick.title=sample.options.style+' · '+sample.duration.toFixed(2)+'초';
+  pick.title=(sample.options.expansion??sample.options.style)+' · '+sample.duration.toFixed(2)+'초';
   const preview=applyMaterialPreset(structuredClone(current),sample);
   pick.prepend(materialThumb(effect,preview.options,preview.duration));
   group.append(pick);
  }
  group.append(el('small',hints[effect.material]));
  return group;
-}
-function personalActions(cue){
- const personal=el('div',undefined,'material-personal');
- const save=button('내 재료로 저장',()=>openMyMaterials({type:'save'},selected()));
- save.id='save-my-material';
- const load=button('내 재료 열기',()=>openMyMaterials({type:'apply',cueId:cue.id},selected()));
- load.id='load-my-material';
- personal.append(save,load);
- return personal;
 }
 let refreshConversion=null;
 function conversionPanel(cue,part){
@@ -771,26 +759,36 @@ function drawInspector(){
  for(const [k,label,min,max,step]of [['delay','시작을 늦추기 (초)',0,effect.delayLimit??3,effect.part?'any':.01],['duration','보이는 시간 (초)',effect.minDuration??.05,cueDurationLimit(effect),effect.sourceKind||effect.material||effect.part?'any':.01],['offsetX','가로 위치',-128,128,1],['offsetY','세로 위치',-128,128,1]])advancedInput(coordinates&&k.startsWith('offset')?coordinates:timing,label,cue[k],{min,max,step},v=>set(k,v));
  if(personal){
   settings=el('div',undefined,'material-controls');
-  settings.append(effect.material==='ring'?ringPicker(cue,effect):materialPicker(cue,effect),personalActions(cue));
+  settings.append(materialPicker(cue,effect));
+  if(effect.material==='ring')settings.append(ringPicker(cue,effect));
+  settings.append(personalPresets.view());
   root.append(settings);
  }
  drawPlacement(root,cue,coordinates,showPivot,appearance);
- if(effect.material){
+ const materialSelects=effect.material?effect.options.filter(o=>o.type==='select'):[];
+ if(materialSelects.length){
   const shape=el('div',undefined,'material-inspector');
-  advancedInput(shape,'재료 모양',cue.options.style,effect.options[0],value=>edit(d=>d.cues.find(c=>c.id===cue.id).options.style=value));
+  for(const option of materialSelects){
+   advancedInput(shape,option.label,cue.options[option.key],option,
+    value=>edit(d=>d.cues.find(c=>c.id===cue.id).options[option.key]=value));
+  }
   (settings??root).append(shape);
  }
+ const palettes=paletteOptions(effect).slice(0,effect.material?undefined:1);
+ const colors=()=>{for(const option of palettes)paletteControl(appearance??settings??root,cue,option);};
+ // Keep the two swatches together next to the shape and ending selectors.
+ if(personal)colors();
  const simple=effect.material?effect.options.filter(o=>o.type==='number'):easyOptions(effect);
  for(const option of simple)slider(settings??root,cue,option,effect.material||effect.part?option.label:simpleLabels[option.key]??option.label);
- const palettes=paletteOptions(effect);
- if(palettes[0])paletteControl(appearance??settings??root,cue,palettes[0]);
+ if(!personal)colors();
  if(!effect.sourceKind&&!palettes.length)root.append(el('p','이 효과에는 바꿀 수 있는 색상 옵션이 없습니다.','subtle'));
 
  if(effect.part){
   (settings??root).append(el('p','흰색을 선택하면 원래 색으로 돌아갑니다.','subtle'));
   if(!layerSlot)root.append(timing);
  }
- const handled=new Set([...simple,...palettes.slice(0,1)].map(o=>o.key));if(effect.material)handled.add('style');for(const o of effect.options.filter(o=>!handled.has(o.key)))advancedInput(advanced,o.label,cue.options[o.key],o,v=>edit(d=>d.cues.find(c=>c.id===cue.id).options[o.key]=v,{redraw:false}));
+ const handled=new Set([...simple,...palettes,...materialSelects].map(o=>o.key));
+ for(const o of effect.options.filter(o=>!handled.has(o.key)))advancedInput(advanced,o.label,cue.options[o.key],o,v=>edit(d=>d.cues.find(c=>c.id===cue.id).options[o.key]=v,{redraw:false}));
  if(layerSlot)root.append(layerPanel);
  else advanced.append(el('p','현재 사건: '+cue.trigger+' / 위치: '+cue.attachment+(cue.reason?' / 종료 이유: '+cue.reason:'')+'. 안내형 조립기에서 사건을 세밀하게 편집할 수 있습니다.'));
  advanced.append(el('p','크기·시간의 극단적인 조합은 효과를 자를 수 있습니다. 원본 자체의 여러 동작을 구간별로 분리하는 기능은 아닙니다.'));
@@ -1365,6 +1363,7 @@ try{
 resetAssemblyForm();
 if(layerSlot)layerBrowser=createLayerBrowser({
  read:api.read,title:cueTitle,accept:acceptBundle,notice,
+ openPreset:name=>openMyMaterials({type:'add',stage:'impact'},undefined,name),
  pause(){playing=false;updateTransport();}
 });
 if(!restoreFailed&&query.has('open')){

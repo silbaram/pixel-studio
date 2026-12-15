@@ -18,6 +18,7 @@ import {prepareStage,createStagePlayer} from '../studio/combat/stage-playback.js
 // Before adding controls, hash both native passes at every 30 fps frame of
 // all three original styles, in catalog order, using seed 78.
 const originals={
+  ring:'69404e5689e394327d178502ccad371da04fcbb80fcf2418db76fea3bc259a88',
   glow:'7981defe6a207470b266281b727976599eb20663893f51e178c39df42956f5a2',
   body:'4955cd62921aba0987e33adfced1fdb93f4bff558d7fced4111ab289880c11c3',
   trail:'63d57604907ea6585aa1dc9d90fb4e7b50a63d566623c37ab0c1e795e6ff63ba',
@@ -56,22 +57,44 @@ for(const [role,original] of Object.entries(originals)){
     assert.equal(hash.digest('hex'),original);
   });
 
+  test(role+' reads earlier preset versions without rewriting history or duplicating defaults',()=>{
+    const legacy=snapshotMaterial(createGuidedCue(id),78),store=storage();
+    for(const {key} of controls)delete legacy.options[key];
+    const saved=savePreset(store,role,legacy);
+    const restored=presetCue(listPresets(store).items[0],1);
+    assert.deepEqual(restored,snapshotMaterial(createGuidedCue(id),78));
+    assert.throws(()=>savePresetVersion(store,saved,restored),/같습니다/);
+    restored.options.accentColor='#9fffec';
+    const newer=savePresetVersion(store,saved,restored);
+    const previous=restorePresetVersion(store,newer,1);
+    assert.deepEqual(previous.entries[0].options,legacy.options);
+    assert.deepEqual(presetCue(previous,3),presetCue(previous,1));
+  });
+
   test(role+' controls affect all styles, validate limits and stay inside frame',()=>{
     assert.ok(controls.length);
     for(const style of styles){
       const cue=createGuidedCue(id);
       cue.options.style=style;
-      for(const {key,min,max} of controls){
-        for(const bad of [min-1,max+1,NaN,null,'1',undefined]){
+      for(const {key,min,max,type,integer,values} of controls){
+        const invalid=type==='number'?[min-1,max+1,NaN,...(integer?[.5]:[])]:['invalid',0,'#123'];
+        for(const bad of [...invalid,null,'1',undefined]){
           assert.throws(()=>build({...cue,options:{...cue.options,[key]:bad}}));
         }
-        const one=value=>build({...cue,options:{...cue.options,[key]:value}});
-        assert.notEqual(digest(at(one(min),.39)),digest(at(one(max),.39)),style+' '+key);
+        const one=value=>build({...cue,options:{...cue.options,...(key==='spacing'?{count:3}:{}),[key]:value}});
+        const variants=type==='select'?values:type==='color'?['#ffffff','#33beff']:[min,max];
+        const times=key==='ending'?[.65,.75,.81,.88]:[.39];
+        const outputs=variants.map(v=>{
+          const project=one(v);
+          return times.map(q=>digest(at(project,q))).join();
+        });
+        assert.equal(new Set(outputs).size,variants.length,style+' '+key);
       }
       for(const mode of ['min','max','mixed']){
         const changed=structuredClone(cue);
         for(const o of spec.options)if(o.type==='number'&&!['opacity','glow'].includes(o.key))
           changed.options[o.key]=mode==='mixed'?(o.optional?o.min:o.max):o[mode];
+        if(mode==='max')changed.options.glow=spec.options.find(o=>o.key==='glow').max;
         const project=build(changed);
         assert.ok(renderProject(project,materialPreviewTime(changed)).stats.bounds);
         let visible=0;
@@ -87,13 +110,18 @@ for(const [role,original] of Object.entries(originals)){
     }
   });
 
+}
+
+for(const role of [...Object.keys(originals),'beam']){
+  const id='part-'+role,styles=materialById(id).options[0].values;
   test(role+' samples, version history, cross-seed reuse, backups and contact timing',()=>{
     const samples=materialPresets(id);
-    assert.deepEqual(samples.map(s=>s.options.style),styles);
+    if(role==='ring')assert.deepEqual(samples.map(s=>s.options.expansion),['바깥으로','안쪽으로','퍼졌다 모이기']);
+    else assert.deepEqual(samples.map(s=>s.options.style),styles);
     const versions=samples.map(s=>snapshotMaterial(applyMaterialPreset(createGuidedCue(id),s),78));
     const store=storage(),copy=storage();
     const v1=savePreset(store,role,versions[0]);
-    assert.throws(()=>savePresetVersion(store,v1,createGuidedCue('part-ring')),/같은 종류/);
+    assert.throws(()=>savePresetVersion(store,v1,createGuidedCue(role==='ring'?'part-body':'part-ring')),/같은 종류/);
     const v2=savePresetVersion(store,v1,versions[1]);
     const v3=savePresetVersion(store,v2,versions[2]);
     const v4=restorePresetVersion(store,v3,1);
@@ -151,6 +179,37 @@ test('selection previews short-lived smoke inside the first playback cycle',()=>
   assert.ok(Math.abs(time-(smoke.delay+.017))<1e-8);
   const preview=prepareRecipePreview(recipe)(scenario.id,time,{...recipe.preview,includeFrame:true});
   assert.ok(preview.stats.colorPixels>0);
+});
+
+test('ending uses the smoke lifetime and never affects a second seek to the same time',()=>{
+  for(const role of Object.keys(originals)){
+    const cue=createGuidedCue('part-'+role);
+    if(role==='smoke')cue.options.lifetime=20;
+    const life=(cue.options.lifetime??100)/100,base=build(cue);
+    for(const ending of ['서서히 사라짐','중심으로 수축']){
+      cue.options.ending=ending;
+      const project=build(cue),first=digest(at(project,.31*life));
+      assert.equal(first,digest(at(base,.31*life)));
+      assert.notEqual(digest(at(project,.75*life)),digest(at(base,.75*life)),role+' '+ending);
+      assert.equal(at(project,life).stats.bounds,null);
+      assert.equal(digest(at(project,.31*life)),first);
+    }
+  }
+});
+
+test('adjusting additive light leaves the ink layer intact on every new preset',()=>{
+  for(const role of Object.keys(originals)){
+    for(const sample of materialPresets('part-'+role)){
+      const cue=applyMaterialPreset(createGuidedCue(sample.effect),sample);
+      cue.options.glow=1.25;
+      const lit=at(build(cue),.32);
+      cue.options.glow=0;
+      const off=at(build(cue),.32);
+      assert.ok(lit.stats.lightPixels>0,sample.name);
+      assert.equal(off.stats.lightPixels,0);
+      assert.deepEqual(off.frame.color,lit.frame.color);
+    }
+  }
 });
 
 test('attenuation, shard headings, upward trails and early smoke cutoff follow the controls',()=>{

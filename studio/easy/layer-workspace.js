@@ -37,12 +37,13 @@ export function setupLayerWorkspace({saveHint}){
   tracks.id='layer-tracks';
   $('.preview').append(tracks);
   tracks.append($('#timeline'),$('#preview-message'),$('.preview-bottom'));
-  $('#layer-sources').append($('#open-library'),$('#layer-add'));
-  $('#layer-more').append($('#create-vfx'),$('#open-materials'));
+  $('#layer-sources').append($('#open-library'),$('#layer-add'),$('#create-vfx'));
+  $('#base-materials').append($('#open-materials'));
   $('#open-library').textContent='여러 개 선택 · 내 묶음';
   $('#layer-add').textContent='효과 · 내 VFX';
   $('#layer-add').classList.remove('primary');
-  $('#open-materials').textContent='재료 조합';
+  $('#open-materials span').textContent='＋ 재료 조합';
+  $('#open-materials small').textContent='여러 재료를 한 번에 추가';
   $('#assembly-vfx-status').textContent=saveHint;
 
   function expand(panel){

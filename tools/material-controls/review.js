@@ -11,17 +11,20 @@ const el=(tag,text)=>{
 const $=sel=>document.querySelector(sel);
 const time=$('#time'),play=$('#play'),stage=$('#comparison');
 const hints={
-  glow:'잔광은 시간에 따라 사라집니다. 서리별의 광선과 달무리의 가장자리가 밝은 배경에서 어떻게 보이는지 확인해 보세요.',
-  body:'불씨가 커졌다 작아지는 속도와 회전별의 표면 회전을 비교해 보세요.',
-  trail:'꼬리의 끝을 위아래로 휘었습니다. 혜성비에서는 입자가 이동하는 속도도 달라집니다.',
-  shards:'기본값은 사방으로 퍼집니다. 솟는 불티는 위로, 얼음 부채는 오른쪽으로 모입니다.',
-  smoke:'잿빛 기둥은 오른쪽으로 올라갑니다. 서리 안개는 왼쪽으로 흐르며 재생 길이의 75%에서 사라집니다.'
+  beam:'광선은 왼쪽에서 오른쪽으로 이동합니다. 마지막에 섬광선은 바로 꺼지고, 서리 곡선은 끝으로 모이고, 별빛 나선은 서서히 사라집니다.',
+  glow:'잔광은 중심이 넓고 끝이 흐려집니다. 서리별의 빛살과 달무리의 반경 변화를 재생해 보세요.',
+  body:'불씨는 중심이 작고 주위가 밝습니다. 회전별에서는 위성 세 개가 별 앞뒤를 돕니다.',
+  trail:'불꽃 꼬리의 휨과 혜성비의 입자 밀도, 물결 리본 세 가닥의 움직임을 비교해 보세요.',
+  shards:'솟는 불티는 위로 퍼졌다가 떨어집니다. 얼음 부채는 수평으로, 별빛은 회전하며 퍼집니다.',
+  smoke:'잿빛 기둥은 좁게 모이고 서리 안개는 옆으로 퍼집니다. 소용돌이는 흔들리며 중심으로 줄어듭니다.',
+  ring:'세 프리셋 모두 전체 고리입니다. 바깥으로 퍼지는 파문, 안쪽으로 모이는 고리, 퍼졌다 돌아오는 파동을 비교해 보세요.'
 };
 let views=[],seconds=0,end=0,running=false,last=0;
 
 function add(section,cue,name){
   const project=createCatalogCueProject(cue,42);
   const canvas=el('canvas'),fig=el('figure'),caption=el('figcaption',name);
+  canvas.dataset.effect=cue.effect;
   canvas.width=project.width;
   canvas.height=project.height;
   caption.append(el('span',project.duration.toFixed(2)+'초'));
@@ -52,14 +55,17 @@ function select(spec){
   for(const sample of materialPresets(spec.id)){
     const section=el('section'),cue=createGuidedCue(spec.id);
     cue.options.style=sample.options.style;
-    section.append(el('h2',cue.options.style));
+    // A ring's style chooses the visible half. Compare the same motion in
+    // each column so the other changes can be seen against that motion.
+    if(spec.material==='ring')cue.options.expansion=sample.options.expansion;
+    section.append(el('h2',sample.options.expansion??cue.options.style));
     add(section,cue,'기본값');
     add(section,applyMaterialPreset(cue,sample),sample.name);
     stage.append(section);
   }
   $('#hint').textContent=hints[spec.material];
   time.max=end;
-  seconds=.3*spec.duration;
+  seconds=(spec.material==='ring' ? .56 : .3)*spec.duration;
   draw();
 }
 function toggle(on){
@@ -82,11 +88,16 @@ for(const spec of personalMaterials){
   if(!materialPresets(spec.id).length)continue;
   const btn=el('button',spec.material==='body'?'구체':spec.label);
   btn.dataset.role=spec.material;
-  btn.onclick=()=>select(spec);
+  btn.onclick=()=>{
+    select(spec);
+    history.replaceState(null,'','#'+spec.material);
+  };
   $('nav').append(btn);
 }
 play.onclick=()=>toggle(!running);
 time.oninput=()=>{toggle(false);seconds=time.valueAsNumber;draw();};
 $('#bright').onchange=draw;
-$('nav').querySelector('[data-role="shards"]').click();
+const buttons=Array.from($('nav').children);
+const initial=buttons.find(b=>b.dataset.role===location.hash.slice(1))??$('nav [data-role="shards"]');
+select(personalMaterials.find(m=>m.material===initial.dataset.role));
 requestAnimationFrame(tick);

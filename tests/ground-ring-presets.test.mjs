@@ -46,7 +46,8 @@ test('all presets use a shared editable ring with no source simulation or user c
     assert.equal(build(cue).source,base);
     assert.ok(!base.includes('drawMaterial'));
     assert.equal(draw(cue,1).stats.bounds,null);
-    for(const [key,value] of Object.entries({color:'#3bfd43',width:12,radius:65,glow:1,opacity:.42,ease:4,aspect:40,count:2})){
+    for(const [key,value] of Object.entries({color:'#3bfd43',accentColor:'#bc55fe',expansion:'안쪽으로',
+      width:12,radius:65,glow:1,opacity:.42,ease:4,aspect:40,count:2})){
       const changed=structuredClone(cue);
       changed.options[key]=value;
       assert.notDeepEqual(draw(changed).rgba,sample.rgba,d.name+key);

@@ -76,6 +76,7 @@ with studio_server() as base, chromium() as browser, TemporaryDirectory() as tem
     page.on("dialog", respond)
     page.goto(base + "/")
     page.click(".start")
+    page.click("#tab-catalog")
     page.wait_for_selector("#material-query")
     for part in ["explosions/big-explosion#fire", "fire/campfire#smoke-puff"]:
         page.fill("#material-query", "연기" if "smoke" in part else "불꽃")

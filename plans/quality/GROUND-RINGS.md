@@ -1,6 +1,6 @@
 # 지면 고리 프리셋 비교
 
-[개발계획](../1.6.0.md) · [작업 기록](../TASKS.md) · [비교 화면](../../tools/ground-rings/index.html) · [프리셋 정의](../../src/effects/ground-ring-presets.js)
+[개발계획](../archive/v1.6.0/README.md) · [작업 기록](../archive/v1.6.0/TASKS.md) · [비교 화면](../../tools/ground-rings/index.html) · [프리셋 정의](../../src/effects/ground-ring-presets.js)
 
 ## 판정 · 2026년 12월 15일
 

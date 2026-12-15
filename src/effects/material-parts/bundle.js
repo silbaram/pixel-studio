@@ -1,6 +1,7 @@
 import {createFrame,clearFrame} from '../../../upstream/src/core/fx.js';
 import {materialSources,createPart,createParts} from './index.js';
 import {getMaterial} from './catalog.js';
+import {partRenderBounds} from './render-bounds.js';
 import {enhance,currentQuality,qualityStyle,setQuality,validateQuality} from './quality.js';
 
 export const bundleSchema='pixel-studio/material-bundle@1';
@@ -158,7 +159,7 @@ export function createBundlePlayer(input){
   let extents,crop,frames=1;
   for(const row of doc.layers){
     const item=getMaterial(row.id),[first,last]=span(item,doc.timing);
-    const [w,h]=item.size,[ox,oy]=item.origin,[l,t,r,b]=item.bounds;
+    const {size:[w,h],origin:[ox,oy],bounds:[l,t,r,b]}=partRenderBounds(item);
     extents=union(extents,[-ox,-oy,w-ox,h-oy]);
     crop=union(crop,[l-ox,t-oy,r-ox,b-oy]);
     frames=Math.max(frames,row.delay+last-first+1);

@@ -1,4 +1,5 @@
 import {upstreamBundles} from './upstream-bundles.js';
+import {renderPadding} from './render-padding.js';
 const legacyRanges={radius:[2,12,.5],speed:[20,240,5],height:[8,48,1],width:[8,40,1],size:[.5,1.5,.05],seed:[0,4294967295,1]};
 const names={palette:'주 팔레트',wood:'장작 팔레트',height:'높이',width:'너비',radius:'반경',speed:'내부 흐름 속도',seed:'원본 랜덤 시드',size:'폭발 크기',stone:'돌 색상',accent:'보조 팔레트',sparks:'불티 팔레트',canister:'용기 팔레트'};
 const integerKeys=new Set(['seed','count','rays','teeth','lines','shafts','tendrils','coins']);
@@ -31,4 +32,33 @@ const transforms=[['studioOpacity','Studio 불투명도',0,1,.05,1],['studioGlow
 export function effectFromBundle(b){return ({id:b.id,category:b.category,implementationStatus:'implemented',suggestedPhase:['projectiles'].includes(b.category)?'travel':b.meta.loop?'residual':'impact',label:`pixelfx · ${b.meta.name}`,description:b.meta.desc,options:[...Object.entries(b.meta.options).filter(([k])=>!(b.id==='pixelfx-water-drip'&&k==='seed')&&!(b.id==='pixelfx-shadow-life-steal'&&k==='dark')).filter(([,v])=>typeof v!=='string'||/^#[\da-f]{6}$/i.test(v)).map(([k,v])=>declared(k,v,b)),...transforms.filter(o=>!(o.key==='studioGlow'&&noLightEffects.has(b.id)))],upstream:{...b.provenance,defaults:structuredClone(b.meta.options),duration:b.meta.duration,loop:b.meta.loop,size:b.meta.size,origin:b.meta.origin,rangeDeclarations:null,tags:b.meta.tags,actorChoreographyIncluded:false,seedContract:Object.hasOwn(b.meta.options,'seed')?'explicit upstream seed overrides event/document seed':'original has no declared seed; event/document seed is not injected'},unsupportedOptions:[...(noLightEffects.has(b.id)?[{key:'studioGlow',reason:'No additive-light output in this original; the Studio glow control is not applicable.'}]:[]),...Object.entries(b.meta.options).filter(([,v])=>typeof v==='string'&&!/^#[\da-f]{6}$/i.test(v)).map(([key,value])=>({key,default:value,reason:'Original text is preserved read-only. Free text editing is not yet supported by the guided schema.'})),...(['pixelfx-water-drip','pixelfx-shadow-life-steal'].includes(b.id)?[{key:b.id==='pixelfx-water-drip'?'seed':'dark',default:b.meta.options[b.id==='pixelfx-water-drip'?'seed':'dark'],reason:'Declared upstream but not read by original draw/create. Preserved unchanged; no editable control or pixel-variation claim.'}]:[]),{key:'x/y/flip/angle/light',reason:'Upstream engine wrapper controls are not meta.options. Cue position and Studio transforms are separate; flip is not exposed. Studio angle uses degrees, upstream wrapper angle uses radians.'},{key:'actor/backdrop/act',reason:'Gallery actor, backdrop and gameplay choreography are not part of the effect recipe.'}]});}
 export const upstreamEffects=upstreamBundles.map(effectFromBundle);
 export function createUpstreamProject(effect,options,duration){const b=upstreamBundles.find(b=>b.id===effect);if(!b)throw Error('Unknown upstream effect');return projectFromBundle(b,options,duration);}
-export function projectFromBundle(b,options,duration){const width=Math.max(8,2*Math.max(b.meta.origin[0],b.meta.size[0]-b.meta.origin[0])),height=Math.max(8,2*Math.max(b.meta.origin[1],b.meta.size[1]-b.meta.origin[1]));if(width>512||height>512)throw Error('Original pivot-centered bounds exceed 512px budget');const params=Object.fromEntries(Object.keys(b.meta.options).map(k=>[k,structuredClone(options[k]??b.meta.options[k])]));return {schema:'vfx-studio/project@1',id:b.id,name:b.meta.name,width,height,duration,fps:30,loop:false,seed:params.seed??0,params:{upstream:params,intensity:options.studioGlow??1,scale:options.studioScale,angle:options.studioAngle},layers:{upstream:{opacity:options.studioOpacity}},source:b.source,provenance:{...b.provenance,originalDuration:b.meta.duration,originalLoop:b.meta.loop,sourceClock:'actual cue age; original loop period fixed independently of cue envelope',originalSize:b.meta.size,originalOrigin:b.meta.origin}};}
+// Gallery sizes describe the original crop. The overscan audit measures
+// both passes around the pivot, before the independent binding transform.
+function sourceBounds(b,options){
+  const [w,h]=b.meta.size,[x,y]=b.meta.origin;
+  const rx=Math.max(4,x,w-x),ry=Math.max(4,y,h-y);
+  const [px,py]=renderPadding[b.id]??[0,0];
+  const halfW=rx+px,halfH=Math.max(ry+py,b.id==='pixelfx-fireball'?48:0);
+  const scale=options.studioScale??1,angle=(options.studioAngle??0)*Math.PI/180;
+  const c=Math.cos(angle),s=Math.sin(angle);
+  // The strike reaches y=-260 but has room below its ground anchor.
+  // Move the pivot inside the 512px canvas and compensate in the binding.
+  const bias=Math.max(0,halfH-256)*Math.sign(y-h/2);
+  const offset=bias?{x:4*Math.round(-s*scale*bias/4)||0,y:4*Math.round(c*scale*bias/4)||0}:{};
+  // Add multiples of four per side, preserving the original dither phase.
+  const extent=(native,rotated)=>Math.min(512,2*native+8*Math.ceil(Math.max(0,scale*rotated-native-1e-9)/4));
+  return [extent(rx,Math.abs(c)*halfW+Math.abs(s)*halfH),
+    extent(ry,Math.abs(s)*halfW+Math.abs(c)*halfH),offset];
+}
+
+export function projectFromBundle(b,options,duration){
+  const [width,height,offset]=sourceBounds(b,options);
+  const params=Object.fromEntries(Object.keys(b.meta.options).map(k=>[k,structuredClone(options[k]??b.meta.options[k])]));
+  return {schema:'vfx-studio/project@1',id:b.id,name:b.meta.name,width,height,duration,fps:30,loop:false,seed:params.seed??0,
+    params:{upstream:params,intensity:options.studioGlow??1,scale:options.studioScale,angle:options.studioAngle},
+    layers:{upstream:{opacity:options.studioOpacity,...offset}},source:b.source,
+    provenance:{...b.provenance,originalDuration:b.meta.duration,originalLoop:b.meta.loop,
+      sourceClock:'actual cue age; original loop period fixed independently of cue envelope',
+      originalSize:b.meta.size,originalOrigin:b.meta.origin,
+      ...(offset.x||offset.y?{renderOffset:offset}:{})}};
+}

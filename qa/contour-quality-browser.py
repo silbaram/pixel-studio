@@ -55,6 +55,7 @@ with studio_server() as base, chromium() as browser:
     # start where the tail has a gap, both before and after inserting it.
     page.goto(base + "/pages/easy.html?layers=1")
     page.wait_for_function("!!window.vfxEasy")
+    page.click("#tab-catalog")
     page.fill("#material-query", "sword-slash")
     page.locator('#material-results [data-id="melee/sword-slash#draw-slash"]').click()
     page.click("#sample-quality")

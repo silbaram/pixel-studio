@@ -11,7 +11,7 @@ const rune='arcane/rune-circle#line',orb='arcane/arcane-orb#ring',heal='holy/hea
 function player(id,strength,whole=false,options={}){
   const part=getMaterial(id);
   const parts=whole?materialCatalog.filter(p=>p.source===part.source):[part];
-  const layers=parts.map(p=>({id:p.id,hidden:false,delay:0,
+  const layers=parts.map(p=>({id:p.id,hidden:whole==='solo'&&p.id!==id,delay:0,
     ...(p.id===id&&strength?{quality:{version:qualityVersion,strength}}:{})}));
   return createBundlePlayer({...newBundle(),timing:'original',options,layers});
 }
@@ -95,7 +95,7 @@ test('full effects keep their glow and occlusion, including a custom palette and
   for(const id of [rune,orb,heal]){
     const opts={seed:73,palette:['#29345e','#36d0cf','#fff1a6']};
     const old=player(id,0,true,opts),fixed=player(id,100,true,opts);
-    const solo=player(id,0,false,opts),repaired=player(id,100,false,opts);
+    const solo=player(id,0,'solo',opts),repaired=player(id,100,'solo',opts);
     const {poster}=getMaterial(id);
     let saved;
     for(let t=0;t<old.frames;t++){

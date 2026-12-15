@@ -25,6 +25,7 @@ with studio_server() as base, chromium() as browser:
         field.press("Tab")
     p.goto(base+"/pages/easy.html?layers=1")
     p.wait_for_function("!!window.vfxEasy")
+    p.click("#tab-catalog")
     assert "1,584종" in p.inner_text("#material-total")
     c=card("#material-results",body)
     assert c.locator(".variant-badge").inner_text()=="옵션 2"
@@ -66,6 +67,7 @@ with studio_server() as base, chromium() as browser:
     assert cue()==before
     if p.is_visible('[aria-controls="layer-browser"]'):
         p.click('[aria-controls="layer-browser"]')
+    p.click("#tab-catalog")
     p.click("#material-favorites")
     assert card("#material-results",jet).count()==1
     card("#material-results",jet).click()

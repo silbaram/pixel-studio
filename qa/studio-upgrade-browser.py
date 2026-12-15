@@ -56,6 +56,50 @@ def signature(page):
 def storage(page):
     return page.evaluate("Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith('pixel-vfx-studio.')))")
 
+def expected_work(text):
+    # Since 1.5, only the heal heart in this fixture receives a default repair.
+    work=json.loads(text)
+    for cue in work["cues"]:
+        if cue["effect"]=="extracted-heal-heart":
+            assert "quality" not in cue["options"]
+            cue["options"]["quality"]={"version":"enhanced-v2","strength":100}
+    return work
+
+def expected_frames(page,source,baseline):
+    frames=baseline["frames"]
+    fireball=[c["effect"] for c in source["cues"]]==["pixelfx-fireball"]
+    if not fireball and not any(c["effect"]=="extracted-heal-heart" for c in source["cues"]):
+        return frames
+    # Reproduce the archived bounds before comparing the old pixel hashes.
+    raw=page.evaluate("""async work=>{
+      const {compileGuidedDocument}=await import('/src/core/guided-authoring.js');
+      const {prepareRecipePreview}=await import('/src/core/skill-recipe.js');
+      const {recipe,scenario}=compileGuidedDocument(work);
+      if(work.cues.length===1 && work.cues[0].effect==='pixelfx-fireball'){
+        recipe.assets[0].project.height=56;
+      }
+      const draw=prepareRecipePreview(recipe);
+      const frames=[];
+      for(const t of [.06,.24,.49]){
+        const r=draw(scenario.id,t,{...recipe.preview,background:'#101722'});
+        const hash=await crypto.subtle.digest('SHA-256',r.rgba);
+        frames.push([t,r.width,r.height,r.stats.colorPixels,r.stats.lightPixels,
+          Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')]);
+      }
+      return frames;
+    }""",source)
+    assert raw==frames
+    if fireball:
+        # Reference rendered with an oversized 128px buffer. The 1.1.0
+        # crop is unchanged; only previously missing halo pixels are added.
+        return [
+            [.06,768,560,926,4847,"51dcd25857cc134ebb65b164244f685e1b24ff1e0bd70b8b6854079749c938f9"],
+            [.24,768,560,857,4872,"f85a95442f4ab4ec45bb9a30c5ae41a278fc8c03af9211691a2963624d6eb6a6"],
+            [.49,768,560,889,4835,"4b3c0d2d42a478c3ae42ef22bbd2979674949e86f188c90952a8931531a9caea"]
+        ]
+    # The enhanced-v2 heart adds six colour pixels at 0.49 s only.
+    return [*frames[:2],[.49,768,560,439,439,"91510d66fa7c70ed81720b1003b607f0dfeee90ee14748844244507eec6f8e74"]]
+
 def backup(page):
     page.click(".more summary")
     page.click("#empty-document")
@@ -122,7 +166,7 @@ def capture(version, page, url):
     return record
 
 def verify_sessions(page, record):
-    before=record["storage"]
+    before=record["storage"].copy()
     page.goto(base+"/pages/easy.html?layers=1")
     wait(page)
     for slot,route in [("layers","?layers=1"),("easy","")]:
@@ -130,17 +174,26 @@ def verify_sessions(page, record):
         wait(page)
         key=prefix+slot+".v1"
         assert before[key]!=before[key+".previous"]
-        assert page.evaluate("vfxEasy.document")==json.loads(before[key])
+        expected=expected_work(before[key])
+        assert page.evaluate("vfxEasy.document")==expected
         assert storage(page)==before
         page.click(".more summary")
         page.click("#restore-backup")
-        assert page.evaluate("vfxEasy.document")==json.loads(before[key+".previous"])
+        assert page.evaluate("vfxEasy.document")==expected_work(before[key+".previous"])
         page.click("#undo")
-        assert page.evaluate("vfxEasy.document")==json.loads(before[key])
+        assert page.evaluate("vfxEasy.document")==expected
+        # Loading is read-only. After an explicit undo only the current
+        # document can acquire the repair, never the backup or other keys.
+        if expected!=json.loads(before[key]):
+            after=storage(page)
+            assert json.loads(after[key])==expected
+            before[key]=after[key]
+        assert storage(page)==before
     page.goto(base+"/pages/shelf.html")
     page.wait_for_selector("#shelf-list button")
     assert "오래된 불꽃" in page.inner_text("#shelf-list")
     page.click("#layer-mode")
+    page.click("#tab-catalog")
     page.click("#material-favorites")
     assert page.locator("#material-results [data-id]").count()==1
     assert page.locator("#material-results [data-id]").first.get_attribute("data-id")=="fire/campfire#flame-tongue"
@@ -165,7 +218,8 @@ with studio_server(isolated=True) as base, chromium() as browser, TemporaryDirec
         if version=="1.2.0":
             verify_sessions(session,baseline)
         session.close()
-        source=json.loads((fixtures/(version+".guided.json")).read_text(encoding="utf8"))
+        text=(fixtures/(version+".guided.json")).read_text(encoding="utf8")
+        source=json.loads(text)
         for suffix in ["guided.json","zip"]:
             page=tab()
             page.goto(route)
@@ -174,10 +228,10 @@ with studio_server(isolated=True) as base, chromium() as browser, TemporaryDirec
             page.set_input_files("#document-file",fixtures/(version+"."+suffix))
             page.wait_for_function("name=>vfxEasy.document.name===name",arg=source["name"])
             wait(page)
-            assert page.evaluate("vfxEasy.document")==source
-            assert signature(page)==baseline["frames"],(version,suffix)
+            assert page.evaluate("vfxEasy.document")==expected_work(text)
+            assert signature(page)==expected_frames(page,source,baseline),(version,suffix)
             page.close()
-        print("PASS",version,"original JSON and ZIP, document equality and three pixel hashes")
+        print("PASS",version,"original JSON and ZIP, expected document migration and pixel hashes")
 
     page=tab()
     page.goto(base+"/pages/easy.html")

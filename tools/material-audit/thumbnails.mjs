@@ -2,6 +2,7 @@ import {deflateSync} from 'node:zlib';
 import {clearFrame,composite} from '../../upstream/src/core/fx.js';
 import {materialFrame,materialSources,createPart,createParts} from '../../src/effects/material-parts/index.js';
 import {currentQuality,qualityStyle,enhance} from '../../src/effects/material-parts/quality.js';
+import {partRenderBounds} from '../../src/effects/material-parts/render-bounds.js';
 import {pngParts,pngScanlines} from '../../src/core/png.js';
 
 // The first column is the still. Eight further cells cover the active frames.
@@ -74,7 +75,7 @@ export function buildThumbnails(results,sources=materialSources){
     }
   }
   let row=0;
-  for(const {id,parts} of sources){
+  for(const {id,parts,meta} of sources){
     const report=results[id],fx=createParts(id),frame=materialFrame(id);
     const tracks=parts.map(({key})=>{
       const info=report.layers.find(l=>l.key===key);
@@ -82,29 +83,36 @@ export function buildThumbnails(results,sources=materialSources){
       const frames=info.windows.flatMap(([a,b])=>Array.from({length:Math.min(end,b)-a+1},(_,i)=>a+i));
       const samples=Array.from({length:steps},(_,i)=>frames[Math.floor((i+.5)*frames.length/steps)]);
       const adjust=cardAdjustment(id,key,report.frames,info.windows);
-      return {key,info,poster:posters[id+'#'+key]??info.peak,samples,cells:new Map(),bounds:null,adjust};
+      const box=partRenderBounds({id:id+'#'+key,size:meta.size,origin:meta.origin});
+      const card=box.size===meta.size?frame:materialFrame(id,box);
+      return {key,info,poster:posters[id+'#'+key]??info.peak,samples,cells:new Map(),bounds:null,card,adjust};
     });
     for(let i=0;i<report.frames;i++){
       if(i)fx.update(1/fx.meta.fps);
       for(const track of tracks){
-        const {key,info,samples,cells}=track;
+        const {key,info,samples,cells,card}=track;
         if(!info.windows.some(([a,b])=>i>=a&&i<=b))continue;
         fx.select([key]);fx.draw(clearFrame(frame));
         const rect=bounds(frame);
         if(!rect)throw Error('Missing thumbnail frame '+id+'#'+key+' '+i);
         track.bounds=union(track.bounds,rect);
         if(i===track.poster||samples.includes(i)){
-          track.adjust?.(frame,i);
-          const rgba=new Uint8ClampedArray(frame.w*frame.h*4);
-          composite(frame,rgba);
-          cells.set(i,{rgba,rect});
+          // Keep the source survey native. Cards and hover animations must
+          // include the same light outside that crop as the live preview.
+          if(card!==frame)fx.draw(clearFrame(card));
+          const crop=card===frame?rect:bounds(card);
+          if(card!==frame)track.strip=union(track.strip,crop);
+          track.adjust?.(card,i);
+          const rgba=new Uint8ClampedArray(card.w*card.h*4);
+          composite(card,rgba);
+          cells.set(i,{rgba,rect:crop});
         }
       }
     }
-    for(const {key,info,poster,samples,cells,bounds:rect} of tracks){
+    for(const {key,info,poster,samples,cells,bounds:rect,card,strip} of tracks){
       const peak=cells.get(poster);
-      stamp(peak.rgba,frame.w,peak.rect,0,row%perPage);
-      samples.forEach((i,col)=>stamp(cells.get(i).rgba,frame.w,rect,col+1,row%perPage));
+      stamp(peak.rgba,card.w,peak.rect,0,row%perPage);
+      samples.forEach((i,col)=>stamp(cells.get(i).rgba,card.w,strip??rect,col+1,row%perPage));
       entries[id+'#'+key]={row,first:info.windows[0][0],last:info.windows.at(-1)[1],peak:info.peak,poster,bounds:rect};
       row++;
       if(row%perPage===0||row===rows)flush();

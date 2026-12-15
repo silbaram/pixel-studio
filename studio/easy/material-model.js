@@ -3,12 +3,13 @@ import {materialById,supportsPreset} from '../../src/effects/stage-materials.js'
 import {addEffect,createEasyCue,createEasyDocument,nextId,replaceEffect,stageOf} from './easy-model.js';
 
 export const materialSets=[
-  {name:'태양 불꽃',colors:['#ff983d','#ff541f','#ff7521','#ffde77','#ff9e40','#c18b77','#ffac51']},
-  {name:'서리 결정',colors:['#38c2ff','#52efff','#3794ff','#99e9ff','#61ddff','#a1d6ed','#56daff']},
-  {name:'별빛 소용돌이',colors:['#ff86cd','#bc7bff','#8550ff','#ee9bff','#fff4b0','#bd81ed','#ca8bff']}
+  {name:'태양 불꽃',colors:['#ff983d','#ff541f','#ff7521','#ffde77','#ff9e40','#c18b77','#ffac51','#ff5739']},
+  {name:'서리 결정',colors:['#38c2ff','#52efff','#3794ff','#99e9ff','#61ddff','#a1d6ed','#56daff','#16b9ff']},
+  {name:'별빛 소용돌이',colors:['#ff86cd','#bc7bff','#8550ff','#ee9bff','#fff4b0','#bd81ed','#ca8bff','#b063ff']}
 ];
 
 const suggested={launch:'shards',travel:'body',impact:'wave',residual:'smoke'};
+const starter=['body','trail','glow','wave','shards','smoke'];
 
 // Copy settings, never a reference to the shelf. Replacing a different
 // effect keeps its timeline window, just like the other picker actions.
@@ -36,7 +37,7 @@ export function materialRows(doc,mode,setIndex=0){
     // so selecting a colour theme must not switch which half is visible.
     const ring=m.material==='ring';
     return {
-      id:m.id,enabled:(!existing&&!focus&&!ring)||initial===m.material,
+      id:m.id,enabled:(!existing&&!focus&&starter.includes(m.material))||initial===m.material,
       stage:doc.scene?.type==='layers'?'impact':focus??m.suggestedPhase,
       style:original?existing.options.style:m.options[0].values[ring?0:setIndex],
       color:original?existing.options.color:set.colors[i]
@@ -65,7 +66,7 @@ export function composeMaterials(doc,mode,rows){
   const next=mode.type==='new'?{...createEasyDocument(),id:mode.id,name:mode.name,...(doc.scene?{scene:structuredClone(doc.scene)}:{}),cues:[]}:structuredClone(doc);
   if(next.cues.length+chosen.length>16)throw Error('한 조립에는 최대 16개까지 넣을 수 있어요. 선택한 재료 수를 줄여 주세요.');
   // Back-to-front drawing order inside one event. Keep the other tracks in place.
-  const order=['smoke','ring','glow','trail','body','wave','shards'];
+  const order=['smoke','ring','glow','trail','beam','body','wave','shards'];
   let firstId;
   for(const type of order){
     const row=chosen.find(r=>r.id==='part-'+type);

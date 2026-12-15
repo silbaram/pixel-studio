@@ -1,5 +1,6 @@
 import {SCHEMA,validateProject,LIMITS} from '../../core/runtime.js';
 import {materialCatalog} from './catalog.js';
+import {partRenderBounds} from './render-bounds.js';
 import {materialSources} from './index.js';
 import {currentQuality,setQuality} from './quality.js';
 import {fps,maxDelay,span} from './bundle.js';
@@ -55,9 +56,10 @@ export const materialDrawSource='return {layers:[{id:"part",name:"원본 재료"
 export function partProject(cue){
   const {part:p,label}=partEffect(cue.effect);
   const origin=sources.get(p.source);
+  const {size:[width,height]}=partRenderBounds(p);
   const [first,last]=span(p,cue.options.timing);
   return validateProject({
-    schema:SCHEMA,id:cue.effect,name:label,width:p.size[0],height:p.size[1],duration:cue.duration,
+    schema:SCHEMA,id:cue.effect,name:label,width,height,duration:cue.duration,
     fps:Math.min(fps,Math.floor(LIMITS.frames/cue.duration)),seed:cue.options.seed,preserveSeed:true,loop:false,
     params:{settings:structuredClone(cue.options),first,count:last-first+1,key:p.key,source:p.source},
     layers:{part:{}},source:materialDrawSource,

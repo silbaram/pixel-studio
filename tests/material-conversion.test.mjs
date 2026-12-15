@@ -32,6 +32,12 @@ test('all 1890 IDs have a decision, only verified matches are available for conv
   const ids=decision=>[...rows].filter(([,r])=>r['전환 판정']===decision).map(([id])=>id);
   assert.deepEqual(ids('수동 전환'),verifiedRings.map(d=>d.reference));
   assert.deepEqual(ids('보완 후 재검토'),['shadow/dark-explosion#floor-ring']);
+  const lines=[...rows.values()].filter(r=>r['역할']==='선'&&r['계산 방식']!=='chain');
+  assert.equal(lines.length,136);
+  assert.ok(lines.every(r=>r['대조 기본 재료']==='part-beam'&&+r['대조 설정 수']===6));
+  const waves=[...rows.values()].filter(r=>r['대조 기본 재료']==='part-ring');
+  assert.equal(waves.length,74);
+  assert.ok(waves.every(r=>+r['대조 설정 수']===8));
   const seen=new Set();
   for(const {reason,decision,parts} of results)for(const [id,match] of Object.entries(parts)){
     const record=rows.get(id);

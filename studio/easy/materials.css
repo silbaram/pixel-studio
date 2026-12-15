@@ -15,7 +15,8 @@
 .material-inspector label{display:grid;gap:7px}
 .material-thumb.ring-thumb{image-rendering:auto}
 .material-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;grid-column:1/-1}
-.material-controls .material-inspector{grid-column:1/-1;margin:0}
+.material-controls .material-inspector{grid-column:1/-1;margin:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr))}
+.material-inspector select{min-width:0;width:100%}
 #inspector .material-controls>.option,.is-layers #inspector .material-controls>.option{margin:0;display:grid;align-content:space-between;min-width:0}
 .material-controls .option label{gap:2px;word-break:keep-all}
 .material-controls input{min-width:0;width:100%;margin-inline:0}
@@ -32,8 +33,23 @@
 .ring-picker>button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 .ring-picker .ring-thumb{width:36px;height:27px;flex:none}
 .material-controls small{grid-column:1/-1;color:var(--muted);font-size:11px;line-height:1.5;word-break:keep-all}
-.material-personal{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.material-personal button{padding:8px 2px;word-break:keep-all}
+.material-personal{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:7px;
+  padding-block:10px;border-block:1px solid var(--line)}
+.personal-heading{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
+.personal-heading strong{margin-right:auto}
+.material-personal button,.material-personal select{font-size:12px;padding:6px 8px;min-width:0}
+.material-personal [hidden]{display:none!important}
+#personal-presets:not(:empty){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#personal-presets button{position:relative;display:grid;justify-items:center;gap:4px;padding:6px 3px;
+  grid-template-columns:minmax(0,1fr)}
+#personal-presets button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#24362e}
+#personal-presets canvas{width:48px;height:36px;max-width:100%}
+#personal-presets span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+#personal-presets b{position:absolute;top:2px;right:2px;padding:1px 3px;line-height:1.25;font-size:10px;
+  background:#0d1624e6;border-radius:4px;color:#c3d6ea}
+#personal-pages:not([hidden]){display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:5px}
+#personal-pages select{text-align:center;width:100%}
+#personal-presets:empty{display:none}
 #save-my-material,#picker-my-materials{color:var(--accent)}
 #preset-dialog{width:min(750px,94vw);max-height:94dvh;overflow:auto;color:#eef5ff;background:#141e2a;
   border:1px solid #43566b;border-radius:14px;padding:20px;word-break:keep-all;overscroll-behavior:contain}
@@ -52,6 +68,10 @@
 .preset-fields label{gap:6px;font-size:13px}
 #preset-dialog :is(input,select){width:100%;min-width:0;margin:0;font-size:14px}
 #preset-restore{font-size:13px}
+#preset-rename{justify-self:end;font-size:12px;padding:5px 8px;margin-top:-5px}
+#preset-rename-form{display:grid;gap:8px}
+#preset-rename-form>div{display:flex;justify-content:flex-end;gap:6px}
+#preset-rename-form button{font-size:13px;padding:6px 10px}
 #preset-dialog #preset-warning,#preset-delete{color:#ffb5ae}
 #preset-dialog #preset-status{color:var(--accent);min-height:1.6em}
 #preset-dialog footer{border-top:1px solid var(--line);padding-top:14px}

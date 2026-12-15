@@ -8,6 +8,7 @@ import {loadShelf, saveFavorites} from '../materials/storage.js';
 import {createBundlePreview, partThumb} from './library-picker.js';
 import {adjustMaterial,qualityDescription,qualityLabel} from '../materials/quality.js';
 import {setQuality} from '../../src/effects/material-parts/quality.js';
+import {createMaterialTabs} from './material-tabs.js';
 
 const $=id=>document.getElementById(id);
 const sample=id=>$('sample-'+id);
@@ -17,7 +18,7 @@ const text=(tag,content)=>{
   return node;
 };
 
-export function createLayerBrowser({read,title,pause,accept,notice}){
+export function createLayerBrowser({read,title,pause,accept,notice,openPreset}){
   const search=$('material-query'),family=$('material-family'),role=$('material-role');
   const grid=$('material-results'),filter=$('material-favorites'),dialog=sample('dialog');
   const player=createBundlePreview(sample,'재료');
@@ -33,11 +34,6 @@ export function createLayerBrowser({read,title,pause,accept,notice}){
   for(const button of document.querySelectorAll('.layer-tabs button')){
     button.onclick=()=>showPanel(button.getAttribute('aria-controls'));
   }
-  $('layer-empty').onclick=()=>{
-    showPanel('layer-browser');
-    search.focus();
-    search.select();
-  };
   function readFavorites(){
     try{favorites=loadShelf(localStorage).favorites;}
     catch{notice('즐겨찾기를 읽지 못했어요. 재료 검색과 추가는 계속할 수 있습니다.');}
@@ -147,15 +143,16 @@ export function createLayerBrowser({read,title,pause,accept,notice}){
     }
     grid.scrollTop=0;
   }
+  let catalogTotal;
   function results(initialId){
     const list=searchMaterialGroups({search:search.value,role:role.value,category:family.value,
       favorites:onlyFavorites?favorites:null},initialId);
     matches=list.matches;
-    $('material-total').textContent=groupCount(list);
+    catalogTotal=groupCount(list);
+    if(!$('catalog-materials').hidden)$('material-total').textContent=catalogTotal;
     filter.setAttribute('aria-pressed',String(onlyFavorites));
     paginate(list.items,[$('material-pages')],draw,initialId);
   }
-  readFavorites();
   categoryOptions(family);
   for(const [id,label] of Object.entries(roles))role.add(new Option(label,id));
   search.oninput=role.onchange=family.onchange=()=>results();
@@ -164,12 +161,22 @@ export function createLayerBrowser({read,title,pause,accept,notice}){
     if(event.key&&!event.key.endsWith('.favorites'))return;
     readFavorites();
     if(selection)displayStar();
-    results(grid.querySelector('button[data-id]')?.dataset.id);
+    if(catalogTotal)results(grid.querySelector('button[data-id]')?.dataset.id);
   });
   // A link from the audit can narrow the list but never edits the draft.
   const initial=getMaterial(new URLSearchParams(globalThis.location?.search??'').get('material'));
   if(initial)search.value=initial.id;
-  results(initial?.id);
+  const tabs=createMaterialTabs({
+    initialCatalog:!!initial,openPreset,
+    showCatalog(){
+      if(!catalogTotal){readFavorites();results(initial?.id);}
+      return catalogTotal;
+    }
+  });
+  $('layer-empty').onclick=()=>{
+    showPanel('layer-browser');
+    tabs.showBasic();
+  };
   showPanel(!initial&&read().doc.cues.length?'layer-properties':'layer-browser');
   return {showPanel,get active(){return dialog.open;},close(){dialog.close();player.stop();}};
 }

@@ -45,26 +45,38 @@
   <button type="button" aria-pressed="false" aria-controls="layer-properties">레이어 속성</button>
 </div>
 <section id="layer-browser" class="panel layers-only" aria-labelledby="layer-browser-name">
-  <div class="panel-heading"><h2 id="layer-browser-name">재료</h2><span id="material-total" role="status"></span>
-    <button id="material-favorites" aria-pressed="false" type="button">☆ 즐겨찾기</button>
+  <div class="panel-heading"><h2 id="layer-browser-name">재료</h2><span id="material-total" role="status"></span></div>
+  <div id="material-tabs" role="tablist" aria-label="재료 선택">
+    <button type="button" role="tab" id="tab-basic" aria-selected="true" aria-controls="basic-materials">기본 재료</button>
+    <button type="button" role="tab" id="tab-catalog" aria-selected="false" aria-controls="catalog-materials" tabindex="-1">기존 재료</button>
+    <button type="button" role="tab" id="open-my-materials" aria-selected="false" aria-controls="saved-materials" tabindex="-1">내 재료</button>
   </div>
-  <div class="material-shortcuts">
-    <button id="add-ground-ring" type="button"><strong>＋ 지면 고리</strong></button>
-    <button id="open-my-materials" type="button">내 재료</button>
+  <div id="basic-materials" role="tabpanel" aria-labelledby="tab-basic">
+    <p class="material-help">카드를 누르면 레이어가 추가됩니다. 속성에서 모양과 색을 바꿔 보세요.</p>
+    <div id="base-materials" role="group" aria-label="기본 재료 추가"></div>
   </div>
-  <div id="base-materials" role="group" aria-label="기본 재료 추가"></div>
-  <input type="search" id="material-query" aria-label="재료 검색" placeholder="재료 검색  ·  불꽃, 연기, 번개">
-  <div class="material-filters">
-    <select id="material-family" aria-label="재료 분류"><option value="">전체 분류</option></select>
-    <select id="material-role" aria-label="재료 역할"><option value="">전체 역할</option></select>
+  <div id="catalog-materials" role="tabpanel" aria-labelledby="tab-catalog" hidden>
+    <div class="material-search">
+      <input type="search" id="material-query" aria-label="재료 검색" placeholder="이름, 원본, ID 검색">
+      <button id="material-favorites" aria-pressed="false" type="button">☆ 즐겨찾기</button>
+    </div>
+    <div class="material-filters">
+      <select id="material-family" aria-label="재료 분류"><option value="">전체 분류</option></select>
+      <select id="material-role" aria-label="재료 역할"><option value="">전체 역할</option></select>
+    </div>
+    <div id="material-results"></div>
+    <div id="material-pages"></div>
   </div>
-  <div id="material-results"></div>
-  <div id="material-pages"></div>
+  <div id="saved-materials" role="tabpanel" aria-labelledby="open-my-materials" hidden>
+    <input type="search" id="saved-material-query" aria-label="내 재료 검색" placeholder="저장한 이름이나 종류 검색">
+    <p class="material-help" id="saved-material-warning" role="status" hidden></p>
+    <div id="saved-material-results"></div>
+    <div id="saved-material-pages"></div>
+  </div>
   <div id="layer-sources"></div>
-  <details id="layer-more"><summary>직접 만들기</summary></details>
 </section>
 <section class="composition panel"><div class="panel-heading"><h2>1. 내 효과 구성</h2><span id="cue-count" class="badge"></span></div><button id="create-vfx" class="create-vfx">＋ 새 VFX 만들기</button>
-<button id="open-materials" class="open-materials" type="button"><span>재료 조합</span><small>본체 · 잔상 · 발광 · 충격파 · 지면 고리 · 파편 · 연기</small></button>
+<button id="open-materials" class="open-materials" type="button"><span>재료 조합</span><small>본체 · 잔상 · 발광 · 충격파 · 지면 고리 · 파편 · 연기 · 광선</small></button>
 <button id="open-library" class="open-materials" type="button"><span>＋ 재료 라이브러리</span><small>원본에서 분리한 재료 · 내 묶음 불러오기</small></button>
 <div class="layer-tools">
   <button id="layer-add" class="primary" type="button">＋ 효과 · 내 VFX</button>
@@ -91,7 +103,7 @@
     </div>
   </div>
   <div id="preview-stage">
-    <button id="layer-empty" type="button" hidden><strong>＋ 첫 재료 선택하기</strong><small>재료를 미리 보고 레이어로 추가하세요</small></button>
+    <button id="layer-empty" type="button" hidden><strong>＋ 첫 재료 선택하기</strong><small>기본 재료에서 시작하세요</small></button>
     <div id="stage-surface">
       <canvas id="easy-canvas" width="768" height="560" aria-label="효과 미리보기"></canvas>
       <span class="scene-origin" id="scene-origin">발사</span><span class="scene-target" id="scene-target">명중</span>
@@ -299,7 +311,7 @@
   </header>
   <div id="preset-empty" hidden>
     <strong id="preset-empty-title">아직 보관한 재료가 없습니다.</strong>
-    <p>지면 고리, 발광, 구체, 잔상, 파편 또는 연기를 편집한 뒤 ‘내 재료로 저장’을 눌러 보세요.</p>
+    <p>기본 재료를 편집한 뒤 속성의 ‘내 프리셋’에서 ‘＋ 저장’을 눌러 보세요.</p>
   </div>
   <div id="preset-body">
     <div class="preset-player">
@@ -324,6 +336,14 @@
       <label id="preset-item-field">저장한 재료
         <select id="preset-item"></select>
       </label>
+      <button type="button" id="preset-rename" aria-controls="preset-rename-form" aria-expanded="false">이름 변경</button>
+      <form id="preset-rename-form" hidden>
+        <label>새 이름<input id="preset-new-name" maxlength="60" autocomplete="off" required></label>
+        <div>
+          <button type="button" id="preset-rename-cancel">취소</button>
+          <button type="submit" class="primary">변경하기</button>
+        </div>
+      </form>
       <label id="preset-note-field">메모 (선택)
         <input id="preset-note" type="text" maxlength="100" placeholder="이번 설정의 특징">
       </label>

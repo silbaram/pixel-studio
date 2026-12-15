@@ -35,6 +35,7 @@ with studio_server() as base, chromium() as browser, TemporaryDirectory() as tar
         assert page.locator("#sample-preview").evaluate("c=>c.width>0 && c.height>0")
 
     fire, smoke = "fire/campfire#flame-tongue", "fire/campfire#smoke-puff"
+    page.click("#tab-catalog")
     assert "1,584종" in page.inner_text("#material-total") and "1,890" in page.inner_text("#material-total")
     assert page.is_disabled("#layer-save") and page.is_disabled("#layer-export")
     page.select_option("#material-family", "fire")
@@ -156,7 +157,6 @@ with studio_server() as base, chromium() as browser, TemporaryDirectory() as tar
     page.click("#undo")
     assert doc() == saved
 
-    page.click("#layer-more summary")
     page.click("#create-vfx")
     page.fill("#creation-name", "파란 불꽃")
     page.uncheck("#creation-save")

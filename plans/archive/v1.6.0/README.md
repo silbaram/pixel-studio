@@ -1,12 +1,12 @@
 # 1.6.0 기본 재료와 프리셋
 
-[개발계획 목록](README.md) · [작업과 검증](TASKS.md) · [이전 재료 품질 계획](archive/v1.5.0/README.md)
+[개발계획 목록](../../README.md) · [작업과 검증](TASKS.md) · [이전 재료 품질 계획](../v1.5.0/README.md)
 
 ## 목표
 
 사용자가 지면 고리 하나를 선택하고 색, 퍼지는 방식과 겹 수를 바꿔 여러 효과를 만든다. 마음에 드는 설정은 이름을 붙여 다시 쓰고, 다른 작업에서 수정해도 먼저 저장한 VFX의 모습이 유지된다.
 
-현재 라이브러리는 분리 재료 1,890개를 [1,584개 카드](quality/VARIANTS.md)로 보여 준다. 비슷한 413개는 107개 묶음에서 개별 ID를 골라 쓴다. 이 분류는 공통화 후보를 찾는 데 쓴다. 실제로 같은 방식으로 그릴 수 있는지는 움직임과 겹침을 포함해 따로 확인한다.
+현재 라이브러리는 분리 재료 1,890개를 [1,584개 카드](../../quality/VARIANTS.md)로 보여 준다. 비슷한 413개는 107개 묶음에서 개별 ID를 골라 쓴다. 이 분류는 공통화 후보를 찾는 데 쓴다. 실제로 같은 방식으로 그릴 수 있는지는 움직임과 겹침을 포함해 따로 확인한다.
 
 ## 구현 원칙
 
@@ -32,24 +32,24 @@ VFX 제작에서 바로 추가하고, 재료 조합과 스킬에서도 고를 �
 
 ## 2단계 · 기존 네 가지 지면 효과와 비교
 
-[비교 결과와 프리셋별 판정](quality/GROUND-RINGS.md) · [직접 재생](../tools/ground-rings/index.html)
+[비교 결과와 프리셋별 판정](../../quality/GROUND-RINGS.md) · [직접 재생](../../../tools/ground-rings/index.html)
 
-[대폭발](../upstream/src/fx/explosions/big-explosion.js)의 지면 파동, [서리 폭발](../upstream/src/fx/ice/frost-nova.js), [지면 강타](../upstream/src/fx/impacts/ground-slam.js), [암흑 폭발](../upstream/src/fx/shadow/dark-explosion.js)의 고리를 각각 프리셋으로 만든다. 기존 개선판을 기준으로 시작·최대 확산·소멸, 시간에 따른 색과 두께, 발광과 캐릭터 앞뒤 가림을 비교한다. 단독 및 합성 결과를 밝고 어두운 배경에서 재생해 차이를 기록하고, 채택·보완·독립 유지 중 하나로 판정한다.
+[대폭발](../../../upstream/src/fx/explosions/big-explosion.js)의 지면 파동, [서리 폭발](../../../upstream/src/fx/ice/frost-nova.js), [지면 강타](../../../upstream/src/fx/impacts/ground-slam.js), [암흑 폭발](../../../upstream/src/fx/shadow/dark-explosion.js)의 고리를 각각 프리셋으로 만든다. 기존 개선판을 기준으로 시작·최대 확산·소멸, 시간에 따른 색과 두께, 발광과 캐릭터 앞뒤 가림을 비교한다. 단독 및 합성 결과를 밝고 어두운 배경에서 재생해 차이를 기록하고, 채택·보완·독립 유지 중 하나로 판정한다.
 
 ## 3단계 · 내 재료와 버전 관리
 
-[내 재료 사용법](../README.md#내-재료-저장과-버전-관리) · [저장 형식과 버전 처리](../studio/materials/preset-library.js) · [검증 기록](TASKS.md)
+[내 재료 사용법](../../../README.md#내-재료-저장과-버전-관리) · [저장 형식과 버전 처리](../../../studio/materials/preset-library.js) · [검증 기록](TASKS.md)
 
-현재 설정을 새 이름으로 저장하고 다른 VFX와 스킬에서 불러온다. 변경을 새 버전으로 저장하고 이전 버전을 미리 보고 복원한다. 이름 중복, 덮어쓰기, 삭제와 백업 복원을 검사한다. 프리셋을 바꾸거나 지워도 기존 작업은 저장 당시 모습으로 열린다. [기존 보정 이력](quality/ENHANCED.md)과 구별한다.
+현재 설정을 새 이름으로 저장하고 다른 VFX와 스킬에서 불러온다. 변경을 새 버전으로 저장하고 이전 버전을 미리 보고 복원한다. 이름 중복, 덮어쓰기, 삭제와 백업 복원을 검사한다. 프리셋을 바꾸거나 지워도 기존 작업은 저장 당시 모습으로 열린다. [기존 보정 이력](../../quality/ENHANCED.md)과 구별한다.
 
 ## 4단계 · 다른 기본 재료로 확대
 
-[설정과 사용법](../README.md#발광-구체-잔상-파편-연기-바꾸기) · [기본 모양과 비교](../tools/material-controls/index.html) · [프리셋 15개](../src/effects/material-presets.js) · [검증 기록](TASKS.md)
+[설정과 사용법](../../../README.md#발광-구체-잔상-파편-연기-바꾸기) · [기본 모양과 비교](../../../tools/material-controls/index.html) · [프리셋 15개](../../../src/effects/material-presets.js) · [검증 기록](TASKS.md)
 
 발광 → 구체 → 잔상 → 파편 → 연기 순으로 진행한다. 기존 재료별 그리기 함수를 먼저 검토한다. 발광의 감쇠, 구체의 맥동, 잔상의 길이, 파편의 방향과 개수, 연기의 수명처럼 효과마다 필요한 조절 항목을 고른다. 종류마다 1~3단계와 같은 렌더링·재사용 검증을 마친 뒤 다음으로 넘어간다.
 
 ## 5단계 · 기존 재료 전환과 최종 확인
 
-[전체 대응표](quality/CONVERSION.csv) · [검색과 비교 재생](../tools/material-conversion/index.html) · [전환 및 검증 결과](quality/CONVERSION.md)
+[전체 대응표](../../quality/CONVERSION.csv) · [검색과 비교 재생](../../../tools/material-conversion/index.html) · [전환 및 검증 결과](../../quality/CONVERSION.md)
 
-[원본 측정표](quality/Original.csv)와 [판정표](quality/REVIEW.csv)를 출발점으로 전체 ID의 대응표를 만든다. 사용자가 직접 전환하고 되돌릴 수 있게 하고, 별도 시뮬레이션이나 고유한 가림 순서가 필요한 재료는 보존한다. 16개 레이어, 연속·연쇄 전투, 예전 파일과 프로젝트 백업, 웹·Godot 출력, 성능과 메모리를 비교한다. 전환 수와 남은 차이를 공개하고 사용자 검토 후 배포 범위를 정한다.
+[원본 측정표](../../quality/Original.csv)와 [판정표](../../quality/REVIEW.csv)를 출발점으로 전체 ID의 대응표를 만든다. 사용자가 직접 전환하고 되돌릴 수 있게 하고, 별도 시뮬레이션이나 고유한 가림 순서가 필요한 재료는 보존한다. 16개 레이어, 연속·연쇄 전투, 예전 파일과 프로젝트 백업, 웹·Godot 출력, 성능과 메모리를 비교한다. 전환 수와 남은 차이를 공개하고 사용자 검토 후 배포 범위를 정한다.
