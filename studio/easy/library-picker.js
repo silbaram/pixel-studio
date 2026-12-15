@@ -1,7 +1,8 @@
 import {pickMaterial} from '../materials/revisions.js';
 import {composite} from '../../upstream/src/core/fx.js';
-import {roles,searchMaterials,getMaterial} from '../../src/effects/material-parts/catalog.js';
-import {categoryOptions,thumbnail,paginate} from '../materials/browse.js';
+import {roles,getMaterial} from '../../src/effects/material-parts/catalog.js';
+import {categoryOptions,thumbnail,paginate,groupCount,optionBadge,variantControl} from '../materials/browse.js';
+import {searchMaterialGroups,switchBundleVariant} from '../materials/variants.js';
 import {newBundle,createBundlePlayer,peakOf} from '../../src/effects/material-parts/bundle.js';
 import {loadShelf} from '../materials/storage.js';
 import {receiveSelection} from '../materials/transfer.js';
@@ -85,10 +86,10 @@ export function createLibraryPicker(accept,capacity=16){
     update();
   }
   function results(){
-    const list=searchMaterials({search:ui('search').value,role:ui('role').value,category:ui('category').value,
+    const list=searchMaterialGroups({search:ui('search').value,role:ui('role').value,category:ui('category').value,
       favorites:favoritesOnly?shelf.favorites:null});
-    ui('count').textContent=list.length.toLocaleString('ko-KR')+'개 · '+(replacing()?'한 개를 골라 교체하세요':'여러 개를 골라 한 번에 추가하세요');
-    paginate(list,[ui('pages')],drawCards);
+    ui('count').textContent=groupCount(list)+(replacing()?' · 한 개를 골라 교체하세요':'');
+    paginate(list.items,[ui('pages')],drawCards);
   }
   function drawCards(list){
     const grid=ui('grid');
@@ -99,6 +100,7 @@ export function createLibraryPicker(accept,capacity=16){
       card.setAttribute('aria-pressed',String(bundle.layers.some(l=>l.id===p.id)));
       card.onclick=()=>choose(p);
       card.append(partThumb(p),element('strong',p.label),element('small',p.title+' · '+p.roleName));
+      optionBadge(card,p);
       grid.append(card);
     }
     if(!list.length)grid.append(element('p',favoritesOnly?'조건에 맞는 즐겨찾기가 없습니다.':'검색어나 역할을 바꿔 보세요.'));
@@ -112,12 +114,19 @@ export function createLibraryPicker(accept,capacity=16){
     ui('clear').disabled=!n;
     const list=ui('list');
     list.replaceChildren();
-    for(const layer of bundle.layers){
+    for(const [index,layer] of bundle.layers.entries()){
       const p=getMaterial(layer.id),row=element('div'),remove=element('button','×');
       remove.setAttribute('aria-label',p.title+' '+p.label+' 빼기');
       remove.onclick=()=>choose(p);
       row.append(element('span',p.label),element('small',p.title+(layer.hidden?' · 숨김':'')+
         (layer.delay?' · +'+layer.delay+'f':'')),remove);
+      const control=variantControl(p,next=>{
+        switchBundleVariant(bundle.layers,index,next);
+        ui('saved').value='';
+        update();
+        list.children[index].querySelector('select').focus();
+      },bundle.layers);
+      if(control)row.append(control);
       if(qualityDescription(p.id)){
         const adjust=element('button',qualityLabel(layer.quality));
         adjust.className='adjust-quality'+(layer.quality?' enhanced':'');

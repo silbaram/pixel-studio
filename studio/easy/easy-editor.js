@@ -9,7 +9,8 @@ import {defaultFlight} from '../../src/core/flight-pattern.js';
 import {displayStage,stageLabel,stageHint,destination,setupSkillEditor} from './skill-editor.js';
 import {layerControls} from './layer-controls.js';
 import {isLayerDocument} from '../../src/core/stage-scenes.js';
-import {placeMaterialBundle} from './library-model.js';
+import {placeMaterialBundle,changeMaterialVariant} from './library-model.js';
+import {variantControl} from '../materials/browse.js';
 import {nativePlacement} from '../../src/effects/material-parts/stage.js';
 import {createStageTimeline} from './stage-timeline.js';
 import {createStageCanvas} from './stage-canvas.js';
@@ -321,7 +322,7 @@ function transformReadout(cue){
  const p=cue.placement??defaultPlacement;
  return 'X '+cue.offsetX+'  Y '+cue.offsetY+' px · '+Number((p.scale*100).toFixed(1))+'% · '+p.rotation+'°';
 }
-function drawPlacement(root,cue,coordinates,showPivot){
+function drawPlacement(root,cue,coordinates,showPivot,scaleField){
  const panel=el('div',undefined,'placement');
  const placement=cue.placement??defaultPlacement;
  const status=el('output',transformReadout(cue));
@@ -339,7 +340,8 @@ function drawPlacement(root,cue,coordinates,showPivot){
  const fields=coordinates??el('div',undefined,'placement-fields');
  const pivots=coordinates?el('div',undefined,'placement-fields'):fields;
  for(const [key,label,min,max,step] of [['scale','배치 배율',.1,4,.001],['rotation','회전 (°)',-180,180,.1],['pivotX','중심 X (px)',-512,512,.001],['pivotY','중심 Y (px)',-512,512,.001]]){
-  advancedInput(key.startsWith('pivot')?pivots:fields,label,placement[key],{min,max,step},value=>{
+  const parent=key==='scale'&&scaleField?scaleField:key.startsWith('pivot')?pivots:fields;
+  advancedInput(parent,label,placement[key],{min,max,step},value=>{
    const ok=edit(d=>{
     const target=d.cues.find(c=>c.id===cue.id);
     target.placement={...defaultPlacement,...target.placement,[key]:value};
@@ -537,9 +539,24 @@ function drawInspector(){
  const showPivot=layerSlot&&root.dataset.cueId===cue?.id&&root.querySelector('.placement-more')?.open;
  root.dataset.cueId=cue?.id??'';root.replaceChildren();
  if(!cue){root.append(el('p',layerSlot?'재료를 추가하면 여기서 시작 시간, 크기와 색상을 바꿀 수 있어요.':'「＋ 효과 추가」에서 시작하세요.','empty'));return;}const effect=effectById(cue.effect),head=el('div',undefined,'selected-title'),text=el('div');text.append(el('h3',titleOf(effect)),el('p',effect.part?effect.part.roleName+(cue.options.quality?' · '+qualityLabel(cue.options.quality):''):effect.material?cue.options.style:'이 효과 하나만 수정합니다'));head.append(thumb(effect,cue.options),text);root.append(head);
+ let settings,appearance;
+ if(effect.part){
+  const control=variantControl(effect.part,next=>{
+   try{
+    commit(changeMaterialVariant(doc,cue.id,next),{persistFirst:true,message:next.title+' · '+next.label+' 적용'});
+    root.querySelector('.variant-control select').focus({preventScroll:true});
+   }catch(error){notice(error.message);return false;}
+  });
+  if(control){
+   settings=el('div',undefined,'variant-settings');
+   appearance=el('div',undefined,'variant-appearance');
+   settings.append(control,appearance);
+   root.append(settings);
+  }
+ }
  if(qualityDescription(effect.part?.id)){
   const adjust=button('보정 강도 조절',()=>adjustLayer(cue,effect.part),'adjust-quality');
-  adjust.id='layer-quality';root.append(adjust);
+  adjust.id='layer-quality';(settings??root).append(adjust);
  }
  const advanced=el('details',undefined,'advanced');
  advanced.open=!!expanded;
@@ -591,16 +608,20 @@ function drawInspector(){
  // A changed start or duration affects group timing and keyframe seeking.
  const set=(k,v)=>edit(d=>d.cues.find(c=>c.id===cue.id)[k]=v,{redraw:false,keepTime:layerSlot&&k.startsWith('offset')?time:null});
  for(const [k,label,min,max,step]of [['delay','시작을 늦추기 (초)',0,effect.delayLimit??3,effect.part?'any':.01],['duration','보이는 시간 (초)',effect.minDuration??.05,cueDurationLimit(effect),effect.sourceKind||effect.material||effect.part?'any':.01],['offsetX','가로 위치',-128,128,1],['offsetY','세로 위치',-128,128,1]])advancedInput(coordinates&&k.startsWith('offset')?coordinates:timing,label,cue[k],{min,max,step},v=>set(k,v));
- drawPlacement(root,cue,coordinates,showPivot);
+ drawPlacement(root,cue,coordinates,showPivot,appearance);
  if(effect.material){
   const shape=el('div',undefined,'material-inspector');
   advancedInput(shape,'재료 모양',cue.options.style,effect.options[0],value=>edit(d=>d.cues.find(c=>c.id===cue.id).options.style=value));
   root.append(shape);
  }
- const simple=effect.material?effect.options.filter(o=>o.type==='number'):easyOptions(effect);for(const option of simple)slider(root,cue,option,effect.material||effect.part?option.label:simpleLabels[option.key]??option.label);const palettes=paletteOptions(effect);if(palettes[0])paletteControl(root,cue,palettes[0]);if(!effect.sourceKind&&!palettes.length)root.append(el('p','이 효과에는 바꿀 수 있는 색상 옵션이 없습니다.','subtle'));
+ const simple=effect.material?effect.options.filter(o=>o.type==='number'):easyOptions(effect);
+ for(const option of simple)slider(settings??root,cue,option,effect.material||effect.part?option.label:simpleLabels[option.key]??option.label);
+ const palettes=paletteOptions(effect);
+ if(palettes[0])paletteControl(appearance??root,cue,palettes[0]);
+ if(!effect.sourceKind&&!palettes.length)root.append(el('p','이 효과에는 바꿀 수 있는 색상 옵션이 없습니다.','subtle'));
 
  if(effect.part){
-  root.append(el('p','흰색을 선택하면 원래 색으로 돌아갑니다.','subtle'));
+  (settings??root).append(el('p','흰색을 선택하면 원래 색으로 돌아갑니다.','subtle'));
   if(!layerSlot)root.append(timing);
  }
  const handled=new Set([...simple,...palettes.slice(0,1)].map(o=>o.key));if(effect.material)handled.add('style');for(const o of effect.options.filter(o=>!handled.has(o.key)))advancedInput(advanced,o.label,cue.options[o.key],o,v=>edit(d=>d.cues.find(c=>c.id===cue.id).options[o.key]=v,{redraw:false}));

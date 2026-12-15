@@ -5,6 +5,24 @@ import {getMaterial} from '../../src/effects/material-parts/catalog.js';
 import {setQuality} from '../../src/effects/material-parts/quality.js';
 import {partEffect,partEffectId} from '../../src/effects/material-parts/stage.js';
 import {applyStage,followFireball,nextId,createEasyDocument,replaceEffect} from './easy-model.js';
+import {baseOf} from '../materials/variants.js';
+import {pickMaterial} from '../materials/revisions.js';
+
+// A variant swaps the source, not the placement or user-authored controls.
+// Always take its own palette, native pivot and saved correction strength.
+export function changeMaterialVariant(doc,cueId,part){
+  const current=doc.cues.find(c=>c.id===cueId);
+  const before=partEffect(current?.effect);
+  if(!before||!part||baseOf(before.part)!==baseOf(part))throw Error('같은 재료의 옵션을 선택하세요.');
+  if(before.part===part)return doc;
+  const next=replaceEffect(doc,cueId,partEffectId(part)).document;
+  const target=next.cues.find(c=>c.id===cueId);
+  if(target.duration!==current.duration)throw Error('이 옵션의 재생 한도보다 긴 레이어입니다. 시간을 줄인 뒤 변경하세요.');
+  for(const key of ['color','opacity','speed','repeat','timing'])target.options[key]=current.options[key];
+  if(current.options.seed!==before.options.find(o=>o.key==='seed').default)target.options.seed=current.options.seed;
+  setQuality(target.options,pickMaterial(part.id).quality);
+  return validateGuidedDocument(next);
+}
 
 // Expand into ordinary, independently editable cues. Never mutate the shelf or
 // the original assembly, including when the final cue fails validation.

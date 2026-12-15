@@ -4,7 +4,7 @@ import {spawnSync} from 'node:child_process';
 const python=process.env.PYTHON || (process.platform==='win32'?'python':'python3');
 const release=['game-ready','recipe','guided','workspaces','navigation','vfx-library','skill-library','stage-edit','materials','stage-scenes',
   'stage-combat','material-audit','material-split','material-library','stage-library','material-expansion','stage-atlas','assembly-vfx','layer-workflow','layer-editor',
-  'material-enhancement','fire-quality','element-quality','studio-flow','studio-upgrade','studio-review','studio14','engine-kit'];
+  'material-variants','material-enhancement','fire-quality','element-quality','studio-flow','studio-upgrade','studio-review','studio14','engine-kit'];
 for(const name of process.argv.slice(2).flatMap(s=>s==='release'?release:[s])){
   console.log('Browser check · '+name);
   const script=name==='setup'?'qa/browser_tools.py':'qa/'+name+'-browser.py';
