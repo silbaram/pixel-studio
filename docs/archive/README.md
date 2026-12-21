@@ -8,7 +8,19 @@
 | [이전 디자인 시스템](design-system/README.md) | 1.8.0의 네 화풍 시안과 움직임 비교 | [시안 재생과 비교](design-system/targets.html#overview) · [측정표](design-system/BASELINE.csv) |
 | [재질별 실험과 판별](material-research/README.md) | 전기·불·얼음·연기 비교 과정과 응답, 불 폭발 시안 | [12개 가설](material-research/hypotheses/README.md) · [5-4 판별](material-research/ROUND5.md) · [불 폭발](material-research/FIRE-BURST.md) |
 
-보관한 기록에는 당시의 명칭과 조건을 유지했다. 현재 A의 기준작은 [원본 낙뢰](../material-research/LIGHTNING-STRIKE.md)다. 판별 기록이 보관함에 있어도 후속 검토가 남아 있을 수 있다. 진행 상태는 [작업 목록](../../plans/TASKS.md)에서 확인한다.
+당시의 명칭·측정값·비교 조건을 보존한다. [원본 낙뢰](../material-research/LIGHTNING-STRIKE.md)는 A 화풍의 출발점이다. 현재는 [기준작 35종](../design-system/catalog.html)과 [전투 공통 규칙](../design-system/catalog.html#combat)을 참고한다. [외부 판별과 후속 검토](../../plans/pending/README.md)는 [진행 상황](../../plans/TASKS.md)에서 따로 확인한다.
+
+## 버전별 설계와 검증
+
+초기 문서는 기존 링크를 유지하기 위해 원래 경로에 둔다.
+
+| 당시 버전 | 기록 |
+| --- | --- |
+| v0.2~v0.5 | [이벤트·키프레임·스킬 검증](../VALIDATION.md) · [v0.5 검사 결과와 한계](../VALIDATION-V05.md) |
+| v0.12 | [파티클 프리셋 분류 조사](../PARTICLE-CATALOG-AUDIT-v0.12.md) |
+| v0.13 | [구성요소 8종과 필터 개편](../V013-COMPONENTS.md) |
+| v0.14 | [효과 선택과 부품 편집 설계](../V014-PICKER.md) · [출력 호환성 기준](../../tests/fixtures/v0.14/README.md) |
+| 1.1.0~1.9.0 | [버전별 완료 기록](../../plans/completed/README.md) · [연구와 제품 적용의 남은 일](../../plans/pending/README.md) |
 
 ## 자동 검사에서 사용하는 파일
 

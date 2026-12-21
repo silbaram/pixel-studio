@@ -6,7 +6,9 @@ import {createInterface} from 'node:readline/promises';
 const windows=process.platform==='win32';
 const launcher=windows ? '01-START-WINDOWS.cmd'
   : process.platform==='darwin' ? '01-START-MAC.command' : '01-START-LINUX.sh';
-const child=spawn(windows?'cmd.exe':'./'+launcher,windows?['/d','/c',launcher]:[],{
+// cmd may exclude the current directory from executable lookup. Name the local file explicitly.
+const child=spawn(windows?'cmd.exe':'./'+launcher,windows?['/d','/c','.\\'+launcher]:[],{
+  cwd:new URL('../',import.meta.url),
   env:{...process.env,HOST:'127.0.0.1',PORT:'0',PIXEL_STUDIO_NO_OPEN:'1'},
   windowsHide:true,stdio:['ignore','pipe','inherit']
 });

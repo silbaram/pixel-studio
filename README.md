@@ -1,6 +1,19 @@
 # Pixel VFX Studio
 
-[문서 안내](docs/README.md) · [A 화풍 기준작 35종 검색·비교](docs/design-system/catalog.html) · [공통 작화 원칙 보기](docs/design-system/index.html) · [A 화풍 디자인 시스템](docs/design-system/README.md) · [개발계획](plans/README.md)
+Pixel VFX Studio는 코드로 2D 픽셀 효과를 만들고 게임용으로 내보내는 독립 작업실입니다. Ferrum2D 연동은 선택 사항입니다.
+
+[빠른 시작](#빠른-시작) · [화면별 안내](pages/README.md) · [문서 모음](docs/README.md) · [개발 환경](#개발-환경) · [폴더 구조](#구조) · [변경 이력](CHANGELOG.md)
+
+## 빠른 시작
+
+ZIP으로 받았다면 새 폴더에 압축을 모두 푸세요. 업데이트 전에는 작업을 JSON이나 ZIP으로 저장하고 이전 서버 창을 닫으세요.
+
+| 받은 파일 | 실행 방법 |
+| --- | --- |
+| Windows x64 휴대용 ZIP 1.2.0 | `01-START-WINDOWS.cmd`를 더블클릭하세요. 포함된 Node.js로 작업실과 AI CLI를 오프라인에서 사용할 수 있습니다. [배포판 사용 안내](docs/QUICK-START-KO.html) |
+| 소스 코드 | Node.js 20 이상을 준비한 뒤 Windows는 `01-START-WINDOWS.cmd`, macOS는 `01-START-MAC.command`, Linux는 `./01-START-LINUX.sh`를 실행하세요. 터미널에서는 프로젝트 루트에서 `npm run dev`를 실행하세요. |
+
+실행 창을 열어 두고 [홈](http://127.0.0.1:4181/)에서 시작하세요. 같은 브라우저 프로필과 주소에서 작업을 이어갈 수 있습니다. 구버전의 4173 포트에서 저장한 작업은 `npm run recover`로 연 뒤 **작업 저장**으로 JSON을 받아 기본 주소의 같은 편집기에서 여세요. [복구 안내](docs/QUICK-START-KO.html#restore)
 
 ## 개발판에서 시작하기
 
@@ -8,9 +21,9 @@
 
 **스킬 제작**에서 효과를 발사·이동·명중·종료에 배치하고 **내 스킬에 저장**을 누르세요. [내 스킬](pages/skills.html)에서 보관본을 관리하고 **전투 테스트 → 기술 → 내 스킬**에서 선택할 수 있습니다. 홈의 **도구 및 도움말**에서 고급 편집기, 예전 조립기, 복구 안내와 개발 자료를 찾을 수 있습니다. 아래 메뉴 이름은 개발판 기준입니다.
 
-**Windows x64 휴대용 1.2.0** · ZIP 전체를 새 폴더에 풀고 `01-START-WINDOWS.cmd`를 실행하세요. 실행 창을 열어 두고 [작업실](http://127.0.0.1:4181/)에서 시작합니다. Node.js가 포함되어 있어 별도 설치가 필요 없습니다. 이전 버전을 사용 중이면 작업 JSON이나 ZIP을 저장하고 이전 서버 창을 닫은 뒤 실행하세요.
+## 재료와 디자인 시스템
 
-Ferrum2D와 **별개로 실행되는 코드 기반 2D 픽셀 VFX 제작 도구**입니다. Ferrum2D는 결과물을 적용할 수 있는 선택적 export 대상입니다. 엔진 저장소를 수정하거나 실행에 의존하지 않습니다.
+[A 화풍 기준작 35종 검색·비교](docs/design-system/catalog.html) · [공통 작화 원칙](docs/design-system/index.html) · [전투 합성 규칙](docs/design-system/catalog.html#combat) · [디자인 시스템 안내](docs/design-system/README.md) · [개발계획](plans/README.md)
 
 [원본 재료 분석](docs/material-audit/index.html)에서 pixelfx 원본 244개를 검색할 수 있습니다. 파이어볼, 얼음 창, 타격 불꽃은 구성요소를 골라 원본과 나란히 재생해 보세요. [분석 방법과 검증 범위](docs/material-audit/README.md)
 
@@ -186,20 +199,10 @@ Ferrum2D와 **별개로 실행되는 코드 기반 2D 픽셀 VFX 제작 도구**
 
 추가할 때 재료 순서, 표시 여부, 시작 지연, 재생 기준, 시드와 팔레트를 가져옵니다. 스킬 제작에서 편집한 결과는 **작업 파일 저장**으로 보관하세요. 라이브러리에 저장한 묶음은 그대로 남습니다. 라이브러리에서 한 번에 그리던 원본도 편집할 때는 줄마다 따로 그리므로, 여러 재료가 겹치는 곳에서 앞뒤 순서가 달라질 수 있습니다.
 
-## 빠른 시작
+### 스킬 구간에 효과 추가하기
 
-**Windows x64 휴대용 ZIP**은 압축을 모두 풀고 `01-START-WINDOWS.cmd`를 실행하면 됩니다. 함께 제공하는 Node.js로 작업실과 AI CLI를 오프라인에서 사용할 수 있습니다. [배포판 사용 안내](docs/QUICK-START-KO.html)
-
-아래 설치 요건은 소스 배포판 기준입니다.
-
-**Windows에서 바로 시작**하려면 프로젝트 폴더의 **01-START-WINDOWS.cmd**를 더블클릭하세요. 열린 브라우저에서 **VFX 제작** 또는 **스킬 제작**을 누르세요. 실행 창을 닫으면 로컬 서버가 종료됩니다.
-
-1. Node.js 20 이상을 준비하세요. 프로젝트를 ZIP으로 받았다면 새 폴더에 압축을 모두 풉니다.
-2. 프로젝트 폴더에서 운영체제에 맞는 시작 파일을 실행하세요. Windows는 `01-START-WINDOWS.cmd`, macOS는 `01-START-MAC.command`, Linux는 `./01-START-LINUX.sh`입니다. 브라우저에 **작업실 선택** 화면이 열립니다. 파티클을 직접 만들려면 **파티클 작업실**을 선택하세요.
-3. 시작 화면에서 **스킬 제작**을 열고 **발사**, **이동**, **명중**, **종료** 중 원하는 구간의 **＋ 효과 추가**를 누르세요. 시작 파일로 실행했다면 `http://127.0.0.1:4181/pages/easy.html`로 바로 열 수도 있습니다.
-4. **이 구간 추천**에서 카드를 골라 미리 본 뒤 적용하세요. 원하는 효과가 없으면 **모든 구간 효과 보기**를 선택하세요. 주요 종류, 포함 요소, 속성·테마 필터는 함께 적용됩니다. 결과가 0개면 **필터 초기화 · 전체 보기**로 돌아갈 수 있습니다. 카드를 적용하면 선택한 효과 전체가 구간에 추가됩니다.
-
-터미널에서는 `npm run dev`를 실행하고 `http://127.0.0.1:4181/`을 여세요. 시작 파일과 터미널이 같은 주소를 사용하므로 같은 브라우저 프로필에서 작업을 이어갈 수 있습니다. 구버전 터미널로 만든 작업은 `npm run recover`로 4173 주소를 열어 복구하세요. 예전에 사용한 편집기에서 **작업 저장**으로 JSON을 받은 뒤 기본 주소의 같은 편집기에서 **열기**를 누르세요.
+1. [스킬 제작](http://127.0.0.1:4181/pages/easy.html)에서 **발사**, **이동**, **명중**, **종료** 중 원하는 구간의 **＋ 효과 추가**를 누르세요.
+2. **이 구간 추천**에서 카드를 골라 미리 본 뒤 적용하세요. 원하는 효과가 없으면 **모든 구간 효과 보기**를 선택하세요. 주요 종류, 포함 요소, 속성·테마 필터는 함께 적용됩니다. 결과가 0개면 **필터 초기화 · 전체 보기**로 돌아갈 수 있습니다. 카드를 적용하면 선택한 효과 전체가 구간에 추가됩니다.
 
 ## 투사체, 단발, 범위, 지속 효과 만들기
 
@@ -302,7 +305,7 @@ node tools/render.mjs --project stage-my-fireball.zip --export-stage --out artif
 
 ## 얼음 기둥 편집과 결과 확인
 
-처음이라면 작업실 선택에서 **첫 효과 만들기 · 얼음 기둥**을 여세요. 실습에는 별도의 자동 저장 공간이 있습니다. **폭발 시점**을 `1.14`초로 바꾸고 **내보내기 → 스프라이트 시트 + JSON**으로 ZIP을 저장하세요. 고급 효과 편집기의 **열기**에서 이 ZIP을 열면 작업을 이어갈 수 있습니다.
+홈에서 **도구 및 도움말 → 첫 효과 만들기 · 얼음 기둥**을 여세요. 실습에는 별도의 자동 저장 공간이 있습니다. **폭발 시점**을 `1.14`초로 바꾸고 **내보내기 → 스프라이트 시트 + JSON**으로 ZIP을 저장하세요. 고급 효과 편집기의 **열기**에서 이 ZIP을 열면 작업을 이어갈 수 있습니다.
 
 **단일 시트**를 확인하려면 **전투 테스트 → 지면 효과 교체**에서 게임용 ZIP을 고른 뒤 표적을 누르세요. 키보드로는 **표적에 사용**을 누르면 됩니다. CLI 출력은 같은 이름의 `.composite.json`과 `.composite.png`를 함께 선택하세요. 480×216 게임 화면에서 밝은 바닥과 어두운 바닥을 바꾸거나, 얼음 기둥이 솟는 동안 투사체와 소환검을 겹쳐 볼 수 있습니다. 이 예제는 게임이 직접 명중을 판정하고 내보낸 PNG의 프레임·피벗·재생 시간을 읽는 Canvas 2D 게임입니다.
 
@@ -343,13 +346,16 @@ echo '{"burstTime":1.14}' | node tools/render.mjs --preset ice-pillar-burst --ed
 
 ## 개발 환경
 
-Node.js 20 이상에서 패키지 루트를 열고 아래 명령을 실행합니다. 작업실 실행과 테스트에 npm 의존성 설치가 필요하지 않습니다.
+Node.js 20 이상에서 프로젝트 루트를 열고 아래 명령을 실행합니다. 작업실 실행과 Node 검사에는 npm 의존성 설치가 필요 없습니다. 브라우저 검사는 [QA 환경 준비](qa/README.md)를 먼저 확인하세요.
 
 | 명령 | 용도 |
 | --- | --- |
-| `npm run dev` | `http://127.0.0.1:4181`에서 작업실 선택. 파티클은 `/pages/particles.html`, 구간 조립은 `/pages/easy.html`, 코드 편집은 `/pages/advanced.html` |
+| `npm run dev` | [홈](http://127.0.0.1:4181/)에서 작업실 열기 · [화면별 주소](pages/README.md) |
 | `npm run test:picker` | 효과 분류와 선택기 동작 검사. UI는 모의 DOM과 Node Worker로 검사 |
 | `npm test` | 렌더러, 이벤트, 저장, 내보내기 코어 회귀 검사 |
+| `npm run test:ui` | 편집기 UI 모델과 내보내기 검사 |
+| `npm run benchmark` | 렌더링 성능 측정 |
+| `npm run render:event-kit` | 이벤트 기반 효과 예제 내보내기 |
 | `npm run check` | 코어 검사 후 기본 프리셋의 렌더링, 아틀라스, Ferrum 내보내기 검사 |
 | `npm run render -- --preset azure-slash` | 예제 프리셋을 `artifacts/azure-slash/`에 내보내기 |
 | `npm run test:easy` | 조립기 모델과 로컬 HTTP 서버를 포함한 전체 조립기 검사 |
@@ -368,10 +374,15 @@ Node.js 20 이상에서 패키지 루트를 열고 아래 명령을 실행합니
 
 위 명령의 입력 파일과 출력 폴더는 저장소 루트를 기준으로 지정합니다. 개발 서버에서 기존 편집기 주소를 열면 새 주소로 이동합니다. 예를 들어 `/easy.html?component=trail`은 `/pages/easy.html?component=trail`로 연결됩니다.
 
-| 수정하려는 부분 | 위치 |
+## 구조
+
+[화면 경로](pages/README.md) · [편집기 코드](studio/README.md) · [렌더링과 데이터](src/README.md) · [개발 도구](tools/README.md) · [Node 회귀 검사](tests/README.md) · [브라우저 검사](qa/README.md)
+
+| 찾는 내용 | 위치 |
 | --- | --- |
-| 작업실 선택 화면 | `index.html` |
-| 각 편집기 및 구성요소 안내 화면 | `pages/` |
+| 사용 안내, 개발계획과 검증 기록 | [문서](docs/README.md) · [진행 상황](plans/TASKS.md) · [버전별 기록](plans/completed/README.md) |
+| 홈과 기본 메뉴 | [`index.html`](index.html) · [`studio/navigation.js`](studio/navigation.js) |
+| 각 편집기 및 구성요소 안내 화면 | [`pages/`](pages/) |
 | 고급 효과 편집기의 타임라인, 곡선, 이벤트 미리보기 | `studio/advanced/` |
 | 스킬 제작과 선택기 상태 | `studio/easy/` |
 | 효과 분류와 구성요소 안내 | `studio/components/` |
@@ -379,13 +390,20 @@ Node.js 20 이상에서 패키지 루트를 열고 아래 명령을 실행합니
 | 파티클 작업실과 재료 카탈로그 | `studio/particles/` |
 | 뼈대 편집기와 예제 | `studio/skeleton/`, `docs/examples/sword-swing.skeleton.json` |
 | 스킬 레시피 편집기 | `studio/recipe/` |
-| 렌더링, 재생, 조립 데이터 | `src/core/` |
+| 재료 라이브러리와 전투 테스트 | `studio/materials/`, `studio/combat/` |
+| 렌더링, 작업 검증, 워커, 재생, 조립 데이터, 아틀라스 | `src/core/` |
+| 발사·이동·명중·취소·만료와 잔여물의 수명 | [`src/core/event-runtime.js`](src/core/event-runtime.js) · [이벤트 계약](docs/EVENTS.md) |
 | 프리셋, 파티클, 효과 원본 연결 | `src/effects/` |
-| 다운로드, 내보내기 패키지, Ferrum 연동 | `studio/export/`, `src/adapters/` |
+| 다운로드와 내보내기 패키지, Ferrum 연동과 콜백 | `studio/export/`, `src/adapters/` · [Ferrum2D 가이드](docs/FERRUM.md) |
 | 완성 효과 썸네일 | `studio/thumbnails/` |
 | 커맨드라인과 회귀 검사 | `tools/`, `tests/`, `qa/` |
+| 로컬 렌더링과 검사 결과 | `artifacts/` · [도구별 출력 위치](tools/README.md) |
 
-저장소 루트가 `pixel-vfx-studio` 패키지입니다. 이 패키지 안의 Node.js 모듈은 `pixel-vfx-studio` 이름으로 `src/core/index.js`의 API를 가져올 수 있습니다. 작업실 런타임에 포함된 pixelfx 코드는 `vendor/pixelfx/`에 있으며, 루트의 `upstream/`은 효과 생성 및 대조 테스트가 읽는 고정 원본입니다. 효과 선택 분류를 수정할 때는 [v0.14 선택기 설계](docs/V014-PICKER.md)를 참고하세요.
+저장소 루트가 `pixel-vfx-studio` 패키지입니다. 이 패키지 안의 Node.js 모듈은 `pixel-vfx-studio` 이름으로 [공개 API](src/core/index.js)를 가져올 수 있습니다. [효과 선택기 설계](docs/V014-PICKER.md)와 [AI 작업 절차](docs/AI-WORKFLOW.md)도 참고하세요.
+
+작업실은 [`vendor/pixelfx/`](vendor/pixelfx/UPSTREAM.md)의 MIT 코드와 원본 고지를 사용합니다. 별도 Patch Pixel 폰트는 포함하지 않습니다. [`upstream/`](upstream/)은 효과 생성과 대조 검사에 사용하는 고정 원본입니다.
+
+## 파티클 예제와 묶음 저장
 
 파티클 작업실의 **예제로 시작**에서 효과를 고르면 설명이 표시됩니다. **예제 열기**를 눌러 작업을 바꾼 뒤 각 레이어를 조절하세요. 예제나 기존 방출기를 수정한 뒤 이름을 입력하고 **재료로 저장**을 누르면, 같은 브라우저의 **내 재료**에서 다시 열 수 있습니다. 미리보기에서 다른 작업에 추가하거나 선택한 레이어를 교체할 수 있습니다. 조립에 추가된 레이어의 이름과 설정은 작업 JSON에도 포함됩니다.
 
@@ -393,7 +411,7 @@ Node.js 20 이상에서 패키지 루트를 열고 아래 명령을 실행합니
 
 ## 검 휘두르기 만들기
 
-작업실 선택에서 **뼈대 편집기**를 여세요. 기본 예제는 24 fps로 재생되는 36프레임 동작입니다.
+홈에서 **도구 및 도움말 → 뼈대 편집기**를 여세요. 기본 예제는 24 fps로 재생되는 36프레임 동작입니다.
 
 관절 키프레임이나 부착점을 수정하면 같은 브라우저에 자동 저장됩니다. 뼈대 편집기와 고급 구간 편집기는 저장 대기 중 탭을 닫아도 다음 방문에 편집을 복구합니다. 두 탭의 수정이 겹치면 별도 사본이 생깁니다. 저장 상태 옆의 작업 선택 메뉴에서 기본 작업과 사본을 다시 열 수 있습니다.
 
@@ -504,22 +522,13 @@ pixelfx 원본244종과 의존성을 모두 확보했습니다. Guided 화면의
 
 - Recipe @2: 같은 사건에 여러 효과를 연결하고 각각 지연·수명·부착·위치 offset·종료 정책을 편집합니다. 구간 이름은 설명용이며 순서를 강제하지 않습니다. @1 파일은 기존 경로로 읽고, UI 편집 시 @2로 저장합니다.
 - 재사용 가능한 불씨·연기·섬광 source 모듈과 개선 화염구 샘플을 제공합니다.
-- [조립 계약](docs/CUE-ASSEMBLY.md), [입자 모듈](docs/PARTICLE-MODULES.md)을 참고하세요. Ferrum 실제 연결은 이번 범위에 포함하지 않습니다. [최신 검증 범위](docs/VALIDATION-V05.md): 자동검사 131개 통과, 실제 브라우저는 환경 오류로 미검증.
+- [조립 계약](docs/CUE-ASSEMBLY.md)과 [입자 모듈](docs/PARTICLE-MODULES.md)을 참고하세요. [v0.5 당시 검증](docs/VALIDATION-V05.md)에서는 자동검사 131개를 통과했습니다. 당시에는 환경 오류로 브라우저 검사를 완료하지 못했고 Ferrum 연결도 검사 범위에서 제외했습니다.
 
-## 시작
+## 고급 효과 편집기
 
-Node.js 20 이상. 설치할 npm 의존성이 없습니다.
+### 시작
 
-```sh
-npm run dev
-# http://127.0.0.1:4181
-npm test
-npm run test:ui
-npm run check
-npm run render -- --preset azure-slash
-npm run benchmark
-npm run render:event-kit
-```
+[작업실 실행 방법](#빠른-시작) · [렌더링과 검사 명령](#개발-환경)
 
 시작 화면에서 **도구 및 도움말 → 고급 효과 편집기**를 열고 프리셋을 선택한 뒤 코드를 수정합니다. **코드 적용**을 눌러 미리보기를 갱신하세요. 재생/일시정지/스크럽, seed, 크기, 강도, 캔버스, fps, 레이어 활성/불투명도/시간 범위·순서·위치/회전/크기·source clock을 조절할 수 있습니다. 타임라인 이동/양끝 trim, 프레임 맞춤, undo/redo도 제공합니다. 프로젝트 JSON은 원본 코드를 보존합니다. 에셋 export는 원본 프로젝트, 합성/색/빛 PNG atlas, JSON 메타데이터, Ferrum components/독립 미리보기 씬을 제공합니다.
 
@@ -534,18 +543,6 @@ npm run render:event-kit
 - Astral Seal: 회전 고리, 기하 문양, 공전 입자.
 
 이미 만들어진 이미지를 나열하는 뷰어가 아닙니다. 이미지 입력 없이 draw 코드가 원본이며 PNG는 파생 출력입니다.
-
-## 구조
-
-- `src/core`: 프로젝트 검증, 결정적 실행, worker 수명, atlas 포장.
-- `src/effects`: 수정 가능한 효과 소스와 프리셋.
-- `src/core/event-runtime.js`: shot/move/hit/cancel/expire, identity/sequence, 본체와 잔여 독립 수명.
-- `src/adapters/ferrum*.js`: Ferrum export, 콜백 브리지, 공개 data-scene API를 사용하는 실행 가능한 선택적 소비자 어댑터.
-- `studio`: 독립 브라우저 작업실.
-- `tools`: 서버, Node render/check/benchmark, PNG 인코더.
-- `tests`: 픽셀/시간/투명도/예산/어댑터 회귀 검사.
-- [AI 작업 절차](docs/AI-WORKFLOW.md)에 후보 생성, 렌더링, 시각 검수 방법이 있습니다.
-- `vendor/pixelfx`: MIT 코드 subset과 원본 LICENSE/NOTICE. 별도 Patch Pixel 폰트는 포함하지 않습니다.
 
 ## 안전과 범위
 

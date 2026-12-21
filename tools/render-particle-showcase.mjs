@@ -5,7 +5,8 @@ import {particleCompositionExamples,createParticleComposition} from '../src/effe
 import {renderProject,compileProject} from '../src/core/runtime.js';
 import {encodePNG} from './png.mjs';
 import {exportParticleRecipe} from '../src/core/particle-recipe.js';
-const base=new URL('../particle-preview/',import.meta.url);await mkdir(base,{recursive:true});
+const base=new URL('../artifacts/particle-preview/',import.meta.url);
+await mkdir(base,{recursive:true});
 for(const d of ['examples','materials','frames','profiles'])await mkdir(new URL(d+'/',base),{recursive:true});
 const checks=[];
 for(const example of particleCompositionExamples){const doc=createParticleComposition(example.id),project=createParticleLabProject(doc),compiled=compileProject(project),stats=[];

@@ -4,14 +4,27 @@
 
 ## A 화풍 후속 연구
 
-[전투 통합 검증 1차](../../docs/design-system/combat-lab.html)에서 모의 입력과 기존 이벤트 런타임으로 [가림·지연·자유 조준](../../docs/design-system/COMBAT.md)을 대조했다. [2차 연구](../../docs/design-system/combat-pair.html)에서 합성 순서와 신호 수신 전 대기를 실험했다. [2차 결과](../../docs/design-system/COMBAT-2.md) 중 [공통 규칙](../../docs/design-system/catalog.html#combat)을 확정했다. [3차 비교](../../docs/design-system/combat-third.html)와 [측정](../../docs/design-system/COMBAT-3.md)을 바탕으로 지연 정정, 입체 효과의 깊이, 분출구 급이동, 마지막 탄 여운과 표시 지연을 검토한다. 아래 실전 항목은 이식 환경에서 따로 확인한다.
+### 전투 통합 3차 검토
+
+[1차](../../docs/design-system/combat-lab.html)와 [2차](../../docs/design-system/combat-pair.html)에서 확인한 [가림과 지연](../../docs/design-system/COMBAT.md), [합성 순서와 입력 처리](../../docs/design-system/COMBAT-2.md) 중 [공통 규칙](../../docs/design-system/catalog.html#combat)을 확정했다. [3차 비교](../../docs/design-system/combat-third.html)와 [측정 기록](../../docs/design-system/COMBAT-3.md)으로 아래 항목을 검토한다.
+
+- [ ] [이동 표적](../../docs/design-system/combat-third.html?view=signal&material=ice&seed=5&delay=4)에서 지연·유실·정정 때 감속과 복귀, 분리된 연기 위치를 확인한다.
+- [ ] [가시와 장벽](../../docs/design-system/combat-third.html?view=zones&wall=1&angle=90&rank=cross&frame=127)의 앞뒤와 피격광이 유닛·위험 경계를 함께 보여 주는지 판단한다.
+- [ ] [분출구 급이동](../../docs/design-system/combat-third.html?view=jet&seed=79&aim=edge&backdrop=light&frame=130)에서 불줄기 연결과 잘림을 비교한다.
+- [ ] [연사 마지막 여운](../../docs/design-system/combat-third.html?view=volley&rate=3&life=24&seed=17&step=last&frame=74)에서 조건부 감쇠의 득실을 검토한다. 기본은 추가 감쇠 없는 2차다.
+- [ ] 지면 파쇄와 연사 명중에서 정속 재생의 표시 지연, 준비 시간과 메모리 사용량을 함께 평가한다.
+
+### 실제 전투와 제품 이식 전 확인
+
+연구 화면의 모의 신호와 화면 측정만으로 게임에서의 충돌 처리나 플레이어 인식률을 판단하지 않는다.
 
 - [ ] [번개·얼음 투사체 8종](../../docs/design-system/PROJECTILES.md)의 실제 충돌 신호 지연과 여러 타격이 겹칠 때의 가독성을 검증한다. 파이어볼 종료의 타이밍을 공통값으로 쓰지 않는다.
-
 - [ ] [연기 기준작 7종](../../docs/design-system/smoke-study.html)을 실제 전투에 이식할 때 다중 효과·유닛·체력바 가림과 플레이어 인식률을 따로 검증한다. 단발·강공격은 3차의 34번 겹침과 양옆 가림을 포함해 확인한다.
 - [ ] 도착 시각을 모르는 경우의 [충돌 반응 실험](../../docs/design-system/smoke-study.html?view=trail&step=reactive&seed=53&layer=impact)은 엔진 이식 전 신호 지연과 불규칙한 프레임 간격을 검증한다. 이동 연기의 시각 기준은 2차다.
 - [ ] [파이어볼 기준 6개](../../docs/design-system/fire-end.html?view=guide&seed=53)의 게임 내 가독성을 실제 발사 간격과 합성 순서에서 확인한다. 연구 화면의 네 발 연사 비교는 완료했다.
 - [ ] [화염방사기 2차](../../docs/design-system/fire-guide.html?view=jet)를 자유 조준 환경으로 옮기기 전에 고정 경로와 화면 좌표를 쓰는 잔열 계산을 분출구 위치와 조준 이력에 맞춰 일반화한다.
+
+### 화풍과 편집기 적용
 
 [A-5에서 두 기준작의 선호](../../docs/design-system/README.md#a-5-새-재료-비교)를 기록하고 A-6에서 공중 폭발의 세 문제를 재현했다. A/B 화풍 차이와 다른 재질에 적용할 수 있는 범위는 검증 전이다.
 

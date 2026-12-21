@@ -4,6 +4,8 @@
 
 ## 현재 연구
 
+[원본 재료 조사](../material-audit/README.md)는 재료가 어떻게 나뉘는지, 이 연구는 각 재질을 어떤 움직임으로 구별하는지 다룬다. 제작에 쓸 예시는 [A 화풍 기준작 35종](../design-system/catalog.html)에서 찾는다. [5-4 제작자 점검](../archive/material-research/ROUND5.md)과 [외부 참여자 판별 대기](../../plans/pending/README.md#진행-중인-재질-연구)를 구분한다.
+
 | 목적 | 문서와 화면 |
 | --- | --- |
 | A 화풍의 기준작 분석 | [원본 낙뢰 렌더링 원리](LIGHTNING-STRIKE.md) · [색과 빛 분리](../../tools/electric-study/strike.html) |
@@ -13,7 +15,7 @@
 | 참고 사례 찾기 | [외부 레퍼런스](REFERENCES.md) · [화면과 제작 사례](REFERENCE-CASES.md) · [도트 게임 움직임](PIXEL-MOTION.md) |
 | 원본의 재료 분류 확인 | [원본과 레이어 재생](../../tools/material-research/index.html) · [재질별 집계](SUMMARY.md) · [전체 분류표](CLASSIFICATION.csv) |
 
-불 폭발의 [이전 구조 실험](../archive/material-research/FIRE-BURST.md)과 [5-4 판별 기록](../archive/material-research/ROUND5.md)은 보관함에서 확인한다. [공통 작화 원칙](../design-system/COMMON.md)은 재질별 관찰과 함께 사용한다. [A 화풍 규칙 초안](../design-system/README.md)의 근거는 [세 원본 비교 화면](../design-system/rules.html)에서 살펴본다.
+불 폭발의 [이전 구조 실험](../archive/material-research/FIRE-BURST.md)은 보관함에서 확인한다. [공통 작화 원칙](../design-system/COMMON.md)은 재질별 관찰과 함께 사용한다. [A 화풍의 일곱 가지 표현 후보](../design-system/README.md#일곱-가지-표현-후보)의 근거는 [세 원본 비교 화면](../design-system/rules.html)에서 살펴본다.
 
 ## 어떻게 볼까
 

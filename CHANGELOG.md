@@ -1,5 +1,7 @@
 # Changelog
 
+[현재 진행 상황](plans/TASKS.md) · [버전별 작업과 검증](plans/completed/README.md) · [프로젝트 안내](README.md)
+
 ## 1.7.0 개발 중
 
 - 분리 재료 249개와 파이어볼 외 완성 효과 50개의 가장자리에서 사라지던 빛과 물방울을 복원했습니다. 재료 카드, 묶음 미리보기, 편집기와 내보내기에 반영했습니다. [전체 검사 기록](plans/completed/v1.7.0/TASKS.md#재료-전체-렌더링-경계-검사)
@@ -89,6 +91,14 @@
 - Multi-cue editor with add/duplicate/remove and backwards-compatible file restore.
 - Ferrum contact/end integration deliberately remains unsupported. Validation evidence is recorded separately; automated checks alone are not proof of browser or game playback.
 
+## 0.4.0 · Skill Recipe vertical slice
+
+- Effect Project 원본을 보존하는 별도 Skill Recipe 화면, optional body/trail/contact/end bindings 및 JSON 저장/복원.
+- 비종료 contact, 사유별 end, follow/snapshot/detached 수명. 기존 terminal hit 유지.
+- Cinder Bolt, 관통2회, 보호막3회→정상 만료/파괴 Scenario 및 side-effect-free seek.
+- 사용자 원본 연결 렌더, trail source span, 이벤트/recipe 회귀, CPU snapshot 검수.
+- Ferrum Recipe export는 미구현. 기존 adapter에서 contact/end를 명시 거부.
+- 실제 Chromium은 환경 socket 권한으로 기동 실패. 실제 브라우저/게임 검증 미완료를 문서화.
 
 ## 0.3.0 · 2026-11-05
 
@@ -111,12 +121,3 @@
 
 - Standalone code editor, four procedural effect presets, worker preview, layer controls and source/atlas/Ferrum metadata exports.
 - Deterministic rendering and separate color/light buffers, source authoring skill and QA tools.
-
-## 0.4.0 · Skill Recipe vertical slice
-
-- Effect Project 원본을 보존하는 별도 Skill Recipe 화면, optional body/trail/contact/end bindings 및 JSON 저장/복원.
-- 비종료 contact, 사유별 end, follow/snapshot/detached 수명. 기존 terminal hit 유지.
-- Cinder Bolt, 관통2회, 보호막3회→정상 만료/파괴 Scenario 및 side-effect-free seek.
-- 사용자 원본 연결 렌더, trail source span, 이벤트/recipe 회귀, CPU snapshot 검수.
-- Ferrum Recipe export는 미구현. 기존 adapter에서 contact/end를 명시 거부.
-- 실제 Chromium은 환경 socket 권한으로 기동 실패. 실제 브라우저/게임 검증 미완료를 문서화.
