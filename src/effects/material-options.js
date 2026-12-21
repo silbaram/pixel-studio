@@ -28,10 +28,12 @@ export const materials=[
     extra('flow','흐름 속도',0,3,1,.1),extra('bend','끝 높이 (px)',-48,48,0),
     extra('sway','물결 높이 (px)',0,12,0),extra('density','밀도 (%)',50,200,100,10),halo]),
   material('glow','발광',['빛무리','별빛 광선','고리 광채'],'travel',1.2,'#ff7e29',[
+    {key:'coreDisplay',type:'select',label:'코어 표시',values:['표시','숨김'],default:'표시',optional:true},
     numeric('radius','광채 반경 (px)',8,86,54),numeric('glow','발광 강도',0,3,1,.05),
     extra('fade','끝 감쇠 (%)',0,100,0),extra('shimmer','깜빡임 속도',0,3,1,.1),
     extra('coreSize','중심 크기 (%)',30,150,100,5),extra('pulse','반경 변화 (%)',0,65,0,5),
-    {...extra('rays','추가 빛살 수',0,12,0),integer:true}]),
+    {...extra('rays','추가 빛살 수',0,12,0),integer:true},
+    extra('raySpeed','빛살 회전 (°/초)',-180,180,0,5)]),
   material('wave','충격파',['이중 고리','육각 파동','회전 파동'],'impact',.52,'#ffe38a',[
     numeric('radius','최대 반경 (px)',12,89,64),numeric('width','파동 두께 (px)',1,10,4)]),
   material('shards','파편',['불꽃 줄기','얼음 파편','별가루'],'impact',.8,'#ffb353',[
@@ -57,7 +59,9 @@ export const materials=[
     numeric('startWidth','시작 두께 (px)',2,24,12),numeric('endWidth','끝 두께 (px)',1,24,5),
     numeric('wobble','흔들림 (px)',0,12,0),numeric('glow','발광 강도',0,2,.85,.05),
     numeric('speed','진행 속도 (배)',.5,3,1,.1),
-    {key:'ending',type:'select',label:'소멸 방식',values:['서서히 사라짐','끝으로 수축','즉시 꺼짐'],default:'서서히 사라짐'}])
+    {key:'ending',type:'select',label:'소멸 방식',values:['서서히 사라짐','끝으로 수축','즉시 꺼짐'],default:'서서히 사라짐'},
+    {key:'caps',type:'select',label:'양끝 섬광',values:['양쪽','시작만','끝만','숨김'],default:'양쪽',optional:true},
+    extra('raySpeed','섬광 회전 (°/초)',-180,180,0,5)])
 ];
 export const materialById=id=>materials.find(m=>m.id===id);
 export const personalMaterials=['glow','body','trail','shards','smoke','ring','beam'].map(role=>materialById('part-'+role));

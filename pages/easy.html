@@ -93,6 +93,7 @@
   <div class="panel-heading stage-heading">
     <h2>2. 바로 확인하기</h2>
     <div class="scene-tools">
+      <button id="vfx-seed-toggle" class="layers-only" type="button" aria-controls="vfx-seeds" aria-expanded="false">시드</button>
       <button id="handles" aria-pressed="true" title="위치·크기·회전 조절 표시">편집 핸들</button>
       <button id="pivot-tool" aria-pressed="false" title="중심점을 끌어 회전과 크기의 기준을 변경">중심점</button>
       <div class="zoom-tools">
@@ -102,6 +103,21 @@
       </div>
     </div>
   </div>
+  <form id="vfx-seeds" class="layers-only" hidden>
+    <div class="seed-fields">
+      <label for="vfx-seed">VFX 공통 시드</label>
+      <input id="vfx-seed" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="vfx-seed-hint">
+      <button type="submit" id="vfx-seed-apply">적용</button>
+      <div id="vfx-seed-presets" role="group" aria-label="기준 시드"></div>
+    </div>
+    <div class="seed-fields">
+      <button type="button" id="vfx-seed-back">이전 시드</button>
+      <button type="button" id="vfx-seed-random" class="primary">랜덤 생성</button>
+      <button type="button" id="vfx-seed-lock" aria-pressed="false">시드 고정</button>
+      <label><input type="checkbox" id="vfx-seed-loop"> 랜덤 반복</label>
+    </div>
+    <small id="vfx-seed-hint" role="status"></small>
+  </form>
   <div id="preview-stage">
     <button id="layer-empty" type="button" hidden><strong>＋ 첫 재료 선택하기</strong><small>기본 재료에서 시작하세요</small></button>
     <div id="stage-surface">

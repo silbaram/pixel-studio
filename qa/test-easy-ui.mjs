@@ -103,7 +103,7 @@ if(graphTest){
  assert.equal($('#node-view-angle').hidden,false);
  assert.equal(Number($('#node-angle').value),45);
  const tiltedFrame=Buffer.from($('#node-canvas').lastImage.data);
- await textButton('탑뷰 90°').click();
+ await labelled('탑뷰 90°').click();
  assert.equal(Number($('#node-angle').value),90);
  await until(()=>!tiltedFrame.equals(Buffer.from($('#node-canvas').lastImage.data)),'node angle changes the preview at the same time');
  const node=id=>$('#node-network').querySelectorAll('button').find(b=>b.dataset.nodeId===id);
@@ -174,7 +174,7 @@ if(graphTest){
  await $('#undo').click();assert.deepEqual(state().particleSources[1].document,copy);
  await $('#undo').click();assert.equal(state().particleSources.length,1);
  await $('#edit-nodes').click();await node('layer-3').click();await change(option('delay'),.42);
- await textButton('측면 0°').click();
+ await labelled('측면 0°').click();
  await change(option('color'),'#ff6633');assert.equal(option('colorMode').value,'tint');await $('#node-apply').click();
  assert.equal(state().particleSources.length,1);assert.equal(state().particleSources[0].document.emitters[2].options.delay,.42);
  assert.equal(state().particleSources[0].document.viewElevation,0);
@@ -199,7 +199,7 @@ if(graphTest){
  delete legacy.particleSources[0].document.viewElevation;
  $('#document-file').files=[new File([JSON.stringify(legacy)],'legacy-angle.guided.json')];await $('#document-file').emit('change');
  await pickCue(cue.id);const historyBefore=window.vfxEasy.historyLength;
- await $('#edit-nodes').click();await textButton('탑뷰 90°').click();await textButton('측면 0°').click();
+ await $('#edit-nodes').click();await labelled('탑뷰 90°').click();await labelled('측면 0°').click();
  await $('#node-local').click();assert.deepEqual(state(),legacy);assert.equal(window.vfxEasy.historyLength,historyBefore);
  await window.emit('pagehide',{persisted:false});
  console.log('PASS stage transfer, particle filters, decimal and integer input constraints, auto-connect and preview pixels, local/shared edits, distinct ZIP identities, undo, save/reopen and handoff');

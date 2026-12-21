@@ -50,6 +50,7 @@ function draw(){
 }
 function select(spec){
   views=[];end=0;last=0;
+  $('#pixel-review').hash=spec.material;
   for(const btn of $('nav').children)btn.setAttribute('aria-pressed',String(btn.dataset.role===spec.material));
   stage.replaceChildren();
   for(const sample of materialPresets(spec.id)){

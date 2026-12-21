@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>기본 재료 도트 비교 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../ground-rings/review.css">
+  <link rel="stylesheet" href="review.css">
+</head>
+<body>
+  <main>
+    <header>
+      <strong>PIXEL VFX STUDIO</strong>
+      <a href="../../pages/easy.html?layers=1">VFX 제작 열기 ↗</a>
+    </header>
+    <nav id="materials" aria-label="재료 선택"></nav>
+    <div class="intro">
+      <div>
+        <h1>기본 재료 도트 비교</h1>
+        <p id="settings"></p>
+      </div>
+      <div class="switches">
+        <select id="shape" aria-label="재료 모양"></select>
+        <label><input id="actual" type="checkbox"> 실제 크기</label>
+        <label><input id="bright" type="checkbox"> 밝은 배경</label>
+      </div>
+    </div>
+    <div class="pair">
+      <figure>
+        <figcaption>이전 버전 <span id="before"></span></figcaption>
+        <div class="stage"><canvas id="original" aria-label="이전 버전"></canvas></div>
+      </figure>
+      <figure>
+        <figcaption>현재 버전 <span id="after"></span></figcaption>
+        <div class="stage"><canvas id="pixel" aria-label="편집기 현재 버전"></canvas></div>
+      </figure>
+    </div>
+    <div class="transport">
+      <button id="play" class="primary">▶ 재생</button>
+      <input id="time" aria-label="재생 위치" type="range" min="0" step="0.01">
+      <output id="clock" for="time"></output>
+      <select id="speed" aria-label="재생 속도">
+        <option value="0.25">0.25배속</option>
+        <option value="0.5" selected>0.5배속</option>
+        <option value="1">1배속</option>
+      </select>
+    </div>
+    <nav id="frames" aria-label="장면으로 이동"></nav>
+    <p class="note">오른쪽은 편집기에 적용한 모습입니다. 두 버전의 색상 설정과 재생 시점은 같습니다.　<a id="presets" href="../material-controls/index.html#smoke">프리셋 비교 ↗</a></p>
+  </main>
+  <script type="module" src="review.js"></script>
+</body>
+</html>

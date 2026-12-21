@@ -29,7 +29,7 @@ export async function buildCueReadyPackage(stage, cueId, renderAtlas, {includePr
     document.schema=stage.schema;
     document.sources=[source];
   }
-  const project = source ? stageProject(source) : createCatalogCueProject(cue, stage.seed);
+  const project = source ? stageProject(source) : createCatalogCueProject(cue, cue.group?.seed??stage.seed);
   const {columns, fps} = catalogSheetSettings(project);
   const result = await buildReadyPackage({...project, fps}, {
     filename:`cue-${stage.id}.${cue.id}.zip`,
