@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>파이어볼 종료 · A 화풍 기준작</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./principles.css">
+  <link rel="stylesheet" href="./materials.css">
+  <script type="module" src="./fire-end.js"></script>
+  <style>
+    main{max-width:1400px;width:min(96%,1400px)}
+    header nav,header{flex-wrap:wrap;gap:12px}
+    #panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+    #panels.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #panels.one{grid-template-columns:minmax(0,1fr);max-width:670px;margin-inline:auto}
+    #views{display:flex;gap:8px;flex-wrap:wrap}
+    .intro{margin:16px 0 10px}
+    #standards{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+    #standards button{flex:1 1 auto;white-space:nowrap}
+    #standards button[aria-pressed=true]{color:#d7f9c3;border-color:#84c872;background:#20392c}
+    #views{margin-bottom:14px}
+    #views button{padding:4px 8px}
+    .chosen{font-size:11px;white-space:nowrap;color:#b7ea9b;background:#20392c;border-radius:4px;padding:2px 5px;margin-right:6px}
+    #panels figcaption{flex-wrap:wrap}
+    #compareLink{color:var(--blue);font-size:13px}
+    #views b{font-size:12px;color:var(--soft);padding-inline:8px}
+    .group [hidden],#focus[hidden]{display:none}
+    #panels.volley figcaption{flex-wrap:wrap;min-height:48px}
+    #panels.volley figcaption small{font-variant-numeric:tabular-nums}
+    #limit{font-size:13px;color:#ffd195}
+    figure{min-width:0}
+    figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:8px 13px}
+    figcaption span,#phase{color:var(--blue);font-size:13px;font-weight:600}
+    figcaption small{font-size:12px;color:#abc0dc}
+    canvas{margin:0;width:100%;height:256px}
+    #timeline{margin-top:8px}
+    #counter{width:112px}
+    #controls{margin-top:10px}
+    #play{min-width:84px}
+    #focus:has(input:checked){color:var(--blue)}
+    input[type=checkbox]{accent-color:var(--blue)}
+    .group label,#focus,#loopLabel{font-size:13px;color:var(--soft);gap:4px}
+    .modes button[aria-pressed=true]{background:#263e5b}
+    #marks button{font-variant-numeric:tabular-nums}
+    #condition{margin:0}
+    #note{max-width:94ch}
+    .use{padding:14px 0}
+    .use ol{margin-top:6px}
+    #panels.zoom canvas{height:512px}
+    @media(max-width:960px){
+      #panels:not(.two){grid-template-columns:1fr}
+    }
+    @media(max-width:660px){
+      #panels.two{grid-template-columns:1fr}
+      .viewer{padding:10px}
+      #views button{padding:4px 8px}
+      header{padding:10px 0}
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i> PIXEL VFX STUDIO</div>
+    <nav><a id="fireGuide">불 통합 가이드</a><a id="orbLink">불 구체</a><a id="trailLink">잔상 2차</a><a id="burstLink">공중 폭발</a><a id="hearthLink">모닥불·횃불</a><a id="zonesLink" hidden>불바닥·장벽 기준작</a><a href="./README.md#파이어볼-종료">작화 기준과 검증</a></nav>
+  </header>
+  <div class="intro">
+    <h1>파이어볼 종료</h1>
+    <span class="kicker">A 화풍 · 제작 기준 6개</span>
+  </div>
+  <nav id="standards" aria-label="파이어볼 기준작"><button data-view="guide">종료 한눈에</button></nav>
+    <nav id="views" aria-label="비교 주제">
+      <div class="modes" role="group" aria-label="최종 비교">
+        <b>비교</b><button data-view="rapid">단발·연사</button><button data-view="seams">틈 수정 전후</button>
+      </div>
+      <div class="modes" role="group" aria-label="1차 연구">
+        <b>1차</b><button data-view="end">명중·만료·취소</button><button data-view="wake">잔상 소멸</button><button data-view="hit">명중 폭발</button>
+      </div>
+      <div class="modes" role="group" aria-label="2차 연구">
+        <b>2차</b><button data-view="hit2">명중</button><button data-view="expire2">만료</button><button data-view="cancel2">취소</button><button data-view="end2">세 장면</button><button data-view="quick">연사용 후보</button>
+      </div>
+      <div class="modes" role="group" aria-label="3차 연구">
+        <b>3차</b><button data-view="cancel3">취소 3종</button><button data-view="end3">만료와 취소</button><button data-view="quick3">폭발·연사 수정 전</button>
+      </div>
+    </nav>
+  <section class="viewer" aria-label="종료 방식 비교">
+    <div class="row">
+      <div class="group">
+        <select id="route" aria-label="비행 경로"><option value="normal">직선 이동</option><option value="near">근거리</option><option value="turn">굽이에서 종료</option><option value="bend">방향 전환 후</option></select>
+        <select id="orb" aria-label="불 구체"><option value="flow">구체 2차 · 휘는 불꽃</option><option value="original">원본 구체 · 빛의 띠</option></select>
+        <select id="reason" aria-label="종료 원인" hidden><option value="expire">만료</option><option value="hit">명중</option><option value="cancel">취소</option></select>
+        <select id="display" aria-label="비교 또는 단독 재생" hidden>
+          <option value="pair">나란히 보기</option><option value="left">왼쪽만</option><option value="middle" hidden>가운데만</option><option value="right">오른쪽만</option>
+        </select>
+        <select id="rate" aria-label="발사 빈도" hidden><option value="0">단발</option><option value="2">초당 2발 · 총 4발</option><option value="3">초당 3발 · 총 4발</option></select>
+        <select id="pass" aria-label="연사 표시 요소" hidden><option value="all">표적과 전체 효과</option><option value="residue">명중 후 잔해만</option><option value="shots">비행 중인 탄만</option></select>
+        <select id="layer" aria-label="표시 요소"><option value="all">모두 보기</option><option value="wake">잔상만</option><option value="effect">잔상 끄기</option></select>
+      </div>
+      <span id="phase"></span>
+    </div>
+    <div id="panels"></div>
+    <div class="row">
+      <div class="group">
+        <button id="play">일시정지</button>
+        <button id="prev" aria-label="이전 장">◀</button><button id="next" aria-label="다음 장">▶</button>
+        <select id="speed" aria-label="재생 속도"><option value="1">정속</option><option value="0.5">½ 속도</option><option value="0.25">¼ 속도</option></select>
+        <button id="restart">처음부터</button><label id="loopLabel"><input type="checkbox" id="loop" checked>반복</label>
+        <label id="focus"><input type="checkbox" id="short">종료 전후만</label>
+      </div>
+      <div class="group" id="controls">
+        <select id="mode" aria-label="색과 빛"><option value="color">컬러 · 빛 켬</option><option value="ink">컬러 · 빛 끔</option><option value="mono">흑백 · 빛 끔</option></select>
+        <select id="backdrop" aria-label="배경 밝기"><option value="dark">어두운 배경</option><option value="light">밝은 배경</option></select>
+        <button id="zoom" aria-pressed="false">2배 확대</button>
+        <form id="seeds" class="group">
+          <label for="seed">시드</label><input id="seed" inputmode="numeric" required list="samples" autocomplete="off">
+          <datalist id="samples"><option>53</option><option>5</option><option>17</option><option>79</option><option>3</option><option>73</option></datalist>
+          <button>적용</button>
+        </form>
+      </div>
+    </div>
+    <div class="row" id="timeline"><input type="range" min="0" value="0" id="frame" aria-label="프레임"><output for="frame" id="counter"></output></div>
+    <div class="group" id="marks" aria-label="비교할 장면"></div>
+    <p id="limit" hidden>종료 후 16장까지만 반복합니다. 연기가 사라질 때까지 보려면 ‘종료 전후만’을 해제하세요.</p>
+    <p id="question"></p><p id="note"></p>
+    <a id="compareLink" hidden>같은 조건으로 비교 ↗</a>
+  </section>
+  <section class="use">
+    <ol>
+      <li><b>부착</b>구체는 마지막 이동 위치에서 끝납니다. 명중한 경우에만 그 자리에 폭발을 남깁니다.</li>
+      <li><b>흐름</b>먼저 생긴 불끝부터 식힙니다. 취소하면 구체와 잔상이 함께 안으로 접힙니다.</li>
+      <li><b>수명</b>잔상은 명중 11장, 만료 15장, 취소 3장입니다. 폭발은 단발·강공격 60장, 연사 24장입니다. 정속은 초당 30장입니다.</li>
+    </ol>
+  </section>
+  <footer><span>비행 잔상 2차와 종료·폭발 기준을 함께 재생합니다. 구체의 용도는 미정이며 편집기와 게임의 동작은 그대로입니다.</span></footer>
+</main>
+</body>
+</html>

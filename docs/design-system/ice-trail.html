@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>얼음 잔상 비교 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./principles.css">
+  <link rel="stylesheet" href="./ice-spikes.css">
+  <link rel="stylesheet" href="./ice-trail.css">
+  <script type="module" src="./ice-trail.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i> PIXEL VFX STUDIO</div>
+    <nav aria-label="관련 자료">
+      <a href="./ice-guide.html#trail">얼음 작화 기준</a>
+      <a href="./ice-spikes.html">가시 비교</a>
+      <a href="./ice-impact.html">폭발과 파쇄</a>
+    </nav>
+  </header>
+  <div class="intro">
+    <div>
+      <h1>얼음 잔상 비교</h1>
+      <p id="intro">3차는 2차의 결정과 반사를 유지하고, 가장자리에서 꼬리로 흐르는 옅은 냉기와 서리 입자를 더했습니다.</p>
+    </div>
+    <span class="kicker">A 화풍 · 재질 연구</span>
+  </div>
+  <nav id="chapters" aria-label="이동 경로">
+    <a href="#solo">제자리</a>
+    <a href="#normal">직선 이동</a>
+    <a href="#bend">방향 전환</a>
+  </nav>
+  <section class="viewer" aria-label="얼음 잔상 동시 재생">
+    <div class="row">
+      <div class="row">
+        <select id="pairing" aria-label="비교할 그림">
+          <option value="frost">2차 · 3차</option>
+          <option value="chill">3차 · 4차</option>
+          <option value="steady">1차 · 2차</option>
+          <option value="original">5-4 원본 · 2차</option>
+          <option value="first">5-4 원본 · 1차</option>
+        </select>
+        <div class="row modes" role="group" aria-label="표시 방식">
+          <button id="whole" aria-pressed="true">전체 비교</button>
+          <button id="glint" aria-pressed="false">냉기만 보기</button>
+        </div>
+      </div>
+      <div class="row">
+        <button id="mono" aria-pressed="false">흑백</button>
+        <button id="light" aria-pressed="false">밝은 배경</button>
+        <button id="scale" aria-pressed="false">확대</button>
+      </div>
+    </div>
+    <div class="pair">
+      <figure><figcaption id="leftLabel">2차 · 앞부분 고정</figcaption><canvas aria-labelledby="leftLabel"></canvas></figure>
+      <figure><figcaption id="rightLabel">3차 · 냉기와 서리 추가</figcaption><canvas aria-labelledby="rightLabel"></canvas></figure>
+    </div>
+    <div class="row" id="timeline">
+      <button id="play">일시정지</button>
+      <input id="frame" type="range" min="0" step="1" aria-label="프레임 선택">
+      <output for="frame" id="counter"></output>
+      <select id="speed" aria-label="재생 속도">
+        <option value="1">정속</option><option value=".5">½ 속도</option><option value=".25">¼ 속도</option>
+      </select>
+    </div>
+    <div class="row tools">
+      <div class="row" id="marks" role="group" aria-label="주요 장면에서 멈춤"></div>
+      <form id="seeds" class="row">
+        <label for="seed">시드</label>
+        <input id="seed" type="text" inputmode="numeric" list="samples" autocomplete="off" required>
+        <datalist id="samples">
+          <option value="53"></option><option value="5"></option><option value="17"></option>
+          <option value="79"></option><option value="3"></option><option value="73"></option>
+        </datalist>
+        <button type="submit">적용</button>
+        <button type="button" id="random">무작위</button>
+      </form>
+    </div>
+    <p id="reading"></p>
+  </section>
+  <section class="use" id="coldNotes">
+    <h2>3차에서 볼 부분</h2>
+    <ol>
+      <li><b>결정의 윤곽</b>앞쪽 결정과 그 위를 지나는 반사는 양쪽이 같습니다. 가장자리에 냉기가 생겨도 단단한 면이 구분되는지 보세요.</li>
+      <li><b>냉기의 흐름</b>얇은 푸른 냉기가 위아래 모서리에서 생겨 뒤로 풀립니다. ‘냉기만 보기’를 누르면 오른쪽에 추가한 부분만 남습니다.</li>
+      <li><b>서리 입자</b>작은 얼음 알갱이가 꼬리 쪽으로 흩어지다 사라집니다. 방향을 바꿀 때도 잔상과 함께 흐르는지 보세요.</li>
+    </ol>
+  </section>
+  <section class="use" id="chillNotes" hidden>
+    <h2>4차에서 볼 부분</h2>
+    <ol>
+      <li><b>공중에 남는 냉기</b>직선 이동을 1배로 보세요. 3차의 냉기는 구체와 함께 앞으로 가고, 4차의 냉기는 생긴 자리에 머물며 구체만 빠져나갑니다.</li>
+      <li><b>가라앉는 찬 공기</b>냉기는 화면 아래쪽으로 가라앉고, 결정 아래에 더 많이 생깁니다. 방향을 바꾼 뒤에도 지나온 경로 아래에 남는지 보세요.</li>
+      <li><b>윤곽과 배경</b>냉기와 결정 사이를 한 칸 비워 밑면 윤곽을 지킵니다. ‘밝은 배경’에서 회색 얼룩 대신 하늘색과 푸른 아랫면으로 보이는지 확인하세요.</li>
+    </ol>
+  </section>
+  <section class="use" id="steadyNotes" hidden>
+    <h2>2차에서 볼 부분</h2>
+    <ol>
+      <li><b>앞부분의 두께</b>제자리에서 시드 53의 3번과 7번을 번갈아 보세요. 오른쪽 끝에서 11px 안쪽을 재면 1차는 21px에서 17px로 줄고, 2차는 19px 그대로입니다.</li>
+      <li><b>결정 위의 반사</b>1차의 반사 속도와 방향을 유지했습니다. ‘양쪽 반사 끔’으로 바꾸면 결정면 자체가 움직이는지 보입니다.</li>
+      <li><b>꼬리의 흐름</b>앞쪽 결정에서 꼬리로 갈수록 움직임이 커집니다. 방향을 바꿀 때도 가는 꼬리가 뒤로 이어지는지 보세요.</li>
+    </ol>
+  </section>
+  <footer>
+    <a href="./README.md#얼음-잔상-비교">작화 원칙과 비교 조건 ↗</a>
+    <span>잔상 단독 연구 · 30fps · 편집기 원본 유지</span>
+  </footer>
+</main>
+</body>
+</html>

@@ -35,10 +35,11 @@
 .node-controls [aria-invalid="true"] { border-color:#ff9c95; }
 .node-preview canvas { display:block; width:100%; height:auto; image-rendering:pixelated; background:#101722; }
 .node-preview input { width:100%; }
-#node-view-angle { margin-top:8px; }
+#node-view-angle { margin-top:8px; container-type:inline-size; }
 #node-view-angle label { display:flex; justify-content:space-between; }
-#node-angle-shortcuts { display:flex; flex-wrap:wrap; gap:4px; }
-#node-angle-shortcuts button { padding:4px 7px; font-size:12px; }
+#node-angle-shortcuts { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; }
+#node-angle-shortcuts button { padding:4px 2px; font-size:12px; white-space:nowrap; }
+@container (max-width:225px) { #node-angle-shortcuts { grid-template-columns:repeat(2,1fr); } }
 #node-angle-shortcuts button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); }
 .node-actions { justify-content:flex-end; }
 .particle-thumb { display:grid; place-items:center; width:40px; min-height:40px; color:var(--accent); }
@@ -148,7 +149,7 @@
  .node-preview #node-play,.node-preview label,.node-preview input { margin:0; }
  .node-preview #node-view-angle { grid-column:1/-1; margin:0; }
  #node-view-angle input { width:100%; min-width:0; }
- #node-angle-shortcuts button { padding:3px 6px; }
+ #node-angle-shortcuts button { padding-block:3px; }
  #node-scope { margin:6px 0; }
  #node-editor .node-controls { max-height:26vh; }
  #node-editor .node-actions { margin:4px 0; }

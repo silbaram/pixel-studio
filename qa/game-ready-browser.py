@@ -511,6 +511,20 @@ def particle_frame_boundaries(context, base):
     page.close()
 
 
+def check_angle_presets(page, group, slider):
+    buttons = page.locator(group + " [data-angle]")
+    presets = [0, 15, 30, 45, 60, 90]
+    assert buttons.evaluate_all("els => els.map(el => +el.dataset.angle)") == presets
+    assert page.locator(group).evaluate("el => el.scrollWidth <= el.clientWidth")
+    for value in presets:
+        page.click(f'{group} [data-angle="{value}"]')
+        assert page.input_value(slider) == str(value)
+        assert page.locator(group + ' [aria-pressed="true"]').get_attribute('data-angle') == str(value)
+    page.locator(slider).press("ArrowLeft")
+    assert page.input_value(slider) == "89"
+    assert page.locator(group + ' [aria-pressed="true"]').count() == 0
+
+
 def particle_flow(context, base, directory):
     page = context.new_page()
     page.on("dialog", lambda dialog: dialog.accept())
@@ -518,6 +532,7 @@ def particle_flow(context, base, directory):
     page.select_option("#composition-example", "landing-shockwave")
     page.click("#apply-example")
     assert page.locator("#view-elevation").input_value() == "45"
+    check_angle_presets(page, "#angle-shortcuts", "#view-elevation")
     set_range(page, "#view-elevation", 30)
     assert page.evaluate("vfxParticles.document.viewElevation") == 30
     page.get_by_role("button", name="사선 45°", exact=True).click()
@@ -554,6 +569,7 @@ def particle_flow(context, base, directory):
     page.set_viewport_size({"width": 390, "height": 844})
     page.click("#show-tools")
     assert page.locator(".transport").evaluate("el => el.scrollWidth <= el.clientWidth")
+    assert page.locator(".preview-options").evaluate("el => el.scrollWidth <= el.clientWidth")
     original = page.evaluate("vfxParticles.document")
     cli = run(["node", "tools/render.mjs", "--effect", "landing-shockwave", "--describe", "--inspect-canvas"],
               check=True, capture_output=True, text=True)
@@ -623,6 +639,7 @@ def particle_flow(context, base, directory):
     page.wait_for_url("**/pages/easy.html*")
     page.click("#edit-nodes")
     assert page.locator("#node-angle").input_value() == "45"
+    check_angle_presets(page, "#node-angle-shortcuts", "#node-angle")
     page.get_by_role("button", name="탑뷰 90°", exact=True).click()
     page.click("#node-apply")
     original["viewElevation"] = 90

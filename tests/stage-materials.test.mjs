@@ -23,7 +23,8 @@ test('eight separate materials expose 24 deterministic shapes and keep additive 
       cue.options.style=style;
       const frame=draw(cue);
       assert.ok(frame.stats.bounds,style);
-      assert.equal(frame.stats.colorPixels>0,spec.material!=='glow');
+      // Every material keeps an opaque shape that reads without the light.
+      assert.ok(frame.stats.colorPixels>0,style);
       assert.equal(frame.stats.lightPixels>0,['glow','ring','beam'].includes(spec.material));
       assert.equal(digest(frame),digest(draw(cue)));
       shapes.add(digest(frame));

@@ -1,0 +1,23 @@
+#settings{margin-bottom:12px}
+#settings label:last-child select{border-color:#5987b2;color:#bde1ff}
+#chapters a{text-align:center}
+#leftData,#rightData{display:grid;grid-template-columns:repeat(3,1fr);padding:3px 12px 7px;gap:5px 14px}
+.measures span{display:flex;justify-content:space-between;gap:3px}
+#time{margin-top:10px}
+#aimEdit{margin-bottom:12px}
+#aimEdit[open]{display:block}
+#aimEdit summary{cursor:pointer}
+#keys{background:#0c1727;color:var(--text);width:min(100%,320px);display:block;margin:6px 0}
+#error{color:#ffc488}
+#log{gap:8px;flex-wrap:wrap}
+#marks{margin-bottom:8px}
+#marks .key{color:#ffd49f}
+#detail{font-variant-numeric:tabular-nums}
+#detail a{display:inline-block;margin:5px 16px 0 0}
+@media(max-width:600px){
+  #leftData,#rightData{grid-template-columns:repeat(2,1fr);gap:3px 8px;padding:4px}
+  #settings select{max-width:198px}
+  #settings,#common{font-size:12px}
+  #aimEdit summary{white-space:normal}
+  #chapters a{font-size:12px}
+}

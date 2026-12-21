@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>재질별 원본 연구 · Pixel VFX Studio</title>
+<link rel="stylesheet" href="./research.css">
+<script type="module" src="./research.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <div><small>PIXEL VFX STUDIO　/　재질 연구 01</small>
+    <h1>재질별 원본 연구</h1></div>
+  <nav class="row">
+    <a href="./combinations/blind.html?mode=review">5-4 제작자 점검</a>
+    <a href="./combinations/blind.html">5-4 참여자 판별</a>
+    <a href="../../docs/design-system/index.html">공통 작화 원칙</a>
+    <a href="../../docs/design-system/rules.html">A 화풍 규칙 초안</a>
+    <a href="../../docs/design-system/study.html#smoke">A-5 새 연기와 불 폭발</a>
+    <a href="../../docs/design-system/study.html?axis=combine#fire">불·연기 조합 비교</a>
+    <a href="../../docs/design-system/trials.html">이전 재질별 시안 비교</a>
+    <a href="./smoke.html">원본 연막 분석</a>
+    <a href="./ice.html">원본 얼음 가시 분석</a>
+    <a href="./combinations/fire.html#structure">불 폭발 구조·구체 연구</a>
+    <a href="./combinations/compare.html">5-3 단서 비교</a>
+    <a href="./combinations/index.html">5단계 재질과 형태 조합</a>
+    <a href="./blind.html?study=4c">4단계 3차 판별</a>
+    <a href="./motion.html?study=4c">불 · 얼음 · 연기 비교</a>
+    <a href="./blind.html?study=4b">4단계 2차 판별</a>
+    <a href="./blind.html?study=4">4단계 1차 판별</a>
+    <a href="./blind.html">3단계 판별</a>
+    <a href="../electric-study/index.html">낙뢰 비교</a>
+    <a href="../../docs/material-research/CLASSIFICATION.csv" download>분류표 내려받기 ↓</a>
+  </nav>
+</header>
+<p id="intro">원본에서 레이어 하나를 분리해 같은 시점에 보여 줍니다. 연구용 분류는 편집기나 저장된 작업에 적용되지 않습니다.</p>
+<form id="filters">
+  <label>연구 분류<select id="family"><option value="">전체 분류</option></select></label>
+  <label>분류 근거<select id="method"><option value="">모든 근거</option><option value="review">추가 판독 전체</option></select></label>
+  <label>원본·레이어 검색<input type="search" id="query" placeholder="낙뢰, 연기, fireball" autocomplete="off"></label>
+  <button type="reset">초기화</button>
+</form>
+<div id="loading" role="status">분류표를 여는 중입니다.</div>
+<div id="work" hidden>
+  <section id="detail" aria-label="재료 비교">
+    <div class="row"><h2 id="title"></h2><label class="check"><input type="checkbox" id="bright"> 밝은 배경</label></div>
+    <div class="compare">
+      <figure><figcaption>원본 전체</figcaption><div><canvas id="original" aria-label="원본 전체"></canvas></div></figure>
+      <figure><figcaption>선택 레이어</figcaption><div><canvas id="single" aria-label="선택 레이어"></canvas></div></figure>
+    </div>
+    <div class="timeline">
+      <button id="play">재생</button>
+      <button id="prev" aria-label="이전 프레임">‹</button>
+      <input type="range" min="0" value="0" id="time" aria-label="원본 프레임">
+      <button id="next" aria-label="다음 프레임">›</button>
+      <output for="time"></output>
+    </div>
+    <div class="row"><button id="poster">대표 장면</button><span id="interval"></span></div>
+    <dl>
+      <div><dt>원본 주제</dt><dd id="topic"></dd></div>
+      <div><dt>레이어 분류</dt><dd id="material"></dd></div>
+      <div><dt>기존 역할</dt><dd id="role"></dd></div>
+    </dl>
+    <p id="reason"></p>
+    <div class="row"><code id="key"></code><a id="library">재료 라이브러리에서 열기 ↗</a></div>
+  </section>
+  <section id="results" aria-label="재료 목록">
+    <div class="row"><h2 id="count" aria-live="polite"></h2><div id="pages"></div></div>
+    <div id="list"></div>
+  </section>
+</div>
+</main>
+</body>
+</html>

@@ -7,6 +7,7 @@ import {conversionStatus,convertPart,restorePart} from './material-conversion.js
 import {qualityDescription,qualityLabel,openQuality,adjustmentFrame} from '../materials/quality.js';
 import {setQuality} from '../../src/effects/material-parts/quality.js';
 import {setupLayerWorkspace} from './layer-workspace.js';
+import {bindLayerSeeds} from './layer-seeds.js';
 import {createLayerDocument,changeLayer} from './layer-model.js';
 import {bindLayerBatch} from './layer-batch.js';
 import {defaultFlight} from '../../src/core/flight-pattern.js';
@@ -90,6 +91,7 @@ $('#save-assembly').ontoggle=()=>{if(!$('#save-assembly').open)resetAssemblyForm
 assemblyName.oninput=clearSaveResult;
 $('#assembly-vfx-form').onsubmit=event=>{
  event.preventDefault();
+ if(layerSeeds&&!layerSeeds.settle())return;
  try{
   const saved=saveVfx(localStorage,doc,assemblyName.value);
   assemblyName.value=saved.name;
@@ -139,6 +141,10 @@ const myMaterials=createPresetDialog({
 });
 function openMyMaterials(mode,cue,preferred){
  playing=false;updateTransport();
+ if(layerSeeds&&mode.type==='save'){
+  if(!layerSeeds.settle())return;
+  cue=selected();
+ }
  myMaterials.open(doc,mode,cue,preferred);
 }
 $('#picker-my-materials').onclick=()=>{const mode=pickerMode;closePicker();openMyMaterials(mode);};
@@ -289,7 +295,7 @@ function commit(candidate,{focusId=selectedId,message='',redraw=true,record=true
    $('#preview-message').textContent='첫 레이어를 재생합니다. 재료를 더 추가하거나 타임라인에서 시작 시간을 조절하세요.';
   }
  }
- sync();
+ sync(replace||recover);
  if(persistFirst)savedStatus();
  else if(!saveLocal())return;
  if(message)notice(message);
@@ -305,6 +311,7 @@ const api={
   if(batch&&solo){soloView=null;dirty=true;revision++;}
   if(selectedId!==id){
    selectedId=id;soloView=null;
+   layerSeeds?.sync();
    if(!selected()?.enabled)solo=false;
    drawComposition();drawInspector();
    if(solo){dirty=true;revision++;}
@@ -354,6 +361,26 @@ const api={
 const batch=layerSlot&&$('#batch-toggle')?bindLayerBatch({read:api.read,select:api.select,commit,notice}):null;
 api.batch=batch;
 const timeline=createStageTimeline(api),scene=createStageCanvas(api);
+// A random loop is a temporary render, not a new revision in autosave or undo.
+let seedView=null;
+function setSeedView(view){
+ seedView=view;soloView=null;revision++;dirty=true;lastState=null;lastStats=null;
+}
+const layerSeeds=layerSlot?bindLayerSeeds({
+ read:api.read,notify:notice,
+ preview(change){
+  const next=clone(doc);
+  change(next);
+  setSeedView({doc:next,compiled:compileGuidedDocument(next)});
+ },
+ clear:()=>setSeedView(null),
+ apply(change){
+  const running=playing;
+  const ok=edit(change,{keepTime:time});
+  if(running&&ok){playing=true;updateTransport();}
+  return ok;
+ }
+}):null;
 function syncSolo(){
  if(!layerSlot)return;
  const control=$('#layer-solo');
@@ -452,7 +479,8 @@ function syncMode(){
  loop.disabled=following.every(c=>c.untilEnd);
  loop.textContent=loop.disabled?'✓ 비행 종료까지 반복 중':'비행 전체를 종료까지 반복';
 }
-function sync(){
+function sync(resetSeeds=false){
+ layerSeeds?.sync(resetSeeds);
  syncMode();
  const p=compiled.handoff.preview;
  if(canvas.width!==p.width)canvas.width=p.width;
@@ -597,8 +625,8 @@ function ringPicker(cue,effect){
 function materialPicker(cue,effect){
  const group=el('div',undefined,'material-picker');
  const hints={
-  beam:'왼쪽에서 오른쪽으로 뻗습니다. 회전으로 방향을 바꾸고 소멸 방식으로 끝 장면을 정하세요.',
-  glow:'빛살을 추가하거나 반경 변화를 올려 빛이 숨 쉬듯 커졌다 작아지게 하세요.',
+  beam:'왼쪽에서 오른쪽으로 뻗습니다. 구체나 타격 효과와 겹치면 양끝 섬광을 숨기세요. 섬광 회전은 양끝의 빛살만 돌립니다.',
+  glow:'아래 레이어가 가려지면 코어를 숨기세요. 빛살 회전은 0이면 고정되고 양수는 시계 방향, 음수는 반대 방향입니다.',
   body:'위성은 구체 앞뒤를 돕니다. 표면 움직임을 올리면 더 빨리 돕니다.',
   trail:'끝 높이로 꼬리를 휘고 물결 높이로 출렁임을 더하세요.',
   shards:'오른쪽은 0°, 위는 90°입니다. 낙하 거리가 음수면 위로 휩니다.',
@@ -788,7 +816,7 @@ function drawInspector(){
   if(!layerSlot)root.append(timing);
  }
  const handled=new Set([...simple,...palettes,...materialSelects].map(o=>o.key));
- for(const o of effect.options.filter(o=>!handled.has(o.key)))advancedInput(advanced,o.label,cue.options[o.key],o,v=>edit(d=>d.cues.find(c=>c.id===cue.id).options[o.key]=v,{redraw:false}));
+ for(const o of effect.options.filter(o=>!handled.has(o.key)&&!(layerSlot&&o.key==='seed')))advancedInput(advanced,o.label,cue.options[o.key],o,v=>edit(d=>d.cues.find(c=>c.id===cue.id).options[o.key]=v,{redraw:false}));
  if(layerSlot)root.append(layerPanel);
  else advanced.append(el('p','현재 사건: '+cue.trigger+' / 위치: '+cue.attachment+(cue.reason?' / 종료 이유: '+cue.reason:'')+'. 안내형 조립기에서 사건을 세밀하게 편집할 수 있습니다.'));
  advanced.append(el('p','크기·시간의 극단적인 조합은 효과를 자를 수 있습니다. 원본 자체의 여러 동작을 구간별로 분리하는 기능은 아닙니다.'));
@@ -1167,11 +1195,11 @@ async function render(){
  pending=true;dirty=false;
  const epoch=revision,preview=draft;
  try{
-  let view=compiled;
+  let view=seedView?.compiled??compiled;
   // Solo affects the preview alone, never the persisted document or exports.
   if(solo&&!preview&&soloView)view=soloView;
   else if(preview||solo){
-   const next=clone(doc);
+   const next=clone(seedView?.doc??doc);
    if(preview?.patches){
     for(const row of next.cues)if(preview.patches.has(row.id))Object.assign(row,preview.patches.get(row.id));
    }else if(preview)Object.assign(next.cues.find(c=>c.id===preview.id),preview.patch);
@@ -1199,11 +1227,34 @@ async function render(){
  }finally{pending=false;}
 }
 async function renderCandidate(now){if(!pickerMode||!candidateProject||candidatePending)return;if(lastCandidate&&now-lastCandidate<65)return;lastCandidate=now;candidatePending=true;const epoch=candidateRevision;try{const r=await candidateRenderer.render(candidateProject,candidateTime,{pass:'composite',background:'#101722'});if(epoch!==candidateRevision)return;const c=$('#candidate-canvas'),cx=c.getContext('2d'),tmp=document.createElement('canvas');tmp.width=r.width;tmp.height=r.height;tmp.getContext('2d').putImageData(new ImageData(r.rgba,r.width,r.height),0,0);cx.fillStyle='#101722';cx.fillRect(0,0,256,256);cx.imageSmoothingEnabled=false;const scale=Math.min(256/r.width,256/r.height);cx.drawImage(tmp,(256-r.width*scale)/2,(256-r.height*scale)/2,r.width*scale,r.height*scale);candidateTime=(candidateTime+.07)%(candidateProject.duration+.35);candidateReady=true;$('#confirm-pick').disabled=!canInsert();$('#candidate-status').textContent=candidateStatus();}catch(e){if(epoch===candidateRevision){candidateReady=false;candidateProject=null;$('#confirm-pick').disabled=true;$('#candidate-status').textContent='이 효과 미리보기 실패: '+e.message;}}finally{candidatePending=false;}}
-function tick(now){graph.render();mixer.render(now);myMaterials.render(now);types.render(now);const dt=last?Math.min((now-last)/1000,.08):0;last=now;if(playing&&!pickerMode){time+=dt;if(time>=previewDuration()){if($('#loop').checked)time=0;else{time=previewDuration();playing=false;}}dirty=true;updateTransport();}render();renderCandidate(now);requestAnimationFrame(tick);}
-$('#play').onclick=()=>{if(!playing){time=0;revision++;dirty=true;$('#preview-message').textContent='전체 구성을 처음부터 재생합니다. 효과를 선택하거나 수정하면 해당 구간을 바로 보여 줍니다.';}playing=!playing;updateTransport();};$('#focus-preview').onclick=()=>focusSelected();$('#seek').oninput=()=>api.seek(Number($('#seek').value));$('#background').onchange=()=>{revision++;dirty=true;};
+function tick(now){
+ graph.render();mixer.render(now);myMaterials.render(now);types.render(now);
+ const dt=last?Math.min((now-last)/1000,.08):0;last=now;
+ if(playing&&!pickerMode){
+  time+=dt;
+  if(time>=previewDuration()){
+   if($('#loop').checked){time=0;layerSeeds?.advance();}
+   else{time=previewDuration();playing=false;}
+  }
+  dirty=true;updateTransport();
+ }
+ render();renderCandidate(now);requestAnimationFrame(tick);
+}
+$('#play').onclick=()=>{
+ if(playing){playing=false;layerSeeds?.settle();}
+ else{
+  time=0;revision++;dirty=true;playing=true;
+  $('#preview-message').textContent='전체 구성을 처음부터 재생합니다. 효과를 선택하거나 수정하면 해당 구간을 바로 보여 줍니다.';
+ }
+ updateTransport();
+};
+$('#focus-preview').onclick=()=>{layerSeeds?.settle();focusSelected()};
+$('#seek').oninput=()=>{const at=Number($('#seek').value);layerSeeds?.settle();api.seek(at)};
+$('#background').onchange=()=>{revision++;dirty=true;};
 $('#undo').onclick=()=>{if(!history.length)return;const previous=history.pop();commit(previous,{record:false,message:'바로 전 변경을 되돌렸어요.'});};document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&!pickerMode&&!graph.openNow&&!mixer.active&&!myMaterials.active&&!parts.active&&!layerBrowser?.active&&!types.active){e.preventDefault();$('#undo').click();}});
 $('#document-name').onchange=()=>edit(d=>d.name=$('#document-name').value,{keepTime:layerSlot?time:null,redraw:!layerSlot});
 $('#save-document').onclick=()=>{
+ if(layerSeeds&&!layerSeeds.settle())return;
  downloadBlob(new Blob([serializeGuidedDocument(doc)],{type:'application/json'}),doc.id+'.guided.json');
  if(layerSlot)notice('편집용 JSON 다운로드를 시작했습니다. 열기에서 다시 사용할 수 있어요.');
 };
@@ -1267,6 +1318,7 @@ if(engineButton)engineButton.onclick=()=>exportSheets(true);
 compositeButton.onclick=()=>exportSheets(false);
 async function exportSheets(engine){
  if(exportWorker)return;
+ if(layerSeeds&&!layerSeeds.settle())return;
  const client=createRenderClient({timeoutMs:10000}),controller=new AbortController();
  const progress=$('#sheet-progress'),bar=progress.querySelector('progress'),status=$('#composite-status');
  const cancel=()=>{controller.abort();client.cancel();};
@@ -1313,6 +1365,7 @@ $('#combat-mode')?.addEventListener('click',event=>{
  $('#practice-stage').click();
 });
 $('#export-selected-particle').onclick=async()=>{
+ if(layerSeeds&&!layerSeeds.settle())return;
  const cue=selected();
  if(!cue||exportWorker)return;
  const button=$('#export-selected-particle'),client=createRenderClient({atlasTimeoutMs:120000});
@@ -1328,12 +1381,14 @@ $('#export-selected-particle').onclick=async()=>{
 };
 $('#practice-stage').onclick=()=>{
  try{
+  if(layerSeeds&&!layerSeeds.settle())return;
   prepareStage(doc);
   if(!saveLocal())return;
   window.location.href=stageLink(sessionStorage,doc,{selectedId,time});
  }catch(error){notice('전투 테스트를 열지 못했습니다. '+error.message);}
 };
 $('#export-package').onclick=async()=>{
+ if(layerSeeds&&!layerSeeds.settle())return;
  const button=$('#export-package');
  try{
   const snapshot=clone(doc);

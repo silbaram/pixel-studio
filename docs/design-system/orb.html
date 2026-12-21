@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>불 구체 표면 연구 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./principles.css">
+  <link rel="stylesheet" href="./orb.css">
+  <script type="module" src="./orb-view.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i> PIXEL VFX STUDIO</div>
+    <nav><a id="fireGuide">불 통합 가이드</a><a href="./study.html?axis=cooling#fire">공중 폭발</a><a href="../../tools/material-research/combinations/fire.html#orb">이전 구체 연구</a></nav>
+  </header>
+  <section class="intro">
+    <div><h1>불 구체 표면 연구</h1><p id="question"></p></div>
+    <div id="routes" class="modes" role="group" aria-label="장면">
+      <button data-route="solo">① 구체 단독</button>
+      <button data-route="normal">② 직선</button>
+      <button data-route="bend">③ 경유지</button>
+      <button data-route="cast">④ 충전부터 비교</button>
+    </div>
+  </section>
+  <section class="viewer" aria-label="동시 비교">
+    <div class="row">
+      <div class="group">
+        <select id="path" aria-label="비행 경로" hidden>
+          <option value="normal">직선 발사</option><option value="bend">경유지 발사</option>
+        </select>
+        <select id="compare" aria-label="비교할 구체">
+          <option value="flow">1차와 2차 비교</option>
+          <option value="tips">2차에서 불끝만 빼기</option>
+          <option value="original">5-4 기준판과 2차 비교</option>
+          <option value="base">5-4 기준판과 1차 비교</option>
+          <option value="body">1차에서 불끝만 빼기</option>
+        </select>
+        <select id="layer" aria-label="표시할 재료" hidden>
+          <option value="all">구체 + 잔상</option><option value="orb">구체만</option><option value="trail">잔상만</option>
+        </select>
+      </div>
+      <div class="group">
+        <select id="mode" aria-label="색과 빛">
+          <option value="mono">흑백 · 빛 끔</option><option value="unlit">컬러 · 빛 끔</option><option value="color">컬러 · 빛 켬</option>
+        </select>
+        <select id="zoom" aria-label="확대">
+          <option value="1">원본 크기</option><option value="2">2배 확대</option><option value="4">4배 확대</option>
+        </select>
+      </div>
+    </div>
+    <div class="pair">
+      <figure><figcaption id="leftLabel"></figcaption><canvas id="left" width="480" height="216" aria-label="왼쪽 비교 대상"></canvas></figure>
+      <figure><figcaption id="rightLabel"></figcaption><canvas id="right" width="480" height="216" aria-label="오른쪽 새 시안"></canvas></figure>
+    </div>
+    <div id="castBar" class="row" hidden>
+      <div id="segments" class="modes" role="group" aria-label="반복해서 볼 구간">
+        <button data-segment="all">전체 반복</button><button data-segment="charge">충전</button>
+        <button data-segment="launch">발사 전후</button><button data-segment="flight">비행</button>
+      </div>
+      <span id="phase"></span>
+    </div>
+    <div class="row">
+      <div class="group">
+        <button id="play">일시정지</button>
+        <button id="prev" aria-label="이전 장">◀</button><button id="next" aria-label="다음 장">▶</button>
+        <select id="speed" aria-label="속도"><option value="1">정속</option><option value=".5">½ 속도</option><option value=".25">¼ 속도</option></select>
+      </div>
+      <form class="group" id="seeds">
+        <label for="seed">시드</label>
+        <input id="seed" value="53" list="examples" required inputmode="numeric" maxlength="10" autocomplete="off">
+        <datalist id="examples"><option>53</option><option>5</option><option>3</option><option>17</option><option>73</option><option>79</option></datalist>
+        <button>적용</button><button type="button" id="random">무작위</button>
+      </form>
+    </div>
+    <div class="row" id="timeline"><input type="range" id="frame" aria-label="프레임" min="0" value="0"><output id="counter" for="frame"></output></div>
+    <div class="row"><p id="guide"></p><div id="jumps" class="group"></div></div>
+  </section>
+  <section class="use">
+    <div class="row"><h2 id="reviewTitle">제작자 관찰 기록</h2><button class="download" id="download">기록 내보내기</button></div>
+    <p id="condition"></p>
+    <form id="rating">
+      <fieldset id="castAnswers" class="group" hidden disabled>
+        <label>충전<select name="charge"></select></label>
+        <label>발사<select name="launch"></select></label>
+        <label>비행<select name="flight"></select></label>
+        <label>잔상과 구분<select name="separation">
+          <option value="">미판정</option><option>양쪽 모두 구분됨</option><option>왼쪽만 구분됨</option>
+          <option>오른쪽만 구분됨</option><option>둘 다 겹쳐 보임</option><option>판단 보류</option>
+        </select></label>
+      </fieldset>
+      <fieldset class="group" id="orbAnswers">
+        <label>오른쪽 재질 인상<select required name="material">
+          <option value="">선택</option><option>불</option><option>전기</option><option>얼음</option><option>연기</option><option>다른 재질</option><option>모르겠음</option>
+        </select></label>
+        <label>차이<select required name="noticed">
+          <option value="">선택</option><option>보임</option><option>안 보임</option><option>모르겠음</option>
+        </select></label>
+        <label>더 자연스러운 쪽<select required name="preference">
+          <option value="">선택</option><option>왼쪽</option><option>오른쪽</option><option>비슷함</option><option>판단 보류</option>
+        </select></label>
+        <label id="interference">오른쪽 불끝과 잔상<select required name="trail">
+          <option value="">선택</option><option>구분됨</option><option>한 꼬리처럼 보임</option><option>모르겠음</option>
+        </select></label>
+      </fieldset>
+      <div class="row"><input name="note" aria-label="관찰 메모" placeholder="눈에 띈 장면이나 이유 (선택)" maxlength="500"><button>이 조건에 저장</button></div>
+    </form>
+    <p role="status" id="status"></p>
+  </section>
+  <footer><a href="./README.md">제작 순서와 실험 조건 ↗</a><span>연구용 시안 · 편집기와 기존 판별 기록은 바뀌지 않습니다.</span></footer>
+</main>
+</body>
+</html>

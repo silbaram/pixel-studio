@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>불바닥과 화염 장벽 · A 화풍 기준작</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./principles.css">
+  <link rel="stylesheet" href="./materials.css">
+  <script type="module" src="./fire-zones.js"></script>
+  <style>
+    main{max-width:1120px}
+    header,header nav{flex-wrap:wrap;gap:10px}
+    #views{margin-bottom:14px;gap:4px}
+    #views a{padding:6px 13px;border-radius:5px;font-size:14px;font-weight:600}
+    #views a[aria-current]{background:#233f60;color:#cde9ff}
+    #views a.standard{color:#b7ea9b}
+    #views a.standard[aria-current]{background:#20392c}
+    .chosen{font-size:11px;white-space:nowrap;color:#b7ea9b;background:#20392c;border-radius:4px;padding:2px 5px;margin-right:6px}
+    .pair.single{grid-template-columns:minmax(0,1fr)}
+    #stage{color:var(--blue);font-size:14px;font-weight:600}
+    canvas{width:248px;margin:auto}
+    .large canvas{width:496px}
+    #angles{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--soft)}
+    #angles button{padding:4px 8px;font-size:12px}
+    #angles button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+    #ringAngle{width:105px;accent-color:var(--blue)}
+    #stagebar{margin-top:10px}
+    #frame{flex:1;min-width:96px;accent-color:var(--blue)}
+    #play{min-width:88px}
+    #counter{width:118px;text-align:right}
+    #marks button[aria-pressed=true]{color:#0b1019;background:var(--blue)}
+    #question{font-weight:600;margin-top:13px}
+    #reading{margin-top:4px}
+    .use{margin-top:18px}
+    @media(max-width:1110px){.large .pair{grid-template-columns:1fr}}
+    @media(max-width:600px){.pair{grid-template-columns:1fr}.viewer h2{font-size:18px}#views a{padding:5px 8px}#angles .row{gap:4px}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i> PIXEL VFX STUDIO</div>
+    <nav><a id="fireGuide">불 통합 가이드</a><a id="folds">불결 1차와 기준작</a><a id="hearth">모닥불·횃불</a><a id="endLink">파이어볼 기준</a><a id="fire">불 구체와 잔상</a><a href="./README.md#불바닥과-화염-장벽">연구 기록</a></nav>
+  </header>
+  <div class="intro">
+    <h1>불바닥과 화염 장벽</h1><span id="status">불 재질 연구 · 1차 시안</span>
+  </div>
+  <section class="viewer" aria-label="면과 선에서 타는 불 비교">
+    <nav class="modes" id="views" aria-label="비교 장면"></nav>
+    <div class="row">
+      <h2 id="title"></h2>
+      <div class="group">
+        <span id="stage"></span>
+        <select id="segment" aria-label="재생 구간"><option value="full">점화부터 소멸까지</option><option value="loop">유지 구간 반복</option><option value="end">소화 전후</option></select>
+        <select id="layer" aria-label="표시 요소"><option value="all">모두 보기</option><option value="ground">접지와 바닥빛만</option><option value="flame">불길만</option><option value="ash">불티와 연기만</option></select>
+      </div>
+    </div>
+    <div class="pair">
+      <figure><figcaption id="leftLabel"></figcaption><canvas id="left" width="248" height="224" aria-labelledby="leftLabel"></canvas></figure>
+      <figure><figcaption id="rightLabel"></figcaption><canvas id="right" width="248" height="224" aria-labelledby="rightLabel"></canvas></figure>
+    </div>
+    <div class="row">
+      <div class="group">
+        <button id="play">일시정지</button>
+        <button id="prev" aria-label="이전 장">◀</button><button id="next" aria-label="다음 장">▶</button>
+        <select id="speed" aria-label="재생 속도"><option value="1">정속</option><option value="0.5">½ 속도</option><option value="0.25">¼ 속도</option></select>
+        <button id="restart">처음부터</button><label class="group"><input type="checkbox" id="loop" checked>반복</label>
+      </div>
+      <div class="group">
+        <select id="mode" aria-label="색과 빛"><option value="color">컬러 · 빛 켬</option><option value="ink">컬러 · 빛 끔</option><option value="mono">흑백 · 빛 끔</option></select>
+        <select id="backdrop" aria-label="배경 밝기"><option value="dark">어두운 배경</option><option value="light">밝은 배경</option></select>
+        <button id="zoom" aria-pressed="false">2배 확대</button>
+        <form id="seeds" class="group">
+          <label for="seed">시드</label><input id="seed" inputmode="numeric" required list="samples" autocomplete="off">
+          <datalist id="samples"><option>53</option><option>5</option><option>17</option><option>79</option><option>3</option><option>73</option></datalist>
+          <button>적용</button>
+        </form>
+      </div>
+    </div>
+    <div class="row" id="stagebar"><input type="range" value="0" id="frame" aria-label="프레임"><output for="frame" id="counter"></output></div>
+    <div class="group" id="marks" aria-label="주요 장면"></div>
+    <div id="angles"></div>
+    <p id="question"></p>
+    <p id="reading"></p>
+  </section>
+  <section class="use">
+    <h2>같은 불을 면과 선에 놓는 방법</h2>
+    <ol>
+      <li><b>부착</b>바닥은 원 안쪽까지 태우고 장벽은 좁은 띠 안에 붙입니다. <span id="tiltNote">시점은 접지와 불길의 시작 위치에 적용합니다.</span></li>
+      <li><b>흐름</b>바닥에는 낮은 불꽃 사이로 뜨거운 지면이 보입니다. 장벽에는 높은 불끝과 낮은 불끝이 옆으로 이어집니다.</li>
+      <li><b>수명</b>중심에서 점화해 가장자리로 번집니다. 공급을 멈추면 밑동과 불길이 식고 떨어져 나온 불티와 연기는 각자 사라집니다.</li>
+    </ol>
+  </section>
+  <footer><span>정속 30fps · 작화 기준과 비교 기록입니다. 게임의 피해 범위와 충돌 판정은 포함하지 않습니다.</span></footer>
+</main>
+</body>
+</html>

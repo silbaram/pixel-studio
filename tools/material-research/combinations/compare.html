@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>재질 단서 비교 · Pixel VFX Studio</title>
+<link rel="stylesheet" href="./review.css">
+<link rel="stylesheet" href="./compare.css">
+<script type="module" src="./compare.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <div><small>PIXEL VFX STUDIO　/　재질 연구 05-3</small><h1>재질 단서 비교</h1></div>
+  <nav><a href="./fire.html">불 구체·폭발 연구</a><a href="./blind.html?mode=review">5-4 제작자 점검</a><a href="./index.html">12개 조합 보기</a><a href="../index.html">제품 원본 찾기</a></nav>
+</header>
+<div id="cases" role="group" aria-label="비교할 재질"></div>
+<section aria-labelledby="question">
+  <div class="line between">
+    <h2 id="question"></h2>
+    <div class="line settings">
+      <label>시드 <select id="seed"><option>53</option><option>5</option><option>79</option></select></label>
+      <label>표시 <select id="display">
+        <option value="mono">흑백 · 빛 끔</option><option value="unlit">컬러 · 빛 끔</option><option value="color">컬러 · 빛 켬</option>
+      </select></label>
+      <label>크기 <select id="zoom"><option value="1">1배</option><option value="2">2배</option></select></label>
+    </div>
+  </div>
+  <div class="line" id="fireModes" role="group" aria-label="불 잔상 비교 범위" hidden>
+    <span>기준 A와 비교</span>
+    <button id="full">B · 전체 반전</button>
+    <button id="inner">C · 내부 반전</button>
+  </div>
+  <div id="pair">
+    <figure>
+      <figcaption>기준판 <span id="before"></span></figcaption>
+      <div class="window"><canvas id="base" aria-label="연구 기준판"></canvas></div>
+    </figure>
+    <figure>
+      <figcaption>변경판 <span id="after"></span></figcaption>
+      <div class="window"><canvas id="variant" aria-label="단서를 바꾼 연구 시안"></canvas></div>
+    </figure>
+  </div>
+  <div class="line controls">
+    <button id="play" class="primary">▶ 재생</button>
+    <button id="prev" aria-label="이전 프레임">‹</button>
+    <button id="next" aria-label="다음 프레임">›</button>
+    <select id="speed" aria-label="재생 속도"><option value="1">정속</option><option value=".5">½ 속도</option><option value=".25">¼ 속도</option></select>
+    <label><input type="checkbox" id="loop" checked>반복</label>
+    <output id="position" for="time"></output>
+  </div>
+  <input id="time" type="range" min="0" value="0" aria-label="두 영상의 공통 프레임">
+  <div class="line" id="marks"></div>
+  <div id="readout"><strong id="name">관찰 포인트</strong><p id="note"></p><p id="limit"></p></div>
+</section>
+<details id="reference">
+  <summary>제품 원본과 대조 <span id="sourceName"></span></summary>
+  <div class="line">
+    <canvas id="source" aria-label="대조용 제품 원본 레이어"></canvas>
+    <div><label id="choice" hidden>비교할 장면 <select id="track"></select></label>
+    <h2 id="counterpart"></h2><p id="context"></p>
+    <p id="range"></p><a id="link">원본 레이어 보기 ↗</a></div>
+  </div>
+</details>
+<footer>제작자 검토용 화면입니다. 연구 시안은 편집기와 저장한 작업에 적용되지 않습니다. 첫 판별에 참여할 분에게는 이 화면을 보여 주지 마세요.</footer>
+</main>
+</body>
+</html>

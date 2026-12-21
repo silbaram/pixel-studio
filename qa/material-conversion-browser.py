@@ -99,6 +99,10 @@ with studio_server(isolated=True) as base,chromium() as browser:
     page.goto(report)
     page.wait_for_selector('article')
     assert page.locator('article').count()==3
+    with page.expect_download() as report_csv:
+        page.click('header a[download]')
+    published = Path(__file__).resolve().parents[1] / 'docs/archive/quality/CONVERSION.csv'
+    assert report_csv.value.path().read_bytes() == published.read_bytes()
     capture('conversion-report')
     page.locator('nav button').last.click()
     assert '1,890' in page.inner_text('output')

@@ -1,33 +1,20 @@
 # Pixel VFX Studio 개발계획
 
-현재 개발 주제는 **1.7.0 기본 재료 5종 확장**이다. 광선, 곡선, 전기, 파티클 방출, 도형을 차례로 추가한다.
+현재 주제는 **1.9.0 재질별 VFX 표현 연구**다. [A 화풍 통합 가이드](../docs/design-system/catalog.html)에서 번개 7종·얼음 9종·불 12종·연기 7종을 재생한다. [새 제작의 불·연기 결합](../docs/design-system/catalog.html#combine)과 선정 당시 합성을 구분한다. 외부 판별과 편집기·엔진 적용은 후속 과제다.
 
-- [다섯 단계 개발계획](1.7.0.md)에서 각 재료로 만들 수 있는 효과와 완료 기준을 확인한다.
-- [작업과 검증 기록](TASKS.md)에서 진행 상황과 남은 검사를 확인한다.
-- [광선 비교](../tools/material-controls/index.html#beam)에서 직선·곡선·나선과 세 프리셋을 재생한다. [편집 방법](../README.md#광선-만들기)에는 위치와 소멸 방식이 정리돼 있다.
-- [내 재료 사용법](../README.md#내-재료-저장과-버전-관리)에서 개인 프리셋을 저장하고 이전 버전을 다른 VFX와 스킬에 적용하는 방법을 확인한다.
+- [연기 기준작 7종과 역할별 규칙](1.9.0.md#5-4-후속-연기-재질-연구) · [연기 통합 가이드](../docs/design-system/smoke-study.html) · [관찰과 한계](../docs/design-system/README.md#연기-역할별-연구)
+- [문서 안내](../docs/README.md) · [이전 자료 보관함](../docs/archive/README.md)
+- [7단계 계획](1.9.0.md) · [현재 진행 상황](TASKS.md) · [단계별 검증 기록](completed/v1.9.0/TASKS.md)
+- [A 화풍 제작 기준](../docs/design-system/README.md) · [세 원본 비교](../docs/design-system/rules.html) · [공통 작화 원칙](../docs/design-system/COMMON.md) · [공통 제작 양식](../docs/design-system/WORKSHEET.md)
+- [재질 연구 안내](../docs/material-research/README.md) · [원본과 선택 레이어 비교](../tools/material-research/index.html) · [연구 결과와 한계](../docs/material-research/FINDINGS.md)
+- [불 재질 연구와 검증](1.9.0.md#5-4-후속-불-재질-연구) · [형태별 선택과 예외](../docs/design-system/README.md#불-재질-연구) · [남은 확인 사항](pending/README.md#a-화풍-후속-연구)
+- [5-4 외부 판별 방법](../docs/archive/material-research/ROUND5.md) · [제작자 점검](../tools/material-research/combinations/blind.html?mode=review) · [참여자 판별](../tools/material-research/combinations/blind.html)
+- [불 폭발 구조 비교](../tools/material-research/combinations/fire.html#structure) · [재연구 결과](../docs/archive/material-research/FIRE-BURST.md)
+- [완료한 작업](completed/README.md) · [미완료와 보류한 작업](pending/README.md)
 
-## 재료 분석과 품질 기준
+## 이전 연구와 사용법
 
-- [분리 재료 전환표](../tools/material-conversion/index.html)에서 1,890개 재료를 검색하고 [판정 기준, 호환성 검증과 성능](quality/CONVERSION.md)을 확인한다.
-- [기본 재료 6종 비교](../tools/material-controls/index.html#body)에서 발광·구체·잔상·파편·연기·지면 고리의 기본 설정과 프리셋 18개를 나란히 재생한다. [조절 방법](../README.md#기본-재료-6종의-모양과-움직임-바꾸기)을 참고한다.
-- [지면 고리 4종 비교](quality/GROUND-RINGS.md)에서 프리셋별 판정과 암흑 폭발에서 남은 발광 차이를 확인한다.
-- [재료 품질 분석](quality/README.md)에서 첫 30개의 개선 순서와 전체 재료 측정표, 비교 보고서 생성 방법을 확인한다.
-- [보정과 버전 관리](quality/ENHANCED.md)에서 강도 변경, 저장과 복원 방법을 확인한다.
-- [재료 옵션](quality/VARIANTS.md)에서 1,584종으로 묶은 기준과 개별 옵션의 편집 방법을 확인한다.
-- [파이어볼과 대폭발](quality/FIRE.md)에서 첫 30개의 결정, 전투 예제와 비교표 생성 방법을 확인한다.
-- [번개, 얼음, 물, 바람](quality/ELEMENTS.md)에서 44개 재료의 결정, 네 속성의 전투 예제와 반복 경계를 확인한다.
-- [선·파동·파편 보완](quality/CONTOURS.md)에서 추가 127개의 비교 방법과 [전체 재료 판정표](quality/REVIEW.csv)를 확인한다.
-
-## 이전 계획과 검증 기록
-
-| 버전 | 범위 | 문서 |
-| --- | --- | --- |
-| 1.6.0 | 지면 고리, 기본 재료 5종 개선, 내 재료와 버전 관리, 분리 재료 전환 판정 | [설계](archive/v1.6.0/README.md) · [작업과 검증](archive/v1.6.0/TASKS.md) |
-| 1.5.0 | 재료 품질 개선, 보정 이력, 유사 재료 107개 묶음 | [설계](archive/v1.5.0/README.md) · [작업과 검증](archive/v1.5.0/TASKS.md) |
-| 1.4.0 | 다중 레이어 편집, 스킬 연출, 전투 테스트, 프로젝트 백업, 웹·Godot 연동 | [설계](archive/v1.4.0/README.md) · [작업과 검증](archive/v1.4.0/TASKS.md) |
-| 1.3.0 | UI·UX 개편, 내 VFX와 내 스킬, 전투 테스트 연결 | [설계](archive/v1.3.0/README.md) · [작업과 검증](archive/v1.3.0/TASKS.md) · [첫 사용 관찰지](archive/v1.3.0/FIRST-USE.md) |
-| 1.2.0 | 자유 레이어, 편집 묶음, 키프레임, 사건에 맞춘 스킬 연출, Windows 배포 점검 | [설계](archive/v1.2.0/README.md) · [작업과 검증](archive/v1.2.0/TASKS.md) |
-| 1.1.0까지 | 원본 재료 분석과 분해, 구간별 조립, 내 VFX 재사용, 게임용 출력과 초기 배포 | [설계](archive/v1.1.0/README.md) · [작업과 검증](archive/v1.1.0/TASKS.md) |
-
-과거 기록의 화면 이름과 검사 수는 당시 버전을 기준으로 한다. 첫 사용자 관찰과 Windows 정식 배포는 [현재 작업 목록](TASKS.md)에서 별도로 추적한다.
+- [재질별 실험과 판별 기록](../docs/archive/material-research/README.md)에서 실제 응답, 조합별 가설과 비교 조건을 확인한다.
+- [이전 화풍 실험 결과](../docs/archive/design-system/README.md)에서 비교 화면과 기존 재료의 측정값을 확인한다. [1.8.0 적용 6~8단계](pending/1.8.0.md)는 보류 중이다.
+- [재료 품질 분석](../docs/archive/quality/README.md) · [재료 전환과 호환성](../docs/archive/quality/CONVERSION.md) · [1,890개 전환표](../tools/material-conversion/index.html)
+- [스튜디오 사용법](../README.md) · [기본 재료 비교](../tools/material-controls/index.html#body) · [광선 비교](../tools/material-controls/index.html#beam)

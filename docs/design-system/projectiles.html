@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>번개와 얼음 투사체 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./principles.css">
+  <link rel="stylesheet" href="./projectiles.css">
+  <script type="module" src="./projectiles.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i>PIXEL VFX STUDIO</div>
+    <nav aria-label="자료">
+      <a id="atlas" href="./catalog.html">기준작 35종</a>
+      <a href="./catalog.html?id=lightning.orb">번개 구체</a>
+      <a href="./ice-guide.html#orb">얼음 구체</a>
+      <a href="./fire-end.html">파이어볼 종료</a>
+      <a href="./PROJECTILES.md">관찰과 측정</a>
+    </nav>
+  </header>
+  <div class="intro">
+    <div><h1>번개와 얼음 투사체</h1><p>기준작 8종 · 비행과 명중·만료·취소　신호 전까지 같은 비행을 사용합니다.</p></div>
+    <form class="row" id="seeds">
+      <label for="seed">시드</label><input id="seed" inputmode="numeric" required list="choices">
+      <datalist id="choices"><option>5</option><option>17</option><option>53</option><option>79</option></datalist>
+      <button>적용</button>
+    </form>
+  </div>
+  <nav id="studies" aria-label="채택과 연구">
+    <a data-view="guide">기준작 8종</a>
+    <a data-view="recall">번개 취소 2차</a><a data-view="bolt">번개 명중 2차</a><a data-view="shatter">얼음 명중 2차</a>
+    <a data-view="core">번개 명중 · 중심광 비교</a>
+  </nav>
+  <nav id="chapters" aria-label="1차 비교">
+    <a data-view="flight">비행</a><a data-view="hit">명중</a><a data-view="expire">만료</a><a data-view="cancel">취소</a>
+    <a data-view="lightning">번개 세 종료</a><a data-view="ice">얼음 세 종료</a>
+  </nav>
+  <section class="viewer" aria-label="동시 재생">
+    <div class="row" id="studyOptions">
+      <select id="ref" aria-label="투사체 기준작" hidden></select>
+      <select id="factor" aria-label="변경 요소" hidden>
+        <option value="both">1차와 2차 · 모두 적용</option>
+        <option value="glow">빛 번짐만 완화</option>
+        <option value="shape">형태만 변경</option>
+        <option value="after">빛 완화 후 형태 추가</option>
+      </select>
+      <a id="iceCancel" hidden>얼음 취소와 대조 ↗</a>
+      <div id="related"></div>
+    </div>
+    <div class="row">
+      <div class="row">
+        <select id="route" aria-label="비행 경로"><option value="normal">직선</option><option value="bend">굽이</option></select>
+        <label for="signal">신호</label><input id="signal" type="range" min="1"><output id="when" for="signal"></output>
+        <button id="last">끝까지 비행</button>
+      </div>
+      <div class="row">
+        <select id="layer" aria-label="표시 요소"><option value="all">전체 효과</option><option value="trail">잔상만</option><option value="front">구체와 반응만</option></select>
+        <select id="mode" aria-label="빛과 색"><option value="color">컬러 · 빛 켬</option><option value="ink">컬러 · 빛 끔</option><option value="mono">흑백 · 빛 끔</option></select>
+        <select id="backdrop" aria-label="배경"><option value="dark">어두운 배경</option><option value="light">밝은 배경</option></select>
+        <select id="zoom" aria-label="배율"><option value="1">1배</option><option value="2">2배</option></select>
+      </div>
+    </div>
+    <div class="row note"><p id="reading"></p><label><input type="checkbox" id="target">가림 검사 표적</label></div>
+    <div id="panels"></div>
+    <div class="row" id="timeline"><button id="play">일시정지</button><button id="prev" aria-label="한 장 전">◀</button><button id="next" aria-label="한 장 뒤">▶</button>
+      <input type="range" id="frame" aria-label="프레임"><output id="counter" for="frame"></output>
+    </div>
+    <div class="row tools">
+      <div class="row" id="marks"></div>
+      <div class="row">
+        <select id="speed" aria-label="속도"><option value="1">정속</option><option value="0.5">½ 속도</option><option value="0.25">¼ 속도</option></select>
+        <select id="range" aria-label="구간"><option value="full">전체</option><option value="focus">신호 전후</option></select>
+        <label><input type="checkbox" id="repeat" checked>반복</label>
+        <button id="copy">현재 장 링크 복사</button>
+      </div>
+    </div>
+    <div class="row note"><span id="scale"></span><span id="message" role="status"></span></div>
+  </section>
+  <section class="use">
+    <h2>번개 명중 · 2차 기준작</h2>
+    <p><a href="?view=guide&ref=lightning.hit&route=bend&seed=5">채택한 2차 재생</a>은 첫 섬광을 줄이고 가지를 양옆으로 돌립니다. 1·2차 기본 비교의 오른쪽과 중심광 비교의 왼쪽이 같은 기준작입니다.</p>
+    <p>시드 5 굽이 42번에 접촉합니다. <a href="?view=core&route=bend&seed=5&range=focus">정속 재생</a> 후 43번을 <a href="?view=core&route=bend&seed=5&frame=43">어두운 배경</a>과 <a href="?view=core&route=bend&seed=5&frame=43&backdrop=light&target=1">밝은 배경과 표적</a>에서 대조하세요. 재점등은 47·51번입니다.</p>
+    <h2>1차와 2차 비교</h2>
+    <ol>
+      <li><b>번개 취소</b><a href="?view=recall&route=bend&signal=18&seed=5&frame=17">굽이 17~21번</a>에서 2장과 3장의 차이를 봅니다.</li>
+      <li><b>번개 명중</b><a href="?view=bolt&route=bend&seed=5&frame=43&target=1&backdrop=light">43번 표적</a>에서 빛 번짐과 가지 방향을 하나씩 비교합니다.</li>
+      <li><b>얼음 명중</b><a href="?view=shatter&seed=53&frame=39&target=1&backdrop=light">39번</a>에서 구체가 깨진 뒤 꼬리에 서리가 남는지 봅니다.</li>
+    </ol>
+    <h2>1차 재생</h2>
+    <ol>
+      <li><b>비행</b><a href="?view=flight&route=bend&mode=mono&seed=53">굽이 · 흑백</a>에서 16번과 24번에 앞부분만 방향을 바꾸는지 봅니다.</li>
+      <li><b>명중</b><a href="?view=hit&seed=17&target=1&backdrop=light&frame=36">표적에 닿은 장</a>에서 전류의 재점등과 결정면의 분리를 따라갑니다.</li>
+      <li><b>신호 변경</b><a href="?view=lightning&route=bend&signal=18&seed=5&range=focus">번개 18번</a>과 <a href="?view=ice&route=bend&signal=25&seed=79&range=focus">얼음 25번</a>에서 만료와 취소의 차이를 확인합니다.</li>
+    </ol>
+    <p>표적은 마지막 이동 방향으로 구체 앞에 놓은 검사 도구입니다. 켜면 모든 열에 같은 위치로 표시합니다. 명중 신호에만 충돌 반응이 생깁니다.</p>
+  </section>
+</main>
+</body>
+</html>

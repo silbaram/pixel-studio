@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>공통 작화 원칙 · 원본 낙뢰 비교 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="principles.css">
+  <script type="module" src="guide.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i> PIXEL VFX STUDIO</div>
+    <nav aria-label="관련 자료">
+      <a href="./catalog.html">A 화풍 통합 가이드</a>
+      <a href="./materials.html#ice">재질별 작화 기준</a>
+      <a href="../../tools/electric-study/strike.html">낙뢰 분석 ↗</a>
+      <a href="../../tools/material-research/smoke.html">연막 분석 ↗</a>
+      <a href="../../tools/material-research/ice.html">얼음 가시 분석 ↗</a>
+      <a href="../archive/design-system/targets.html#overview">이전 시안</a>
+    </nav>
+  </header>
+  <nav class="catalog-entry" aria-label="A 화풍 기준작">
+    <a href="./catalog.html">기준작 35종 재생 ↗</a>
+    <a href="./materials.html?axis=guide#lightning">번개 형태 3종</a>
+    <a href="./ice-guide.html#orb">얼음 형태 5종</a>
+    <a href="./projectiles.html?view=guide">투사체 8종</a>
+    <a href="./fire-guide.html">불 12종</a>
+    <a href="./smoke-study.html">연기 7종</a>
+    <a href="./catalog.html#combine">불과 연기 결합표</a>
+    <a href="./combat-lab.html">전투 통합 검증 1차</a>
+    <a href="./combat-pair.html">전투 1·2차 비교</a>
+    <a href="./catalog.html#combat">전투 합성 순서 · 확정</a>
+    <a href="./combat-third.html">전투 2·3차 비교</a>
+  </nav>
+  <div class="intro">
+    <div>
+      <h1>공통 작화 원칙</h1>
+      <p>원본 낙뢰로 다섯 가지 작화 원칙을 살펴봅니다. <a href="./rules.html">A 화풍 규칙 초안 · 세 원본 비교 ↗</a></p>
+    </div>
+    <a class="download" href="./WORKSHEET.md" download="공통-작화-기록.md">제작 양식 받기 ↓</a>
+  </div>
+  <nav id="chapters" aria-label="공통 작화 원칙"></nav>
+  <section class="lesson" aria-labelledby="title">
+    <div class="copy">
+      <div class="kicker" id="chapter"></div>
+      <h2 id="title"></h2>
+      <p id="rule"></p>
+      <h3>원본 낙뢰에서 확인한 점</h3>
+      <p id="evidence"></p>
+      <h3>다른 재질에서 확인할 점</h3>
+      <p id="review"></p>
+    </div>
+    <div class="viewer">
+      <div class="row">
+        <strong>A 기준작 <span>원본 낙뢰</span></strong>
+        <div class="modes" role="group" aria-label="보기 방식">
+          <button value="both" aria-pressed="true">합성</button>
+          <button value="color" aria-pressed="false">색만</button>
+          <button value="light" aria-pressed="false">빛만</button>
+        </div>
+      </div>
+      <div class="pair">
+        <figure><canvas></canvas><figcaption></figcaption></figure>
+        <figure><canvas></canvas><figcaption></figcaption></figure>
+      </div>
+      <div class="row controls">
+        <button id="play">▶ 움직임 보기</button>
+        <select id="speed" aria-label="재생 속도"><option value="1">정속</option><option value=".25">¼ 속도</option></select>
+        <a id="inspect" href="../../tools/electric-study/strike.html">프레임 분석 ↗</a>
+      </div>
+      <p id="reading"></p>
+    </div>
+  </section>
+  <section class="use">
+    <h2>다른 재질에 적용할 때</h2>
+    <p>실제 표시 크기와 정속에서 먼저 본다. 푸른색과 세 번의 방전은 이 낙뢰에만 해당한다.</p>
+    <ol>
+      <li><b>움직임</b>무엇이 어디에서 시작해 어느 방향으로 퍼지나?</li>
+      <li><b>밝은 곳과 그늘</b>어디가 빛을 내고, 어디가 그 빛을 받나?</li>
+      <li><b>남는 흔적</b>힘이 빠질 때 무엇이 먼저 끊기고 무엇이 남나?</li>
+    </ol>
+  </section>
+  <footer><a href="./COMMON.md">공통 작화 원칙</a><a href="./README.md">A 화풍 제작 기준</a><a href="../material-research/LIGHTNING-STRIKE.md">원본 측정 기록</a><span>시드 5 · 240 × 264px · 30fps</span></footer>
+  <noscript>그림 비교는 자바스크립트가 필요합니다. <a href="./COMMON.md">공통 작화 원칙 읽기</a></noscript>
+</main>
+</body>
+</html>

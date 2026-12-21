@@ -59,6 +59,12 @@ with studio_server(isolated=True) as base,chromium() as browser,TemporaryDirecto
         ready()
         initial=selected()
         assert initial['effect']=='part-'+role
+        if role=='glow':
+            assert initial['options']['coreDisplay']=='표시'
+            assert initial['options']['raySpeed']==0
+        if role=='beam':
+            assert initial['options']['caps']=='양쪽'
+            assert initial['options']['raySpeed']==0
         samples=[]
         for n in range(3):
             pick(n)
@@ -70,16 +76,26 @@ with studio_server(isolated=True) as base,chromium() as browser,TemporaryDirecto
         pick(0)
         if role=='beam':
             page.select_option('#inspector [aria-label="소멸 방식"]','끝으로 수축')
+            page.select_option('#inspector [aria-label="양끝 섬광"]','끝만')
+            page.fill('#inspector [data-option-key="raySpeed"]','75')
             page.fill('#inspector [aria-label="외부 색상"]','#11aaff')
             page.fill('#inspector [aria-label="내부 색상"]','#e0ffee')
             options=selected()['options']
             assert (options['color'],options['coreColor'],options['ending'])==('#11aaff','#e0ffee','끝으로 수축')
+            assert (options['caps'],options['raySpeed'])==('끝만',75)
+            check_width('.material-controls')
             capture('beam-layer')
         else:
             page.select_option('#inspector [aria-label="소멸 방식"]','중심으로 수축')
             page.fill('#inspector [aria-label="강조 색상"]','#adfcff')
             options=selected()['options']
             assert (options['accentColor'],options['ending'])==('#adfcff','중심으로 수축')
+            if role=='glow':
+                page.select_option('#inspector [aria-label="코어 표시"]','숨김')
+                page.fill('#inspector [data-option-key="raySpeed"]','-60')
+                assert selected()['options']['coreDisplay']=='숨김'
+                assert selected()['options']['raySpeed']==-60
+                capture('glow-options')
             if role=='ring':
                 page.select_option('#inspector [aria-label="고리 진행"]','안쪽으로')
                 assert selected()['options']['expansion']=='안쪽으로'

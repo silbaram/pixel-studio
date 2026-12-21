@@ -1,0 +1,160 @@
+// These are browsing hypotheses about an individual pass, not rendering defaults.
+export const families={
+  electric:'전기',fire:'불',ice:'얼음·눈',smoke:'연기·안개',water:'물',wind:'바람',
+  earth:'흙·바위',light:'빛',magic:'마력',
+  liquid:'특수 액체',organic:'식물·생물',object:'사물·고체',energy:'에너지장',
+  motion:'동작·충격',graphic:'기호·화면',particle:'공통 입자'
+};
+
+export const evidence={
+  specific:'개별 단서',shared:'공통 기능',context:'맥락 추정',mixed:'묶음 출력'
+};
+
+// Keyed by source because the same pass name can describe unrelated phenomena.
+// These rules take precedence over the shared painter or particle operation.
+export const exceptions={
+  'lightning/lightning-strike':{
+    electric:'static leader bolt cooling arcs sparks',magic:'sigil',graphic:'veil',
+    earth:'cracks grit dust scorch',fire:'embers',smoke:'smoke',light:'impact motes lights'
+  },
+  'explosions/big-explosion':{
+    light:'dome flare flashes pool lights',motion:'shell wave rings',smoke:'column smoke',
+    earth:'rocks trails scorch grit dust',fire:'plume blazes fire sparks embers brands ash'
+  },
+  'fire/fireball':{fire:'tail body corona core surface embers',smoke:'smoke'},
+  'ice/ice-lance':{ice:'wake mist shards rings fins spear',motion:'streaks'},
+  'impacts/hit-spark':{motion:'debris',light:'cross pop lights'},
+  'fire/brazier':{object:'stand bowl'},
+  'fire/campfire':{object:'log',light:'pixels'},
+  'fire/candle':{object:'candle'},
+  'fire/flame-pillar':{fire:'column'},
+  'fire/torch':{object:'plate'},
+  'explosions/barrel-explosion':{object:'draw-barrel stave draw-lid'},
+  'explosions/cartoon-pow':{graphic:'text'},
+  'explosions/dirt-explosion':{light:'dome'},
+  'explosions/nuke':{smoke:'haze'},
+  'explosions/plasma-explosion':{electric:'arc'},
+  'water/fountain':{water:'arc pool'},
+  'water/geyser':{water:'column billow sim-flake'},
+  'water/drip':{water:'puddle'},
+  'water/ripples':{water:'surface rings'},
+  'water/splash':{water:'crown jet sim-flake'},
+  'water/rain-splash':{water:'crown'},
+  'water/waterfall':{water:'pool sheet foam',smoke:'mist'},
+  'water/wave-crash':{water:'body billow sim-flake'},
+  'water/water-jet':{water:'line'},
+  'ice/blizzard-vortex':{wind:'body streaks'},
+  'ice/frost-breath':{smoke:'puff'},
+  'ice/ice-crystal':{ice:'shape'},
+  'ice/ice-shatter':{ice:'shape bits-draw'},
+  'ice/ice-spikes':{ice:'blade shape bits-draw'},
+  'ice/icicle-fall':{ice:'shape bits-draw'},
+  'ice/freeze':{ice:'bits-draw'},
+  'ice/frost-nova':{ice:'bits-draw'},
+  'lightning/ball-lightning':{electric:'solid'},
+  'lightning/chain-lightning':{electric:'trace'},
+  'lightning/plasma-ball':{electric:'line',object:'pedestal'},
+  'lightning/spark-arc':{object:'line',smoke:'puff'},
+  'lightning/storm-cloud':{water:'line',smoke:'cloud'},
+  'lightning/tesla-coil':{object:'draw-coil draw-torus',smoke:'puff'},
+  'scifi/emp-blast':{energy:'bubble',electric:'stroke-arc'},
+  'scifi/energy-core':{energy:'core hoop',electric:'stroke-arc',object:'plinth'},
+  'scifi/laser-grid':{light:'laser'},
+  'scifi/scanner':{graphic:'text'},
+  'scifi/tractor-beam':{object:'pod',light:'hoop'},
+  'scifi/warp-in':{light:'column',object:'floor'},
+  'melee/claw-swipe':{motion:'smear trace'},
+  'melee/hammer-smash':{motion:'smear'},
+  'melee/heavy-cleave':{motion:'arc trace'},
+  'melee/scythe-reap':{motion:'smear'},
+  'melee/sword-slash':{motion:'draw-slash'},
+  'impacts/heavy-landing':{motion:'rings'},
+  'impacts/hit-flash':{light:'body'},
+  'impacts/impact-frame':{graphic:'paper ink'},
+  'impacts/ricochet':{light:'tracer'},
+  'impacts/shield-block':{energy:'dome'},
+  'projectiles/rocket':{fire:'jet'},
+  'spawn/shatter-death':{ice:'bits-draw'},
+  'spawn/egg-hatch':{object:'bits-draw'},
+  'arcane/arcane-missiles':{magic:'head ribbon'},
+  'arcane/portal':{light:'floor',magic:'paint'},
+  'arcane/magic-circle-cast':{magic:'column'},
+  'holy/divine-shield':{magic:'lattice'},
+  'holy/feather-burst':{organic:'sim-flake',smoke:'puff'},
+  'holy/heal':{graphic:'heart',magic:'hoop petal'},
+  'holy/resurrection':{light:'halo',organic:'body'},
+  'holy/smite':{earth:'chip'},
+  'shadow/curse':{fire:'eye-fire',magic:'skull'},
+  'shadow/necro-skulls':{fire:'flame',magic:'tail draw-skull'},
+  'shadow/dark-explosion':{magic:'sphere'},
+  'shadow/void-orb':{magic:'vortex'},
+  'status/bleeding':{liquid:'splat drop'},
+  'status/confused':{graphic:'spiral'},
+  'status/cursed':{magic:'trails'},
+  'status/haste':{motion:'lines'},
+  'status/petrified':{earth:'bits-draw'},
+  'status/slowed':{graphic:'dial'},
+  'nature/acid-splash':{liquid:'crown'},
+  'nature/boulder':{earth:'surface'},
+  'nature/earth-spike':{earth:'draw-shard'},
+  'nature/healing-bloom':{organic:'petal',magic:'cross'},
+  'nature/leaf-storm':{organic:'leaves',wind:'swirl'},
+  'nature/poison-cloud':{smoke:'sheet plumes specks'},
+  'nature/tornado':{wind:'body crown',particle:'debris'},
+  'nature/toxic-puddle':{liquid:'pool bubbles',smoke:'ribbon'},
+  'nature/vine-whip':{organic:'shape',motion:'haze'},
+  'ui/achievement':{object:'medal'},
+  'ui/coin-collect':{object:'coin'},
+  'ui/crit-number':{graphic:'starburst'},
+  'ui/level-up':{light:'column',graphic:'plate'},
+  'ui/quest-complete':{graphic:'ribbon seal'},
+  'pickups/crystal-shard':{object:'splinters cracks'},
+  'pickups/loot-beam':{light:'column motes'},
+  'critters/flying-skull':{particle:'particles'},
+  'critters/jellyfish':{organic:'draw-tentacle draw-arms draw-bell'}
+};
+
+// Only operations with stable meaning across their remaining contexts belong here.
+export const common={
+  light:'glow glow-along floor-light lights-draw glint sparkle flare flare-rays rays ray flash aura halo star long-star pool sim-mote sim-streak sim-star mote motes blazes-draw-back',
+  electric:'crackle stroke',
+  smoke:'sim-smoke sim-vapour smoke-puff cloud',
+  fire:'flame-tongue flame-blade fire-puff tongue ghost-tongue lick coals sim-fire sim-brand ember',
+  earth:'sim-grit sim-dust draw-rock rock crater scorch',
+  ice:'snowflake',
+  water:'bubble',
+  motion:'slash speed-lines',
+  magic:'orb sigil floor-ring ring-at',
+  organic:'draw-leaf',
+  graphic:'icon draw-word blob-shadow shadow',
+  particle:'sim-spark spark sim-flake sim-ember'
+};
+
+// Generic operations can include several objects. Their subject is a candidate only.
+export const ambiguous='pixels line solid paint shape ring ring-fast bits-draw sprite'.split(' ');
+
+// Explain non-obvious classifications in the report as well as the viewer.
+export const notes={
+  'lightning/lightning-strike#leader':'접촉 전에 내려오는 가는 전류',
+  'lightning/lightning-strike#bolt':'굵기와 세기가 바뀌며 가지를 뻗는 방전 줄기',
+  'lightning/lightning-strike#cooling':'방전 뒤 같은 경로에 남아 식는 전류',
+  'lightning/lightning-strike#cracks':'전류가 지나간 바닥의 균열과 열 흔적',
+  'lightning/lightning-strike#arcs':'균열 위를 따라 뻗는 전류',
+  'lightning/storm-cloud#line':'비스듬히 떨어지는 빗줄기',
+  'lightning/storm-cloud#cloud':'겹쳐 부푸는 구름과 내부 점멸',
+  'lightning/spark-arc#line':'방전 장치의 금속 받침을 그리는 선',
+  'lightning/plasma-ball#line':'구체 중심에서 표면으로 이어지는 방전 경로',
+  'explosions/big-explosion#trails':'날아가는 바위 뒤를 따라 생기는 자취',
+  'fire/fireball#tail':'구체 뒤로 뻗는 화염의 자취',
+  'fire/fireball#smoke':'화염과 함께 방출된 연기 덩어리',
+  'ice/ice-lance#wake':'창 뒤에 남는 서리의 자취',
+  'ice/blizzard-vortex#body':'눈을 운반하는 회오리의 공기 기둥',
+  'ice/blizzard-vortex#streaks':'눈보라의 중심축을 따라 올라가는 바람의 띠',
+  'water/waterfall#mist':'폭포 밑에서 피어오르는 물안개',
+  'water/waterfall#pool':'폭포 아래 고인 물의 표면',
+  'water/geyser#billow':'물기둥 위아래에 부푸는 포말',
+  'nature/tornado#crown':'회오리 상단을 감아 도는 구름 띠',
+  'nature/leaf-storm#swirl':'나뭇잎을 감아 올리는 바람의 회전',
+  'nature/toxic-puddle#ribbon':'표면에서 솟아오르며 풀리는 증기',
+  'nature/vine-whip#haze':'덩굴 끝의 이전 위치를 잇는 이동 잔상'
+};

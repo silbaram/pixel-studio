@@ -3,7 +3,7 @@ import {composite} from '../../upstream/src/core/fx.js';
 
 // Studio preview backgrounds, packed in the same low-byte-first order as fx.js.
 export const backgrounds = {dark:0x221710, bright:0xe3dcd8};
-// Keep the report in the review order documented in plans/quality/README.md.
+// Keep the report in the review order documented in docs/archive/quality/README.md.
 export const pilotGroups = {
   'fire/fireball': [
     ['body','core'], ['tail','corona'], ['glow','smoke'], ['surface','embers']

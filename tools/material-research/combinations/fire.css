@@ -1,0 +1,24 @@
+section{margin-top:12px}
+#shapes button{min-width:108px;font-size:16px}
+#versions{color:var(--muted);font-size:13px}
+#layerHint{margin:-4px 0 10px;color:#c4d7ef}
+#difference{font-size:12px;color:var(--muted);margin-top:10px}
+#count{font-variant-numeric:tabular-nums;color:var(--lime)}
+#bars{height:38px;display:flex;gap:2px;margin:5px 8px 0}
+#bars button{flex:1;min-height:0;height:100%;padding:0;border:0;border-radius:3px;background:linear-gradient(to top,#7098b8 var(--level),#202d3d var(--level));cursor:pointer}
+#bars button.current{outline:1px solid var(--lime);background:linear-gradient(to top,var(--lime) var(--level),#354738 var(--level))}
+#bars button:hover{outline:1px solid white}
+#time{margin:2px 0}
+#marks button[aria-pressed=true]{background:#24382e}
+#position{font-size:13px;color:#d6e4f2}
+@media(max-width:680px){
+  #shapes{width:100%}
+  #shapes button{flex:1;min-width:0;font-size:14px;padding:5px}
+  #layerChoice{margin-top:4px}
+  #pair .window{min-height:144px;justify-content:safe center}
+  #pair.enlarged canvas{max-width:100%;height:auto}
+  #pair.enlarged .window{min-height:0}
+  #bars{gap:1px}
+  .settings{justify-content:space-between;width:100%}
+  #versions{gap:5px}
+}

@@ -68,10 +68,15 @@ header{flex:0 0 auto;padding:12px 22px}main{flex:1;min-height:0;width:100%;displ
 .view-angle label { white-space: nowrap; }
 .view-angle input { flex: 1; min-width: 0; }
 .view-angle output { min-width: 4ch; text-align: right; color: var(--mint); font-variant-numeric: tabular-nums; }
-.preview-options { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:2px 8px; margin-top:3px; }
+.preview-options { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:2px 8px; margin-top:3px; container-type:inline-size; }
 .reference-toggle { display:inline-flex; align-items:center; gap:4px; font-size:12px; cursor:pointer; }
-#angle-shortcuts { display:flex; gap:4px; }
-#angle-shortcuts button { padding:3px 7px; font-size:12px; }
+#angle-shortcuts { display:grid; grid-template-columns:repeat(6,1fr); gap:4px; }
+#angle-shortcuts button { padding:3px 4px; font-size:12px; white-space:nowrap; }
+@container (max-width:590px) {
+  #angle-shortcuts { flex:1 0 auto; }
+  #angle-shortcuts button { min-width:32px; padding:4px 2px; }
+  #angle-shortcuts button span { display:none; }
+}
 #angle-shortcuts button[aria-pressed="true"] { border-color:var(--mint); color:var(--mint); }
 
 .example-start { padding-bottom: 14px; margin-bottom: 10px; border-bottom: 1px solid var(--edge); }

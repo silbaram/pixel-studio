@@ -23,7 +23,8 @@ body:not(.is-layers) .layers-only, .layer-tabs,
 }
 .is-layers #layer-player:not(:has(#notice:not([hidden])))::after {content:"";display:block;height:18px}
 .is-layers #layer-player #notice:not([hidden]) {display:block;font-size:12px}
-.empty-layers :is(.scene-tools,.transport,#seek,#track-zoom,#clip-readout,.sequence-hint,.preview-bottom,#preview-message,#scene-origin,.seq-header,.seq-markers) {display:none}
+.empty-layers .scene-tools > :not(#vfx-seed-toggle),
+.empty-layers :is(.transport,#seek,#track-zoom,#clip-readout,.sequence-hint,.preview-bottom,#preview-message,#scene-origin,.seq-header,.seq-markers) {display:none}
 .empty-layers .seq-empty {padding:16px;word-break:keep-all}
 .empty-layers #track-table {min-width:0}
 .empty-layers .sequence {border:0}
@@ -104,6 +105,22 @@ body:not(.is-layers) .layers-only, .layer-tabs,
 #layer-empty small {font-size:12px;font-weight:400;color:#c1d7c5}
 .is-layers .transport {gap:6px;margin:10px 0 4px}
 .is-layers .transport button {padding:8px}
+#vfx-seeds[hidden] {display:none}
+#vfx-seeds {margin:0 0 9px;padding:9px 10px;background:#111924;border:1px solid var(--line);border-radius:8px}
+#vfx-seeds .seed-fields,#vfx-seed-presets,#vfx-seeds label {display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#vfx-seeds .seed-fields+.seed-fields {margin-top:7px}
+#vfx-seeds label,#vfx-seeds button {font-size:12px;white-space:nowrap}
+#vfx-seeds button {padding:5px 8px}
+#vfx-seed {width:114px;min-width:0;padding:5px 7px;font:14px/18px Consolas,monospace}
+#vfx-seeds input[type=checkbox] {margin:0;width:auto;accent-color:var(--accent)}
+#vfx-seed-hint {color:#acbfd2;display:block;font-size:11px;margin-top:7px;word-break:keep-all}
+#vfx-seed-hint.error {color:#ffb298}
+#vfx-seeds [aria-pressed=true],#vfx-seed-toggle[aria-expanded=true] {color:var(--accent);background:#233528;border-color:#71944b}
+#vfx-seed-toggle {font-variant-numeric:tabular-nums;white-space:nowrap}
+#vfx-seed-toggle[data-random] {color:var(--accent)}
+@media(max-width:969px){
+  .is-layers #layer-player:has(#vfx-seeds:not([hidden])) {position:static}
+}
 .is-layers .sequence {margin-top:9px;padding-top:10px}
 .is-layers .sequence-head {margin-bottom:7px}
 .is-layers .sequence-hint {margin-top:7px}

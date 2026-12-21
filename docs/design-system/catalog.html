@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A 화풍 통합 가이드 · 디자인 시스템 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./catalog.css">
+  <script type="module" src="./catalog.js"></script>
+</head>
+<body>
+<a class="skip" href="#viewer">재생 화면으로 이동</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../../index.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill="#b5a1ff" stroke="none" d="M10 1h4v5h3v3h4v4h-4v3h-3v5h-4v-5H7v-3H3V9h4V6h3z"/><path fill="#fff" stroke="none" d="M10 8h4v2h2v3h-3v2h-2v-2H8v-3h2z"/><path fill="#7bedee" stroke="none" d="M20 1h3v3h-3zM1 17h3v3H1z"/></svg>Pixel VFX Studio</a>
+    <nav aria-label="디자인 시스템" id="sections">
+      <a href="#viewer" aria-current="location">기준작</a>
+      <a href="#rules">작화 원칙</a>
+      <a href="#combine">불·연기 결합</a>
+      <a href="#combat">전투 합성</a>
+    </nav>
+    <details id="resources">
+      <summary>연구 자료 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <nav aria-label="연구 자료">
+        <a href="./README.md">연구 기록</a><a href="./WORKSHEET.md">제작 양식</a>
+        <a href="./materials.html">재질별 연구</a><a href="./contrast.html">명암 보완 연구</a>
+        <a href="#combat">전투 검증 1~3차</a>
+      </nav>
+    </details>
+    <a class="library" aria-label="재료 라이브러리" href="../../pages/materials.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="1"/><path d="m13 5 5-1 3.5 15-5 1z"/></svg>재료 라이브러리 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <h1>A 화풍 <span>디자인 시스템</span></h1>
+    <div class="search">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="기준작 35종 검색" autocomplete="off" aria-label="전체 재질에서 기준작 검색" aria-keyshortcuts="/" aria-controls="items">
+      <kbd>/</kbd>
+    </div>
+  </div>
+  <nav id="groups" aria-label="재질"></nav>
+  <div class="layout" id="viewer" tabindex="-1">
+    <aside class="rail">
+      <div class="railHead"><h2 id="listTitle"></h2><span id="resultCount" role="status"></span></div>
+      <nav id="items" aria-label="역할별 기준작"></nav>
+      <div id="empty" hidden>일치하는 기준작이 없어요.<button id="reset">검색 지우기</button></div>
+      <select id="picker" aria-label="전체 기준작"></select>
+    </aside>
+    <section class="viewer" aria-labelledby="title">
+      <div class="panelHead">
+        <div><div class="line"><h2 id="title" aria-live="polite"></h2><span id="version"></span></div><p id="purpose"></p></div>
+        <div class="actions">
+          <button id="compare" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M12 2v20M5.8 8v8"/></svg><span>나란히 비교</span></button>
+          <button class="icon" id="copy" aria-label="현재 프레임 링크 복사" title="현재 프레임 링크 복사"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.8 1.8M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.8-1.8"/></svg></button>
+          <span id="message" role="status"></span>
+        </div>
+      </div>
+      <div class="player">
+        <div class="display">
+          <span id="info"></span>
+          <div class="line">
+            <select id="mode" aria-label="색과 빛"><option value="color">컬러 · 빛 켬</option><option value="ink">컬러 · 빛 끔</option><option value="mono">흑백 · 빛 끔</option></select>
+            <select id="backdrop" aria-label="배경"><option value="dark">어두운 배경</option><option value="light">밝은 배경</option></select>
+            <select id="zoom" aria-label="배율"><option value="1">1배</option><option value="2">2배</option><option value="4">4배</option></select>
+            <button class="icon" id="expand" title="넓게 보기 (F)" aria-label="넓게 보기" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+          </div>
+        </div>
+        <div class="duo" id="duo" hidden>
+          <label><b>A</b><select id="choiceA" aria-label="왼쪽 기준작"></select></label>
+          <button class="icon" id="swap" title="좌우 바꾸기" aria-label="좌우 바꾸기"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18l-4-4M21 16H3l4 4"/></svg></button>
+          <label><b>B</b><select id="choiceB" aria-label="오른쪽 기준작"></select></label>
+        </div>
+        <div class="screens">
+          <div class="stage"><canvas id="scene"></canvas></div>
+          <div class="stage" hidden><canvas id="other"></canvas></div>
+        </div>
+        <div class="transport">
+          <div class="timeline">
+            <input id="frame" type="range" min="0" aria-label="프레임">
+            <span id="tick" aria-hidden="true"></span>
+            <output id="counter" for="frame"></output>
+          </div>
+          <div class="controls">
+            <div class="playback">
+              <button class="icon" id="restart" title="처음부터 재생" aria-label="처음부터"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10a8.5 8.5 0 1 1 1.4 7M3.5 4v6h6"/></svg></button>
+              <button class="icon" id="prev" title="이전 프레임 (←)" aria-label="이전 장"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5v14"/><path d="m19 5-10 7 10 7z" fill="currentColor"/></svg></button>
+              <button id="play" title="재생 또는 일시정지 (Space)">일시정지</button>
+              <button class="icon" id="next" title="다음 프레임 (→)" aria-label="다음 장"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5v14"/><path d="m5 5 10 7-10 7z" fill="currentColor"/></svg></button>
+              <label id="loop" title="반복 재생"><input id="repeat" type="checkbox" checked aria-label="반복 재생"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11V9a4 4 0 0 1 4-4h13m-3-3 3 3-3 3m4 5v2a4 4 0 0 1-4 4H4m3 3-3-3 3-3"/></svg></label>
+              <select id="speed" aria-label="속도"><option value="1">1× 속도</option><option value="0.5">0.5× 속도</option><option value="0.25">0.25× 속도</option></select>
+            </div>
+            <div class="params">
+              <button id="focus" title="대표 프레임으로 이동"></button>
+              <select id="route" aria-label="투사체 경로" hidden><option value="normal">직선</option><option value="bend">굽이</option></select>
+              <label hidden><input id="isolate" type="checkbox"> <span id="layer"></span></label>
+              <form id="seeds"><label for="seed">시드</label><input id="seed" list="presets" inputmode="numeric" required>
+                <datalist id="presets"><option>5</option><option>17</option><option>53</option><option>79</option></datalist>
+                <button>적용</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p id="duoNote" hidden></p>
+      <div class="about">
+        <div class="line"><h3>기준작 가이드</h3><button id="shortcuts"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.3m3.7 0h.3m3.7 0h.3m3.7 0h.3M6 12h.3m3.7 0h.3m3.7 0h.3m3.7 0h.3M9 15h6"/></svg> 단축키</button></div>
+        <p id="scope"></p>
+        <nav id="links" aria-label="상세 기준과 비교"></nav>
+      </div>
+    </section>
+  </div>
+  <dialog id="help" aria-labelledby="helpTitle">
+    <form method="dialog" class="row"><h2 id="helpTitle">키보드 단축키</h2><button class="icon" aria-label="닫기"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form>
+    <dl><dt>전체 검색</dt><dd>/</dd><dt>재생 · 일시정지</dt><dd>Space</dd><dt>한 프레임씩 이동</dt><dd>← →</dd><dt>넓게 보기</dt><dd>F</dd><dt>넓게 보기 닫기</dt><dd>Esc</dd></dl>
+  </dialog>
+  <section class="use" id="rules">
+    <div class="row"><h2>공통 작화 원칙</h2><a href="./index.html">원본 낙뢰로 보는 다섯 원칙 ↗</a></div>
+    <ol>
+      <li><b>큰 형태와 움직임</b>1배 정속에서 방향과 실루엣을 먼저 봅니다. 번개는 같은 길을 다시 밝히고 얼음은 면을 고정한 채 반사를 옮깁니다.</li>
+      <li><b>빛의 우선순위</b>같이 보일 때는 전투의 타격점, 환경의 열원, 남은 흔적 순서로 초점을 줍니다. 발광을 끄고 흑백에서도 구분되는지 봅니다.</li>
+      <li><b>부착과 분리</b>밑동은 발생점을 따릅니다. 분리된 불티와 연기는 속도를 이어받고 각자 식습니다. 연막은 시야를 가리고 공격 후 연기는 표적을 드러냅니다.</li>
+      <li><b>시점과 접지</b>얼음 가시·폭발·블록과 모닥불·불바닥·장벽은 상세 화면에서 시점을 봅니다. 90°에서도 범위와 끝을 남깁니다. 지면 연막과 횃불은 고정 시점입니다.</li>
+      <li><b>파이어볼 종료</b>명중은 충돌과 흰 중심을 잇습니다. 만료는 잔열만 감속하고, 취소는 구체와 잔상을 함께 거둡니다.</li>
+      <li><b>번개와 얼음 투사체</b><a href="./projectiles.html?view=guide">두 재질의 비행·만료와 얼음 취소</a>는 1차를 채택했습니다. <a href="./projectiles.html?view=recall">번개 취소</a>와 <a href="./projectiles.html?view=shatter">얼음 명중</a>, <a href="./projectiles.html?view=guide&ref=lightning.hit">번개 명중</a>은 2차를 채택했습니다. <a href="./projectiles.html?view=core">중심광 비교</a>에서 왼쪽이 기준작입니다.</li>
+      <li><b>검증 범위</b>프레임 수와 밝기는 해당 예시의 관찰값입니다. 실전에서 유닛·체력바 가림과 인식률, 신호 지연을 별도로 검증합니다.</li>
+    </ol>
+  </section>
+  <section class="use" id="combine">
+    <h2>새로 만들 때 · 불과 연기 결합표</h2>
+    <p>형태·움직임·타격·불티·잔열은 불 기준작을 따릅니다. 아래 네 장면은 내장 연기 자리에 승인한 연기 한 가지만 씁니다. 비교 화면의 왼쪽은 당시 불 기준작, 오른쪽은 새 제작 예시입니다.</p>
+    <table><thead><tr><th>불 기준작 당시</th><th>새 제작 예시</th><th>적용할 때</th><th>같은 장면 비교</th></tr></thead><tbody id="pairs"></tbody></table>
+    <aside id="keep"><strong>현재 합성 유지</strong> <span></span>에는 단발 연기나 대체 연기를 추가하지 않습니다. 명중은 접촉 방식입니다. 강한 한 발은 60장, 연속 명중은 개선 24장을 고릅니다.</aside>
+    <p>이 표는 기존 기준작과 저장한 작업을 바꾸지 않습니다. <a href="./smoke-study.html?view=trail&amp;step=second&amp;layer=impact&amp;seed=53">이동 잔상 명중 실험 ↗</a>도 비교 당시의 단발 효과를 사용합니다.</p>
+  </section>
+  <section class="use" id="combat">
+    <div class="row"><h2>전투 합성 순서 · 확정</h2><a href="./COMMON.md#전투-합성-순서">공통 제작 규칙 ↗</a></div>
+    <p>35종을 새 전투에 조합할 때 적용합니다. <a href="./combat-lab.html">전투 검증 1차</a>와 <a href="./combat-pair.html">2차 비교</a>를 거쳐 다음 네 가지를 채택했습니다.</p>
+    <ol>
+      <li><b>좌표</b><a href="./combat-pair.html?view=flight&amp;step=align&amp;frame=18">세 투사체의 앞끝</a>에서 진행 방향으로 반경만큼 거슬러 중심을 구합니다. 예시의 16px은 이 세 탄의 반경입니다. 확정 접촉점에서 명중을 그리고, 잔상은 관측한 경로에 남깁니다.</li>
+      <li><b>지면과 열원</b><a href="./combat-pair.html?view=zones&amp;step=floor&amp;frame=125">평면 바닥은 유닛 뒤</a>에 둡니다. <a href="./combat-pair.html?view=volley&amp;step=feet&amp;layer=fog&amp;frame=52">지면 연막</a>은 발밑 높이에 맞춥니다. <a href="./combat-pair.html?view=hearth&amp;layer=ambient&amp;frame=118">모닥불·횃불</a>은 승인 연기를 한 번만 합성합니다.</li>
+      <li><b>투사체와 여운</b><a href="./combat-pair.html?view=volley&amp;rate=0&amp;life=60&amp;frame=70">단발 60장</a>과 <a href="./combat-pair.html?view=volley&amp;rate=3&amp;life=24&amp;step=full&amp;seed=17&amp;frame=45">연사 개선 24장 · 2차 전체</a>를 구분합니다. 연사는 추가 감쇠 없이 새 탄을 이전 폭발 위에 그립니다. 뒤쪽 빛은 새 탄의 불투명도만큼 가립니다.</li>
+      <li><b>체력바</b>모든 효과의 색과 가산광 합성을 마친 뒤 <a href="./combat-pair.html?view=zones&amp;step=hud&amp;wall=1&amp;angle=90&amp;frame=125">체력바를 맨 위에 표시</a>합니다.</li>
+    </ol>
+    <p><strong>검토 중</strong>　입체 효과의 한 점 정렬, 경로 분리, 강제 대기, 자유 조준 연결, 추가 감쇠는 공통 규칙에서 제외합니다. <a href="./combat-third.html">2·3차 비교 ↗</a> · <a href="./COMBAT-3.md">측정과 한계 ↗</a></p>
+  </section>
+  <footer>
+    <div><b>불 · 선호안</b> <a href="./fire-guide.html?view=orb">두 구체</a> · <a href="./fire-guide.html?view=flame">불길 단독</a> · <a href="./fire-guide.html?view=burst">공중 폭발 조합</a></div>
+    <div><b>연기 · 실험</b> <a href="./smoke-study.html?view=trail&amp;step=reactive&amp;seed=53">충돌 신호 뒤 감속</a></div>
+    <a href="./materials.html#lightning">재질별 연구 ↗</a>
+    <a href="./COMMON.md">공통 원칙 ↗</a>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,76 @@
+:root{color-scheme:dark;--lime:#bdf67e;--ink:#0d131c;--edge:#344457;--muted:#a5b7ce}
+*{box-sizing:border-box}
+body{background:var(--ink);color:#f1f5fb;font:15px/1.6 "Malgun Gothic",sans-serif;word-break:keep-all;margin:0}
+main{max-width:1180px;padding:28px 22px;margin:auto}
+a,small,figure:last-child figcaption,#notice{color:var(--lime)}
+small{letter-spacing:1px;font-size:12px}
+a,small,button,label,legend{font-weight:700}
+a,footer,label{font-size:13px}
+a{text-underline-offset:4px}
+h1,h2,p,figure,fieldset{margin:0}
+h1{font-size:25px;margin:14px 0 4px}
+h2,legend{font-size:16px}
+p,footer,figcaption span{font-size:14px;color:var(--muted)}
+header,nav,.toolbar,.timeline,.send{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+nav{gap:18px}
+header,.send{justify-content:space-between}
+section,.send{padding:18px;margin:18px 0;border-radius:14px;background:#161f2b;border:1px solid var(--edge)}
+.send div{flex:1 1 400px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+figure{background:#101722;border:1px solid var(--edge);border-radius:9px;overflow:hidden}
+.bright figure{background:#d8dce3}
+.mono figure{background:#161616}
+.mono.bright figure{background:#dcdcdc}
+figcaption{display:flex;justify-content:space-between;font-size:15px;padding:9px 12px;font-weight:bold;background:#202c3b}
+figcaption span{font-weight:400;font-size:12px}
+canvas{image-rendering:pixelated;display:block;margin:auto;max-width:100%}
+.tiles canvas{width:352px}
+.tiles.actual canvas{width:176px}
+button,select{background:#202d3d;border:1px solid #43566e;color:#f2f7fe;font:600 14px/1.5 "Malgun Gothic",sans-serif;padding:8px 12px;border-radius:7px}
+button,select,label,input{cursor:pointer}
+input{vertical-align:middle;accent-color:var(--lime)}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+button:enabled:hover,select:hover{border-color:var(--lime)}
+button.primary{background:var(--lime);color:#152218;min-width:78px}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{border-color:var(--lime);background:#273e31;color:var(--lime)}
+.timeline input{flex:1;min-width:80px}
+output{font:14px monospace}
+#marks,#options{margin-top:12px}
+#hint,.send p{margin-top:8px}
+.blind{max-width:740px}
+.blind section{padding:24px}
+.blind h1{margin-top:0}
+.trial{margin:16px 0 10px;padding:20px 0;background:#161616}
+.blind #play{display:block;margin:auto}
+fieldset{padding:0;border:none;margin:14px 0}
+legend{margin-bottom:6px;padding:0}
+fieldset div{display:flex;gap:6px;flex-wrap:wrap}
+fieldset label{display:flex;align-items:center;gap:4px;background:#1f2d3f;padding:7px;border:1px solid var(--edge);border-radius:8px}
+fieldset label:has(:checked){color:var(--lime);border-color:var(--lime)}
+form button{width:100%}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+td,th{padding:6px;text-align:left;border-bottom:1px solid var(--edge)}
+#result .toolbar{margin-top:14px}
+@media(max-width:740px){
+  main{padding:14px 10px}
+  section,.send,.blind section{padding:12px}
+  h1{font-size:21px}
+  button,select{padding:7px}
+  .timeline,.toolbar{gap:6px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tiles figure:nth-child(2){order:3;grid-column:1/-1}
+  .tiles figure:nth-child(2) canvas{width:50%;max-width:176px}
+  .tiles:not(.actual) figure:nth-child(2) canvas{max-width:352px}
+  figcaption{font-size:13px;padding:6px}
+  figcaption span{display:none}
+  th,td{font-size:12px;padding:4px}
+  .timeline input{order:5;flex-basis:100%}
+  .timeline button{min-width:28px}
+  .timeline button.primary{min-width:56px}
+  .timeline{justify-content:space-between}
+}
+@media(max-width:410px){
+  .tiles.actual{grid-template-columns:1fr}
+  .tiles.actual figure:nth-child(2) canvas{width:176px}
+}

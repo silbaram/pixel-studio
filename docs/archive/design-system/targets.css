@@ -1,0 +1,93 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#0b1017;color:#eef3fa;font:15px/1.5 "Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:1160px;margin:auto;padding:20px 24px}
+header,.toolbar,figcaption,#detail,nav,.label{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header{font-size:13px;color:#b2c2d6;letter-spacing:.04em}
+header b{color:#bdf680;display:flex;align-items:center;gap:13px}
+i{display:inline-block;width:5px;height:5px;margin-left:6px;background:currentColor;box-shadow:6px 0,-6px 0,0 6px,0 -6px}
+a{color:inherit;text-decoration:none}
+nav{margin:14px 0 16px;border-bottom:1px solid #304054;gap:clamp(15px,3vw,42px)}
+nav a{padding:9px 0 11px;border-bottom:3px solid transparent;font-weight:bold;color:#b8c8d9}
+nav a[aria-current]{border-color:currentColor;color:#bef789}
+header label,nav a:last-child,.zoom,#detail a:last-child{margin-left:auto}
+a:hover{color:white}
+.toolbar{margin-bottom:14px;gap:10px 24px}
+h1{margin:0;font-size:clamp(19px,3vw,24px);letter-spacing:-.035em}
+button,label,input{cursor:pointer}
+input{accent-color:#b6f578;vertical-align:middle}
+button,figure,.card{background:#17212e;border:1px solid #344358;color:inherit;border-radius:10px;font:inherit;overflow:hidden}
+#frames,.zoom{display:flex;gap:4px}
+button{padding:5px 14px;border-radius:6px;font-size:14px}
+button[aria-pressed=true],button:hover{border-color:#b6f578;color:#c4ff89;background:#213424}
+button:disabled{opacity:.35;pointer-events:none}
+#detail{margin:0 0 14px;color:#adc1da;font-size:14px}
+#detail a{color:#bdf680}
+#gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#gallery.solo{grid-template-columns:1fr}
+figure{margin:0}
+.detail{--accent:#b6f578}
+.retro{--accent:#72d9ff}
+.toon{--accent:#ff9eac}
+.arcane{--accent:#ffcf78}
+.card:hover{border-color:var(--accent)}
+.label,figcaption{font-weight:bold;padding:9px 14px;gap:8px}
+.label b{font:bold 13px/22px monospace;text-align:center;width:22px;border-radius:5px;color:#101721;background:var(--accent)}
+.label span,figcaption span,footer{color:#afc1d4;font-weight:normal;font-size:13px}
+.label span,figcaption span{margin-left:auto}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:#101721}
+canvas{display:block;image-rendering:pixelated}
+#gallery canvas{width:calc(var(--zoom,1) * 176px)}
+body.bright .stage{background:#dde2eb}
+#note{margin:14px 0 10px;padding-left:12px;border-left:3px solid #b6f578;color:#dfebfa;font-size:14px}
+#matrix{display:grid;grid-template-columns:138px repeat(4,minmax(0,1fr));gap:2px}
+#matrix .label,#matrix .key{background:#1b2635}
+#matrix .key{display:flex;align-items:center;justify-content:center;color:#cdd9ed;font-size:14px}
+#matrix .label{justify-content:center}
+#matrix span{display:none}
+#matrix a:hover{outline:1px solid var(--accent,#b6f578);outline-offset:-1px}
+#matrix canvas{width:176px;max-width:100%}
+@media(max-width:926px){
+ #matrix{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #matrix .key{grid-column:1/-1;padding:6px}
+ #matrix .key:first-child{display:none}
+ .label span{font-size:12px}
+}
+@media(max-width:780px){
+ main{padding:14px}
+ header,nav,.toolbar{gap:8px 14px}
+ header span{display:none}
+ nav{margin:10px 0 14px;font-size:14px}
+ nav a{padding:6px 0}
+ #gallery{gap:8px}
+ #gallery:not(.compare){grid-template-columns:1fr}
+ .label,figcaption{padding:7px 10px}
+ .compare .label span{display:none}
+ #frames{order:3;flex-basis:100%}
+ #frames button{flex:1}
+ #note{margin:12px 0;font-size:14px}
+}
+@media(max-width:737px){
+ #matrix{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #matrix .label{display:none}
+ #matrix .stage span{display:block;font-size:12px;color:var(--accent);background:#1b2635;width:100%;text-align:center;padding:3px}
+}
+@media(max-width:620px){
+ nav{justify-content:space-between;gap:3px 10px}
+ nav a:last-child{margin-left:0}
+ #detail{gap:6px;font-size:12px}
+ .label span{font-size:11px}
+ button{padding:5px 8px}
+}
+@media(max-width:480px){
+ nav{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+}
+@media(max-width:392px){
+ #matrix,#gallery.compare{margin-inline:-10px;gap:4px}
+}
+@media(max-width:367px){
+ #matrix,#gallery.compare{grid-template-columns:1fr;margin-inline:0;gap:8px}
+}
+@media(min-width:360px) and (max-width:381px){
+ #gallery:not(.compare){margin-inline:calc(50% - 177px)}
+}

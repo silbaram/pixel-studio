@@ -1,0 +1,32 @@
+[hidden]{display:none}
+#seed{width:105px;color:var(--text);border:1px solid var(--line);background:var(--well);border-radius:7px;padding:9px}
+.viewer{margin:12px 0 24px}
+h2{font-size:21px}
+figure div{display:flex;align-items:center;min-height:238px;background:var(--bg);overflow:auto}
+canvas{margin:0 auto;flex:none}
+#after{color:#ffcf84}
+#before{color:#99efd2}
+#timeline{flex-wrap:nowrap}
+input{accent-color:var(--blue)}
+#frame{flex:1;min-width:0}
+#counter{font-variant-numeric:tabular-nums;font-size:14px;width:92px;text-align:right}
+.tools{margin-top:12px}
+#angles{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+#ringValue{color:var(--blue)}
+#marks,#angles,#scale,#message{font-size:13px;color:var(--soft)}
+#marks button,#angles button{padding:4px 9px;font-weight:500}
+button[aria-pressed=true]{background:#284969;border-color:#6294c7}
+#play{min-width:88px}
+#watch a{color:var(--blue)}
+@media(max-width:800px){
+  .pair{grid-template-columns:1fr}
+  figure div{min-height:144px}
+  button,select{padding:5px 8px}
+  #play{min-width:70px}
+}
+@media(max-width:490px){
+  #chapters{display:grid;grid-template-columns:1fr 1fr}
+  #chapters a{font-size:14px;padding:8px}
+  .row{gap:6px}
+  #angles button span{display:none}
+}

@@ -54,7 +54,7 @@ test('a large wrap step flags a loop but not a one-shot, a constant frame or ord
 });
 
 test('every catalog ID belongs to one review stage and has an Original fingerprint',()=>{
-  const baseline = readFileSync(new URL('../plans/quality/Original.csv',import.meta.url),'utf8');
+  const baseline = readFileSync(new URL('../docs/archive/quality/Original.csv',import.meta.url),'utf8');
   const catalog = materialCatalog.map(p=>p.id);
   assert.equal(new Set(catalog).size,1890);
   assert.equal(materialSources.length,244);
@@ -80,7 +80,7 @@ test('fireball matches upstream and its eight measured layers reproduce the publ
   const result=await scanSource(fireball);
   assert.equal(result.frames,36);
   assert.equal(result.rows.length,8);
-  const csv=readFileSync(new URL('../plans/quality/Original.csv',import.meta.url),'utf8');
+  const csv=readFileSync(new URL('../docs/archive/quality/Original.csv',import.meta.url),'utf8');
   const lines=csv.split(/\r?\n/).filter(line=>line.startsWith('fire/fireball#'));
   verifyOriginal(result.rows,['header',...lines].join('\n'));
   assert.equal(result.rows.find(r=>r.id.endsWith('#surface')).active,34);

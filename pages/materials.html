@@ -3,52 +3,64 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#101419">
-  <title>재료 라이브러리 · Pixel Studio</title>
-  <link rel="stylesheet" href="../studio/materials/library.css">
+  <meta name="theme-color" content="#101219">
+  <title>재료 라이브러리 · Pixel VFX Studio</title>
+  <link rel="stylesheet" href="../studio/navigation.css">
   <link rel="stylesheet" href="../studio/materials/quality.css">
   <link rel="stylesheet" href="../studio/materials/variants.css">
   <script type="module" src="../studio/materials/main.js"></script>
-<link rel="stylesheet" href="../studio/navigation.css"></head>
+  <link rel="stylesheet" href="../studio/materials/library.css">
+</head>
 <body>
-  <div class="studio-bar"><a class="studio-logo" href="../index.html" aria-label="Pixel Studio 홈"><span aria-hidden="true"></span>Pixel Studio</a><script src="../studio/navigation.js"></script></div>
-<header>
-    <div class="bar">
-      <a class="split-link" href="../docs/material-audit/split.html">원본 재료 분해 ↗</a>
-      <nav>
-        <button id="import">JSON 열기</button><input type="file" id="file" accept=".json,application/json" hidden>
-        <button id="shelf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 2h9v11H3z"/></svg>내 묶음 <span id="savedCount">0</span></button>
-      </nav>
+  <header>
+    <div class="studio-bar">
+      <a class="studio-logo" href="../index.html" aria-label="Pixel Studio 홈"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill="#b5a1ff" stroke="none" d="M10 1h4v5h3v3h4v4h-4v3h-3v5h-4v-5H7v-3H3V9h4V6h3z"/><path fill="#fff" stroke="none" d="M10 8h4v2h2v3h-3v2h-2v-2H8v-3h2z"/><path fill="#7bedee" stroke="none" d="M20 1h3v3h-3zM1 17h3v3H1z"/></svg>Pixel VFX Studio</a>
+      <script src="../studio/navigation.js"></script>
+      <a id="guide" href="../docs/design-system/catalog.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17h7m-3.5-3.5v7"/></svg>디자인 시스템<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
     </div>
   </header>
   <main>
+    <div class="intro">
+      <h1 id="heading">재료 <span>라이브러리</span></h1>
+      <nav aria-label="재료 관리">
+        <a class="split-link" href="../docs/material-audit/split.html">원본 재료 분해 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+        <button id="import" aria-label="JSON 열기" title="JSON 열기"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v4h16v-4M12 15V3m-5 5 5-5 5 5"/></svg><span>JSON 열기</span></button>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+        <button id="shelf"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h7l2 2h9v11H3z"/></svg>내 묶음 <b id="savedCount">0</b></button>
+      </nav>
+    </div>
     <p id="offline" hidden>로컬 서버에서 <a href="http://127.0.0.1:4181/pages/materials.html">재료 라이브러리</a>를 열어 주세요.</p>
     <script>if(location.protocol==='file:')document.getElementById('offline').hidden=false;</script>
     <div class="mobile" aria-label="화면 선택">
       <button id="browse" aria-pressed="true">재료 찾기</button>
       <button id="inspect" aria-pressed="false">미리보기 · 담은 재료 <span id="mobileCount">0</span></button>
     </div>
+    <div class="gallery" role="group" aria-label="원본 분류 바로가기">
+      <button id="previous-group" class="icon" aria-label="이전 분류" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+      <div id="groups"></div>
+      <button id="next-group" class="icon" aria-label="다음 분류"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
     <div class="desk">
       <section id="browser" aria-labelledby="heading">
-        <div class="heading">
-          <div><p class="eyebrow">PIXELFX &nbsp; / &nbsp; MATERIALS</p>
-            <h1 id="heading">재료 라이브러리</h1></div>
-          <button id="favorites" aria-pressed="false"><span aria-hidden="true">★</span> 즐겨찾기 <b id="favCount">0</b></button>
-        </div>
         <div class="filters">
-          <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
-            <input id="search" type="search" aria-label="재료 검색" placeholder="재료 이름, 원본, 태그 검색">
+          <label class="search"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg>
+            <input id="search" type="search" aria-label="재료 검색" aria-keyshortcuts="/" placeholder="재료 이름, 원본, 태그 검색">
+            <kbd aria-hidden="true">/</kbd>
           </label>
-          <select id="category" aria-label="원본 분류"><option value="">모든 분류</option></select>
-          <select id="source" aria-label="원본"><option value="">모든 원본</option></select>
-          <select id="mode" aria-label="실행 방식"><option value="">실행 방식</option><option value="solo">독립 실행</option><option value="shared">계산 공유</option></select>
+          <button id="favorites" aria-pressed="false" aria-label="즐겨찾기만 보기" title="즐겨찾기만 보기"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3 6.5 7 .9-5.2 4.9 1.5 7-6.3-3.4-6.3 3.4 1.5-7L2 9.4l7-.9z"/></svg><span>즐겨찾기</span><b id="favCount">0</b></button>
+          <button id="filters-toggle" aria-expanded="false" aria-controls="selectors"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/></svg>필터<b hidden></b></button>
+          <div id="selectors">
+            <select id="category" aria-label="원본 분류"><option value="">모든 분류</option></select>
+            <select id="source" aria-label="원본"><option value="">모든 원본</option></select>
+            <select id="mode" aria-label="실행 방식"><option value="">실행 방식</option><option value="solo">독립 실행</option><option value="shared">계산 공유</option></select>
+          </div>
         </div>
         <div id="roles" role="group" aria-label="역할별 필터"></div>
         <div class="results">
           <span id="count" role="status"></span><button class="link" id="reset" hidden>필터 초기화</button>
+          <nav class="material-pager" id="browse-pages" aria-label="재료 목록 페이지"></nav>
           <select id="sort" aria-label="정렬"><option value="featured">추천순</option><option value="source">원본순</option><option value="name">이름순</option><option value="short">짧은 순</option></select>
         </div>
-        <nav class="material-pager" id="browse-pages" aria-label="재료 목록 페이지"></nav>
         <div id="grid"></div>
         <nav class="material-pager" id="browse-end" aria-label="다음 재료 목록"></nav>
         <div id="empty" hidden><p></p><button id="showAll">모든 재료 보기</button></div>
@@ -59,23 +71,40 @@
             <button id="single">개별 재료</button>
             <button id="mix">묶음 미리보기 <b id="mixCount">0</b></button>
           </div>
-          <div id="stage">
-            <canvas id="canvas" aria-label="재료 애니메이션 미리보기"></canvas>
-            <span id="size"></span><button id="background" aria-label="밝은 배경" title="배경 전환" aria-pressed="false"></button>
-            <span id="muted" hidden>모든 재료가 숨겨졌습니다.</span>
-          </div>
-          <div class="transport">
-            <button id="play" aria-label="재생" title="재생">▶</button>
-            <input type="range" min="0" max="1" value="0" id="time" aria-label="프레임">
-            <output id="position" for="time"></output>
-            <select id="speed" aria-label="재생 속도"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option selected value="1">1×</option></select>
+          <div id="dock">
+            <div id="viewer">
+              <div class="display">
+                <span id="size"></span>
+                <select id="render-mode" aria-label="색과 빛">
+                  <option value="color">컬러 · 빛 켬</option><option value="ink">컬러 · 빛 끔</option><option value="mono">흑백 · 빛 끔</option>
+                </select>
+                <button id="background" aria-label="밝은 배경" title="배경 전환" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 1 0-18z" fill="currentColor"/></svg><span>어두운 배경</span></button>
+                <button class="icon" id="expand" aria-label="넓게 보기" title="넓게 보기 (F)" aria-keyshortcuts="F"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+              </div>
+              <div id="stage">
+                <canvas id="canvas" aria-label="재료 애니메이션 미리보기"></canvas>
+                <span id="no-ink" hidden>이 프레임은 빛을 켜면 보여요.</span>
+                <span id="muted" hidden>모든 재료가 숨겨졌습니다.</span>
+              </div>
+              <div class="transport">
+                <button class="icon" id="prev" aria-label="이전 프레임" title="이전 프레임 (←)"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5v14"/><path d="m19 5-10 7 10 7z" fill="currentColor"/></svg></button>
+                <button class="icon" id="play" aria-label="재생" title="재생 (Space)">▶</button>
+                <button class="icon" id="next" aria-label="다음 프레임" title="다음 프레임 (→)"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5v14"/><path d="m5 5 10 7-10 7z" fill="currentColor"/></svg></button>
+                <input type="range" min="0" max="1" value="0" id="time" aria-label="프레임">
+                <output id="position" for="time"></output>
+                <select id="speed" aria-label="재생 속도"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option selected value="1">1×</option></select>
+              </div>
+            </div>
           </div>
           <div class="about">
             <div class="line"><h2 id="title"></h2><span id="badge"></span></div>
             <p class="sub" id="meta"></p>
             <div id="single-variants"></div>
-            <div class="line" id="actions"><a id="origin">원본 분해도 ↗</a><button id="add" class="primary">＋ 묶음에 담기</button></div>
-            <button type="button" id="single-quality" class="adjust-quality" hidden>보정 강도 조절</button>
+            <div id="actions">
+              <a id="origin">원본 분해도 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+              <button type="button" id="single-quality" class="adjust-quality" hidden>보정 강도 조절</button>
+              <button id="add" class="primary">＋ 묶음에 담기</button>
+            </div>
             <div class="send-selection">
               <button id="send-stage" class="primary">스킬 제작으로 보내기 →</button>
               <button id="send-advanced">고급 편집기로 →</button>
@@ -84,7 +113,7 @@
         </section>
         <section class="panel basket">
           <div class="line">
-            <h2>담은 재료 <b id="total">0</b></h2>
+            <h2><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>담은 재료 <b id="total">0</b></h2>
             <button class="link" id="undo">실행 취소</button>
             <button class="link" id="clear">비우기</button>
           </div>
@@ -102,10 +131,13 @@
         <p class="fine">내 묶음과 즐겨찾기는 이 브라우저에 저장됩니다.</p>
       </aside>
     </div>
-    <footer><a href="../docs/material-audit/index.html">원본 분석</a>
+    <footer><a href="../docs/material-audit/split.html">원본 재료 분해</a><a href="../docs/material-audit/index.html">원본 분석</a>
       <a href="../docs/material-audit/materials.html">재료 분류와 검증 기준</a>
       <a href="../upstream/LICENSE">MIT 라이선스</a><a href="../upstream/NOTICE.md">출처</a></footer>
   </main>
+  <dialog id="wide" aria-labelledby="wide-title">
+    <div class="line"><h2 id="wide-title"></h2><button class="icon" id="collapse" aria-label="넓게 보기 닫기" title="닫기 (Esc)"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+  </dialog>
   <dialog id="saved" aria-labelledby="shelfTitle">
     <div class="line"><h2 id="shelfTitle">내 묶음</h2><button id="close" aria-label="닫기">✕</button></div>
     <p class="sub">열면 저장한 묶음으로 전환합니다. 추가하면 겹치는 재료를 제외하고 현재 묶음의 재생 기준과 색상 설정을 적용합니다.</p>

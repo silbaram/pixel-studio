@@ -9,8 +9,7 @@ import {createBundlePlayer,newBundle,newMaterialLayer} from '../src/effects/mate
 import {partEffectId} from '../src/effects/material-parts/stage.js';
 import {renderPadding} from '../src/effects/render-padding.js';
 import {catalog,createGuidedCue,createCatalogCueProject} from '../src/core/guided-authoring.js';
-import {materialPresets,applyMaterialPreset} from '../src/effects/material-presets.js';
-import {ringPresets,applyRingPreset} from '../src/effects/ground-ring-presets.js';
+import {materialSamples} from './material-samples.mjs';
 import {compileProject,renderProject} from '../src/core/runtime.js';
 
 const records=[],margin=96;
@@ -121,25 +120,7 @@ async function originals(){
   }
 }
 function basics(){
-  for(const {id,options} of catalog.materials)for(const style of options[0].values){
-    const cue=createGuidedCue(id);
-    cue.options.style=style;
-    if(mode==='limits'){
-      for(const o of options)if(o.type==='number')cue.options[o.key]=o.max;
-      project(cue,id+'/'+style);
-      continue;
-    }
-    project(cue,id+'/'+style);
-    for(const preset of materialPresets(id)){
-      const variant=applyMaterialPreset(structuredClone(cue),preset);
-      if(variant.options.style===style)project(variant,id+'/'+style+'/'+preset.name);
-    }
-    if(id==='part-ring')for(const preset of ringPresets){
-      const variant=structuredClone(cue);
-      applyRingPreset(variant,preset.id);
-      project(variant,id+'/'+style+'/'+preset.id);
-    }
-  }
+  for(const {key,cue} of materialSamples({limits:mode==='limits'}))project(cue,key);
 }
 function generate(){
   const read=key=>JSON.parse(readFileSync(dir+'/'+key+'.json','utf8'));

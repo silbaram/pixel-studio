@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>원본 낙뢰의 색과 빛 · Pixel VFX Studio</title>
+<link rel="stylesheet" href="./study.css">
+<style>
+main{max-width:942px}
+#groups,#marks{gap:6px}
+#groups button,#marks button{padding:6px 10px;font-size:13px}
+#planes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+#planes canvas{width:240px}
+#planes figcaption{color:var(--muted);font-size:14px;gap:4px}
+#planes figure:first-child figcaption,#planes b{color:var(--lime)}
+#planes b{font-size:13px;font-variant-numeric:tabular-nums}
+#planes figure:last-child{background:black}
+#reading{border-top:1px solid var(--edge);padding-top:12px;margin-top:14px}
+#summary{color:#e4eefc}
+#detail{margin-top:4px}
+#time{margin:0}
+@media(max-width:410px){
+  #position{order:4;flex-basis:100%;text-align:center}
+  #speed{margin-left:auto}
+}
+@media(max-width:815px){
+  #planes{gap:6px}
+  #planes figcaption{flex-wrap:wrap;padding:6px}
+}
+@media(max-width:620px){
+  #planes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #planes figure:first-child{grid-column:1/-1}
+  #planes figcaption{font-size:12px}
+  #planes b{font-size:12px}
+  #marks button,#groups button{font-size:12px;padding:5px 7px}
+}
+</style>
+<script type="module" src="./strike-view.js"></script>
+</head>
+<body>
+<main>
+<header><small>PIXEL VFX STUDIO　 /　 재질 연구</small>
+<nav><a href="../../docs/design-system/index.html">공통 작화 원칙</a><a href="./index.html">낙뢰 시안 비교</a><a href="../../docs/material-research/LIGHTNING-STRIKE.md">분석 기록</a></nav></header>
+<h1>원본 낙뢰의 색과 빛</h1>
+<p>‘줄기’를 선택하고 23 → 25 → 26번을 눌러 보세요. 빛이 약해질 때 흰 중심과 가는 가지가 어떻게 달라지는지 볼 수 있어요.</p>
+<section aria-label="원본 낙뢰 프레임 분석">
+<div class="toolbar" id="groups" role="group" aria-label="분리해서 볼 부분"></div>
+<div id="planes">
+  <figure><figcaption>합성 <b id="chosen"></b></figcaption><canvas aria-label="선택한 부분의 원본 합성"></canvas></figure>
+  <figure><figcaption>색만 <b id="ink"></b></figcaption><canvas aria-label="가산광을 끈 그림"></canvas></figure>
+  <figure><figcaption>빛만 <b id="lit"></b></figcaption><canvas aria-label="검은 배경의 가산광"></canvas></figure>
+</div>
+<div class="timeline">
+  <button class="primary" id="play">▶ 재생</button>
+  <button id="prev" aria-label="이전 프레임">‹</button>
+  <input id="time" type="range" min="0" value="23" aria-label="공통 프레임">
+  <button id="next" aria-label="다음 프레임">›</button>
+  <output id="position" for="time"></output>
+  <select id="speed" aria-label="재생 속도"><option value="1">정속</option><option value=".5">½ 속도</option><option value=".25">¼ 속도</option></select>
+</div>
+<div id="marks" class="toolbar" role="group" aria-label="주요 시점"></div>
+<div id="reading">
+  <p id="summary"></p>
+  <p id="detail"></p>
+</div>
+</section>
+<footer>원본 시드 5 · 240 × 264px · 30fps · 3초. 색은 불투명도가 0보다 큰 칸을 셉니다. 빛은 빨강·초록·파랑 중 한 값이라도 16 이상인 칸을 셉니다(0~255). 수치에 포함되지 않는 약한 빛도 화면에 표시합니다.</footer>
+</main>
+</body>
+</html>

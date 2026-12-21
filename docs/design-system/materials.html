@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>재질별 작화 기준 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./principles.css">
+  <link rel="stylesheet" href="./materials.css">
+  <script type="module" src="./materials.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i> PIXEL VFX STUDIO</div>
+    <nav><a id="atlas" href="./catalog.html">기준작 35종</a><a href="./projectiles.html">투사체 1차 비교</a><a href="./projectiles.html?view=guide">투사체 기준작 8종</a><a href="./rules.html">A 화풍 규칙</a><a href="./README.md">연구 기록</a><a href="./WORKSHEET.md">제작 양식</a></nav>
+  </header>
+  <div class="intro">
+    <h1>재질별 작화 기준</h1>
+    <nav class="modes" id="tabs" aria-label="재질">
+      <a href="#fire">불</a><a href="#smoke">연기</a><a href="#lightning">번개</a><a href="#ice">얼음</a>
+    </nav>
+  </div>
+  <section class="viewer" aria-label="재질 단독 비교">
+    <div class="row">
+      <div class="group"><h2 id="title"></h2><span id="status"></span>
+        <select id="round" aria-label="얼음 구체 연구 회차" hidden><option value="4">4차 연구</option><option value="3">3차 기록</option><option value="2">2차 기록</option><option value="1">1차 기록</option></select>
+      </div>
+      <div class="modes" id="experiments" aria-label="얼음 구체 비교" role="group"></div>
+      <div class="modes" id="fireModes" aria-label="불 재질 비교" role="group" hidden></div>
+      <a id="fireGuideLink" class="download" hidden>불 통합 가이드 · 기준작과 예시 ↗</a>
+      <a id="smokeStudyLink" class="download" hidden>연기 통합 가이드 · 기준작 7종 ↗</a>
+      <div class="modes" id="electricModes" aria-label="번개 재질 비교" role="group" hidden></div>
+    </div>
+    <div class="row" id="trailTools" hidden>
+      <div class="modes" id="routes" role="group" aria-label="잔상 이동 경로"></div>
+      <select id="fireStep" aria-label="불 잔상 2차 비교 단계" hidden></select>
+      <label class="group"><input type="checkbox" id="withOrb">구체 1차 함께 보기</label>
+      <select id="fireOrb" aria-label="양쪽에 표시할 불 구체" hidden>
+        <option value="flow">구체 2차 · 휘는 불꽃</option>
+        <option value="original">원본 구체 · 빛의 띠</option>
+        <option value="0">잔상만 보기</option>
+      </select>
+    </div>
+    <div class="row" id="burstTools" hidden>
+      <label class="group"><input type="checkbox" id="compareEcho">재점등만 비교</label>
+      <label class="group" hidden><input type="checkbox" id="compareRing">충격 고리만 비교</label>
+      <button id="playOnce">처음부터 한 번 재생</button>
+    </div>
+    <div class="pair">
+      <figure><figcaption id="leftLabel"></figcaption><canvas id="left" aria-label="왼쪽 예시"></canvas></figure>
+      <figure id="middleView" hidden><figcaption id="middleLabel"></figcaption><canvas id="middle" aria-label="가운데 예시"></canvas></figure>
+      <figure><figcaption id="rightLabel"></figcaption><canvas id="right" aria-label="오른쪽 예시"></canvas></figure>
+    </div>
+    <div class="row">
+      <div class="group" id="playback">
+        <button id="play">일시정지</button>
+        <button id="prev" aria-label="이전 장">◀</button><button id="next" aria-label="다음 장">▶</button>
+        <select id="speed" aria-label="재생 속도"><option value="1">정속</option><option value="0.5">½ 속도</option><option value="0.25">¼ 속도</option></select>
+        <button id="mark">대표 장면</button>
+      </div>
+      <div class="group">
+        <select id="mode" aria-label="색과 빛"><option value="color">컬러 · 빛 켬</option><option value="ink">컬러 · 빛 끔</option><option value="mono">흑백 · 빛 끔</option></select>
+        <select id="backdrop" aria-label="배경 밝기" hidden><option value="dark">어두운 배경</option><option value="light">밝은 배경</option></select>
+        <button id="zoom" aria-pressed="false">4배 확대</button>
+        <form id="seeds" class="group">
+          <label for="seed">시드</label><input type="text" id="seed" inputmode="numeric" required list="samples" autocomplete="off">
+          <datalist id="samples"><option>53</option><option>5</option><option>17</option><option>79</option><option>3</option><option>73</option></datalist>
+          <button>적용</button>
+        </form>
+      </div>
+    </div>
+    <div class="row" id="timeline"><input type="range" min="0" value="0" id="frame" aria-label="프레임"><output for="frame" id="counter"></output></div>
+    <div class="group" id="marks" aria-label="비교할 장면" hidden></div>
+    <p id="question"></p>
+    <p id="note"></p>
+  </section>
+  <nav id="fireShortcuts" aria-label="불 연구 바로가기" hidden>
+    <div class="group"><strong>효과별 연구</strong>
+      <a id="fireEndLink">파이어볼 종료 기준 ↗</a>
+      <a id="hearthLink">모닥불·횃불 연구 ↗</a>
+      <a id="floorGuideLink">불바닥 기준작 ↗</a>
+      <a id="wallGuideLink">화염 장벽 기준작 ↗</a>
+      <a id="zonesLink">불바닥·장벽 함께 보기 ↗</a>
+    </div>
+    <div class="group" id="jetLinks">
+      <strong>화염방사기</strong>
+      <a id="jetGuideLink" aria-label="화염방사기 2차 기준작">2차 기준작 ↗</a>
+      <a id="jetExampleLink" aria-label="화염방사기 기본 예시">기본 예시 ↗</a>
+      <a id="jetSecondLink" aria-label="화염방사기 1·2차 비교">1·2차 비교 ↗</a>
+      <a id="jetLink" aria-label="화염방사기 원본과 1차 비교">원본·1차 ↗</a>
+    </div>
+  </nav>
+  <section class="use">
+    <div class="row"><h2>그릴 때 확인할 점</h2><a id="charge" hidden>구체 휴지기 보완 기준작 ↗</a><a id="shotHit" hidden>투사체 명중 2차 기준작 ↗</a><a id="source"></a></div>
+    <ol>
+      <li><b>유지할 형태</b><span id="hold"></span></li>
+      <li><b>움직일 부분</b><span id="motion"></span></li>
+      <li><b>적용 범위</b><span id="limit"></span></li>
+    </ol>
+  </section>
+  <section id="observations" class="use">
+    <div class="row"><h2>얼음 구체 관찰 기록</h2><button id="download" class="download">기록 내보내기</button></div>
+    <p id="condition"></p>
+    <form id="rating">
+      <div class="group">
+        <label>차이<select name="noticed" required><option value="">미판정</option><option>보임</option><option>안 보임</option><option>모르겠음</option></select></label>
+        <label>얼음다운 쪽<select name="ice" required><option value="">미판정</option><option>왼쪽</option><option>오른쪽</option><option>비슷함</option><option>모르겠음</option></select></label>
+        <label>더 자연스러운 쪽<select name="natural" required><option value="">미판정</option><option>왼쪽</option><option>오른쪽</option><option>비슷함</option><option>모르겠음</option></select></label>
+      </div>
+      <div class="row"><input name="memo" aria-label="관찰 메모" maxlength="500" placeholder="눈에 띈 순간과 이유 (선택)"><button>이 조건에 저장</button></div>
+    </form>
+    <p id="saved" role="status"></p>
+  </section>
+  <footer><a href="./README.md#재질별-제작-기준">근거와 적용 범위 ↗</a><span>재질 이름을 공개한 연구 화면 · 편집기와 기존 판별 기록은 유지됩니다.</span></footer>
+</main>
+</body>
+</html>

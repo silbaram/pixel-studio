@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>연기 재질 통합 가이드 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./principles.css">
+  <link rel="stylesheet" href="./materials.css">
+  <link rel="stylesheet" href="./smoke-study.css">
+  <script type="module" src="./smoke-study.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i> PIXEL VFX STUDIO</div>
+    <nav aria-label="연기 가이드 탐색"><a id="atlas" href="./catalog.html?id=smoke.ground">기준작 35종</a><a href="./catalog.html#combine">불과 연기 결합표</a><a id="materials">재질별 작화 기준</a><a href="#rules">공통 규칙</a><a id="fireLink">불 통합 가이드</a><a href="./README.md#연기-역할별-연구">연구 기록</a><a href="./WORKSHEET.md#연기-역할별-기록">제작 양식</a></nav>
+  </header>
+  <div class="intro">
+    <div><h1>연기 재질 통합 가이드</h1><p>표적을 가릴 때와 드러낼 때, 불의 잔열을 남길 때의 차이를 살펴봅니다.</p></div>
+    <form class="group" id="seeds">
+      <label for="seed">시드</label><input id="seed" list="selections" inputmode="numeric" required>
+      <datalist id="selections"><option>53</option><option>17</option><option>5</option><option>79</option></datalist>
+      <button>적용</button>
+    </form>
+  </div>
+  <section class="viewer" aria-label="연기 비교 재생">
+    <nav id="scenes" class="modes" aria-label="연기 기준작 7종"></nav>
+    <div class="row">
+      <div class="group"><h2 id="title"></h2><span id="status"></span></div>
+      <div class="group">
+        <select id="route" aria-label="이동 경로" hidden><option value="bend">방향 전환</option><option value="normal">직선 이동</option></select>
+        <select id="phase" aria-label="모닥불 구간" hidden><option value="end">소화까지</option><option value="hold">유지 반복</option></select>
+        <select id="step" aria-label="기준작과 비교할 요소"></select>
+        <select id="layer" aria-label="표시할 요소"><option value="all">장면 합성</option><option value="smoke">연기만 보기</option></select>
+      </div>
+    </div>
+    <p id="question"></p>
+    <div class="pair">
+      <figure><figcaption id="leftLabel"></figcaption><div><canvas id="left" aria-labelledby="leftLabel"></canvas></div></figure>
+      <figure><figcaption id="rightLabel"></figcaption><div><canvas id="right" aria-labelledby="rightLabel"></canvas></div></figure>
+    </div>
+    <div class="row timeline"><input id="frame" type="range" min="0" aria-label="현재 프레임"><output id="counter" for="frame"></output></div>
+    <div class="row">
+      <div class="group">
+        <button id="play">일시정지</button><button id="prev" aria-label="이전 장">◀</button><button id="next" aria-label="다음 장">▶</button>
+        <button id="restart">처음부터</button>
+        <select id="speed" aria-label="속도"><option value="1">정속</option><option value="0.5">½ 속도</option><option value="0.25">¼ 속도</option></select>
+        <label><input id="repeat" type="checkbox" checked>반복</label>
+      </div>
+      <div class="group">
+        <select id="mode" aria-label="색과 빛"><option value="color">컬러 · 빛 켬</option><option value="ink">컬러 · 빛 끔</option><option value="mono">흑백 · 빛 끔</option></select>
+        <select id="backdrop" aria-label="배경"><option value="dark">어두운 배경</option><option value="light">밝은 배경</option></select>
+        <select id="zoom" aria-label="배율"><option value="1">1배</option><option value="2">2배</option><option value="3">3배</option></select>
+      </div>
+    </div>
+    <div id="angles" class="group" hidden></div>
+    <div id="marks" class="group" aria-label="주요 장면"></div>
+    <div class="row" id="notes"><span id="note"></span><a id="source"></a></div>
+    <nav id="links" class="group" aria-label="같은 장면의 기준작과 비교"></nav>
+  </section>
+  <section class="use" id="roles">
+    <h2>역할별 기준작 7종</h2>
+    <p>단발·강공격, 모닥불, 횃불, 화염방사기를 새로 만들 때는 내장 연기 자리에 아래 연기 기준작 한 가지만 그립니다. <a href="./catalog.html#combine">새 제작 예시와 예외 ↗</a> 불 기준작 12개는 선정 당시의 합성으로 재생됩니다.</p>
+    <ol id="guides"></ol>
+  </section>
+  <section class="use" id="rules">
+    <h2>연기 공통 규칙</h2>
+    <ol>
+      <li><b>형태와 말림</b>크기가 다른 덩어리를 시차를 두고 부풀립니다. 큰 면은 안쪽으로 말고 작은 끝은 가늘게 갈라 둡니다. <a id="groundLink">A-5 지면 연기 ↗</a></li>
+      <li><b>빛과 그늘</b>윗면을 밝히고 말린 안쪽은 어둡게 둡니다. 폭발에서는 불 쪽 면에만 붉은 열기를 남깁니다. <a data-example="air" data-step="shade">같은 윤곽의 명암 ↗</a></li>
+      <li><b>관성과 상승</b>분리한 순간의 속도를 물려줍니다. 앞으로 나가는 힘이 줄면 부력이 더 잘 보입니다. <a data-example="trail" data-step="motion">이동 속도만 비교 ↗</a></li>
+      <li><b>갈라짐과 소멸</b>겉과 속에 틈을 내고 가는 결을 남깁니다. 불이 꺼져도 먼저 나온 연기는 각자 식습니다. <a data-example="torch" data-step="fade">소멸 곡선 ↗</a></li>
+      <li><b>농도와 겹침</b>시야 차단용은 중심 밀도를 지킵니다. 공중·잔상·작은 연기는 겹친 곳의 농도만 제한하고 폭발은 이동으로 표적을 드러냅니다. <a data-example="air" data-step="density">겹침 농도 ↗</a></li>
+      <li><b>발생과 중단</b>이동 잔상 2차는 도착 전 7장을 미리 압니다. 도착 시점을 모르면 신호 뒤 감속하는 별도 실험을 참고하세요. <a data-example="trail" data-step="reactive">충돌 반응 실험 ↗</a></li>
+    </ol>
+    <div id="palette" aria-label="역할별 팔레트에서 고른 네 색">
+      <div>지면·공중 · 8색 중 4색<i style="--a:#201e32;--b:#413c56;--c:#8b8198;--d:#cec5cc"></i></div>
+      <div>이동 잔상 · 밝은 면 4색<i style="--a:#867c97;--b:#a99fb9;--c:#cec6d7;--d:#eee7ec"></i></div>
+      <div>불에 딸린 연기 · 4색<i style="--a:#332e3b;--b:#514550;--c:#746470;--d:#95838a"></i></div>
+      <div>폭발 · 잔열 7색 중 4색<i style="--a:#321e2a;--b:#683034;--c:#9c4328;--d:#c36630"></i></div>
+      <div>폭발 · 식은 뒤 7색 중 4색<i style="--a:#211f2b;--b:#403943;--c:#60555c;--d:#817372"></i></div>
+    </div>
+  </section>
+  <footer>연구 화면에서 측정한 표적 대비와 가림은 실제 플레이어 인식률과 다릅니다. 다중 효과·유닛·체력바 가림과 엔진 신호 지연은 게임에서 별도 검증해야 합니다.</footer>
+</main>
+</body>
+</html>

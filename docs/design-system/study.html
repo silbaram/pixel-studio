@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>새 재료 비교 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./principles.css">
+  <link rel="stylesheet" href="./study.css">
+  <script type="module" src="./study-view.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i> PIXEL VFX STUDIO</div>
+    <nav><a href="./rules.html">A 화풍 규칙</a><a href="./trials.html">이전 비교</a>
+      <button id="export" disabled>평가 0건 내려받기</button></nav>
+  </header>
+  <div class="intro">
+    <div><div class="kicker">A-5　/　제작 실험</div><h1>새 재료 비교</h1></div>
+    <nav class="modes" aria-label="재질"><button id="show-smoke">연기</button><button id="show-fire">불 폭발</button><button id="show-combine">불·연기 조합</button></nav>
+  </div>
+  <nav id="views" aria-label="비교할 요소"></nav>
+  <section aria-labelledby="question">
+    <div class="lead"><h2 id="question"></h2><p id="hint"></p></div>
+    <div id="seedBar" class="row">
+      <div class="row">
+        <form id="seedForm" class="row">
+          <label for="seed">시드</label>
+          <input id="seed" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="seedError" title="0부터 4,294,967,295까지의 정수">
+          <button id="applySeed">적용</button>
+        </form>
+        <div class="row" id="seedPresets" role="group" aria-label="기준 시드"><span>기준</span></div>
+      </div>
+      <div class="row">
+        <button id="previousSeed" disabled>이전 시드</button>
+        <button id="randomSeed">랜덤 생성</button>
+        <button id="lockSeed" aria-pressed="false">시드 고정</button>
+        <label><input type="checkbox" id="randomLoop"> 랜덤 반복</label>
+      </div>
+    </div>
+    <div id="seedError" role="alert" hidden></div>
+    <div class="row options">
+      <div class="row">
+        <label id="alignLabel">연막
+          <select id="align"><option value="start">발생부터</option><option value="end">끝 맞춤</option><option value="phase">수명 비율 맞춤</option></select>
+        </label>
+        <label>배경 <select id="bg"><option value="dark">어둡게</option><option value="bright">밝게</option><option value="gray">회색</option><option value="arena">전투장</option></select></label>
+        <label>배율 <select id="zoom"><option value="1">1배</option><option value="2">2배</option><option value="3">3배</option></select></label>
+        <label id="flatLabel" hidden><input type="checkbox" id="flat"> 안쪽 명암도 줄이기</label>
+        <label id="timingLabel" hidden>비교 항목
+          <select id="timingCut"></select>
+        </label>
+        <label id="detailLabel" hidden>비교 항목
+          <select id="detailCut"></select>
+        </label>
+        <label id="flameLabel" hidden>비교 조건
+          <select id="flameCut"></select>
+        </label>
+        <label id="guideLabel" hidden><input type="checkbox" id="guide"> 폭발 중심선</label>
+        <button id="tune" hidden aria-controls="reveal" aria-pressed="false">연기 전환 조절</button>
+        <button id="cooling" hidden aria-pressed="false">불씨와 잔열 비교</button>
+        <button id="checkToggle" hidden aria-controls="checks" aria-expanded="false">품질 점검 열기</button>
+      </div>
+      <div class="modes" aria-label="비교 방식"><button id="side" aria-pressed="true">나란히</button><button id="single" aria-pressed="false">같은 자리</button></div>
+    </div>
+    <div id="reveal" hidden>
+      <label>시작 늦추기 <output for="delay" id="delayValue"></output>
+        <input id="delay" type="range" min="0" max="4" step="1">
+      </label>
+      <label>진해지는 시간 <output for="rise" id="riseValue"></output>
+        <input id="rise" type="range" min="4" max="16" step="1">
+      </label>
+      <div class="row"><button id="soft">부드럽게</button><button id="resetReveal">개선판 값</button></div>
+    </div>
+    <div id="switch" class="row" hidden><div id="choices" class="row"></div><span>그림을 누르거나 ← → 키로 바로 전환</span></div>
+    <div id="art"></div>
+    <template id="pane">
+      <figure><figcaption><span></span><b></b><small></small></figcaption>
+        <div class="stage"><canvas></canvas></div>
+      </figure>
+    </template>
+    <div class="row clock">
+      <div class="row">
+        <button id="run">▶ 재생</button>
+        <button id="prev" aria-label="이전 프레임">‹</button><button id="next" aria-label="다음 프레임">›</button>
+        <select id="speed" aria-label="재생 속도"><option value="1">정속</option><option value=".25">¼ 속도</option></select>
+        <label><input id="loop" type="checkbox" checked> 반복</label>
+      </div>
+      <div id="events" class="row"></div>
+      <output id="position" for="time"></output>
+    </div>
+    <input type="range" min="0" id="time" aria-label="동시에 프레임 찾기">
+    <div id="timing" class="row"><span id="about"></span><span id="mode"></span></div>
+  </section>
+  <section id="checks" hidden aria-labelledby="checkTitle">
+    <div class="row">
+      <h2 id="checkTitle">A-6 공중 폭발 점검</h2>
+      <button id="checkPlay">▶ 전체 정속 재생</button>
+    </div>
+    <p>한 번 터지는 공중 폭발의 점검 기준입니다. 프레임을 눌러 원인을 보고, 1배 정속에서 유지할지 직접 판단하세요.</p>
+    <p id="checkStatus" role="status"></p>
+    <div id="checkResults"></div>
+    <div id="checkActions" hidden>
+      <label>관찰 구간과 판단 이유<input id="checkNote" maxlength="500" placeholder="예외로 남길 연출이나 수정할 부분"></label>
+      <div class="row">
+        <a href="./WORKSHEET.md">제작 양식 ↗</a>
+        <button id="checkDownload">점검표 내려받기</button>
+      </div>
+    </div>
+  </section>
+  <section id="review">
+    <div class="row"><h2>비교 기록</h2><span id="progress"></span></div>
+    <p id="help">먼저 1배 정속으로 보고 기록하세요. 배경과 시드가 바뀌면 별도 평가로 저장됩니다.</p>
+    <form id="form">
+      <div id="fields"></div>
+      <label>눈에 띈 장면이나 이유<input id="note" name="note" maxlength="500" placeholder="선택 입력"></label>
+      <div class="row"><span role="status" id="status"></span><button id="save">평가 저장</button></div>
+    </form>
+    <details><summary id="count">저장한 평가</summary><div id="history"></div></details>
+  </section>
+  <footer><a id="fireGuide" hidden>불 통합 가이드</a><a id="smokeRoles" hidden>연기 통합 가이드 · 지면 연막 기준작</a><a href="./orb.html">불 구체 비교 →</a><a href="./README.md">제작 순서와 실험 조건 ↗</a><span>연구용 시안 · 작업실과 저장한 VFX는 그대로 유지됩니다.</span></footer>
+</main>
+</body>
+</html>

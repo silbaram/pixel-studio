@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>원본 연막의 입체감 · Pixel VFX Studio</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../electric-study/study.css">
+<style>
+[hidden]{display:none!important}
+main{max-width:1160px}
+nav{flex-wrap:wrap}
+h1{margin-top:22px}
+#modes,#marks,#settings{gap:6px}
+#marks button{font-size:13px;padding:6px 9px}
+#hint{min-height:24px}
+#settings{margin-top:12px;border-top:1px solid var(--edge);padding-top:12px}
+#settings select{padding:6px 8px}
+#settings label{display:flex;align-items:center;gap:6px}
+#settings #diffLabel{margin-right:12px}
+#settings label:first-child{margin-right:auto;color:var(--lime)}
+#views{--size:260px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--size) + 2px)),1fr));gap:10px;margin:12px 0;overflow:auto;scrollbar-color:var(--edge) var(--ink)}
+#views.zoom{--size:520px}
+#views figure{min-width:calc(var(--size) + 2px)}
+#views canvas{margin:0 auto;width:var(--size);max-width:none;height:auto}
+#views figcaption{color:#e4eefc;align-items:center;gap:5px;flex-wrap:wrap}
+#views span{display:inline;color:var(--muted);font-variant-numeric:tabular-nums}
+#views .light{background:#000}
+#views figure:last-child{grid-column:1/-1}
+@media(min-width:900px){#views:not(.zoom) figure:last-child{grid-column:auto}}
+#review{border-top:1px solid var(--edge);padding-top:12px;margin-top:16px}
+#review summary{cursor:pointer;color:var(--lime);font-weight:bold}
+#review label{display:grid;gap:5px}
+#review form{display:grid;gap:10px;margin-top:10px}
+#review input{background:var(--ink);border:1px solid var(--edge);border-radius:6px;padding:9px;color:inherit;cursor:text;min-width:0}
+#review button,#review select{justify-self:start;width:auto}
+#time{width:100%;margin:14px 0 0;display:block}
+.timeline{gap:6px}
+.timeline label{display:flex;align-items:center;gap:4px}
+#repeat{min-width:0;flex:none}
+.timeline output{margin-left:6px;font-variant-numeric:tabular-nums}
+#range{margin-left:auto}
+#watch{margin-top:12px}
+#watch [aria-pressed=true]{color:var(--lime)}
+#reading{border-top:1px solid var(--edge);margin-top:16px;padding-top:14px}
+#reading p{margin-top:6px}
+#values{color:#cae5ff;font-variant-numeric:tabular-nums}
+footer{line-height:1.8}
+@media(max-width:650px){
+  #views{gap:7px}
+  #views figcaption{justify-content:flex-start}
+  #position{margin-left:auto}
+  #range{margin-left:0}
+  .break{flex-basis:100%}
+  .timeline label{font-size:12px}
+  #modes{display:grid;grid-template-columns:1fr 1fr}
+  #range,#speed{padding:5px;font-size:12px}
+  #marks button{font-size:12px;padding:5px 7px}
+}
+@media(min-width:740px) and (max-height:820px){
+  main{padding-top:14px}
+  h1{margin-top:10px}
+  section{margin-top:10px;padding:12px}
+}
+</style>
+<script type="module" src="./smoke-view.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <small>PIXEL VFX STUDIO　/　A-2 · 면과 명암</small>
+    <nav><a href="../../docs/design-system/index.html">공통 작화 원칙</a><a href="../electric-study/strike.html">원본 낙뢰</a><a href="../../docs/material-research/SMOKE-BOMB.md">분석 기록</a></nav>
+  </header>
+  <h1>원본 연막의 입체감</h1>
+  <p>원본을 정속으로 본 뒤, 같은 시점에서 빛과 면이 어떻게 달라지는지 비교해 보세요.</p>
+  <section aria-label="같은 시점의 원본 연막 비교">
+    <div class="toolbar" id="modes" role="group" aria-label="비교할 특징">
+      <button value="original" aria-pressed="false">원본 보기</button>
+      <button value="probe" aria-pressed="false">단서별 비교</button>
+      <button value="tone" aria-pressed="true">명암 비교</button>
+      <button value="depth" aria-pressed="false">앞뒤 가림</button>
+      <button value="light" aria-pressed="false">색과 빛</button>
+      <button value="fade" aria-pressed="false">소멸과 잔연기</button>
+    </div>
+    <div class="toolbar" id="settings">
+      <label hidden id="probeLabel">바꿀 단서 <select id="probe"></select></label>
+      <label hidden id="diffLabel"><input type="checkbox" id="diff">바뀐 위치 표시</label>
+      <label>크기 <select id="zoom"><option value="1">1배 · 원본</option><option value="2">2배 · 도트</option></select></label>
+      <label>배경 <select id="background"><option value="dark">어두움</option><option value="gray">회색</option><option value="bright">밝음</option><option value="arena">전투 연습장</option></select></label>
+    </div>
+    <p id="hint"></p>
+    <div id="views">
+      <figure><figcaption><b></b><span></span></figcaption><canvas></canvas></figure>
+      <figure><figcaption><b></b><span></span></figcaption><canvas></canvas></figure>
+      <figure><figcaption><b></b><span></span></figcaption><canvas></canvas></figure>
+    </div>
+    <div class="timeline">
+      <button class="primary" id="play">▶ 재생</button>
+      <button id="prev" aria-label="이전 프레임">‹</button>
+      <button id="next" aria-label="다음 프레임">›</button>
+      <output id="position" for="time" aria-live="off"></output>
+      <span class="break"></span>
+      <select id="range" aria-label="재생 구간">
+        <option value="0">전체 0~149</option>
+        <option value="23">판별 23~67</option>
+        <option value="41">빛이 꺼진 뒤 41~67</option>
+        <option value="intro">생성 0~40</option>
+        <option value="growth">팽창 41~83</option>
+        <option value="84">소멸 84~149</option>
+      </select>
+      <select id="speed" aria-label="재생 속도"><option value="1">정속</option><option value=".5">½ 속도</option><option value=".25">¼ 속도</option></select>
+      <label><input type="checkbox" id="repeat"> 반복</label>
+    </div>
+    <input type="range" id="time" min="0" max="149" value="67" aria-label="공통 프레임">
+    <div id="marks" class="toolbar" role="group" aria-label="주요 시점"></div>
+    <div class="toolbar" id="watch" hidden>
+      <button value="23">① 23~67번 보기</button>
+      <button value="84">② 84~149번 보기</button>
+    </div>
+    <div id="reading">
+      <h2 id="phase"></h2>
+      <p id="values"></p>
+      <p id="note"></p>
+    </div>
+    <details id="review" hidden>
+      <summary>원본 선호 기록하기</summary>
+      <form>
+        <p>두 구간을 보고 좋은 점이나 어색한 점을 적어 주세요. 기록은 이 기기에 파일로 저장됩니다.</p>
+        <label>생성 · 29번 전후<input name="intro" required maxlength="500"></label>
+        <label>팽창 · 41~67번<input name="growth" required maxlength="500"></label>
+        <label>소멸 · 84~149번<input name="fade" required maxlength="500"></label>
+        <label>A 화풍 기준작으로 삼고 싶은가요?
+          <select name="preference" required>
+            <option value="">선택해 주세요</option><option>전체</option><option>일부 구간만</option><option>아니요</option><option>판단 보류</option>
+          </select>
+        </label>
+        <label>그렇게 판단한 이유와 구간<input name="reason" required maxlength="500"></label>
+        <button type="submit">기록 다운로드 (.json)</button>
+      </form>
+    </details>
+  </section>
+  <footer>원본 연막 · 시드 5 · 260 × 176px · 30fps · 5초. 최근접 방식으로 표시합니다. 브라우저 배율을 100%로 맞춰 주세요. 비교 화면은 같은 프레임을 사용합니다.</footer>
+</main>
+</body>
+</html>

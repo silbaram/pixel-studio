@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>얼음 작화 기준 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./principles.css">
+  <link rel="stylesheet" href="./ice-guide.css">
+  <script type="module" src="./ice-guide.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i> PIXEL VFX STUDIO</div>
+    <nav aria-label="관련 자료">
+      <a id="atlas" href="./catalog.html?id=ice.orb">기준작 35종</a>
+      <a href="./materials.html?axis=trio4#ice">구체 비교</a>
+      <a href="./ice-spikes.html">가시 비교</a>
+      <a href="./ice-trail.html">잔상 비교</a>
+      <a href="./ice-impact.html">폭발과 파쇄</a>
+      <a href="./projectiles.html?view=ice">투사체 세 종료 1차</a>
+      <a href="./projectiles.html?view=guide&ref=ice.flight">투사체 기준작</a>
+      <a href="./projectiles.html?view=guide&ref=ice.hit">명중 2차</a>
+      <a href="./README.md#얼음-작화-기준">기준서</a>
+      <a href="./WORKSHEET.md">제작 양식</a>
+    </nav>
+  </header>
+  <div class="intro">
+    <div>
+      <h1>얼음 작화 기준</h1>
+      <p>단단한 면은 고정하고 빛을 움직입니다. 깨질 때는 그 면이 그대로 파편에 이어집니다.</p>
+    </div>
+    <span class="kicker">A 화풍 · 얼음 9종 중 형태 5종</span>
+  </div>
+  <nav id="chapters" aria-label="얼음 형태">
+    <a href="#orb"><span>01</span>구체 3차</a>
+    <a href="#spikes"><span>02</span>가시 5차 분해</a>
+    <a href="#shatter"><span>02</span>가시 시점 3차 · 예고 구분선 보완</a>
+    <a href="#trail"><span>03</span>잔상 3차</a>
+    <a href="#burst"><span>04</span>지면 폭발</a>
+    <a href="#block"><span>05</span>블록 파쇄 2차 · 예고 보완</a>
+  </nav>
+  <section class="viewer" aria-label="재질 분해">
+    <div class="row">
+      <h2 id="title"></h2>
+      <div class="row">
+        <form id="seeds" class="row"><label for="seed">시드</label><input id="seed" inputmode="numeric" required><button>적용</button></form>
+        <select id="speed" aria-label="속도"><option value="1">정속</option><option value="0.5">½ 속도</option><option value="0.25">¼ 속도</option></select>
+        <button id="mono" aria-pressed="false">흑백</button>
+        <button id="glow" aria-pressed="false" hidden>가산광</button>
+        <button id="scale" aria-pressed="true">원본 크기</button>
+        <button id="light" aria-pressed="false">밝은 배경</button>
+      </div>
+    </div>
+    <div id="pictures">
+      <figure><figcaption></figcaption><canvas></canvas></figure>
+      <figure><figcaption></figcaption><canvas></canvas></figure>
+      <figure><figcaption></figcaption><canvas></canvas></figure>
+    </div>
+    <div class="row" id="timeline">
+      <button id="play">일시정지</button>
+      <button id="prev" aria-label="이전 장">◀</button>
+      <button id="next" aria-label="다음 장">▶</button>
+      <input id="frame" type="range" step="1" aria-label="장면 선택">
+      <output for="frame" id="counter"></output>
+    </div>
+    <div class="row controls">
+      <div class="row" id="marks" role="group" aria-label="주요 장면"></div>
+      <span id="settings"></span>
+    </div>
+    <div class="row guide-notes">
+      <p id="reading"></p>
+      <a id="comparison" hidden>시점 조절과 비교 ↗</a>
+      <a id="warning" hidden></a>
+    </div>
+  </section>
+  <section class="use">
+    <div class="row"><h2>다른 그림에 옮길 때</h2><span id="scope"></span></div>
+    <ol>
+      <li><b>고정할 구조</b><span id="form"></span></li>
+      <li><b>움직일 빛과 형태</b><span id="motion"></span></li>
+      <li><b>다시 볼 신호</b><span id="risk"></span></li>
+    </ol>
+  </section>
+  <footer>
+    <a href="./projectiles.html?view=guide&ref=ice.flight">투사체 기준작</a>
+      <a href="./projectiles.html?view=guide&ref=ice.hit">명중 2차</a>
+      <a href="./README.md#얼음-작화-기준">근거와 적용 범위 ↗</a>
+    <span id="display">얼음 작화 분석 · 가산광 끔 · 30fps</span>
+  </footer>
+</main>
+</body>
+</html>

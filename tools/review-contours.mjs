@@ -112,7 +112,7 @@ for(const p of materialCatalog){
 const quote=value=>'"'+String(value).replaceAll('"','""')+'"';
 const data='\uFEFF'+csv.map(line=>line.map(quote).join(',')).join('\n')+'\n';
 writeFileSync(dir+'/REVIEW.csv',data);
-if(process.argv.includes('--record'))writeFileSync('plans/quality/REVIEW.csv',data);
+if(process.argv.includes('--record'))writeFileSync('docs/archive/quality/REVIEW.csv',data);
 const template=readFileSync(new URL('./material-quality/contours.html',import.meta.url),'utf8');
 copyFileSync(new URL('./material-quality/contours.js',import.meta.url),dir+'/contours.js');
 writeFileSync(dir+'/index.html',template.replace('/*PREVIEWS*/',()=>JSON.stringify(review).replaceAll('<','\\u003c')));

@@ -1,0 +1,47 @@
+main{width:min(1160px,96%)}
+main.triple{width:min(1400px,98%)}
+#studies{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#studies a{padding:7px 11px;background:var(--surface);border:1px solid var(--line);border-radius:7px}
+#studies [aria-current]{border-color:var(--blue);color:var(--blue)}
+#studyOptions{margin-bottom:10px;color:var(--blue);font-size:14px}
+#studyOptions a{color:var(--blue)}
+#related{display:flex;gap:12px;flex-wrap:wrap}
+#studyOptions select{max-width:100%}
+.solo #panels{grid-template-columns:1fr}
+.use ol+h2{margin-top:18px}
+#seed{width:96px;color:var(--text);background:var(--well);border:1px solid var(--line);border-radius:7px;padding:9px}
+.viewer{margin:12px 0 20px}
+.note{font-size:14px;color:var(--soft);margin-top:12px}
+.note p{flex:1 1 420px}
+#when,#counter{font-variant-numeric:tabular-nums}
+#panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 16px}
+.triple #panels{grid-template-columns:repeat(3,minmax(0,1fr))}
+figcaption{padding:6px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+figcaption b{color:#acdafa}
+figcaption span{font-size:13px;color:var(--soft)}
+figure div{overflow:auto;background:var(--bg)}
+canvas{margin:0 auto}
+input{accent-color:var(--blue)}
+#signal{width:clamp(88px,12vw,166px)}
+#frame{flex:1;min-width:60px}
+#play{min-width:80px}
+#counter{min-width:136px;text-align:right}
+#marks button{font-size:13px;padding:5px 8px}
+button[aria-pressed=true]{background:#253f5f;border-color:var(--blue)}
+.tools{margin-top:12px}
+.use a{color:var(--blue)}
+.use p{font-size:14px}
+@media(max-width:880px){
+  #panels,.triple #panels{grid-template-columns:1fr}
+  #chapters{display:grid;grid-template-columns:repeat(3,1fr)}
+  #chapters a{font-size:14px;padding:8px 2px}
+  button,select{padding:5px 8px}
+  .viewer{padding:9px}
+  #timeline{position:sticky;bottom:0;background:var(--surface);padding:6px 0}
+  .row{gap:6px}
+}
+@media(max-width:480px){
+  #frame{order:1;flex-basis:100%}
+  #counter{min-width:96px;font-size:13px}
+  #play{min-width:64px}
+}

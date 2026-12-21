@@ -1,0 +1,47 @@
+.viewer{border-radius:0 0 14px 14px;border-top:0}
+label,#counter{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#c4d6f0}
+input{accent-color:var(--blue)}
+input[type=checkbox]{width:15px;height:15px}
+canvas{margin:0 auto}
+.pair figure{border-radius:9px}
+.pair figcaption{padding:7px 0;font-weight:700}
+.pair figcaption.reference{background:#183957;color:#9edaff}
+.reference::after{content:"5차 작화";margin-left:9px;padding:2px 6px;font-size:11px;color:#102135;background:#a2dbff;border-radius:4px}
+#comparisonTip{font-size:13px;color:var(--blue);margin-top:6px}
+.pair.bright figure{background:#d8dce3}
+.pair.large canvas{width:528px}
+#frame{margin:0;min-width:50px;flex:1}
+#counter{min-width:4ch;font-variant-numeric:tabular-nums}
+#seed{width:9em;padding:6px;background:var(--well);color:var(--text);border-radius:6px;border:1px solid #354961}
+.tools{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+#marks button{padding:5px 9px;font-size:12px}
+button[aria-pressed=true]{background:#254461;border-color:#68bffa;color:#d7ecff}
+#reading{margin-top:14px}
+#ringControls:not([hidden]){display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin:0 0 14px;padding:10px 12px;background:var(--well);border:1px solid var(--line);border-radius:8px}
+#ringControls .row:first-child{flex:1 1 320px;min-width:0}
+#ringControls label{font-weight:600}
+#ringValue{min-width:3ch;text-align:right;color:var(--blue);font-variant-numeric:tabular-nums}
+#ringAngle{flex:1;min-width:80px;margin:0;height:24px;cursor:pointer}
+#ringControls [role=group]{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+#ringControls button{padding:5px 7px;font-size:12px;white-space:nowrap}
+@media(max-width:610px){
+  #ringControls [role=group]{width:100%;grid-template-columns:repeat(3,1fr)}
+  #ringControls button{padding-inline:2px}
+}
+.pair.spatial figcaption:last-of-type{padding-inline:4px}
+.pair.spatial #rightLabel{background:#183957;color:#9edaff}
+.pair.spatial.large canvas{width:640px}
+@media(min-width:1410px){main:has(.spatial.large){width:min(1340px,96%)}}
+@media(max-width:1409px){.pair.spatial.large{grid-template-columns:1fr}}
+@media(max-width:800px){.pair.spatial{grid-template-columns:1fr}.pair.spatial.large canvas{width:320px}main:has(.spatial) #zoom{display:none}}
+.use{margin-top:22px}
+@media(max-width:1180px){.pair.large{grid-template-columns:1fr}}
+@media(max-width:630px){
+  .pair{grid-template-columns:1fr}
+  #zoom{display:none}
+  .pair.large canvas{width:264px}
+  #play{min-width:70px}
+  #timeline{gap:5px}
+  #marks{gap:5px}
+  #seeds{margin-top:4px}
+}
