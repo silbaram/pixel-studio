@@ -5,10 +5,21 @@ import {resolve} from 'node:path';
 import {spawn} from 'node:child_process';
 import {upstreamInventory} from '../src/effects/upstream-inventory.js';
 import {upstreamBundles as initialBundles} from '../src/effects/upstream-bundles.js';
-import {originalPaths,writeBundles} from './build-upstream-options.mjs';
-const root=fileURLToPath(new URL('../',import.meta.url)),research=resolve(root,'research'),out=resolve(research,'effect-checks');await mkdir(out,{recursive:true});
+import {originalPaths,upstreamReports,writeBundles} from './build-upstream-options.mjs';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const research=fileURLToPath(upstreamReports),out=resolve(research,'effect-checks');
+await mkdir(out,{recursive:true});
 const currentBundles=[...initialBundles];const connected=new Set(currentBundles.map(b=>b.provenance.path.replace('src/fx/','').replace('.js','')));
-let old;try{old=JSON.parse(await readFile(resolve(research,'effect-status.json'),'utf8'));}catch{}
+// Resume older runs without rewriting or removing their original reports.
+let old;
+for(const dir of [research,resolve(root,'research')]){
+  try{
+    old=JSON.parse(await readFile(resolve(dir,'effect-status.json'),'utf8'));
+    break;
+  }catch(error){
+    if(error.code!=='ENOENT')throw error;
+  }
+}
 const prior=new Map(old?.effects.map(e=>[e.id,e])??[]),stage=(status='not-run',extra={})=>({status,...extra});
 const effects=[];
 for(const item of upstreamInventory){

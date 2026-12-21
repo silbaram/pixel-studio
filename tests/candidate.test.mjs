@@ -1,6 +1,6 @@
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, writeFile, readFile, stat, symlink, mkdir, readdir, open } from 'node:fs/promises';
+import { mkdtemp, writeFile, readFile, stat, symlink, mkdir, readdir, open, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -12,8 +12,12 @@ import { SCHEMA, renderProject, buildAtlas, composeProjects } from '../src/core/
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const candidate = () => ({ schema: SCHEMA, id: 'tiny-burst', name: 'Tiny burst', width: 24, height: 24, fps: 8, duration: 0.5, seed: 4, loop: false, params: { intensity: 1, scale: 1, angle: 0 }, layers: {}, source: "return { layers: [{ id: 'core', draw(p,t,{duration}) { if(t < duration * 0.8) { p.dot(0,0,fx.hex('#77aaff')); p.glow(0,0,3,fx.hex('#3344ff'),0.2); } } }] };" });
+// Each case and its external link target stay inside this run's temporary directory.
+const workspace = await mkdtemp(join(tmpdir(), 'vfx-candidate-'));
+after(() => rm(workspace, { recursive: true, force: true }));
+
 async function setup(project = candidate()) {
-  const root = await mkdtemp(join(tmpdir(), 'vfx-candidate-'));
+  const root = await mkdtemp(join(workspace, 'case-'));
   await writeFile(join(root, 'input.json'), JSON.stringify(project));
   return { root, project: 'input.json', out: 'review' };
 }
@@ -58,7 +62,7 @@ test('input/output traversal and symlink escapes are rejected without writing or
   const options = await setup();
   await assert.rejects(reviewCandidate({ ...options, out: '../escape' }), /inside/);
   await assert.rejects(reviewCandidate({ ...options, project: '../input.json' }), /inside/);
-  const external = await mkdtemp(join(tmpdir(), 'vfx-outside-'));
+  const external = await mkdtemp(join(workspace, 'outside-'));
   await writeFile(join(external, 'other.json'), JSON.stringify(candidate()));
   // Windows without Developer Mode may forbid symlinks. Directory junctions
   // still exercise the same real lstat checks on ancestors and the final entry.

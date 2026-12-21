@@ -1,19 +1,27 @@
-from browser_tools import chromium
-import json, time
-with chromium(system_default='/usr/bin/chromium') as browser:
- page=browser.new_page(viewport={'width':1440,'height':1100},device_scale_factor=1)
- errors=[]
- page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto('http://127.0.0.1:4181/pages/advanced.html',wait_until='networkidle')
- page.wait_for_timeout(1500)
- print('errors',errors)
- print('state',page.evaluate('({ project: window.vfxStudio?.project.name, layers: window.vfxStudio?.layers.length, stats: window.vfxStudio?.currentStats })'))
- page.get_by_role('button',name='미리보기 일시 정지',exact=True).click()
- page.locator('#timeline-seek').fill('0.4')
- page.wait_for_timeout(200)
- page.screenshot(path='qa/studio-desktop.png',full_page=True)
- print('overflow',page.evaluate('({w:innerWidth,s:document.documentElement.scrollWidth})'))
- page.set_viewport_size({'width':390,'height':844})
- page.wait_for_timeout(300)
- page.screenshot(path='qa/studio-mobile.png',full_page=True)
- print('mobile overflow',page.evaluate('({w:innerWidth,s:document.documentElement.scrollWidth})'))
+"""Capture the advanced editor at the same paused time on desktop and mobile."""
+import os
+from pathlib import Path
+
+from browser_tools import chromium, studio_server
+
+output = Path(os.environ.get("PIXEL_STUDIO_UI_REPORT") or "artifacts/capture-ui")
+output.mkdir(parents=True, exist_ok=True)
+system_chromium = "/usr/bin/chromium"
+with studio_server() as base, chromium(system_default=system_chromium if Path(system_chromium).is_file() else None) as browser:
+    page = browser.new_page(viewport={"width": 1440, "height": 1100}, device_scale_factor=1)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(base + "/pages/advanced.html")
+    page.wait_for_function("() => !!window.vfxStudio?.currentStats")
+    page.locator("#timeline-seek").fill("0.4")
+    # The timeline moves before the render worker has delivered the new pixels.
+    page.wait_for_function("""() => !vfxStudio.playing &&
+        Math.abs(vfxStudio.time - 0.4) < 0.001 &&
+        Math.abs(vfxStudio.currentStats?.time - vfxStudio.time) < 0.001""")
+    print("state", page.evaluate("({project: vfxStudio.project.name, layers: vfxStudio.layers.length, stats: vfxStudio.currentStats})"))
+    for name, width, height in [("desktop", 1440, 1100), ("mobile", 390, 844)]:
+        page.set_viewport_size({"width": width, "height": height})
+        path = output / f"studio-{name}.png"
+        page.screenshot(path=path, full_page=True)
+        print(path, page.evaluate("({width: innerWidth, content: document.documentElement.scrollWidth})"))
+    assert not errors, errors

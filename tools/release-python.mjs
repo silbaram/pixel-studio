@@ -8,7 +8,7 @@ const scripts = new Map([
 const [job,...args]=process.argv.slice(2);
 if(!scripts.has(job))throw Error('Choose package, source or windows.');
 const python=process.env.PYTHON || (process.platform==='win32'?'python':'python3');
-const result=spawnSync(python,[scripts.get(job),...args],{
+const result=spawnSync(python,['-B',scripts.get(job),...args],{
   cwd:new URL('..',import.meta.url),stdio:'inherit',windowsHide:true,
   env:{...process.env,PYTHONUTF8:'1'}
 });
