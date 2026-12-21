@@ -1,3 +1,4 @@
+import {categoryGallery,viewerControls} from './library-view.js';
 import {pickMaterial} from './revisions.js';
 import {composite} from '../../upstream/src/core/fx.js';
 import {materialSources} from '../../src/effects/material-parts/index.js';
@@ -25,6 +26,7 @@ function button(text,handler,cls,label){
 const press=(el,on)=>el.setAttribute('aria-pressed',String(on));
 const mobile=matchMedia('(max-width:860px)');
 const query=new URLSearchParams(location.search);
+const selectCategory=categoryGallery();
 const cards=new Map(),undo=[],ctx=$('canvas').getContext('2d');
 let favorites=new Set(),draft=newBundle(),role='',onlySaved=false;
 let active=getMaterial(query.get('part'))??searchMaterials()[0];
@@ -95,8 +97,13 @@ function filter(initialId){
   const category=$('category').value;
   const search=$('search').value,source=$('source').value,mode=$('mode').value;
   const results=searchMaterialGroups({search,source,category,role,mode,sort:$('sort').value,favorites:onlySaved?favorites:null},initialId??active.id);
+  selectCategory(category);
+  const extra=$('filters-toggle').querySelector('b'), count=[category,source,mode].filter(Boolean).length;
+  extra.textContent=count;
+  extra.hidden=!count;
   matches=results.matches;
-  $('count').textContent=groupCount(results)+(matches.length===materialCatalog.length?' · '+materialSources.length+'개 원본':'');
+  $('count').textContent=groupCount(results);
+  if(matches.length===materialCatalog.length)$('count').append(node('span',' · '+materialSources.length+'개 원본'));
   $('reset').hidden=!(search||role||category||source||mode||onlySaved);
   $('empty').hidden=!!matches.length;
   $('empty').querySelector('p').textContent=onlySaved&&!favorites.size?'카드의 별을 눌러 자주 쓰는 재료를 모아 보세요.':'조건에 맞는 재료가 없습니다.';
@@ -118,20 +125,27 @@ function reset(){
 function stop(){
   if(animation!==null)cancelAnimationFrame(animation);
   animation=null;
-  $('play').textContent='▶';$('play').title='재생';$('play').setAttribute('aria-label','재생');
+  $('play').textContent='▶';$('play').title='재생 (Space)';$('play').setAttribute('aria-label','재생');
 }
 function paint(i){
   frame=i;
   const f=player.render(i);
-  composite(f,image.data);
+  const mode=$('render-mode').value, pixels=image.data;
+  composite(f,pixels,null,mode==='color'?1:0);
+  if(mode==='mono'){
+    for(let k=0;k<pixels.length;k+=4)
+      pixels[k]=pixels[k+1]=pixels[k+2]=Math.round(.2126*pixels[k]+.7152*pixels[k+1]+.0722*pixels[k+2]);
+  }
+  $('no-ink').hidden=mode==='color'||!$('muted').hidden||f.color.some(c=>c>>>24)||!f.light.some(c=>c&0xffffff);
   ctx.putImageData(image,-player.view.left,-player.view.top);
   $('time').value=i;
+  $('time').style.setProperty('--progress',(i/Math.max(1,player.frames-1)*100)+'%');
   $('position').textContent=(i+1)+' / '+player.frames;
 }
 function play(){
   if(animation!==null){stop();return;}
   const from=performance.now(),start=frame,speed=Number($('speed').value);
-  $('play').textContent='Ⅱ';$('play').title='정지';$('play').setAttribute('aria-label','정지');
+  $('play').textContent='Ⅱ';$('play').title='정지 (Space)';$('play').setAttribute('aria-label','정지');
   function tick(now){
     const next=(start+Math.floor(Math.max(now-from,0)*fps*speed/1000))%player.frames;
     if(next!==frame)paint(next);
@@ -162,6 +176,11 @@ function send(target){
 }
 $('send-stage').onclick=()=>send('easy');
 $('send-advanced').onclick=()=>send('advanced');
+function setBackground(light){
+  $('stage').classList.toggle('light',light);
+  press($('background'),light);
+  $('background').querySelector('span').textContent=light?'밝은 배경':'어두운 배경';
+}
 function preview(target){
   stop();
   if(!draft.layers.length)mixing=false;
@@ -169,7 +188,7 @@ function preview(target){
   $('send-stage').textContent=(mixing?'묶음 '+doc.layers.length+'개':'이 재료')+' 스킬 제작으로 →';
   if(!manualBackground){
     const light=doc.layers.some(l=>!l.hidden&&getMaterial(l.id).key==='veil');
-    $('stage').classList.toggle('light',light);press($('background'),light);
+    setBackground(light);
   }
   player=createBundlePlayer(doc);
   const {w,h}=player.view;
@@ -179,7 +198,7 @@ function preview(target){
   $('time').max=player.frames-1;
   const first=doc.layers.find(l=>!l.hidden);
   $('muted').hidden=!!first;
-  $('play').disabled=!first;
+  $('play').disabled=$('prev').disabled=$('next').disabled=$('time').disabled=!first;
   $('mix').disabled=!draft.layers.length;
   press($('single'),!mixing);press($('mix'),mixing);
   $('title').textContent=mixing?'재료 묶음':active.label;
@@ -206,7 +225,10 @@ function preview(target){
 function choose(p,focus=true){
   if(mixing||p.id!==active.id)singleLayer=previewLayer(p);
   active=p;mixing=false;preview();
-  if(focus)showInspector(true);
+  if(focus){
+    showInspector(true);
+    $('inspector').scrollTop=0;
+  }
 }
 function rowView(layer,i){
   const p=getMaterial(layer.id),label=p.title+' '+p.label;
@@ -348,17 +370,32 @@ $('inspect').onclick=()=>showInspector(true);
 $('time').oninput=()=>{stop();paint(Number($('time').value));};
 $('play').onclick=play;
 $('speed').onchange=()=>{if(animation!==null){stop();play();}};
-$('background').onclick=()=>{manualBackground=true;press($('background'),$('stage').classList.toggle('light'));};
+$('background').onclick=()=>{manualBackground=true;setBackground(!$('stage').classList.contains('light'));};
 $('single').onclick=()=>choose(active);
 $('mix').onclick=()=>{mixing=true;preview();};
 $('add').onclick=()=>toggle(active);
 $('clear').onclick=()=>apply(newBundle());
 $('undo').onclick=()=>{if(undo.length)apply(undo.pop(),null,false);};
 $('timing').onchange=()=>edit(doc=>{doc.timing=$('timing').value;},draft.layers.find(l=>!l.hidden)?.id);
+$('filters-toggle').onclick=()=>{
+  const button=$('filters-toggle');
+  button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'));
+};
 $('favorites').onclick=()=>{onlySaved=!onlySaved;filter();};
 $('search').oninput=$('mode').onchange=$('source').onchange=$('sort').onchange=()=>filter();
 $('reset').onclick=$('showAll').onclick=reset;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+viewerControls(delta=>{
+  stop();
+  paint((frame+delta+player.frames)%player.frames);
+},()=>{
+  $('stage').classList.toggle('mono',$('render-mode').value==='mono');
+  paint(frame);
+},()=>{
+  if(mobile.matches)$('browse').click();
+  $('search').focus();
+  $('search').select();
+});
 categoryOptions($('category'));
 function refreshSources(){
   const category=$('category').value;
