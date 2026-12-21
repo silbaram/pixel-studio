@@ -1,6 +1,6 @@
 # 웹 게임과 Godot 4에서 스킬 재생하기
 
-[개발판 사용법](../README.md) · [1.4.0 연동 계획](../plans/archive/v1.4.0/README.md) · [연동 검증 기록](../plans/archive/v1.4.0/TASKS.md)
+[개발판 사용법](../README.md) · [1.4.0 연동 계획](../plans/completed/v1.4.0/README.md) · [연동 검증 기록](../plans/completed/v1.4.0/TASKS.md)
 
 ## 1. 예제 만들기
 

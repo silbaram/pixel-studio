@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>재질별 시안 비교 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./principles.css">
+  <link rel="stylesheet" href="./trials.css">
+  <script type="module" src="./trial-view.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i> PIXEL VFX STUDIO</div>
+    <nav><a href="./study.html#smoke">새 재료 비교 ↗</a><a id="evidence" href="./rules.html">A 화풍 규칙</a><a href="../../tools/material-research/index.html">재질 연구</a>
+      <button id="export" disabled>평가 0건 내려받기</button></nav>
+  </header>
+  <div class="intro">
+    <div><div class="overline">A-5　/　하이 디테일</div><h1>재질별 시안 비교</h1></div>
+    <nav id="materials" aria-label="원본 재질"></nav>
+  </div>
+  <nav id="studies" aria-label="비교할 요소"></nav>
+  <section aria-labelledby="question">
+    <div class="row lead">
+      <div><h2 id="question"></h2><p id="explain"></p></div>
+      <a id="cross" hidden></a>
+    </div>
+    <div class="row tools">
+      <div class="row" id="ranges" aria-label="비교 구간" role="group"></div>
+      <div class="row settings">
+        <label><input id="diff" type="checkbox"> 차이 표시</label>
+        <label>시드 <select id="seed"></select></label>
+        <label>배경 <select id="bg"><option value="dark">어둡게</option><option value="bright">밝게</option><option value="gray">회색</option><option value="arena">전투장</option></select></label>
+        <label>배율 <select id="zoom"><option value="1">1배</option><option value="2">2배</option><option value="6">6배</option></select></label>
+      </div>
+    </div>
+    <div id="cards"></div>
+    <template id="card">
+      <figure>
+        <figcaption><span></span><strong></strong></figcaption>
+        <div class="viewport"><canvas></canvas></div>
+        <div class="stats"></div>
+      </figure>
+    </template>
+    <div class="transport">
+      <div class="row">
+        <div class="row buttons">
+          <button id="run">▶ 구간 재생</button>
+          <button id="prev" aria-label="이전 프레임">‹</button>
+          <button id="next" aria-label="다음 프레임">›</button>
+          <button id="mark">대표 장면</button>
+          <select id="speed" aria-label="속도"><option value="1">정속</option><option value=".25">¼ 속도</option></select>
+          <label><input id="repeat" type="checkbox" checked> 반복</label>
+        </div>
+        <output id="position" for="time"></output>
+      </div>
+      <input id="time" aria-label="원본과 시안 동시 탐색" type="range">
+      <div class="row edges"><span id="start"></span><span id="mode"></span><span id="finish"></span></div>
+    </div>
+    <div id="timing" hidden>
+      <div class="row"><strong>정점 전후 가산광</strong><div id="beats" class="row"></div></div>
+      <p id="energy"></p>
+    </div>
+  </section>
+  <section class="review" aria-labelledby="reviewTitle">
+    <div class="row">
+      <h2 id="reviewTitle">원본과 비교해 기록하기</h2>
+      <label>평가할 시안 <select id="candidate"></select></label>
+    </div>
+    <p id="reviewHelp">1배 정속으로 구간을 본 뒤 시안별로 기록하세요. 조건을 바꾸면 해당 조건의 기록을 불러옵니다.</p>
+    <form id="form">
+      <div id="fields"></div>
+      <label id="comment">근거가 된 장면과 이유 <input name="note" type="text" maxlength="500" placeholder="선택 입력"></label>
+      <div class="row">
+        <span id="status" role="status"></span>
+        <button id="save">시안 평가 저장</button>
+      </div>
+    </form>
+    <details id="records"><summary>저장한 평가 <span id="count"></span></summary><div id="history"></div></details>
+  </section>
+  <footer><a href="./README.md">규칙과 제작 출발값 ↗</a><span>비교 전용 · 제품 원본과 저장한 VFX는 바뀌지 않습니다.</span></footer>
+</main>
+</body>
+</html>

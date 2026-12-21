@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>불 재질 통합 가이드 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./principles.css">
+  <link rel="stylesheet" href="./fire-guide.css">
+  <script type="module" src="./fire-guide.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i> PIXEL VFX STUDIO</div>
+    <nav aria-label="재질과 연구"><a id="atlas" href="./catalog.html?id=fire.flight">기준작 35종</a><a href="./catalog.html#combine">불과 연기 결합표</a><a id="materials" href="./materials.html#fire">재질별 작화 기준</a><a href="#rules">불 공통 규칙</a><a href="./README.md#불-재질-연구">연구 기록</a><a href="./WORKSHEET.md">제작 양식</a></nav>
+  </header>
+  <div class="intro">
+    <div><h1>불 재질 통합 가이드</h1>
+      <p>불 기준작 12종과 선호안 3개는 당시의 합성으로 재생합니다. 새로 만들 때는 <a href="./catalog.html#combine">결합표의 연기 한 가지만</a> 씁니다.</p>
+    </div>
+    <form id="seeds">
+      <label for="seed">시드</label>
+      <input id="seed" type="text" inputmode="numeric" list="samples" required autocomplete="off">
+      <datalist id="samples"><option>53</option><option>5</option><option>17</option><option>79</option><option>3</option><option>73</option></datalist>
+      <button>적용</button>
+    </form>
+  </div>
+  <div class="layout">
+    <nav id="catalog" aria-label="불 효과별 예시"></nav>
+    <label class="compact">재생 예시 <select id="picker"></select></label>
+    <section class="viewer" aria-labelledby="title">
+      <div class="row">
+        <div class="heading"><h2 id="title"></h2><span id="status"></span></div>
+        <label id="wakeControl" hidden><input type="checkbox" id="wakeOnly"> 잔상만 보기</label>
+        <select id="flightRoute" aria-label="비행 경로" hidden><option value="normal">직선 이동</option><option value="bend">방향 전환</option></select>
+        <div id="campControls" hidden>
+          <select id="campPhase" aria-label="모닥불 재생 구간"><option value="hold">유지 반복</option><option value="end">소화까지</option></select>
+          <label for="campAngle">시점 <output id="degrees" for="campAngle"></output></label>
+          <input id="campAngle" type="range" min="0" max="90" step="1">
+        </div>
+        <span id="time"></span>
+      </div>
+      <p id="rule"></p>
+      <div class="stage"><canvas id="scene"></canvas></div>
+      <div class="row timeline"><input id="frame" type="range" min="0" value="0" aria-label="현재 프레임"><output id="counter" for="frame"></output></div>
+      <div class="row">
+        <div class="controls">
+          <button id="play">일시정지</button>
+          <button id="prev" aria-label="이전 장">◀</button><button id="next" aria-label="다음 장">▶</button>
+          <select id="speed" aria-label="재생 속도"><option value="1">정속</option><option value="0.5">½ 속도</option><option value="0.25">¼ 속도</option></select>
+        </div>
+        <div class="controls">
+          <select id="mode" aria-label="색과 빛"><option value="color">컬러 · 빛 켬</option><option value="ink">컬러 · 빛 끔</option><option value="mono">흑백 · 빛 끔</option></select>
+          <select id="backdrop" aria-label="배경"><option value="dark">어두운 배경</option><option value="light">밝은 배경</option></select>
+          <button id="zoom" aria-pressed="false">2배 확대</button>
+        </div>
+      </div>
+      <div id="marks" role="group" aria-label="주요 장면"></div>
+      <p id="detail"></p>
+      <nav id="links" aria-label="상세 가이드와 비교"></nav>
+    </section>
+  </div>
+  <section id="rules">
+    <h2>불 공통 규칙</h2>
+    <div class="principles">
+      <article><h3>열과 밝기</h3><p>노랑에서 주황, 빨강, 검붉은색 순으로 식힙니다. <a data-example="camp">모닥불</a>은 흰색을 아끼고 <a data-example="contact">명중</a>은 흰 중심을 접촉 순간에 잇습니다.</p></article>
+      <article><h3>형태와 결</h3><p>큰 불길 옆에 길이가 다른 불끝을 둡니다. <a data-example="orb">구체</a>는 중심을 지키고 <a data-example="flame">폭발의 불길</a>은 갈래와 틈을 열어 빠르게 퍼뜨립니다.</p></article>
+      <article><h3>부착과 흐름</h3><p>열원에 붙은 밑동만 바로 따라갑니다. <a data-example="torch">횃불</a>은 부력으로 다시 서고 <a data-example="flight">잔상</a>은 지난 길에 남고 <a data-example="jet">분사한 불</a>은 관성으로 전진합니다.</p></article>
+      <article><h3>점화와 수명</h3><p>공급 중에는 점화 뒤의 유지 구간을 반복합니다. 끄면 <a data-example="cool">오래된 불끝</a>부터 식히되 <a data-example="pull">취소</a>는 구체와 함께 거둡니다. 반복하는 불에 충돌의 정점을 강제하지 않습니다.</p></article>
+      <article><h3>불티와 연기</h3><p>분리된 조각은 떨어질 때의 속도와 각자의 수명으로 움직입니다. <a data-example="burst">공중 폭발</a>은 불씨와 연기에 온기를 남기고 <a data-example="repeat">연사</a>는 다음 탄이 올 자리를 먼저 비웁니다.</p></article>
+      <article><h3>시점과 접지</h3><p><a data-example="floor">불바닥</a>은 넓은 면의 중심까지, <a data-example="wall">장벽</a>은 좁은 선의 양끝까지 연결합니다. 위에서 볼수록 높이를 줄이고 지면과 맞닿은 폭을 남깁니다.</p></article>
+    </div>
+  </section>
+  <footer>
+    <a href="./smoke-study.html?view=torch&amp;step=guide&amp;seed=17&amp;backdrop=light">연기 통합 가이드 · 횃불 연기 2차 ↗</a>
+    <a href="./smoke-study.html?view=burst&amp;step=baseline&amp;seed=5&amp;backdrop=light">단발 폭발 · 불 기준작과 연기 3차 비교 ↗</a>
+    <p><b>연구 화면의 범위</b>　불 기준작 12개는 제작자가 확정한 표현입니다. 구체 두 표현, 불길 단독, 공중 폭발 조합은 각각의 비교에서 선호한 예시입니다. 편집기 기본값은 바뀌지 않습니다.</p>
+    <p><b>이식 전 확인</b>　실제 게임의 발사 간격, 합성 순서와 표적 가림을 확인해야 합니다. 화염방사기는 고정 조준 경로와 화면 좌표에 맞춘 잔열을 사용합니다. 자유 조준에는 분출구 기준 좌표와 조준 이력이 필요합니다.</p>
+  </footer>
+</main>
+</body>
+</html>

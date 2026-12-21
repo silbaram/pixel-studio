@@ -1,0 +1,54 @@
+[hidden]{display:none!important}
+main{max-width:1120px}
+.line,header nav,figcaption,#chapters{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header nav{gap:12px}
+.intro{flex-wrap:wrap;gap:14px;margin:20px 0}
+.intro p{font-size:14px}
+h1 small{font-size:14px;color:#90cdff;letter-spacing:0;padding-left:5px}
+#chapters{gap:0;border:0}
+#chapters a{flex:auto;font-size:14px;padding:11px}
+#chapters a[aria-current]{color:var(--blue)}
+#settings,#common,#aimEdit,#transport{font-size:13px;color:var(--soft);gap:8px 14px}
+select,button{padding:6px 9px}
+#settings label,#common label,#aimEdit label{display:flex;align-items:center;gap:6px}
+#settings label:last-child{margin-left:auto}
+#aimEdit{margin-top:10px}
+input[type=number]{width:60px;background:var(--well);border:1px solid var(--line);color:var(--text);padding:5px}
+figcaption{padding:6px 12px;justify-content:space-between}
+figcaption span{color:var(--soft)}
+figure{padding-bottom:6px}
+canvas{margin:10px auto}
+canvas.aiming{cursor:crosshair;touch-action:manipulation}
+.measures{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
+.measures b{font-weight:600;color:var(--text)}
+.measures .dense{color:#ffbb84}
+#frame{flex:1;min-width:100px;accent-color:#91d2ff}
+#counter{font-size:14px;min-width:88px;text-align:center;font-variant-numeric:tabular-nums}
+#time,#marks{margin-bottom:10px}
+#marks{gap:5px;margin:0}
+#marks button{min-width:33px;padding:4px 6px;font-size:12px}
+#marks [aria-pressed=true]{border-color:#92d0ff;color:var(--blue)}
+#log{font-size:12px;color:var(--soft);border-top:1px solid var(--line);margin-top:12px;padding-top:9px;font-variant-numeric:tabular-nums}
+#message:empty{display:none}
+aside{margin:16px 0;font-size:14px;color:#b5cae1}
+aside b,aside a{color:var(--blue)}
+aside p{margin:5px 0}
+.use p{font-size:14px}
+@media(max-width:1090px){
+  .pair{grid-template-columns:1fr}
+  #settings label:last-child{margin-left:0}
+  .intro{margin:15px 0}
+}
+@media(max-width:640px){
+  #chapters a{flex:1 0 32%;font-size:13px;gap:4px;padding:8px 0}
+  .viewer{padding:9px}
+  .line{gap:5px}
+  select,button{padding:4px 6px;font-size:12px}
+  .measures{padding:0 6px}
+  header{align-items:flex-start;flex-wrap:wrap}
+  header nav{gap:10px}
+  #settings,#common{gap:6px}
+  #play{min-width:85px}
+  #frame{order:-1;flex-basis:100%}
+  #counter{min-width:72px}
+}

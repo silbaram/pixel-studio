@@ -1,0 +1,25 @@
+#settings{font-size:13px;color:var(--soft)}
+#rightLabel{background:#183957;color:#9edaff}
+.pair canvas{margin:0 auto}
+.pair.arena figure{background:#182336}
+.pair figure{position:relative}
+#ended{position:absolute;inset:36px 0 0;align-content:center;text-align:center;color:var(--soft);font-size:13px;background:var(--well)}
+.pair figcaption{padding:8px 4px}
+#timeline{flex-wrap:nowrap}
+#timeline button:not(#play){padding-inline:8px}
+#counter{min-width:58px;justify-content:center}
+#marks{justify-content:center;margin-top:12px}
+#layers{gap:14px}
+#layers [hidden]{display:none}
+#reading{line-height:1.7}
+.use li b{color:var(--blue)}
+@media(max-width:620px){
+  #timeline{flex-wrap:wrap}
+  #play{min-width:76px}
+  #frame{min-width:68px}
+  #speed{margin-left:auto}
+  #layers{gap:8px}
+  #seed{width:7em}
+  #marks{justify-content:flex-start}
+  #seeds{gap:5px}
+}

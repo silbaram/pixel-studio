@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A 화풍 · 명암과 형태 비교</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./principles.css">
+  <link rel="stylesheet" href="./contrast.css">
+  <script type="module" src="./contrast.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i> PIXEL VFX STUDIO</div>
+    <nav aria-label="관련 자료"><a id="atlas" href="./catalog.html">기준작 35종</a><a id="history">이전 시안 비교</a><a href="./CONTRAST.md">관찰과 측정</a></nav>
+  </header>
+  <div class="intro">
+    <div><h1>명암과 형태 비교</h1><p id="status"></p></div>
+    <form id="seeds" class="row"><label for="seed">시드</label><input id="seed" required inputmode="numeric" list="values">
+      <datalist id="values"><option value="5"></option><option value="17"></option><option value="53"></option><option value="79"></option></datalist>
+      <button>적용</button></form>
+  </div>
+  <nav id="chapters" aria-label="비교 장면"></nav>
+  <section class="viewer" aria-label="선택한 두 버전 동시 재생">
+    <div class="row"><h2 id="title"></h2>
+        <select id="step" aria-label="비교할 두 시안" hidden>
+          <option value="first">기준작과 보완 1차</option>
+          <option value="second">보완 1차와 2차</option>
+          <option value="baseline">기준작과 보완 2차</option>
+        </select>
+      <div class="row">
+        <select id="mode" aria-label="색과 빛"><option value="color">컬러 · 빛 켬</option><option value="ink">컬러 · 빛 끔</option><option value="mono">흑백 · 빛 끔</option></select>
+        <select id="backdrop" aria-label="배경"><option value="dark">어두운 배경</option><option value="light">밝은 배경</option></select>
+        <select id="zoom" aria-label="배율"><option value="1">1배</option><option value="2">2배</option><option value="3">3배</option></select>
+      </div>
+    </div>
+    <p id="reading"></p>
+    <div class="pair">
+      <figure><figcaption id="before"></figcaption><div><canvas id="left" aria-labelledby="before"></canvas></div></figure>
+      <figure><figcaption id="after"></figcaption><div><canvas id="right" aria-labelledby="after"></canvas></div></figure>
+    </div>
+    <div class="row" id="timeline"><input id="frame" type="range" min="0" aria-label="프레임"><output id="counter" for="frame"></output></div>
+    <div class="row tools">
+      <div class="row"><button id="play">일시정지</button><button id="prev" aria-label="이전 장">◀</button><button id="next" aria-label="다음 장">▶</button>
+        <select id="speed" aria-label="속도"><option value="1">정속</option><option value="0.5">½ 속도</option><option value="0.25">¼ 속도</option></select>
+        <select id="range" aria-label="재생 구간"><option value="full">전체</option><option value="focus"></option></select>
+        <label><input id="repeat" type="checkbox" checked> 반복</label>
+      </div>
+      <div class="row"><output id="message"></output><button id="copy">현재 장 링크 복사</button></div>
+    </div>
+    <div class="row tools"><div class="row" id="marks"></div><small id="scale"></small></div>
+    <div class="row" id="angles"></div>
+  </section>
+  <section class="use"><h2>확인할 장면</h2><ol id="watch"></ol></section>
+  <footer><a href="./catalog.html#rules">공통 작화 원칙</a><a href="./README.md">재질별 기록</a><span>30fps · 연구용 비교</span></footer>
+</main>
+</body>
+</html>

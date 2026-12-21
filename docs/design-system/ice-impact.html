@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>얼음 폭발과 파쇄 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./principles.css">
+  <link rel="stylesheet" href="./ice-spikes.css">
+  <link rel="stylesheet" href="./ice-impact.css">
+  <script type="module" src="./ice-impact.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i> PIXEL VFX STUDIO</div>
+    <nav aria-label="관련 자료">
+      <a id="guide" href="./ice-guide.html#burst">얼음 작화 기준</a>
+      <a href="./ice-spikes.html#shatter">가시 파쇄</a>
+      <a href="./ice-trail.html?pair=frost">잔상 비교</a>
+    </nav>
+  </header>
+  <div class="intro">
+    <div>
+      <h1>얼음 폭발과 파쇄</h1>
+      <p id="question"></p>
+    </div>
+    <span class="kicker">A 화풍 · 재질 연구</span>
+  </div>
+  <nav id="chapters" aria-label="비교할 효과">
+    <a href="#burst"><span>01</span>지면 폭발</a>
+    <a href="#shatter"><span>02</span>블록 파쇄</a>
+  </nav>
+  <section class="viewer" aria-label="두 그림 동시 재생">
+    <div class="row">
+      <div class="row">
+        <select id="pairing" aria-label="지면 폭발 비교 대상">
+          <option value="view">얼음 폭발 · 전체 시점 조절</option>
+          <option value="compareView">시점 1차 · 2차 탑뷰 비교</option>
+          <option value="compare3">2차 · 3차</option>
+          <option value="side">2차 · 고리 각도 조절</option>
+          <option value="small">2차 · 작은 고리 기록</option>
+          <option value="compare2">1차 · 2차</option>
+          <option value="second">5-4 원본 · 2차</option>
+          <option value="first">5-4 원본 · 1차</option>
+        </select>
+        <select id="reference" aria-label="왼쪽 기준" hidden>
+          <option value="third">왼쪽 기준 · 3차</option>
+          <option value="second">왼쪽 기준 · 2차</option>
+        </select>
+        <select id="blockPair" aria-label="블록 파쇄 비교 대상" hidden>
+          <option value="view">원본 · 2차 이전 기준작</option>
+          <option value="compare2">1차 · 2차 이전 기준작</option>
+          <option value="first">원본 · 1차 기록</option>
+        </select>
+        <select id="range" aria-label="반복할 구간"></select>
+        <span id="settings"></span>
+      </div>
+      <div class="row">
+        <select id="mode" aria-label="색과 빛">
+          <option value="full">원색과 빛</option>
+          <option value="ink">가산광 끔</option>
+          <option value="mono">흑백 · 가산광 끔</option>
+        </select>
+        <select id="background" aria-label="배경">
+          <option value="dark">어두운 배경</option>
+          <option value="bright">밝은 배경</option>
+          <option value="arena">전투 배경</option>
+        </select>
+        <button id="scale" aria-pressed="false">2배 확대</button>
+      </div>
+    </div>
+    <div class="pair">
+      <figure><figcaption id="leftLabel"></figcaption><canvas aria-labelledby="leftLabel"></canvas>
+        <div id="ended" hidden>재생 종료 · 21번까지</div>
+      </figure>
+      <figure><figcaption id="rightLabel"></figcaption><canvas aria-labelledby="rightLabel"></canvas></figure>
+    </div>
+    <div id="ringControls" hidden></div>
+    <div class="row" id="timeline">
+      <button id="play">일시정지</button>
+      <button id="prev" aria-label="이전 프레임">◀</button>
+      <input id="frame" type="range" min="0" step="1" aria-label="프레임 선택">
+      <button id="next" aria-label="다음 프레임">▶</button>
+      <output for="frame" id="counter"></output>
+      <select id="speed" aria-label="재생 속도">
+        <option value="1">정속</option><option value=".5">½ 속도</option><option value=".25">¼ 속도</option>
+      </select>
+    </div>
+    <div id="marks" class="row" role="group" aria-label="주요 장면에서 멈춤"></div>
+    <div class="row tools">
+      <div class="row" id="layers">
+        <strong>오른쪽 시안</strong>
+        <label><input id="shine" type="checkbox" checked>반사 강조</label>
+        <label id="cold"><input id="mist" type="checkbox" checked>냉기와 서리</label>
+      </div>
+      <form id="seeds" class="row">
+        <label for="seed">시드</label>
+        <input id="seed" type="text" inputmode="numeric" list="samples" autocomplete="off" required>
+        <datalist id="samples">
+          <option value="53"></option><option value="5"></option><option value="17"></option>
+          <option value="79"></option><option value="3"></option><option value="73"></option>
+        </datalist>
+        <button type="submit">적용</button>
+        <button type="button" id="random">무작위</button>
+      </form>
+    </div>
+    <p id="reading"></p>
+  </section>
+  <section class="use">
+    <h2>비교할 장면</h2>
+    <ol id="notes"></ol>
+  </section>
+  <footer>
+    <a href="./contrast.html?view=block&frame=20">블록 파쇄 현행 기준작 · 예고 보완 ↗</a>
+    <a href="./README.md#얼음-폭발과-파쇄">비교 조건과 적용 범위 ↗</a>
+    <span>연구용 시안 · 편집기와 저장한 작업은 그대로 유지됩니다.</span>
+  </footer>
+</main>
+</body>
+</html>

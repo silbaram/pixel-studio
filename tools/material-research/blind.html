@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>움직임 판별 · Pixel VFX Studio</title>
+<link rel="stylesheet" href="../electric-study/study.css">
+<link rel="stylesheet" href="./trials.css">
+<script type="module" src="./blind-entry.js"></script>
+</head>
+<body>
+<main class="review">
+<header><small>PIXEL VFX STUDIO　/　재질 연구 03</small><span id="count">움직임 판별</span></header>
+<section id="intro">
+<h1>무엇이 보이고, 어떻게 움직이나요?</h1>
+<p>영상 이름은 마지막에 공개합니다. 같은 장면을 여러 번 봐도 괜찮아요.</p>
+<div class="steps">
+  <div><strong>01　재질 식별</strong><span>5편</span><p>흑백 영상 한 편씩 보고 떠오르는 재질을 골라 주세요.</p></div>
+  <div><strong>02　품질 비교</strong><span>20쌍</span><p>두 영상에 차이가 보이면 더 자연스러운 쪽도 골라 주세요.</p></div>
+</div>
+<div class="profile">
+<label>프로젝트와의 관계<select id="role"><option value="unknown">선택 안 함</option><option value="maker">제작에 참여함</option><option value="external">제작에 참여하지 않음</option></select></label>
+<label>이 시안을 본 적이 있나요?<select id="prior"><option value="unknown">선택 안 함</option><option value="no">처음 봄</option><option value="yes">본 적 있음</option></select></label>
+</div>
+<div id="start" class="toolbar">
+<button data-mode="all" class="primary" disabled>전체 시작 →</button>
+<button data-mode="identify" disabled>재질 식별만</button>
+<button data-mode="compare" disabled>품질 비교만</button>
+</div>
+<p class="tip">응답은 이 창에만 남습니다. 새로고침하면 사라지니 끝나면 결과를 저장해 주세요.</p>
+</section>
+
+<section id="quiz" hidden>
+<progress aria-label="응답 진행률" value="0" max="25"></progress>
+<div class="toolbar"><strong id="phase"></strong><span id="condition"></span></div>
+<h1 id="question" tabindex="-1"></h1>
+<div id="view"></div>
+<div class="transport"><button id="play">일시정지</button><button id="restart">처음부터</button><span id="status" role="status"></span></div>
+<form autocomplete="off">
+<fieldset id="detect"><legend class="sr">첫인상</legend><div id="choices"></div></fieldset>
+<div id="detail" hidden>
+<fieldset><legend>어느 쪽이 더 자연스럽게 움직이나요?</legend>
+<div id="preferences"></div></fieldset>
+<fieldset id="feature" hidden><legend></legend>
+<div id="traits"></div></fieldset>
+<label>어디가 달라 보였나요? <span>선택</span>
+<input id="note" type="text" placeholder="한 줄로 적어 주세요" maxlength="160"></label>
+</div>
+<button id="next" class="primary" type="submit" disabled>다음 →</button>
+</form>
+</section>
+
+<section id="result" hidden>
+<h1 tabindex="-1">판별 기록</h1>
+<div id="summary"></div>
+<div class="toolbar"><button class="primary" id="save">결과 저장 ↓</button><button id="again">새로 시작</button></div>
+<p class="tip">저장한 JSON을 대화에 첨부하면 응답을 함께 검토할 수 있어요. 자동 전송은 없습니다.</p>
+</section>
+<footer id="links" hidden><a href="../electric-study/index.html">낙뢰 비교 화면</a>　<a href="./index.html">원본 연구</a></footer>
+</main>
+</body>
+</html>

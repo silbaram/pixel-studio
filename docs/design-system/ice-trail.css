@@ -1,0 +1,14 @@
+.pair canvas{width:100%;width:round(down,100%,1px)}
+#rightLabel{background:#183957;color:#9edaff}
+#scale{min-width:88px}
+#counter{min-width:76px;justify-content:center}
+#timeline{flex-wrap:nowrap}
+#marks,#seeds{justify-content:flex-start}
+@media(max-width:630px){
+  #counter{min-width:54px;font-size:12px}
+  .pair canvas{height:130px}
+}
+@media(max-width:380px){
+  #seed{width:7em}
+  #seeds{gap:5px}
+}

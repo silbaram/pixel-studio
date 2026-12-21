@@ -1,0 +1,37 @@
+[hidden]{display:none!important}
+main{max-width:1110px}
+#modes{margin-top:14px}
+#panels{display:grid;grid-template-columns:repeat(3, minmax(266px,1fr));gap:12px;margin:14px 0}
+#panels figure{background:#161616}
+#panels.bright figure{background:#dcdcdc}
+#panels.game figure{background:#101722}
+#panels.game.bright figure{background:#d8dce3}
+#panels figcaption{font-size:14px;color:#e9f3ff;align-items:center}
+#panels figure:nth-child(2) figcaption{color:var(--lime);background:#22362f}
+#panels canvas{width:264px}
+#resolution{font-size:13px;color:var(--muted);margin-left:auto}
+#hint{color:#ebf2ff;margin-bottom:14px}
+#marks button{padding:6px 12px}
+footer p{margin-top:5px}
+@media(max-width:925px){
+  #panels{grid-template-columns:repeat(2,minmax(266px,1fr))}
+  #panels figure:last-child{grid-column:1/-1}
+}
+
+.second #panels figure{display:flex;flex-direction:column}
+.second #panels figure:nth-child(2){border-color:#79a954}
+.second #panels canvas{margin:auto;width:auto}
+.second #panels figure{min-height:250px}
+.second.double{max-width:1280px}
+.second.double #panels canvas{width:calc(var(--native-width) * 2)}
+.second.double #panels figure{min-height:374px}
+.second #panels figcaption{gap:6px}
+.second #panels figcaption span{flex-shrink:0}
+@media(max-width:925px){
+  .second #panels figure{min-height:0}
+}
+@media(max-width:595px){
+  #panels{grid-template-columns:1fr}
+  main{padding:12px 8px}
+  #resolution{width:100%}
+}

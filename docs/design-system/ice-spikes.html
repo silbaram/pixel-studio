@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>얼음 가시 비교 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./principles.css">
+  <link rel="stylesheet" href="./ice-spikes.css">
+  <script type="module" src="./ice-spikes.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i> PIXEL VFX STUDIO</div>
+    <nav aria-label="관련 자료">
+      <a href="./ice-guide.html#shatter">현행 가시 기준작</a>
+      <a href="./ice-guide.html#spikes">5차 작화 분해</a>
+      <a href="./ice-impact.html?pair=view">폭발 시점</a>
+      <a href="./materials.html?axis=trio4#ice">구체 비교</a>
+    </nav>
+  </header>
+  <div class="intro">
+    <div>
+      <h1>얼음 가시 비교</h1>
+      <p id="intro">예고 보완 전 작화 비교입니다. 5차에서는 4차의 두 면과 흰 끝을 유지하고 반사가 능선을 넘어 그늘 쪽까지 짧게 번집니다.</p>
+    </div>
+    <span class="kicker">A 화풍 · 재질 연구</span>
+  </div>
+  <nav id="chapters" aria-label="반복할 구간">
+    <a href="#all">전체</a>
+    <a href="#growth">성장</a>
+    <a href="#reflection">정지와 반사</a>
+    <a href="#shatter">파쇄</a>
+  </nav>
+  <section class="viewer" aria-label="두 그림 동시 재생">
+    <div class="row">
+      <div class="row">
+        <select id="pairing" aria-label="비교할 두 그림">
+          <optgroup label="공통 시점">
+            <option value="view">5차 · 시점 3차 (예고 보완 전)</option>
+            <option value="compareView3">시점 2차 · 3차 탑뷰 비교</option>
+            <option value="compareView">시점 1차 · 2차 비교</option>
+          </optgroup>
+          <optgroup label="5차 작화 비교">
+            <option value="fifth">원본 · 5차</option>
+            <option value="compare5">4차 · 5차</option>
+            <option value="versus5">5차 · Gemini 조형</option>
+          </optgroup>
+          <optgroup label="이전 비교">
+            <option value="gemini">원본 · Gemini 조형</option>
+            <option value="compare4">4차 · Gemini 조형</option>
+            <option value="fourth">원본 · 4차</option>
+            <option value="rounds">3차 · 4차</option>
+            <option value="third">원본 · 3차</option>
+          </optgroup>
+        </select>
+        <select id="mode" aria-label="표시 방식">
+          <option value="full">원래 조명</option>
+          <option value="ink">가산광 끔</option>
+          <option value="mono">흑백 · 가산광 끔</option>
+          <option value="body">가시와 파편만</option>
+          <option value="glint">이동 반사 끔</option>
+        </select>
+        <label><input type="checkbox" id="palette">양쪽 모두 원본 색</label>
+      </div>
+      <div class="row">
+        <button id="light" aria-pressed="false">밝은 배경</button>
+        <button id="zoom" aria-pressed="false">2배 확대</button>
+      </div>
+    </div>
+    <div class="pair">
+      <figure><figcaption id="leftLabel">원본</figcaption><canvas width="264" height="112" aria-label="왼쪽 얼음 가시"></canvas></figure>
+      <figure><figcaption id="rightLabel">5차 · 4차 + 강한 반사</figcaption><canvas width="264" height="112" aria-label="오른쪽 얼음 가시"></canvas></figure>
+    </div>
+    <div id="ringControls" hidden></div>
+    <div class="row" id="timeline">
+      <button id="play">일시정지</button>
+      <input id="frame" type="range" step="1" aria-label="프레임 선택">
+      <output for="frame" id="counter"></output>
+      <select id="speed" aria-label="재생 속도">
+        <option value="1">정속</option><option value=".5">½ 속도</option><option value=".25">¼ 속도</option>
+      </select>
+    </div>
+    <div class="row tools">
+      <div class="row" id="marks" role="group" aria-label="주요 장면에서 멈춤"></div>
+      <form id="seeds" class="row">
+        <label for="seed">시드</label>
+        <input id="seed" type="text" inputmode="numeric" list="samples" autocomplete="off" required>
+        <datalist id="samples">
+          <option value="5"></option><option value="3"></option><option value="17"></option>
+          <option value="73"></option><option value="53"></option><option value="79"></option>
+        </datalist>
+        <button type="submit">적용</button>
+      </form>
+    </div>
+    <p id="reading"></p>
+    <p id="comparisonTip" hidden>4차와 5차는 이동 반사만 다릅니다. ‘정지와 반사’에서 30번을 누르고 ‘이동 반사 끔’으로 바꾸면 양쪽이 같아집니다.</p>
+  </section>
+  <section class="use">
+    <h2>비교할 장면</h2>
+    <ol>
+      <li><b>성장 · 7번</b>작은 가시와 큰 가시가 겹칠 때도 각각의 뾰족한 끝과 밑동이 구분되나요?</li>
+      <li><b>정지와 반사 · 22 → 30번</b>가시의 면은 멈춰 있고 그 위로 빛이 지나가는 느낌이 드나요?</li>
+      <li><b>파쇄 · 43 → 51번</b>깨진 조각에서 아까 보던 가시의 밝은 면과 그늘을 알아볼 수 있나요?</li>
+    </ol>
+  </section>
+  <footer>
+    <a href="./README.md#얼음-가시-비교">5차 작화 기준과 근거 ↗</a>
+    <span>연구용 비교 · <span id="resolution">264 × 112px</span> · 30fps · 편집기 원본 유지</span>
+  </footer>
+</main>
+</body>
+</html>

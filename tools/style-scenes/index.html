@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>대표 효과 비교 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="review.css">
+  <script type="module" src="review.js"></script>
+</head>
+<body>
+<main>
+  <header><strong><i></i> PIXEL VFX STUDIO</strong><div>
+    <a href="../style-lab/index.html">재료 비교</a>
+    <a href="../../docs/archive/design-system/targets.html#overview">목표 그림 ↗</a>
+  </div></header>
+  <h1>대표 효과 비교</h1>
+  <nav aria-label="효과 선택"></nav>
+  <div class="settings">
+    <label>상황 <select id="scenario"></select></label>
+    <label>시드 <select id="seed"><option>5</option><option>73</option></select></label>
+    <label><input type="checkbox" id="bright"> 밝은 배경</label>
+    <label><input type="checkbox" id="mono"> 흑백</label>
+    <label><input type="checkbox" id="unlit"> 현재 효과 빛 끄기</label>
+  </div>
+  <div id="loading" role="status">그림 준비 중…</div>
+  <div class="duo" id="battle">
+    <figure><figcaption><b>A</b> 하이 디테일 <small>기준</small></figcaption><div><canvas width="480" height="216" aria-label="A 전투"></canvas></div></figure>
+    <figure><figcaption><b>B</b> 레트로</figcaption><div><canvas width="480" height="216" aria-label="B 전투"></canvas></div></figure>
+  </div>
+  <div class="transport">
+    <div class="row">
+      <button id="play">재생</button>
+      <button id="prev" aria-label="이전 프레임">‹</button>
+      <input id="time" type="range" min="0" step="1" value="0" aria-label="프레임">
+      <button id="next" aria-label="다음 프레임">›</button>
+      <output for="time"></output>
+      <select id="speed" aria-label="재생 속도"><option value="1">1× 속도</option><option value=".5">0.5× 속도</option><option value=".25">0.25× 속도</option></select>
+    </div>
+    <div class="row"><div id="marks" role="group" aria-label="대표 장면"></div><span id="event"></span></div>
+  </div>
+  <div class="bar"><h2>목표 그림과 현재 프레임</h2><div class="row" role="group" aria-label="비교 배율">
+    <button data-zoom="1">1×</button><button data-zoom="2">2×</button><button data-zoom="3">3×</button>
+  </div></div>
+  <div id="pairs">
+    <figure><figcaption><b>A</b> 목표 <span></span></figcaption><div><canvas width="176" height="144" aria-label="A 목표"></canvas></div></figure>
+    <figure><figcaption><b>A</b> 현재</figcaption><div><canvas width="176" height="144" aria-label="A 현재"></canvas></div></figure>
+    <figure><figcaption><b>B</b> 목표 <span></span></figcaption><div><canvas width="176" height="144" aria-label="B 목표"></canvas></div></figure>
+    <figure><figcaption><b>B</b> 현재</figcaption><div><canvas width="176" height="144" aria-label="B 현재"></canvas></div></figure>
+  </div>
+  <p id="note"></p>
+  <section id="trial" hidden>
+    <h2>표현 비교</h2>
+    <div id="samples"></div>
+    <p id="trialNote"></p>
+  </section>
+  <footer>30fps · 전투 원본 480 × 216px · 목표 그림은 정지 시안입니다. 실험 결과는 편집기와 저장한 작업에 적용되지 않습니다.</footer>
+</main>
+</body>
+</html>

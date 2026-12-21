@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>화풍과 원소 비교 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="review.css">
+  <script type="module" src="review.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <strong><i></i> PIXEL VFX STUDIO</strong>
+      <a href="../style-scenes/index.html">대표 효과 재생 →</a>
+      <a href="../../docs/archive/design-system/targets.html#overview">네 화풍 목표 그림 ↗</a>
+    </header>
+    <h1>화풍과 원소 비교</h1>
+    <div class="controls">
+      <div class="group" role="group" aria-label="오른쪽에 적용할 범위">
+        <button data-mode="palette">색상만</button>
+        <button data-mode="paint">칠하기까지</button>
+        <button data-mode="retro" aria-pressed="true">형태까지</button>
+      </div>
+      <div class="group" role="group" aria-label="확대 배율">
+        <button data-zoom="1">1×</button><button data-zoom="2" aria-pressed="true">2×</button><button data-zoom="3">3×</button>
+      </div>
+    </div>
+    <p id="note" aria-live="polite"></p>
+    <div class="controls checks">
+      <label><input id="bright" type="checkbox"> 밝은 배경</label>
+      <label><input id="mono" type="checkbox"> 흑백</label>
+      <label><input id="unlit" type="checkbox"> 빛 끄기</label>
+      <span id="status" role="status">그림 준비 중…</span>
+    </div>
+    <section aria-label="같은 시점의 재료 비교" id="matrix" aria-busy="true">
+      <div class="line titles">
+        <span></span>
+        <h2><b>A</b> 하이 디테일</h2>
+        <h2 id="other"></h2>
+      </div>
+    </section>
+    <fieldset disabled>
+      <button id="play">재생</button>
+      <button id="prev" aria-label="이전 프레임">‹</button>
+      <input type="range" min="0" step="1" id="time" aria-label="프레임">
+      <button id="next" aria-label="다음 프레임">›</button>
+      <output for="time"></output>
+    </fieldset>
+    <footer>비행 중인 재료의 움직임을 반복합니다. 편집기와 저장한 작업에는 적용되지 않습니다.</footer>
+    <noscript>재생하려면 자바스크립트를 켜 주세요.</noscript>
+  </main>
+</body>
+</html>

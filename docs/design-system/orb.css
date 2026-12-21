@@ -1,0 +1,37 @@
+[hidden]{display:none!important}
+.intro{flex-wrap:wrap;gap:12px;margin:20px 0}
+#question{max-width:650px}
+.group{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.modes{display:flex;flex-wrap:wrap}
+.modes button{padding-block:6px}
+input:not([type=range]){background:#0c1522;border:1px solid #354961;border-radius:7px;font:inherit;font-size:14px;padding:6px 9px;color:var(--text);height:36px}
+#seed{width:108px;font-variant-numeric:tabular-nums}
+figure{background:#101722}
+.mono figure{background:#161616}
+canvas{margin:0;max-width:none}
+figcaption{font-weight:600}
+#rightLabel{color:#ffdbac}
+#timeline{margin:12px 0 6px;flex-wrap:nowrap}
+#frame{flex:1;min-width:0;accent-color:#93caff;cursor:pointer}
+#counter{font-size:14px;font-variant-numeric:tabular-nums;text-align:right;width:90px}
+#guide,#condition,#status,#seeds label{font-size:13px;color:var(--soft)}
+#castBar{margin-bottom:12px}
+#phase{font-size:14px;font-weight:600;color:var(--blue)}
+#phase[data-phase=launch]{color:#ffce89}
+#phase[data-phase=flight]{color:#baedb3}
+#rating fieldset{border:0;padding:0;margin:0;min-width:0}
+#jumps button{font-size:12px;padding:3px 10px}
+.use{margin-top:20px}
+#condition{margin:5px 0 14px}
+#rating label{display:flex;align-items:center;gap:8px;font-size:14px}
+#rating .group{gap:10px 20px}
+#rating .row{margin-top:12px}
+#rating input{flex:1;min-width:140px}
+#status{margin-top:8px;color:var(--blue)}
+@media(max-width:800px){
+  .pair{grid-template-columns:minmax(0,1fr)}
+  #rating label{justify-content:space-between;width:100%}
+  #rating select{width:48%}
+  .intro{margin:14px 0}
+  header nav{font-size:12px}
+}

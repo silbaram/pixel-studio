@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>낙뢰 움직임 비교 · Pixel VFX Studio</title>
+<link rel="stylesheet" href="./study.css">
+<script type="module" src="./study.js"></script>
+</head>
+<body>
+<main>
+<header><small>PIXEL VFX STUDIO　 /　 재질 연구 02</small>
+<nav><a href="./strike.html">원본 색과 빛 분석</a><a href="../material-research/blind.html">재질 판별 · 품질 비교</a><a href="../material-research/index.html?family=electric">전기 원본 목록 ↗</a></nav></header>
+<h1>낙뢰 움직임 비교</h1>
+<p><a href="../../docs/design-system/index.html">현재 A 화풍 기준작</a>은 맨 왼쪽의 원본 낙뢰입니다. 가운데와 오른쪽은 이전 연구 시안입니다.</p>
+<section>
+<div class="toolbar">
+<label>시드 <select id="seed"><option>5</option><option>73</option><option>17</option></select></label>
+<label>연구 시안 <select id="style"><option value="A">A · 하이 디테일</option><option value="B">B · 레트로</option></select></label>
+<label><input type="checkbox" id="bright"> 밝은 배경</label>
+<label><input type="checkbox" id="mono"> 흑백</label>
+<label><input type="checkbox" id="unlit"> 가산광 끄기</label>
+<label><input type="checkbox" id="actual"> 1배</label>
+</div>
+<div class="tiles">
+<figure><figcaption>원본 낙뢰 <span>기준</span></figcaption><canvas aria-label="원본"></canvas></figure>
+<figure><figcaption>이전 낙뢰 <span>1.8.0 실험</span></figcaption><canvas aria-label="이전 시안"></canvas></figure>
+<figure><figcaption id="title">새 시안 A</figcaption><canvas aria-label="새 시안"></canvas></figure>
+</div>
+<div class="timeline">
+<button class="primary" id="play">재생</button><button id="prev" aria-label="이전 프레임">‹</button>
+<input type="range" id="time" min="0" max="89" value="23" aria-label="재생 시점">
+<button id="next" aria-label="다음 프레임">›</button><output></output>
+<select id="speed" aria-label="재생 속도"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select>
+</div>
+<div class="toolbar" id="marks"></div>
+</section>
+<section>
+<h2>새 시안에서 한 요소씩 빼 보기</h2>
+<div class="toolbar" id="options">
+<button value="base" aria-pressed="true">기본</button><button value="forks">가지 제거</button><button value="gaps">약한 줄기 끊기</button><button value="steady">점멸 강도 고정</button><button value="surface">지면 반응 제거</button>
+</div>
+<p id="hint"></p>
+</section>
+<div class="send">
+<div><h2>편집기에서 시험하기</h2><p>선택한 화풍과 시드의 기본 시안을 작업 파일로 받습니다. 스킬 제작에서 열면 전조와 명중을 따로 볼 수 있습니다.</p></div>
+<button id="save">작업 파일 받기 ↓</button>
+</div>
+<p id="notice" role="status"></p>
+<footer>30fps · 원본은 240 × 264px에서 보간 없이 절반으로 축소 · 비교 칸 176 × 144px · 새 시안은 연구용입니다.</footer>
+</main>
+</body>
+</html>

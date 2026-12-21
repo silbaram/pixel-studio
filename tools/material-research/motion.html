@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>불 · 얼음 · 연기 비교 | Pixel VFX Studio</title>
+<link rel="stylesheet" href="../electric-study/study.css">
+<link rel="stylesheet" href="./motion.css">
+<script type="module" src="./motion.js"></script>
+</head>
+<body>
+<main>
+<header><small>PIXEL VFX STUDIO　/　재질 연구 04</small>
+<nav><a id="trial" href="./blind.html?study=4">이름 가리고 판별하기</a><a id="edition" href="./motion.html?study=4b">2차 시안 보기</a><a href="./index.html">원본 연구</a></nav></header>
+<h1>불 · 얼음 · 연기 비교</h1>
+<div id="modes" class="toolbar">
+<button value="color" aria-pressed="true">불의 색과 빛</button>
+<button value="fire">불꽃의 갈라짐</button>
+<button value="ice">얼음 파쇄</button>
+<button value="smoke">연기 상승</button>
+</div>
+<section>
+<div class="toolbar">
+<label>시드 <select id="seed"></select></label>
+<label id="display">화면 <select><option value="game">색과 가산광</option><option value="color">색만 보기</option><option value="mono">흑백</option></select></label>
+<label><input type="checkbox" id="bright"> 밝은 배경</label>
+<span id="resolution">1배 · 30fps</span><button hidden id="zoom" aria-pressed="false">2배 확대</button>
+</div>
+<div id="panels">
+<figure><figcaption></figcaption><canvas></canvas></figure>
+<figure><figcaption></figcaption><canvas></canvas></figure>
+<figure><figcaption></figcaption><canvas></canvas></figure>
+</div>
+<p id="hint"></p>
+<div class="timeline">
+<button class="primary" id="play">재생</button><button id="prev" aria-label="이전 프레임">‹</button>
+<input type="range" id="time" min="0" max="44" aria-label="재생 시점">
+<button id="next" aria-label="다음 프레임">›</button><output></output>
+<select id="speed" aria-label="재생 속도"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select>
+</div>
+<div class="toolbar" id="marks"></div>
+</section>
+<footer><p id="source"></p><p>연구용 화면입니다. 기존 재료나 작업 파일에는 영향을 주지 않습니다.</p></footer>
+</main>
+</body>
+</html>

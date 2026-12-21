@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>화염방사기 · A 화풍 기준작</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./principles.css">
+  <link rel="stylesheet" href="./materials.css">
+  <script type="module" src="./fire-jet.js"></script>
+  <style>
+    main{max-width:1120px}
+    header,header nav{flex-wrap:wrap;gap:10px}
+    #views{margin-bottom:14px;gap:4px}
+    #views a{padding:6px 13px;border-radius:5px;font-size:14px;font-weight:600}
+    #views a[aria-current]{background:#233f60;color:#cde9ff}
+    .pair.single{grid-template-columns:minmax(0,1fr)}
+    .chosen{font-size:11px;white-space:nowrap;color:#b7ea9b;background:#20392c;border-radius:4px;padding:2px 5px;margin-right:6px}
+    #guideLinks{margin-top:12px;gap:14px;font-size:14px}
+    #guideLinks a{color:var(--blue)}
+    #stage{color:var(--blue);font-size:14px;font-weight:600}
+    canvas{width:240px;margin:auto;max-width:100%}
+    .large canvas{width:480px}
+    #stagebar{margin-top:10px}
+    #frame{min-width:96px}
+    #play{min-width:88px}
+    #counter{width:110px;text-align:right}
+    #marks button[aria-pressed=true]{color:#0b1019;background:var(--blue)}
+    #reading{margin-top:4px}
+    .use{margin-top:18px}
+    @media(max-width:1080px){.large .pair{grid-template-columns:1fr}}
+    @media(max-width:600px){.pair{grid-template-columns:1fr}#views a{padding:5px 8px}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i> PIXEL VFX STUDIO</div>
+    <nav><a id="fireGuide">불 통합 가이드</a><a id="zones">불바닥·화염 장벽</a><a id="hearth">모닥불·횃불</a><a id="fire">불 구체와 잔상</a><a href="./README.md#화염방사기">연구 기록</a></nav>
+  </header>
+  <div class="intro"><h1>화염방사기</h1><span id="status">A 화풍 · 2차 기준작</span></div>
+  <section class="viewer" aria-label="화염방사기 2차 기준작">
+    <nav class="modes" id="views" aria-label="재생 구간"></nav>
+    <div class="row">
+      <h2 id="title"></h2>
+      <div class="group">
+        <span id="stage"></span>
+        <select id="view" aria-label="기준작과 비교 대상">
+          <option value="example">기본 예시 · 2차</option><option value="guide">기준작 가이드</option>
+          <option value="original">원본과 1차</option><option value="second">1차와 2차 기준작</option>
+          <option value="cooling">냉각 중 불결만</option><option value="motion">불끝 움직임만</option>
+          <option value="smoke">연기만 변경</option>
+        </select>
+        <select id="layer" aria-label="1차 표시 요소"><option value="all">1차 · 모두 보기</option><option value="flame">1차 · 불길만</option><option value="ash">1차 · 불티와 연기만</option></select>
+      </div>
+    </div>
+    <div class="pair">
+      <figure><figcaption id="leftLabel">원본 · 분출구와 함께 회전</figcaption><canvas id="left" width="240" height="224" aria-labelledby="leftLabel"></canvas></figure>
+      <figure><figcaption id="rightLabel">1차 · 나온 방향으로 계속 진행</figcaption><canvas id="right" width="240" height="224" aria-labelledby="rightLabel"></canvas></figure>
+    </div>
+    <div class="row">
+      <div class="group">
+        <button id="play">일시정지</button>
+        <button id="prev" aria-label="이전 장">◀</button><button id="next" aria-label="다음 장">▶</button>
+        <select id="speed" aria-label="재생 속도"><option value="1">정속</option><option value="0.5">½ 속도</option><option value="0.25">¼ 속도</option></select>
+        <button id="restart">처음부터</button><label class="group"><input type="checkbox" id="loop" checked>반복</label>
+      </div>
+      <div class="group">
+        <select id="mode" aria-label="색과 빛"><option value="color">컬러 · 빛 켬</option><option value="ink">컬러 · 빛 끔</option><option value="mono">흑백 · 빛 끔</option></select>
+        <select id="backdrop" aria-label="배경 밝기"><option value="dark">어두운 배경</option><option value="light">밝은 배경</option></select>
+        <button id="zoom" aria-pressed="false">2배 확대</button>
+        <form id="seeds" class="group">
+          <label for="seed">시드</label><input id="seed" inputmode="numeric" required list="samples" autocomplete="off">
+          <datalist id="samples"><option>53</option><option>5</option><option>17</option><option>79</option><option>3</option><option>73</option></datalist>
+          <button>적용</button>
+        </form>
+      </div>
+    </div>
+    <div class="row" id="stagebar"><input type="range" value="0" id="frame" aria-label="프레임"><output for="frame" id="counter"></output></div>
+    <div class="group" id="marks" aria-label="주요 장면"></div>
+    <p id="question"></p>
+    <p id="reading">두 장면은 분출구 위치와 각도, 시드, 공급 시간을 공유합니다. 원본은 첫 장부터 분사 중이며 중단하면 전체가 함께 흐려집니다.</p>
+    <nav id="guideLinks" class="group" aria-label="기준 장면과 비교">
+      <a id="guideLink">기준작 가이드</a>
+      <a id="exampleLink">기본 예시</a>
+      <a id="compareLink">1차와 비교</a>
+      <a id="turnLink" href="?view=guide&segment=turn&seed=53&frame=239">시드 53 · 239번 하향</a>
+      <a id="coolLink" href="?view=guide&segment=end&seed=5&frame=278&backdrop=light">시드 5 · 278번 잔열</a>
+    </nav>
+  </section>
+  <section class="use">
+    <h2>분출구에서 불끝까지</h2>
+    <ol>
+      <li><b>부착</b>좁고 밝은 시작점이 분출구를 따라갑니다. 방향을 바꿀 때 먼저 움직이는 곳을 보세요.</li>
+      <li><b>흐름</b>먼저 나온 불은 예전 방향으로 나아갑니다. 속도가 줄면 양쪽 불끝이 넓게 갈라지고 위로 말립니다.</li>
+      <li><b>수명</b>264번에 공급을 멈춥니다. 분출구부터 비고 멀리 나간 불길과 불티, 연기가 차례로 식습니다.</li>
+    </ol>
+  </section>
+  <footer><span>정속 30fps · 연구용 시안입니다. 게임의 피해 범위와 충돌 판정은 포함하지 않습니다.</span></footer>
+</main>
+</body>
+</html>

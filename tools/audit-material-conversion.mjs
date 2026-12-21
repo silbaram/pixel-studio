@@ -16,7 +16,7 @@ import {reviewRing} from './ground-rings/compare.js';
 import {baseOf} from '../studio/materials/variants.js';
 import {readSurvey} from './material-conversion/csv.js';
 
-const root=new URL('../plans/quality/',import.meta.url);
+const root=new URL('../docs/archive/quality/',import.meta.url);
 function records(name){
   const data=readSurvey(readFileSync(new URL(name,root),'utf8'));
   assert.equal(data.size,materialCatalog.length);

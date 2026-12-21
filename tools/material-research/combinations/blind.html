@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>움직임 판별 · Pixel VFX Studio</title>
+<link rel="stylesheet" href="./review.css">
+<link rel="stylesheet" href="./blind.css">
+<script type="module" src="./blind.js"></script>
+</head>
+<body>
+<main>
+<header><small>PIXEL VFX STUDIO　/　재질 연구 05-4</small><span id="badge"></span></header>
+<noscript>판별을 시작하려면 JavaScript를 켜 주세요.</noscript>
+<section id="intro" hidden>
+  <h1>움직임을 보고 골라 주세요</h1>
+  <p>약 10분이 걸려요. 이름은 묻지 않아요. 확신이 없을 때는 ‘모르겠어요’를 선택해 주세요.</p>
+  <ol>
+    <li><b>01</b><div><strong>첫인상</strong><p>흑백 영상 12편을 하나씩 보고 떠오르는 재질을 골라요.</p></div></li>
+    <li><b>02</b><div><strong>두 영상 비교</strong><p>6쌍을 보고 차이를 확인해요. 답에 따라 한 쌍이 더 나올 수 있어요.</p></div></li>
+  </ol>
+  <form id="profile" autocomplete="off">
+    <label id="roleLabel">제작에 참여했나요?
+      <select id="role" required><option value="">선택해 주세요</option><option value="external">아니요</option><option value="maker">네</option></select>
+    </label>
+    <label id="priorLabel">이 연구의 영상을 미리 봤나요?
+      <select id="prior" required><option value="">선택해 주세요</option><option value="no">처음 봐요</option><option value="yes">본 적 있어요</option><option value="unsure">잘 모르겠어요</option></select>
+    </label>
+    <label><span id="slotLabel">배정 순번</span><select id="slot" required></select></label>
+    <p id="guide"></p>
+    <button class="action" type="submit" id="start">판별 시작 →</button>
+  </form>
+</section>
+<section id="quiz" hidden>
+  <div class="line between"><strong id="phase"></strong><span id="progress"></span></div>
+  <progress aria-label="응답 진행률" value="0" max="12"></progress>
+  <h1 id="question" tabindex="-1"></h1>
+  <div class="viewer" id="screen"></div>
+  <p id="watch" role="status"></p>
+  <form id="form" autocomplete="off">
+    <div id="answers"></div>
+    <div id="details" hidden>
+      <div id="ratings"></div>
+      <label>어디가 달라 보였나요? (선택)<input id="note" type="text" maxlength="160" placeholder="이름이나 연락처는 적지 마세요"></label>
+    </div>
+    <button id="next" class="action" disabled>다음 →</button>
+  </form>
+</section>
+<section id="finish" hidden>
+  <h1 tabindex="-1">판별을 마쳤어요</h1>
+  <p id="counts"></p>
+  <p id="resultInfo"></p>
+  <button class="action" id="save">결과 파일 저장 ↓</button>
+  <p id="saved" role="status"></p>
+  <details id="extra">
+    <summary>선택 사항 · 처음 본 영상을 다시 보기</summary>
+    <p>첫 답은 유지돼요. 여기서 본 영상과 답은 추가 관찰로만 저장돼요.</p>
+    <div class="line">
+      <label>영상<select id="number"></select></label>
+      <label>표시<select id="mode"><option value="color">색 복원 · 빛 끔</option><option value="light">색 복원 · 빛 켬</option><option value="mono">흑백 · 빛 끔</option></select></label>
+    </div>
+    <div id="replay" class="viewer"></div>
+    <div class="line"><button id="play">일시정지</button><input type="range" min="0" id="scrub" aria-label="프레임"><output id="frame"></output></div>
+    <form id="repeatForm">
+      <div id="recheck"></div>
+      <button id="record" disabled>추가 응답 기록</button> <span id="added" role="status"></span>
+    </form>
+  </details>
+  <button id="again" disabled>다음 회차 준비</button>
+</section>
+<p id="warning" role="alert"></p>
+<footer>응답은 이 탭에서만 이어집니다. 창을 닫기 전에 결과 파일을 저장하세요. 자동 전송은 없습니다.</footer>
+</main>
+</body>
+</html>

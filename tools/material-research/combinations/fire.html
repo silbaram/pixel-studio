@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>불 구체와 불 폭발 · Pixel VFX Studio</title>
+<link rel="stylesheet" href="./review.css">
+<link rel="stylesheet" href="./compare.css">
+<link rel="stylesheet" href="./fire.css">
+<script type="module" src="./fire-review.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <div><small>PIXEL VFX STUDIO　/　재질 연구 05-4 후속</small><h1>어떤 순간에 불로 보이나요?</h1></div>
+  <nav><a href="./compare.html#fire">불 잔상 비교</a><a href="./index.html">12개 조합 보기</a></nav>
+</header>
+<div class="line between">
+  <div class="line" id="shapes" role="group" aria-label="비교할 형태">
+    <button value="structure">폭발 구조</button>
+    <button value="burst">불티와 열기</button>
+    <button value="orb">불 구체</button>
+  </div>
+  <div class="line settings">
+    <label>시드 <select id="seed"><option>53</option><option>5</option><option>79</option></select></label>
+    <label>표시 <select id="display">
+      <option value="mono">흑백 · 빛 끔</option><option value="unlit">컬러 · 빛 끔</option><option value="color">컬러 · 빛 켬</option>
+    </select></label>
+    <label>크기 <select id="zoom"><option value="1">1배</option><option value="2">2배</option></select></label>
+  </div>
+</div>
+<section aria-label="연구 기준판과 시안 비교">
+  <div class="line between">
+    <div id="versions" class="line" role="group" aria-label="비교할 시안 선택"></div>
+    <label id="layerChoice" hidden>분리 보기
+      <select id="layer">
+        <option value="all">전체 장면</option>
+        <option value="fire">불꽃만</option>
+        <option value="smoke">연기만</option>
+        <option value="particles">불티만</option>
+        <option value="flash">섬광과 고리만</option>
+      </select>
+    </label>
+    <label id="isolate" hidden><input type="checkbox" id="particles">불티만 보기</label>
+  </div>
+  <div id="pair">
+    <figure>
+      <figcaption id="before"></figcaption>
+      <div class="window"><canvas id="base" aria-label="연구 기준판"></canvas></div>
+    </figure>
+    <figure>
+      <figcaption id="caption"></figcaption>
+      <div class="window"><canvas id="variant"></canvas></div>
+    </figure>
+  </div>
+  <p id="layerHint" hidden></p>
+  <div class="line controls">
+    <button id="play" class="primary">▶ 재생</button>
+    <button id="prev" aria-label="이전 프레임">‹</button>
+    <button id="next" aria-label="다음 프레임">›</button>
+    <select id="speed" aria-label="재생 속도"><option value="1">정속</option><option value=".5">½ 속도</option><option value=".25">¼ 속도</option></select>
+    <label><input type="checkbox" id="loop" checked>반복</label>
+    <output id="position" for="time"></output>
+  </div>
+  <div class="line between" id="difference">
+    <span>달라진 픽셀 수 · 구간 내 최댓값 기준</span><strong id="count"></strong>
+  </div>
+  <div id="bars" role="group" aria-label="프레임별 차이"></div>
+  <input id="time" type="range" min="0" value="0" aria-label="공통 프레임">
+  <div id="marks" class="line" role="group" aria-label="재생 구간"></div>
+  <div id="readout">
+    <strong id="name"></strong>
+    <p id="note"></p>
+    <p id="limit"></p>
+  </div>
+</section>
+<footer><a href="../../../docs/design-system/index.html">공통 작화 원칙 ↗</a>　제작자 비교용입니다. 편집기와 첫 판별 영상은 그대로 유지됩니다.</footer>
+</main>
+</body>
+</html>

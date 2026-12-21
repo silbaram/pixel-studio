@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>이전 네 화풍 시안 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="targets.css">
+  <script defer src="targets.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <b><i aria-hidden="true"></i> PIXEL VFX STUDIO</b>
+      <a href="../../design-system/index.html" style="color:#a8caff">이전 시안 · 공통 작화 원칙으로 ↗</a>
+      <label><input id="bright" type="checkbox"> 밝은 배경</label>
+    </header>
+    <nav aria-label="효과 선택">
+      <a href="#fireball">파이어볼</a>
+      <a href="#ice">얼음 폭발</a>
+      <a href="#lightning">번개</a>
+      <a href="#shield">마법 보호막</a>
+      <a href="#smoke">연기 폭발</a>
+      <a href="#overview">한눈에 보기</a>
+    </nav>
+    <div class="toolbar">
+      <h1 id="title" aria-live="polite">화풍 비교</h1>
+      <div id="frames" role="group" aria-label="장면 선택"></div>
+      <div class="zoom" role="group" aria-label="확대 배율">
+        <button data-zoom="1">1×</button><button data-zoom="2">2×</button><button data-zoom="3">3×</button>
+      </div>
+    </div>
+    <div id="detail" hidden>
+      <a id="back">← 네 화풍 비교</a>
+      <span id="time"></span>
+      <a id="sheet">이 화풍 20컷 ↗</a>
+    </div>
+    <section id="gallery" aria-label="목표 그림">
+      <figure id="reference" hidden>
+        <figcaption>기존 조합 <span>태양 불꽃 · 3단계 시작 시점</span></figcaption>
+        <div class="stage"><canvas width="176" height="144" aria-label="기존 조합"></canvas></div>
+      </figure>
+    </section>
+    <section id="matrix" aria-label="화풍별 대표 장면" hidden></section>
+    <p id="note" aria-live="polite"></p>
+    <footer>주요 순간을 그린 정지 시안입니다. 편집기와 저장한 작업에는 적용되지 않습니다.
+      <a href="../../../tools/style-lab/index.html">불·얼음 움직임 비교 ↗</a>
+      <a href="../../../tools/style-scenes/index.html">대표 효과 재생 ↗</a>
+    </footer>
+    <noscript>네 화풍 비교에는 자바스크립트가 필요합니다.
+      <a href="targets.png">하이 디테일</a> · <a href="targets-retro.png">레트로</a> ·
+      <a href="targets-toon.png">카툰</a> · <a href="targets-arcane.png">아케인</a>
+    </noscript>
+  </main>
+</body>
+</html>

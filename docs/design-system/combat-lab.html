@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>전투 통합 검증 1차 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./principles.css">
+  <link rel="stylesheet" href="./combat-lab.css">
+  <script type="module" src="./combat-lab.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i>PIXEL VFX STUDIO</div>
+    <nav><a href="catalog.html">기준작 35종</a><a href="catalog.html#combine">불·연기 결합표</a><a href="projectiles.html?view=guide">투사체 8종</a><a href="COMBAT.md">측정과 한계</a><a href="combat-pair.html" id="second">2차와 비교</a></nav>
+  </header>
+  <div class="intro">
+    <div><h1>전투 통합 검증 <small>1차 연구</small></h1><p id="prompt"></p></div>
+    <div id="common" class="line"></div>
+  </div>
+  <nav id="chapters" aria-label="장면"></nav>
+  <section class="viewer" aria-label="같은 시각 비교">
+    <div class="line" id="settings"></div>
+    <div class="line" id="aimEdit" hidden>
+      <span>왼쪽을 눌러 조준 · Shift와 함께 누르면 분출구 이동</span>
+      <label>X <input type="number" id="x" min="10" max="469"></label>
+      <label>Y <input type="number" id="y" min="10" max="245"></label>
+      <label>각도 <input type="number" id="bearing" min="-180" max="180">°</label>
+      <button id="record">이 장부터 변경</button><button id="reset">이력 초기화</button>
+    </div>
+    <div class="pair">
+      <figure><figcaption><strong id="leftTitle"></strong><span id="leftAge"></span></figcaption>
+        <canvas id="left" width="480" height="256" aria-label="전체 합성"></canvas>
+        <div class="measures" id="leftData"></div>
+      </figure>
+      <figure><figcaption><strong id="rightTitle"></strong><span id="rightAge"></span></figcaption>
+        <canvas id="right" width="480" height="256" aria-label="대조 장면"></canvas>
+        <div class="measures" id="rightData"></div>
+      </figure>
+    </div>
+    <div class="line" id="time">
+      <button id="play">일시정지</button>
+      <button id="prev" aria-label="한 장 전">◀</button><button id="next" aria-label="한 장 뒤">▶</button>
+      <input type="range" id="frame" min="0" aria-label="현재 장">
+      <output id="counter" for="frame"></output>
+    </div>
+    <div class="row">
+      <div class="line" id="marks"></div>
+      <div class="line" id="transport">
+        <select id="ratePlay" aria-label="재생 속도"><option value="1">정속</option><option value="0.5">½ 속도</option><option value="0.25">¼ 속도</option></select>
+        <label><input type="checkbox" id="repeat" checked> 반복</label>
+        <button id="copy">현재 장 링크 복사</button>
+      </div>
+    </div>
+    <div class="row" id="log"><span id="scale"></span><span id="performance"></span><span role="status" id="message"></span></div>
+  </section>
+  <aside id="detail"></aside>
+  <section class="use">
+    <h2>가림을 읽는 법</h2>
+    <p>숫자는 효과의 평균 불투명도입니다. 표적은 반경 13px, 주변 유닛은 중심의 같은 반경, 체력바는 28×4px입니다. 주변은 왼쪽과 오른쪽 순이며 이동 표적은 생성 순서입니다. 후속탄은 앞선 효과가 다음 구체 자리와 겹친 값입니다. 빛은 표적에서 가산광 세 채널이 모두 128 이상인 면적입니다.</p>
+    <p>체력바를 위에 놓으면 실제 표시가 보호됩니다. 비교를 위해 가림 수치는 아래에 있을 때의 값을 유지합니다. 렌더 시간은 이 탭의 두 화면을 그리는 시간이며 건너뛴 장은 화면에 표시하지 못한 장수입니다.</p>
+    <p>이 화면은 고정 시드와 모의 전투를 사용합니다. 실제 유저의 인식률과 게임 성능은 별도 검증이 필요합니다.</p>
+  </section>
+  <footer><a href="./index.html">A 화풍 원칙</a><a href="../../pages/combat.html">기존 전투 테스트</a><a href="./WORKSHEET.md">제작 양식</a></footer>
+</main>
+</body>
+</html>

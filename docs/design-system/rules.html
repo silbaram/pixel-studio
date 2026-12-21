@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A 화풍 규칙 초안 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./principles.css">
+  <link rel="stylesheet" href="./rules.css">
+  <script type="module" src="./rule-view.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i> PIXEL VFX STUDIO</div>
+    <nav aria-label="관련 자료"><a href="./index.html">공통 작화 원칙</a><a href="../../tools/material-research/index.html">재질 연구</a><a href="./README.md">규칙 문서 ↗</a><a href="./trials.html" id="trialLink">이전 비교</a><a href="./study.html#smoke">새 재료 비교 →</a><a href="./materials.html#ice">재질별 작화 기준</a></nav>
+  </header>
+  <div class="intro">
+    <div>
+      <h1>A 화풍 <span>하이 디테일</span></h1>
+      <p>전체 기준작은 원본 낙뢰입니다. 연막은 팽창·소멸의 입체감과 연기다운 느낌을, 얼음은 성장·파쇄의 정교함을 살펴봅니다.</p>
+    </div>
+    <strong class="draft">A-4　규칙 초안</strong>
+  </div>
+  <nav id="chapters" aria-label="A 화풍 규칙 후보"></nav>
+  <section aria-labelledby="title">
+    <div class="row heading"><h2 id="title"></h2><span id="level"></span></div>
+    <div class="row tools">
+      <div id="sides" class="modes" role="group" aria-label="근거 장면">
+        <button value="0"></button><button value="1"></button>
+      </div>
+      <label id="maskTool" hidden><input id="mask" type="checkbox"> 순백만 보기</label>
+      <div class="row playbar">
+        <button id="play">▶ 구간 재생</button>
+        <select id="speed" aria-label="구간 재생 속도"><option value="1">정속</option><option value=".25">¼ 속도</option></select>
+        <label>배율 <select id="zoom"><option value="1">1배</option><option value="2">2배</option><option value="6">6배</option></select></label>
+        <label>배경 <select id="bg"><option value="dark">어둡게</option><option value="gray">회색</option><option value="bright">밝게</option></select></label>
+      </div>
+    </div>
+    <div id="beats" class="row" hidden>
+      <div class="row" role="group" aria-label="가산광 정점 기준으로 이동">
+        <button value="-2">−2장</button><button value="-1">−1장</button><button value="0">정점</button><button value="1">+1장</button><button value="2">+2장</button><button value="3">+3장</button>
+      </div>
+      <span>그래프에서 원하는 순간을 누르면 세 원본이 함께 이동합니다.</span>
+    </div>
+    <div id="proofs"></div>
+    <template id="panel">
+      <figure>
+        <div class="row source"><strong></strong><span></span></div>
+        <div class="art"><canvas width="264" height="264"></canvas></div>
+        <div class="chart" hidden>
+          <div class="row values"><span class="energy"></span><span class="pure"></span></div>
+          <div class="plot">
+            <svg viewBox="0 0 308 70" preserveAspectRatio="none" aria-hidden="true">
+              <line x1="0" x2="308" y1="35" y2="35" stroke="#304159"/>
+              <polyline class="glowLine" fill="none" stroke-width="2"/>
+              <polyline class="whiteLine" fill="none" stroke-width="1.6" stroke-dasharray="4 2"/>
+              <line class="cursor" y1="0" y2="70" stroke="#fff"/>
+            </svg>
+            <input type="range" min="0" step="1">
+          </div>
+          <div class="row ticks"><span></span><strong></strong><span></span></div>
+        </div>
+        <figcaption>
+          <div class="row"><b></b><a>분석 보기 ↗</a></div>
+          <strong class="focus"></strong>
+          <p></p>
+        </figcaption>
+      </figure>
+    </template>
+    <div class="row timing">
+      <span id="scaleInfo"></span>
+      <span id="status"></span>
+    </div>
+    <p id="chartNote" hidden>실선은 가산광 RGB 합을 1,000으로 나눈 값이고, 점선은 빛을 더하기 전 불투명한 순백 칸 수입니다. 두 선은 각자 45장 중 가장 큰 값을 기준으로 그렸습니다. %는 가산광 정점 대비 현재 비율입니다.</p>
+    <div class="row timeline" hidden>
+      <button id="prev" aria-label="이전 프레임">‹</button>
+      <input type="range" id="time" min="0" max="44" value="0" aria-label="원본 구간 프레임">
+      <button id="next" aria-label="다음 프레임">›</button>
+      <output for="time" aria-live="off"></output>
+      <button id="return">비교로 돌아가기</button>
+    </div>
+    <div class="checks">
+      <div><h3>적용 범위</h3><p id="scope"></p></div>
+      <div><h3>예외</h3><p id="exception"></p></div>
+      <div><h3>A-5에서 검증할 질문</h3><p id="test"></p></div>
+    </div>
+  </section>
+  <section class="guide" aria-labelledby="guideTitle">
+    <div class="row"><h3 id="guideTitle">화풍별 제작 가설</h3><a href="./WORKSHEET.md" download>제작 양식 받기 ↓</a></div>
+    <div class="styles"><p><b>A · 하이 디테일</b><span id="styleA"></span></p><p><b>B · 레트로</b><span id="styleB"></span></p></div>
+    <details id="recipe" open>
+      <summary>재질별 출발값과 시험 범위</summary>
+      <p>원본 열은 코드와 시드 5에서 확인했습니다. 출발값은 시안용 제안입니다. 한 번에 한 요소를 바꾸고, 범위를 벗어나면 이유를 기록하세요.</p>
+      <div class="matrix"><table>
+        <thead><tr><th>재질</th><th>원본</th><th>출발값 제안</th><th>시험 범위</th><th>조정 사유 예시</th></tr></thead>
+        <tbody id="starts"></tbody>
+      </table></div>
+    </details>
+    <p id="luma" hidden>연막은 그늘 공유 0%에서 시작합니다. 각 덩어리의 명암과 아래쪽·뒤쪽의 음영을 그대로 살립니다. 50%에서는 개별 면의 명암과 무리 전체의 그늘을 반씩 섞습니다. 명도 폭은 원본의 다섯 색 중 가장 밝은 색만 약 127에서 148·168로 올려 따로 비교합니다.</p>
+  </section>
+  <details id="boundary" hidden>
+    <summary>경계 선택표　·　단단함, 자체 발광, 배경</summary>
+    <p>경계가 빛을 내는지 먼저 보고, 물체의 단단함과 바탕색을 확인합니다. 배경을 바꾸면 같은 경계가 어떻게 보이는지 비교할 수 있습니다.</p>
+    <div class="matrix">
+      <table>
+        <thead><tr><th>재질</th><th>단단함과 빛</th><th>어두운 배경</th><th>밝은 배경</th></tr></thead>
+        <tbody>
+          <tr><th>낙뢰</th><td>빛을 내는 선</td><td>흰 중심과 푸른 번짐 사이에 몸통색을 남긴다.</td><td>번짐을 줄여도 푸른 경로가 끊기지 않는지 본다.</td></tr>
+          <tr><th>연막</th><td>부드러운 기체 · 섬광 뒤 비발광</td><td>아래 그늘이 배경에 묻히면 큰 면의 대비를 확인한다.</td><td>반투명 둘레가 원처럼 드러나는지 소멸까지 본다.</td></tr>
+          <tr><th>얼음</th><td>단단한 결정 · 반사와 별도 가산광</td><td>맞닿은 결정은 밝은 능선과 옆면의 그늘로 나눈다.</td><td>끝에 얇은 어두운 선을 남기고 같은 두께의 중간색과 비교한다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+  <footer><a href="../../tools/material-research/ice.html#motion">움직임 측정 ↗</a><a href="../../tools/material-research/smoke.html#original-23">연막 선호 기록</a><a href="../../tools/material-research/ice.html#original-7">얼음 선호 기록</a><span>규칙별 선호와 A 화풍 판정은 검증 전입니다.</span></footer>
+  <noscript><a href="./README.md">A 화풍 규칙 초안 읽기</a></noscript>
+</main>
+</body>
+</html>

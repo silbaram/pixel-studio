@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>모닥불과 횃불 · 불 재질 연구</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./principles.css">
+  <link rel="stylesheet" href="./materials.css">
+  <script type="module" src="./fire-hearth.js"></script>
+  <style>
+    canvas{width:228px;margin:12px auto;max-width:100%}
+    .large canvas{width:456px}
+    .pair.single{grid-template-columns:1fr}
+    .selected{color:#b7ef83}
+    #angles{margin-top:10px;font-size:13px;color:var(--soft);display:flex;flex-wrap:wrap;gap:12px}
+    #angles button{font-size:12px;padding:3px 8px}
+    #angles button[aria-pressed=true]{color:var(--blue);border-color:var(--blue)}
+    #ringAngle{width:105px;accent-color:var(--blue)}
+    #stage{color:var(--blue);font-size:14px;font-weight:600}
+    #views a{padding:5px 12px;border-radius:5px;font-size:14px;font-weight:600}
+    #views a[aria-current]{background:#233f60;color:#cde9ff}
+    #views{margin-bottom:15px;display:grid;justify-content:start;gap:4px}
+    #views strong{color:var(--soft);font-size:13px;min-width:44px}
+    #secondViews a{color:#ffca91}
+    #secondViews [aria-current]{background:#49301e;color:#ffdbb1}
+    #play{min-width:90px}
+    @media(max-width:1030px){.large .pair{grid-template-columns:1fr}}
+    @media(max-width:560px){.pair{grid-template-columns:1fr} header,header nav{flex-wrap:wrap;gap:10px}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i> PIXEL VFX STUDIO</div>
+    <nav><a id="fireGuide">불 통합 가이드</a><a id="orb">불 구체</a><a id="trail">불 잔상 2차</a><a id="endLink">파이어볼 종료</a><a id="burst">불 폭발</a><a href="./README.md">연구 기록</a></nav>
+  </header>
+  <div class="intro">
+    <h1>모닥불과 횃불</h1><span id="status">불 재질 연구 · 1차 시안</span>
+  </div>
+  <section class="viewer" aria-label="지속하는 불 비교">
+    <nav id="views" aria-label="비교 장면">
+      <div id="guideViews" class="modes"><strong>기준작</strong></div>
+      <div id="latestViews" class="modes"><strong>비교</strong></div>
+      <div id="secondViews" class="modes"><strong>1·2차</strong></div>
+      <div id="firstViews" class="modes"><strong>1차</strong></div>
+    </nav>
+    <div class="row">
+      <h2 id="title"></h2>
+      <div class="group">
+        <span id="stage"></span>
+        <select id="layer" aria-label="불 표시 요소" hidden>
+          <option value="all">모두 보기</option><option value="flame">불길만</option><option value="ash">불티와 연기만</option>
+        </select>
+      </div>
+    </div>
+    <div class="pair">
+      <figure><figcaption id="leftLabel"></figcaption><canvas id="left" width="228" height="160" aria-label="왼쪽 예시"></canvas></figure>
+      <figure><figcaption id="rightLabel"></figcaption><canvas id="right" width="228" height="160" aria-label="오른쪽 예시"></canvas></figure>
+    </div>
+    <div class="row">
+      <div class="group">
+        <button id="play">일시정지</button>
+        <button id="prev" aria-label="이전 장">◀</button><button id="next" aria-label="다음 장">▶</button>
+        <select id="speed" aria-label="재생 속도"><option value="1">정속</option><option value="0.5">½ 속도</option><option value="0.25">¼ 속도</option></select>
+        <button id="restart">처음부터</button>
+      </div>
+      <div class="group">
+        <select id="mode" aria-label="색과 빛"><option value="color">컬러 · 빛 켬</option><option value="ink">컬러 · 빛 끔</option><option value="mono">흑백 · 빛 끔</option></select>
+        <select id="backdrop" aria-label="배경 밝기"><option value="dark">어두운 배경</option><option value="light">밝은 배경</option></select>
+        <button id="zoom" aria-pressed="false">2배 확대</button>
+        <form id="seeds" class="group">
+          <label for="seed">시드</label><input id="seed" inputmode="numeric" required list="samples" autocomplete="off">
+          <datalist id="samples"><option>53</option><option>5</option><option>17</option><option>79</option></datalist>
+          <button>적용</button>
+        </form>
+      </div>
+    </div>
+    <div class="row" id="timeline"><input type="range" min="0" value="0" id="frame" aria-label="프레임"><output for="frame" id="counter"></output></div>
+    <div class="group" id="marks" aria-label="비교할 장면"></div>
+    <div id="angles" hidden></div>
+    <p id="question"></p>
+    <p id="reading"></p>
+  </section>
+  <section class="use">
+    <h2>같은 불을 다르게 움직이는 세 가지 기준</h2>
+    <ol>
+      <li><b>부착</b>밑동은 발생점에 붙습니다. 떨어진 불티와 연기는 그때의 위치와 속도를 이어받습니다.</li>
+      <li><b>흐름</b>횃불은 이동하면 뒤로 휘고 멈추면 다시 섭니다. 모닥불은 위에서 볼수록 불길이 낮아집니다. 60°를 넘으면 숯의 곡률을 따라 밑동이 퍼집니다.</li>
+      <li><b>수명</b>1차 횃불은 밑동부터 식습니다. 2차는 불끝부터 낮아져 밑동에 열을 남깁니다. 불티와 연기는 각자 생긴 시점부터 나이를 셉니다.</li>
+    </ol>
+    <p>모닥불과 횃불은 불꽃에 아홉 색 중 아래 일곱 색만 써서 파이어볼의 흰 중심이 더 밝게 보입니다.</p>
+  </section>
+</main>
+</body>
+</html>

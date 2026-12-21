@@ -26,7 +26,7 @@ function preview(doc){
 }
 
 test('all 1890 IDs have a decision, only verified matches are available for conversion',()=>{
-  const rows=readSurvey(readFileSync(new URL('../plans/quality/CONVERSION.csv',import.meta.url),'utf8'));
+  const rows=readSurvey(readFileSync(new URL('../docs/archive/quality/CONVERSION.csv',import.meta.url),'utf8'));
   assert.equal(rows.size,1890);
   assert.deepEqual([...rows.keys()],materialCatalog.map(p=>p.id));
   const ids=decision=>[...rows].filter(([,r])=>r['전환 판정']===decision).map(([id])=>id);

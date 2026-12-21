@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>전투 통합 검증 3차 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./principles.css">
+  <link rel="stylesheet" href="./combat-lab.css">
+  <link rel="stylesheet" href="./combat-pair.css">
+  <script type="module" src="./combat-pair.js"></script>
+</head>
+<body data-study="third">
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i>PIXEL VFX STUDIO</div>
+    <nav><a href="catalog.html">기준작 35종</a><a href="catalog.html#combine">결합표</a><a id="original" href="combat-pair.html">이전 비교</a><a href="COMBAT-3.md">측정 기록</a></nav>
+  </header>
+  <div class="intro">
+    <div><h1>전투 통합 검증 <small>2·3차 · 검토 중</small></h1><p id="prompt"></p></div>
+    <div id="common" class="line"></div>
+  </div>
+  <nav id="chapters" aria-label="장면"></nav>
+  <section class="viewer" aria-label="같은 조건의 2차와 3차">
+    <div class="line" id="settings"></div>
+    <details id="aimEdit" hidden>
+      <summary>분출구와 조준 이력 편집</summary>
+      <p>각 줄에 시작 장, X, Y, 각도를 쉼표로 나눠 적습니다. 0~263번에 최대 48개까지 넣을 수 있습니다.</p>
+      <textarea id="keys" rows="5" aria-label="분출구와 각도 이력"></textarea>
+      <button id="apply">양쪽에 적용</button><span role="alert" id="error"></span>
+    </details>
+    <div class="pair">
+      <figure><figcaption><strong id="leftTitle">2차 전체</strong><span id="leftAge"></span></figcaption>
+        <canvas id="left" width="480" height="256" aria-label="2차"></canvas>
+        <div class="measures" id="leftData"></div>
+      </figure>
+      <figure><figcaption><strong id="rightTitle">3차</strong><span id="rightAge"></span></figcaption>
+        <canvas id="right" width="480" height="256" aria-label="3차"></canvas>
+        <div class="measures" id="rightData"></div>
+      </figure>
+    </div>
+    <div class="line" id="time">
+      <button id="play">재생</button>
+      <button id="prev" aria-label="한 장 전">◀</button><button id="next" aria-label="한 장 뒤">▶</button>
+      <input type="range" id="frame" min="0" aria-label="현재 장">
+      <output id="counter" for="frame"></output>
+    </div>
+    <div class="row">
+      <div class="line" id="marks"></div>
+      <div class="line" id="transport">
+        <select id="run" aria-label="그리기 방식"><option value="buffer">미리 그리기</option><option value="keys">핵심 장 먼저</option><option value="live">즉시 그리기</option></select>
+        <select id="ratePlay" aria-label="재생 속도"><option value="1">정속</option><option value="0.5">½ 속도</option><option value="0.25">¼ 속도</option></select>
+        <label><input type="checkbox" id="repeat" checked> 반복</label>
+        <button id="copy">현재 장 링크</button>
+      </div>
+    </div>
+    <div class="row" id="log"><span id="scale"></span><span id="performance"></span><span role="status" id="message"></span></div>
+  </section>
+  <aside id="interval" hidden>
+    <button id="measure">연사 네 발 집계</button> <span id="progress" role="status"></span>
+    <div class="pair" id="totals"></div>
+  </aside>
+  <aside id="detail"></aside>
+  <section class="use">
+    <h2>무엇을 비교하나요?</h2>
+    <p><a href="catalog.html#combat">확정한 전투 공통 규칙</a>을 먼저 확인하세요. 대기만 비교는 이전 연기 좌표 오류를 재현합니다. 3차와 추가 감쇠는 검토 중입니다. 표적 가림은 전체 장 수와 도착 사이 무늬 회복을 함께 봅니다.</p>
+    <p>표적과 체력바의 잠재 가림은 효과가 앞에 있다고 가정한 평균 불투명도입니다. 무늬와 체력바 대비는 최종 화면에서 원래 밝고 어두운 부분의 차이가 얼마나 남았는지 보여줍니다. 깨끗한 상태는 약 100%, 음수는 명암 반전입니다.</p>
+    <p>후속탄의 자리와 실제 머리를 구분합니다. 자리에는 앞선 효과가 남아 있어도 새 탄을 앞으로 올리면 그 위를 덮는 알파는 0입니다. 머리 변색은 단독 구체와 최종 화면의 휘도 차이가 20 이상인 비율이며 빛의 영향도 반영합니다.</p>
+    <p>핵심 장 먼저는 도착과 파쇄 전후만 준비합니다. 미리 그리기는 비교할 두 화면 전체를 준비하고 30fps로 재생합니다. 즉시 그리기는 재생 중 매번 그립니다. 건너뜀은 화면 갱신 기준이며 명중 횟수와 별개입니다. 입력은 모의 전투이며 수치는 플레이어 인식률과 구분합니다.</p>
+  </section>
+</main>
+</body>
+</html>

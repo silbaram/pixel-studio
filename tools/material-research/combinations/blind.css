@@ -1,0 +1,71 @@
+main{max-width:700px;padding-top:clamp(18px,5vh,54px)}
+header{gap:6px}
+#badge{color:#c6dcf7;background:#1c2b3c;border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-size:12px}
+section{padding:26px}
+section>p{margin:8px 0;line-height:1.7}
+ol{padding:0;list-style:none;margin:22px 0;border-block:1px solid var(--line)}
+li{display:flex;align-items:center;gap:16px;padding:15px 2px}
+li+li{border-top:1px solid var(--line)}
+li b{color:var(--lime);font-size:19px;font-variant-numeric:tabular-nums}
+#profile label{display:flex;justify-content:space-between;font-size:14px;margin:12px 0}
+select{min-width:148px}
+#phase,#watch,#guide,#added,#saved{color:var(--lime)}
+#progress,#frame{font-variant-numeric:tabular-nums;color:var(--muted)}
+progress{margin:10px 0 18px;width:100%;height:7px;accent-color:var(--lime);display:block}
+button.action{margin-top:18px;width:100%;background:var(--lime);color:#112210;border:0;min-height:44px;font-size:15px}
+button:disabled{cursor:default;opacity:.46}
+button.action:enabled:hover{background:#d1ffa1}
+.viewer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 24px;background:#161616;min-height:206px;padding:12px 0;border-radius:10px;margin-top:14px}
+figure{margin:0;text-align:center}
+figcaption{font-size:13px;font-weight:700;color:#e0e0e0}
+canvas{display:block;width:176px;height:144px;image-rendering:pixelated}
+fieldset{padding:0;border:0;margin:14px 0 0;min-width:0}
+legend{padding:0;margin:0 0 8px;color:#dbe8fa;font-size:14px}
+fieldset div{display:flex;gap:7px;flex-wrap:wrap}
+fieldset label{flex:1 0 auto;display:block;text-align:center;background:#1e2b3b;border:1px solid #40546b;border-radius:8px;padding:11px 10px;cursor:pointer;position:relative;font-weight:600;font-size:14px}
+fieldset input{position:absolute;opacity:0;inset:0;width:100%;height:100%}
+fieldset label:hover{border-color:#93adc9}
+fieldset label:has(:checked){border-color:var(--lime);background:#24382e;color:var(--lime)}
+fieldset label:focus-within,summary:focus-visible{outline:2px solid #a2d9f9;outline-offset:2px}
+h1:focus{outline:0}
+#details>label{margin-top:16px}
+#note{width:100%;font:inherit;height:36px;background:#101722;color:white;border:1px solid #40546b;border-radius:7px;padding-inline:10px;cursor:text}
+#warning{color:#ffd097;margin-top:12px}
+#warning:empty{display:none}
+#extra{margin:18px 0;padding:14px 0;border-block:1px solid var(--line)}
+#extra>p,#extra .line,#repeatForm button{margin-top:12px}
+summary{color:#cae3ff;cursor:pointer}
+#scrub{flex:1;min-width:70px}
+#again,#save{margin:8px 0}
+@media(max-width:620px){
+  main{padding:14px 10px}
+  section{padding:14px}
+  #profile label{align-items:stretch;flex-direction:column}
+  .viewer{gap:6px}
+  h1{font-size:20px}
+  fieldset label{font-size:13px;padding:10px 6px}
+  fieldset div{gap:5px}
+  .viewer{min-height:172px}
+  small{font-size:10px}
+}
+
+/* Keep the two canvases in view while scoring the three independent traits. */
+#answers legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#watch{min-height:1.7em}
+@media(min-width:621px){
+  #ratings fieldset{display:grid;grid-template-columns:43% 1fr;align-items:center;margin-top:10px}
+  #ratings legend{float:left;align-self:center;margin:0}
+  #ratings fieldset div{grid-column:2;grid-row:1}
+  #ratings fieldset label{padding:8px 5px}
+}
+@media(min-width:621px) and (max-height:920px){
+  main:has(#quiz:not([hidden])){padding-top:14px}
+  header{margin-bottom:10px}
+  #quiz{padding:16px 22px}
+  #quiz h1{font-size:22px}
+  progress{margin:6px 0 8px}
+  .viewer{min-height:182px;padding:7px 0;margin-top:8px}
+  #details>label{margin-top:12px;display:grid;grid-template-columns:auto 1fr}
+  #answers fieldset{margin-top:8px}
+  #next{margin-top:14px}
+}

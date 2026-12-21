@@ -27,7 +27,7 @@ if (!isMainThread) {
   })));
   if (results.size!==materialSources.length) throw Error('Incomplete source scan');
   const ordered = materialSources.map(source=>results.get(source.id));
-  const baseline = readFileSync(new URL('../plans/quality/Original.csv',import.meta.url),'utf8');
+  const baseline = readFileSync(new URL('../docs/archive/quality/Original.csv',import.meta.url),'utf8');
   verifyOriginal(ordered.flatMap(source=>source.rows),baseline);
   writeFileSync(new URL('measurements.json',out),JSON.stringify(ordered)+'\n');
   console.log('Original',ordered.length,'sources,',ordered.flatMap(r=>r.rows).length,'materials');

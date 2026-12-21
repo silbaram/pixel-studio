@@ -1,0 +1,52 @@
+main{width:min(1240px,94%)}
+.intro .kicker{margin:0}
+#seed{width:100px;color:var(--text);background:var(--well);border:1px solid var(--line);padding:8px;border-radius:6px}
+#seeds{font-size:13px}
+@media(max-width:540px){#timeline{gap:4px!important}#timeline button{padding:6px}#timeline #play{min-width:60px}}
+#chapters{margin-bottom:18px}
+#chapters a[aria-current]{border-bottom:2px solid var(--blue);color:#bde3ff}
+.viewer{margin-bottom:24px}
+.viewer h2{font-size:20px}
+#pictures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+#pictures canvas{margin:0 auto;width:100%;width:round(down,100%,1px)}
+#timeline{flex-wrap:nowrap;gap:14px}
+input[type=range]{flex:1;min-width:0;accent-color:var(--blue)}
+#counter{min-width:48px;text-align:right;font-variant-numeric:tabular-nums}
+.controls{margin-top:10px;gap:10px}
+#marks{justify-content:flex-start}
+#marks button{font-size:13px;padding:4px 9px}
+button[aria-pressed=true]{color:#9dddff;border-color:#558abe;background:#192f49}
+#settings,#scope{font-size:13px;color:#9bcaf9}
+.guide-notes{margin-top:12px}
+#reading{margin:0;font-size:14px;line-height:1.65}
+#comparison{color:var(--blue);font-size:14px}
+#settings{font-variant-numeric:tabular-nums}
+.use ol{gap:18px}
+.use li{border-color:#568ab3}
+@media(max-width:880px){
+  #pictures.wide{grid-template-columns:minmax(0,1fr)}
+  #pictures.wide figure{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:stretch}
+  #pictures.wide figcaption{display:grid;place-items:center}
+}
+@media(max-width:800px){
+  .viewer h2{font-size:18px}
+  #pictures{gap:5px}
+  #chapters{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+  #chapters a{gap:4px;flex-direction:row;justify-content:center}
+  #marks{gap:6px}
+  #marks button{font-size:12px;padding:4px 6px}
+}
+@media(max-width:480px){
+  #pictures.wide figure{grid-template-columns:minmax(0,1fr)}
+  #pictures figcaption{font-size:12px}
+  #timeline{gap:8px}
+  #play{min-width:74px}
+  #reading{font-size:13px}
+  .intro{margin-bottom:12px}
+  #chapters{margin-bottom:12px}
+}
+@media(max-width:340px){
+  #pictures.long{grid-template-columns:minmax(0,1fr)}
+  #pictures.long figure{display:grid;grid-template-columns:72px minmax(0,1fr)}
+  #pictures.long figcaption{display:grid;place-items:center}
+}
