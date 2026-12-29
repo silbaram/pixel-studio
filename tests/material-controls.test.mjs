@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {materialPair} from '../tools/smoke/compare.js';
 import {renderProject} from '../src/core/runtime.js';
-import {materialById,usesPattern} from '../src/effects/stage-materials.js';
+import {materialById,usesPattern,baseStyles} from '../src/effects/stage-materials.js';
 import {materialPresets,snapshotMaterial,applyMaterialPreset} from '../src/effects/material-presets.js';
 import {createCatalogCueProject,createGuidedCue,compileGuidedDocument,serializeGuidedDocument,
   parseGuidedDocument} from '../src/core/guided-authoring.js';
@@ -52,7 +52,7 @@ const references={...originals,
   beam:'7f9f80ef60d6337498cad2d6e3907046c3c2ed442d3f2c3c5801c2b9865ade0a'
 };
 for(const [role,original] of Object.entries(references)){
-  const id='part-'+role,spec=materialById(id),styles=spec.options[0].values;
+  const id='part-'+role,spec=materialById(id),styles=baseStyles(spec);
   const controls=spec.options.filter(o=>o.optional);
   test(role+' reopens earlier settings with the new drawing and reproduces both comparison sequences',()=>{
     const hash=createHash('sha256'),before=createHash('sha256');
@@ -83,7 +83,7 @@ for(const [role,original] of Object.entries(references)){
 }
 
 for(const role of Object.keys(originals)){
-  const id='part-'+role,spec=materialById(id),styles=spec.options[0].values;
+  const id='part-'+role,spec=materialById(id),styles=baseStyles(spec);
   const controls=spec.options.filter(o=>o.optional);
   test(role+' reads earlier preset versions without rewriting history or duplicating defaults',()=>{
     const legacy=snapshotMaterial(createGuidedCue(id),78),store=storage();
@@ -141,7 +141,7 @@ for(const role of Object.keys(originals)){
 }
 
 for(const role of [...Object.keys(originals),'beam']){
-  const id='part-'+role,styles=materialById(id).options[0].values;
+  const id='part-'+role,styles=baseStyles(materialById(id));
   test(role+' samples, version history, cross-seed reuse, backups and contact timing',()=>{
     const samples=materialPresets(id);
     if(role==='ring')assert.deepEqual(samples.map(s=>s.options.expansion),['바깥으로','안쪽으로','퍼졌다 모이기']);

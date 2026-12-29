@@ -1,0 +1,121 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-chip-only-icebreak",
+  "name": "재료만으로 만든 얼음 깨짐",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-ice-frost-1",
+      "effect": "kit-ice-frost",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.9,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "ice.creep",
+        "tint": "ice",
+        "form": "rime",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-ice-shard-1",
+      "effect": "kit-ice-shard",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2.1666,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "ice.shatter",
+        "tint": "ice",
+        "form": "prism",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "land": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "wide"
+      }
+    },
+    {
+      "id": "kit-rock-pebble-1",
+      "effect": "kit-rock-pebble",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2.2666,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "rock.fling",
+        "tint": "ice",
+        "form": "chip",
+        "studioScale": 1,
+        "size": 1.4,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-glint-broad-1",
+      "effect": "kit-glint-broad",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.2667,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "glint.flash",
+        "tint": "gold",
+        "form": "broad",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "tail": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "full"
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

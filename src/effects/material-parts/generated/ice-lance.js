@@ -45,12 +45,13 @@ export function draw(p, t, o) {
   const C = fit(o.palette, 8), D = meta.duration, S = o.seed, L = o.length, ph = t / D;
   // the wake: a ribbon of frost narrowing behind the spear, with cold light in it
   if (o.show("wake")) {
-    p.each(-L - 100, -12, -L + 4, 12, (x, y, sx, sy) => {
+    const strands = offered(p, o, t, "wake", "strands", C, L, ph);
+      p.each(-L - 100, -12, -L + 4, 12, (x, y, sx, sy) => {
       const u = (-L + 4 - x) / 104, w = 4.5 * (1 - u) ** 0.7 + 0.5 + 1.5 * Math.sin(u * 9 - ph * TAU * 2) * u, v = Math.abs(y) / w;
       if (v >= 1) return;
       const a = (1 - v * v) * (1 - u) ** 1.4;
       if (a < 0.04) return;
-      p.blendPx(sx, sy, v < 0.25 && u < 0.4 ? C[6] : v < 0.6 ? C[5] : C[4], a * 0.7);
+      if (!strands) p.blendPx(sx, sy, v < 0.25 && u < 0.4 ? C[6] : v < 0.6 ? C[5] : C[4], a * 0.7);
       if (a > 0.3) p.add(sx, sy, C[5], 0.12 * a);
     });
     p.glowLine(-L - 60, 0, 0, 0, 14, C[4], 0.22);
@@ -60,7 +61,7 @@ export function draw(p, t, o) {
     cycle(t, D, 14, S, (g) => g.range(0.35, 0.55), (age, life, r) => {
       const x0 = r.range(-L + 2, -8), [x, y] = fly(x0, r.range(-2.5, 2.5), -r.range(150, 230), r.sign() * r.range(8, 30), age, 0, 2.2);
       const k = age / life, rad = 1.2 + 5.5 * k, a = 0.5 * (1 - k) ** 1.3;
-      p.disc(x, y, rad, k < 0.3 ? C[6] : C[5], (d) => a * (1 - d * d));
+      if (!offered(p, o, t, "mist", "wisps", C, x, y, k, rad, r.next())) p.disc(x, y, rad, k < 0.3 ? C[6] : C[5], (d) => a * (1 - d * d));
       p.glow(x, y, rad * 1.6, C[4], 0.1 * (1 - k));
     });
   }
@@ -115,6 +116,15 @@ export function draw(p, t, o) {
   }
 }
 
+function offered(p,o,t,key,name,...given){
+  if(!o.stylePass)return false;
+  const pass=Object.create(p);
+  o.stylePass(pass,key,t);
+  if(!pass[name])return false;
+  pass[name](...given);
+  return true;
+}
+
 export const source = {"id":"ice/ice-lance","title":"얼음 창","note":"창과 발광은 움직이는 빛의 위치를 공유합니다. 창의 길이를 바꾸면 잔상과 고리의 위치도 달라집니다.","commit":"a84159688af3ca37a4be05a0d422b94451b2e24e","sha256":"4d5168e7ce7a5fc1f37e150c6d8227258962833d47e7b42dcc3da792f2e063a4"};
 export const parts = [
   {"key":"wake","label":"서리 잔상","solo":true,"lines":[45],"sides":["front"]},
@@ -133,12 +143,13 @@ export function single(key){
     case "wake":
       return {meta, draw(p,t,o){
         const C = fit(o.palette, 8), D = meta.duration, S = o.seed, L = o.length, ph = t / D;
-        p.each(-L - 100, -12, -L + 4, 12, (x, y, sx, sy) => {
+        const strands = offered(p, o, t, "wake", "strands", C, L, ph);
+          p.each(-L - 100, -12, -L + 4, 12, (x, y, sx, sy) => {
           const u = (-L + 4 - x) / 104, w = 4.5 * (1 - u) ** 0.7 + 0.5 + 1.5 * Math.sin(u * 9 - ph * TAU * 2) * u, v = Math.abs(y) / w;
           if (v >= 1) return;
           const a = (1 - v * v) * (1 - u) ** 1.4;
           if (a < 0.04) return;
-          p.blendPx(sx, sy, v < 0.25 && u < 0.4 ? C[6] : v < 0.6 ? C[5] : C[4], a * 0.7);
+          if (!strands) p.blendPx(sx, sy, v < 0.25 && u < 0.4 ? C[6] : v < 0.6 ? C[5] : C[4], a * 0.7);
           if (a > 0.3) p.add(sx, sy, C[5], 0.12 * a);
         });
         p.glowLine(-L - 60, 0, 0, 0, 14, C[4], 0.22);
@@ -149,7 +160,7 @@ export function single(key){
         cycle(t, D, 14, S, (g) => g.range(0.35, 0.55), (age, life, r) => {
           const x0 = r.range(-L + 2, -8), [x, y] = fly(x0, r.range(-2.5, 2.5), -r.range(150, 230), r.sign() * r.range(8, 30), age, 0, 2.2);
           const k = age / life, rad = 1.2 + 5.5 * k, a = 0.5 * (1 - k) ** 1.3;
-          p.disc(x, y, rad, k < 0.3 ? C[6] : C[5], (d) => a * (1 - d * d));
+          if (!offered(p, o, t, "mist", "wisps", C, x, y, k, rad, r.next())) p.disc(x, y, rad, k < 0.3 ? C[6] : C[5], (d) => a * (1 - d * d));
           p.glow(x, y, rad * 1.6, C[4], 0.1 * (1 - k));
         });
       }};

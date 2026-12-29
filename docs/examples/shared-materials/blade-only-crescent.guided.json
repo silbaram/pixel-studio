@@ -1,0 +1,150 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-blade-only-crescent",
+  "name": "재료만으로 만든 초승달 베기",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-blade-echo-1",
+      "effect": "kit-blade-echo",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.5666,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "blade.linger",
+        "tint": "blue",
+        "form": "both",
+        "path": "over",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-blade-cut-1",
+      "effect": "kit-blade-cut",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.3666,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "blade.slash",
+        "tint": "blue",
+        "form": "full",
+        "path": "over",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-blade-sliver-1",
+      "effect": "kit-blade-sliver",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.7,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "blade.peel",
+        "tint": "blue",
+        "form": "turn",
+        "path": "over",
+        "studioScale": 1,
+        "size": 1.5,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-blade-sliver-2",
+      "effect": "kit-blade-sliver",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.7,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "blade.spray",
+        "tint": "ember",
+        "form": "spark",
+        "path": "over",
+        "studioScale": 1,
+        "size": 1.5,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-glint-needle-1",
+      "effect": "kit-glint-needle",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.0667,
+      "duration": 0.2,
+      "offsetX": 29,
+      "offsetY": 11,
+      "enabled": true,
+      "options": {
+        "motion": "glint.fan",
+        "tint": "blue",
+        "form": "auto",
+        "studioScale": 1,
+        "size": 0.7,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "full"
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

@@ -5,6 +5,7 @@ import {renderProject} from '../src/core/runtime.js';
 import {renderRecipeScene,sampleScenario} from '../src/core/skill-recipe.js';
 import {catalog,createGuidedCue,createCatalogCueProject,compileGuidedDocument,
   parseGuidedDocument,serializeGuidedDocument} from '../src/core/guided-authoring.js';
+import {baseStyles} from '../src/effects/material-options.js';
 import {createEasyDocument,cueFocusTime} from '../studio/easy/easy-model.js';
 import {composeMaterials,materialRows} from '../studio/easy/material-model.js';
 
@@ -13,8 +14,8 @@ const mix=(doc,mode,set=0)=>composeMaterials(doc,mode,materialRows(doc,mode,set)
 const digest=frame=>createHash('sha256').update(frame.rgba).digest('hex');
 const draw=cue=>renderProject(createCatalogCueProject(cue,5),cue.duration*.34);
 
-test('eight separate materials expose 24 deterministic shapes and keep additive light separate',()=>{
-  assert.equal(catalog.effects.length,175);
+test('eight separate materials expose 24 shapes and one trial, all deterministic with separate additive light',()=>{
+  assert.equal(catalog.effects.length,238);
   assert.deepEqual(catalog.materials.map(m=>m.material),['body','trail','glow','wave','shards','smoke','ring','beam']);
   const shapes=new Set();
   for(const spec of catalog.materials){
@@ -35,7 +36,8 @@ test('eight separate materials expose 24 deterministic shapes and keep additive 
     cue.options.opacity=0;
     assert.equal(draw(cue).stats.bounds,null);
   }
-  assert.equal(shapes.size,24);
+  assert.equal(shapes.size,25);
+  assert.equal(catalog.materials.flatMap(baseStyles).length,24);
 });
 
 test('a new combination plays independent event bindings and survives a data-only round trip',()=>{

@@ -1,6 +1,5 @@
-import {materialById} from '../../src/effects/material-options.js';
 import {snapshotMaterial} from '../../src/effects/material-presets.js';
-import {listPresets,presetPrefix,presetCue,readPresetVersion,samePresetSettings} from '../materials/preset-library.js';
+import {listPresets,presetPrefix,presetCue,presetSpec,readPresetVersion,samePresetSettings} from '../materials/preset-library.js';
 import {paginate} from '../materials/browse.js';
 import {materialThumb} from './material-editor.js';
 
@@ -58,7 +57,7 @@ export function createPersonalPresets({selected,seed,open,apply,notify}){
       card.dataset.personalPreset=item.name;
       card.title=item.name+' · v'+version+' · '+Number(cue.duration.toFixed(2))+'초 · 현재 레이어에 적용';
       card.setAttribute('aria-label',item.name+' v'+version+' 적용');
-      card.append(materialThumb(materialById(item.effect),cue.options,cue.duration),name,node('b','v'+version));
+      card.append(materialThumb(presetSpec(item.effect),cue.options,cue.duration),name,node('b','v'+version));
       card.onclick=()=>pick(item);
       grid.append(card);
       return {card,item,cue};

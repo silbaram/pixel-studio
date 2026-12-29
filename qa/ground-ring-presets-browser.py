@@ -87,6 +87,7 @@ with studio_server(isolated=True) as base, chromium() as browser, TemporaryDirec
         assert "atlas.png" in z.namelist()
     page.goto(base+"/pages/easy.html")
     page.get_by_role("button",name="맞았을 때 효과 추가").click()
+    page.click("#picker-parts")
     page.click("#picker-materials")
     page.click("#material-toggle")
     page.click('[data-material="ring"] .material-pick')

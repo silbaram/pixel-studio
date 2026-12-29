@@ -1,0 +1,233 @@
+{
+ "about": "Made with the code from before the frost breath got a second drawing (2026-12-23).",
+ "source": "21e1f60fe647bfcd6efd1a6e4e3683e27cac8819e52b6711b2468e67f619d74e",
+ "drawings": {
+  "whole/11": "ef2665907fc76823cd82f11a95a4153f2b7fac1a3bfc621b9fa19cd5711642f3",
+  "pixels/11": "378c0aad6ab8944d02f6fa5d06ff1a6fe8017ccf7c68ce2d84753c4868026ff2",
+  "glow/11": "859e7049db6009aadcec23fb87a39ac34568822a2f02abf9b52d2d0ebf1d1d91",
+  "rays/11": "00eebc703c452973da1780632f41c32d8de1106bcdc2c8a96ae525caf5cea7b6",
+  "puff/11": "ca43e7c25152967f112d5da6f5c89423ead120c4737338608ea021e2e87517ed",
+  "line/11": "297967331efd45317c4bdd2037fa9dad5a7465bf80dd4a434229b81abe56c15a",
+  "solid/11": "cf170e858539f53c37ae9725e53f7b5b82264c5c9ef41e362c1baa9574c8cf7d",
+  "whole/3": "08a982b187840c99627ea7ae7317792ce87f7004766d9674c1926f7eed0d5364",
+  "pixels/3": "f3d4aa0d141f439d13ab771419158d5cc67e86be4391d3d22ad83bc762d11bd9",
+  "glow/3": "f1ca7b815f17abb654e3c681d8677b8fccf98951985d289c8b958067375740c0",
+  "rays/3": "00eebc703c452973da1780632f41c32d8de1106bcdc2c8a96ae525caf5cea7b6",
+  "puff/3": "698916dbf3ef2e0d57ee1cf6248333ccb42f725553b4d747242d2e4553791210",
+  "line/3": "d047b1a1ee38da36b50119d96e6aec61041477b5a22732c52f5e75b08a29744c",
+  "solid/3": "cf170e858539f53c37ae9725e53f7b5b82264c5c9ef41e362c1baa9574c8cf7d",
+  "whole/17": "4795aab4ba74127eb4652d7a04161ad74b21855e8531870db2a4dad697176b09",
+  "pixels/17": "b42405ef0eded35cbf6819a42820860bf98af38892012f90c5e056ff505f7591",
+  "glow/17": "ecbb8cc0ca0ee084842d1b0cb766d61e6d6d2df520383ac1b5c89e97d850ca71",
+  "rays/17": "00eebc703c452973da1780632f41c32d8de1106bcdc2c8a96ae525caf5cea7b6",
+  "puff/17": "486b1cd585e8e3bb88ac9fa7061a8ca6eb02531fdec1f82fcf90efdcdaaa7dd6",
+  "line/17": "f46aaf0c3c19b56974d601f36931082c456ae78898633fbd8e49141732dac29f",
+  "solid/17": "cf170e858539f53c37ae9725e53f7b5b82264c5c9ef41e362c1baa9574c8cf7d",
+  "whole/1234": "e61d23a6b7a0f6ed956dbde6768add5f444134cc89c42bdb24889c76ebe64359",
+  "pixels/1234": "13f02fc38a4562c7ca8e9d9d95add10190f658ac21fb25430471782be965662a",
+  "glow/1234": "786d3885135854110ed3944cf7ec25b416bb701a0ec0f04f7b619c15a0e2247f",
+  "rays/1234": "00eebc703c452973da1780632f41c32d8de1106bcdc2c8a96ae525caf5cea7b6",
+  "puff/1234": "8fb01ca924d8cbeb7c5430986afa3e50a325f9fec9f255c4488721cc8eeaceeb",
+  "line/1234": "f9753ca794d157348633774d253eb7184bb71809f1fd7fb33ddc504f9e66c783",
+  "solid/1234": "cf170e858539f53c37ae9725e53f7b5b82264c5c9ef41e362c1baa9574c8cf7d"
+ },
+ "document": {
+  "saved": {
+   "schema": "vfx-studio/guided-authoring@1",
+   "id": "my-fireball",
+   "name": "냉기 숨결 이전 저장본",
+   "seed": 17,
+   "cues": [
+    {
+     "id": "cue-1",
+     "effect": "pixelfx-ice-frost-breath",
+     "phase": "residual",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0,
+     "duration": 1.2,
+     "offsetX": 0,
+     "offsetY": 0,
+     "enabled": true,
+     "options": {
+      "palette": [
+       "#151a3d",
+       "#212f6b",
+       "#2c58aa",
+       "#3a8bd8",
+       "#62c8f4",
+       "#a6ecff",
+       "#dcfbff",
+       "#ffffff"
+      ],
+      "spread": 0.21,
+      "power": 1,
+      "seed": 11,
+      "studioOpacity": 1,
+      "studioGlow": 1,
+      "studioScale": 1,
+      "studioAngle": 0
+     }
+    },
+    {
+     "id": "cue-2",
+     "effect": "extracted-frost-breath-pixels",
+     "phase": "impact",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0,
+     "duration": 1.2,
+     "enabled": true,
+     "offsetX": 0,
+     "offsetY": 0,
+     "placement": {
+      "scale": 1,
+      "rotation": 0,
+      "pivotX": -80,
+      "pivotY": -2
+     },
+     "options": {
+      "color": "#ffffff",
+      "speed": 1,
+      "opacity": 1,
+      "repeat": true,
+      "timing": "active",
+      "seed": 11,
+      "palette": [
+       "#151a3d",
+       "#212f6b",
+       "#2c58aa",
+       "#3a8bd8",
+       "#62c8f4",
+       "#a6ecff",
+       "#dcfbff",
+       "#ffffff"
+      ]
+     }
+    },
+    {
+     "id": "cue-3",
+     "effect": "extracted-frost-breath-glow",
+     "phase": "impact",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0,
+     "duration": 1.2,
+     "enabled": true,
+     "offsetX": 0,
+     "offsetY": 0,
+     "placement": {
+      "scale": 1,
+      "rotation": 0,
+      "pivotX": -80,
+      "pivotY": -2
+     },
+     "options": {
+      "color": "#ffffff",
+      "speed": 1,
+      "opacity": 1,
+      "repeat": true,
+      "timing": "active",
+      "seed": 11,
+      "palette": [
+       "#151a3d",
+       "#212f6b",
+       "#2c58aa",
+       "#3a8bd8",
+       "#62c8f4",
+       "#a6ecff",
+       "#dcfbff",
+       "#ffffff"
+      ]
+     }
+    },
+    {
+     "id": "cue-4",
+     "effect": "extracted-frost-breath-rays",
+     "phase": "impact",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0,
+     "duration": 1.2,
+     "enabled": true,
+     "offsetX": 0,
+     "offsetY": 0,
+     "placement": {
+      "scale": 1,
+      "rotation": 0,
+      "pivotX": -80,
+      "pivotY": -2
+     },
+     "options": {
+      "color": "#ffffff",
+      "speed": 1,
+      "opacity": 1,
+      "repeat": true,
+      "timing": "active",
+      "seed": 11,
+      "palette": [
+       "#151a3d",
+       "#212f6b",
+       "#2c58aa",
+       "#3a8bd8",
+       "#62c8f4",
+       "#a6ecff",
+       "#dcfbff",
+       "#ffffff"
+      ]
+     }
+    }
+   ]
+  },
+  "digests": [
+   "ef2665907fc76823cd82f11a95a4153f2b7fac1a3bfc621b9fa19cd5711642f3",
+   "378c0aad6ab8944d02f6fa5d06ff1a6fe8017ccf7c68ce2d84753c4868026ff2",
+   "859e7049db6009aadcec23fb87a39ac34568822a2f02abf9b52d2d0ebf1d1d91",
+   "00eebc703c452973da1780632f41c32d8de1106bcdc2c8a96ae525caf5cea7b6"
+  ]
+ },
+ "bundle": {
+  "saved": {
+   "schema": "pixel-studio/material-bundle@1",
+   "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+   "name": "냉기 숨결 이전 묶음",
+   "timing": "original",
+   "layers": [
+    {
+     "id": "ice/frost-breath#pixels",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "ice/frost-breath#glow",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "ice/frost-breath#rays",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "ice/frost-breath#puff",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "ice/frost-breath#line",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "ice/frost-breath#solid",
+     "delay": 0,
+     "hidden": false
+    }
+   ],
+   "options": {
+    "seed": 17
+   }
+  },
+  "digest": "e6325ac678618d40c23b18a1c0c922601be698eff15993f7f2bfda09ceaecb6b"
+ }
+}

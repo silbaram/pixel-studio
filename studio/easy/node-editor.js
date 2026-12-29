@@ -4,6 +4,7 @@ import {createRenderClient} from '../../src/core/worker-client.js';
 import {STAGES} from '../../src/core/stage-routes.js';
 import {particleKindLabels} from '../particles/particles-catalog.js';
 import {bindViewAngle} from '../particles/view-angle.js';
+import {bindParticleRoom} from '../particles/particle-room.js';
 
 const $=id=>document.querySelector('#'+id);
 function el(tag,text,cls){
@@ -23,6 +24,19 @@ export function createNodeEditor(){
   $('node-play').textContent=playing?'Ⅱ 일시정지':'▶ 반복 재생';
  }
  $('node-play').onclick=()=>setPlaying(!playing);
+ // The name of a value stands above it and is seen while the value is changed. What a pointer still holds does not move away from under it.
+ let held=false;
+ const controls=$('node-controls');
+ const showName=()=>{if(!held&&controls.contains(document.activeElement))document.activeElement.closest('label')?.scrollIntoView({block:'nearest'});};
+ controls.addEventListener('focusin',showName);controls.addEventListener('input',showName);
+ controls.addEventListener('pointerdown',()=>{held=true;});
+ for(const end of ['pointerup','pointercancel'])dialog.addEventListener(end,()=>{held=false;showName();});
+ // A value that is pressed in the warning is that of the layer it speaks of, and is shown where it can be changed further.
+ const showRoom=bindParticleRoom($('node-room'),{brief:true,apply:(id,key,value)=>{
+  if(!validControls())return;
+  selected=id;change(()=>{layer().options[key]=value;});
+  controls.querySelector('[data-node-option="'+key+'"]').focus();
+ }});
  let session=null,selected=null,project=null,client=null,epoch=0,pending=false,dirty=false;
  const syncViewAngle=bindViewAngle($('node-angle'),$('node-angle-value'),$('node-angle-shortcuts'),degrees=>{
   if(!session?.particle || degrees===(session.draft.viewElevation??0))return;
@@ -46,6 +60,7 @@ export function createNodeEditor(){
  function refresh(resetTime=false){
   project=session.build(session.draft);epoch++;dirty=true;
   if(session.particle)syncViewAngle(session.draft.viewElevation??0);
+  showRoom(session.particle?[[session.draft,'']]:[]);
   const time=$('node-time');
   const requested=resetTime?Math.min(.3,project.duration/2):Number(time.value);
   // A non-looping effect is already gone at duration. End on the last slider tick inside its life.
@@ -162,7 +177,7 @@ export function createNodeEditor(){
   }
  }
  function draw(){drawNetwork();drawTools();drawControls();$('node-controls').scrollTop=0;}
- function close(){setPlaying(false);session=null;epoch++;client?.dispose();client=null;dirty=false;dialog.close();}
+ function close(){setPlaying(false);showRoom([]);session=null;epoch++;client?.dispose();client=null;dirty=false;dialog.close();}
  function apply(local,onlySave=false){
   if(!validControls())return;
   try{
@@ -184,8 +199,9 @@ export function createNodeEditor(){
    selected=options.particle?session.draft.emitters[0].id:session.draft.id;
    session.build=options.particle?createParticleLabPreview:options.build;
    $('node-view-angle').hidden=!options.particle;
-   $('node-title').textContent=options.name+' · 노드 편집';
-   $('node-scope').textContent=options.particle?'새 레이어는 합성 입력에 자동으로 연결됩니다. 이 원본을 쓰는 구간 효과는 '+options.uses+'개입니다.':'완성 효과 원본의 옵션과 출력 연결을 조절하세요.';
+   $('node-title').textContent=options.name+(options.inside?' · 재료 속 합성':' · 노드 편집');
+   $('node-scope').textContent=options.particle?'새 레이어는 합성 입력에 자동으로 연결됩니다. 이 원본을 쓰는 구간 효과는 '+options.uses+'개입니다.':options.material?'이 재료의 옵션과 출력 연결을 조절하세요.':'완성 효과 원본의 옵션과 출력 연결을 조절하세요.';
+   if(options.inside)$('node-scope').textContent+=' 레이어끼리의 시간과 위치는 화면 아래의 「노드」에서 잇습니다.';
    $('node-local').hidden=options.uses<2;$('node-apply').textContent=options.uses>1?'공유 원본에 적용':'적용';
    const creating=!!options.createStage;
    $('creation-fields').hidden=!creating;

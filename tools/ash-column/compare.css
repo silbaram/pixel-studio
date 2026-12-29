@@ -1,0 +1,9 @@
+/* Original and candidate beside each other, each on both backgrounds. */
+.versions [data-preset]{display:grid;grid-template-columns:1fr 1fr}
+.versions output{display:block;min-height:54px;padding:8px 14px;font-size:12px;line-height:1.6;text-align:left}
+.versions .draft{border-style:dashed}
+.scenes a{white-space:nowrap;margin-left:10px}
+main .transport{grid-template-columns:106px minmax(0,1fr) 128px 100px}
+@media(max-width:700px){
+  main .transport{grid-template-columns:1fr 1fr}
+}

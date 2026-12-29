@@ -1,0 +1,2720 @@
+{
+ "files": {
+  "dust/smoke/original": {
+   "file": "swept-skirt-original-smoke-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-142363be-b3f2-49c4-b9cb-7c208ce3e98b",
+    "name": "회오리바람 흙먼지 · 원본",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "extracted-tornado-solid-1",
+      "effect": "extracted-tornado-solid",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 68
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#141221",
+        "#231f33",
+        "#36314a",
+        "#4d4762",
+        "#68617d",
+        "#8a839e",
+        "#b3adc4",
+        "#e2def0"
+       ]
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "196 168 e0169d0e27761d1019b94ca9"
+   ]
+  },
+  "dust/smoke/candidate": {
+   "file": "swept-skirt-candidate-smoke-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-3bc58f90-34c7-4265-a5f3-329c9787f1bc",
+    "name": "회오리바람 흙먼지 · 검토 중인 그림",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "extracted-tornado-solid-1",
+      "effect": "extracted-tornado-solid",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 68
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#141221",
+        "#231f33",
+        "#36314a",
+        "#4d4762",
+        "#68617d",
+        "#8a839e",
+        "#b3adc4",
+        "#e2def0"
+       ],
+       "edition": "swept-skirt"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "196 168 ce0988fbaff7a66598abd36a"
+   ]
+  },
+  "dust/whole/original": {
+   "file": "swept-skirt-original-whole-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-fcf58e12-ce2c-46e5-8264-314c728e664f",
+    "name": "회오리바람 전체 · 원본",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-nature-tornado-1",
+      "effect": "pixelfx-nature-tornado",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#141221",
+        "#231f33",
+        "#36314a",
+        "#4d4762",
+        "#68617d",
+        "#8a839e",
+        "#b3adc4",
+        "#e2def0"
+       ],
+       "dust": [
+        "#2a2018",
+        "#4e3e2e",
+        "#76624a",
+        "#a08a6a",
+        "#cbb894"
+       ],
+       "leaves": [
+        "#4a200c",
+        "#a8541c",
+        "#e8962e",
+        "#ffd27a",
+        "#123818",
+        "#2f7a2a",
+        "#6cb83a",
+        "#c8f070"
+       ],
+       "height": 112,
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "196 360 35b3885d540a6c1032af7504"
+   ]
+  },
+  "dust/whole/candidate": {
+   "file": "swept-skirt-candidate-whole-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-28b81b12-a59f-49c5-a279-06681c5835a0",
+    "name": "회오리바람 전체 · 검토 중인 그림",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-nature-tornado-1",
+      "effect": "pixelfx-nature-tornado",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#141221",
+        "#231f33",
+        "#36314a",
+        "#4d4762",
+        "#68617d",
+        "#8a839e",
+        "#b3adc4",
+        "#e2def0"
+       ],
+       "dust": [
+        "#2a2018",
+        "#4e3e2e",
+        "#76624a",
+        "#a08a6a",
+        "#cbb894"
+       ],
+       "leaves": [
+        "#4a200c",
+        "#a8541c",
+        "#e8962e",
+        "#ffd27a",
+        "#123818",
+        "#2f7a2a",
+        "#6cb83a",
+        "#c8f070"
+       ],
+       "height": 112,
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0,
+       "edition": "swept-skirt"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "196 360 04f02d46ec50ed3bdc368d61"
+   ]
+  },
+  "cloud/smoke/original": {
+   "file": "coiled-cloud-original-smoke-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-20465dd0-b3b5-421f-8671-2a1e4d1ee684",
+    "name": "회오리바람 윗구름 · 원본",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "extracted-tornado-crown-1",
+      "effect": "extracted-tornado-crown",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 68
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#141221",
+        "#231f33",
+        "#36314a",
+        "#4d4762",
+        "#68617d",
+        "#8a839e",
+        "#b3adc4",
+        "#e2def0"
+       ],
+       "quality": {
+        "version": "enhanced-v2",
+        "strength": 100
+       }
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "196 168 75b0fdbc11b353115cd0a832"
+   ]
+  },
+  "cloud/smoke/candidate": {
+   "file": "coiled-cloud-candidate-smoke-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-8c196573-a737-4157-9768-2d67a511dd81",
+    "name": "회오리바람 윗구름 · 검토 중인 그림",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "extracted-tornado-crown-1",
+      "effect": "extracted-tornado-crown",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 68
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#141221",
+        "#231f33",
+        "#36314a",
+        "#4d4762",
+        "#68617d",
+        "#8a839e",
+        "#b3adc4",
+        "#e2def0"
+       ],
+       "quality": {
+        "version": "enhanced-v2",
+        "strength": 100
+       },
+       "edition": "coiled-cloud"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "196 168 52e5f71d4644ec1edbbf1a76"
+   ]
+  },
+  "cloud/whole/original": {
+   "file": "coiled-cloud-original-whole-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-cbeee34b-a89b-4c95-b677-e2bbde0e3c5a",
+    "name": "회오리바람 전체 · 원본",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-nature-tornado-1",
+      "effect": "pixelfx-nature-tornado",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#141221",
+        "#231f33",
+        "#36314a",
+        "#4d4762",
+        "#68617d",
+        "#8a839e",
+        "#b3adc4",
+        "#e2def0"
+       ],
+       "dust": [
+        "#2a2018",
+        "#4e3e2e",
+        "#76624a",
+        "#a08a6a",
+        "#cbb894"
+       ],
+       "leaves": [
+        "#4a200c",
+        "#a8541c",
+        "#e8962e",
+        "#ffd27a",
+        "#123818",
+        "#2f7a2a",
+        "#6cb83a",
+        "#c8f070"
+       ],
+       "height": 112,
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "196 360 35b3885d540a6c1032af7504"
+   ]
+  },
+  "cloud/whole/candidate": {
+   "file": "coiled-cloud-candidate-whole-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-49921e20-8e9b-4032-b161-8c1321e58f5b",
+    "name": "회오리바람 전체 · 검토 중인 그림",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-nature-tornado-1",
+      "effect": "pixelfx-nature-tornado",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#141221",
+        "#231f33",
+        "#36314a",
+        "#4d4762",
+        "#68617d",
+        "#8a839e",
+        "#b3adc4",
+        "#e2def0"
+       ],
+       "dust": [
+        "#2a2018",
+        "#4e3e2e",
+        "#76624a",
+        "#a08a6a",
+        "#cbb894"
+       ],
+       "leaves": [
+        "#4a200c",
+        "#a8541c",
+        "#e8962e",
+        "#ffd27a",
+        "#123818",
+        "#2f7a2a",
+        "#6cb83a",
+        "#c8f070"
+       ],
+       "height": 112,
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0,
+       "edition": "coiled-cloud"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "196 360 6b46a135961a54f63879970e"
+   ]
+  },
+  "twister/smoke/original": {
+   "file": "beside-swept-skirt-coiled-cloud-original-smoke-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-e5730b81-a616-4f71-9ea8-d4d642b2dccd",
+    "name": "회오리바람 · 둘 함께 윗구름 · 원본",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "extracted-tornado-crown-1",
+      "effect": "extracted-tornado-crown",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 68
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#141221",
+        "#231f33",
+        "#36314a",
+        "#4d4762",
+        "#68617d",
+        "#8a839e",
+        "#b3adc4",
+        "#e2def0"
+       ],
+       "quality": {
+        "version": "enhanced-v2",
+        "strength": 100
+       }
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "196 168 75b0fdbc11b353115cd0a832"
+   ]
+  },
+  "twister/smoke/candidate": {
+   "file": "beside-swept-skirt-coiled-cloud-candidate-smoke-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-ea369852-2ee2-4f22-a063-a1e129a2c849",
+    "name": "회오리바람 · 둘 함께 윗구름 · 검토 중인 그림",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "extracted-tornado-crown-1",
+      "effect": "extracted-tornado-crown",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 68
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#141221",
+        "#231f33",
+        "#36314a",
+        "#4d4762",
+        "#68617d",
+        "#8a839e",
+        "#b3adc4",
+        "#e2def0"
+       ],
+       "quality": {
+        "version": "enhanced-v2",
+        "strength": 100
+       },
+       "edition": "coiled-cloud"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "196 168 52e5f71d4644ec1edbbf1a76"
+   ]
+  },
+  "twister/whole/original": {
+   "file": "swept-skirt-whole-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-4c1a0582-d191-44c7-abcf-6c3f3acc9e81",
+    "name": "회오리바람 · 둘 함께 전체 · 흙먼지 검토판",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-nature-tornado-1",
+      "effect": "pixelfx-nature-tornado",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#141221",
+        "#231f33",
+        "#36314a",
+        "#4d4762",
+        "#68617d",
+        "#8a839e",
+        "#b3adc4",
+        "#e2def0"
+       ],
+       "dust": [
+        "#2a2018",
+        "#4e3e2e",
+        "#76624a",
+        "#a08a6a",
+        "#cbb894"
+       ],
+       "leaves": [
+        "#4a200c",
+        "#a8541c",
+        "#e8962e",
+        "#ffd27a",
+        "#123818",
+        "#2f7a2a",
+        "#6cb83a",
+        "#c8f070"
+       ],
+       "height": 112,
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0,
+       "edition": "swept-skirt"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "196 360 04f02d46ec50ed3bdc368d61"
+   ]
+  },
+  "twister/whole/candidate": {
+   "file": "swept-skirt-coiled-cloud-candidate-whole-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-4dc640ce-8a2b-4d88-9096-11554410e4ce",
+    "name": "회오리바람 · 둘 함께 전체 · 검토 중인 그림",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-nature-tornado-1",
+      "effect": "pixelfx-nature-tornado",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#141221",
+        "#231f33",
+        "#36314a",
+        "#4d4762",
+        "#68617d",
+        "#8a839e",
+        "#b3adc4",
+        "#e2def0"
+       ],
+       "dust": [
+        "#2a2018",
+        "#4e3e2e",
+        "#76624a",
+        "#a08a6a",
+        "#cbb894"
+       ],
+       "leaves": [
+        "#4a200c",
+        "#a8541c",
+        "#e8962e",
+        "#ffd27a",
+        "#123818",
+        "#2f7a2a",
+        "#6cb83a",
+        "#c8f070"
+       ],
+       "height": 112,
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0,
+       "edition": "swept-skirt-coiled-cloud"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "196 360 1c4046d6e2b62c362d376730"
+   ]
+  },
+  "clods/smoke/original": {
+   "file": "crumbling-clods-original-smoke-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-fea65000-a961-470c-9dd8-edd7eed209f4",
+    "name": "흙 폭발 흙덩이 · 원본",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "extracted-dirt-explosion-rock-1",
+      "effect": "extracted-dirt-explosion-rock",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ],
+       "quality": {
+        "version": "enhanced-v2",
+        "strength": 100
+       }
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "260 240 6ad5e30ba1108205c377aabe"
+   ]
+  },
+  "clods/smoke/candidate": {
+   "file": "crumbling-clods-candidate-smoke-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-b75e458b-85e1-49ae-8967-9e510e20780a",
+    "name": "흙 폭발 흙덩이 · 검토 중인 그림",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "extracted-dirt-explosion-rock-1",
+      "effect": "extracted-dirt-explosion-rock",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ],
+       "quality": {
+        "version": "enhanced-v2",
+        "strength": 100
+       },
+       "edition": "crumbling-clods"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "260 240 1e818240de24ae33e59b8cd1"
+   ]
+  },
+  "clods/whole/original": {
+   "file": "crumbling-clods-original-whole-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-8b87daee-82a9-4a6b-bb5a-93b8b5a3b887",
+    "name": "흙 폭발 전체 · 원본",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-explosions-dirt-explosion-1",
+      "effect": "pixelfx-explosions-dirt-explosion",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ],
+       "fire": [
+        "#4a1712",
+        "#c9281f",
+        "#f2561d",
+        "#ff8a2a",
+        "#ffc23d",
+        "#ffe26b",
+        "#fff3a6",
+        "#ffffff"
+       ],
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "260 412 f62ecc58269989525baeaec4"
+   ]
+  },
+  "clods/whole/candidate": {
+   "file": "crumbling-clods-candidate-whole-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-2cf152e9-16ae-4ac5-b6e0-73c953356e54",
+    "name": "흙 폭발 전체 · 검토 중인 그림",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-explosions-dirt-explosion-1",
+      "effect": "pixelfx-explosions-dirt-explosion",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ],
+       "fire": [
+        "#4a1712",
+        "#c9281f",
+        "#f2561d",
+        "#ff8a2a",
+        "#ffc23d",
+        "#ffe26b",
+        "#fff3a6",
+        "#ffffff"
+       ],
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0,
+       "edition": "crumbling-clods"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "260 412 8c8c436ec895f4617416d4bc"
+   ]
+  },
+  "blast/smoke/original": {
+   "file": "beside-rising-dirt-landing-crumbling-clods-original-smoke-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-d7be1994-40fc-4b69-8d0e-918f5fc7a12a",
+    "name": "흙 폭발 · 확정된 먼지와 흙덩이 · 원본",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "extracted-dirt-explosion-rock-1",
+      "effect": "extracted-dirt-explosion-rock",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ],
+       "quality": {
+        "version": "enhanced-v2",
+        "strength": 100
+       }
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "260 240 6ad5e30ba1108205c377aabe"
+   ]
+  },
+  "blast/smoke/candidate": {
+   "file": "beside-rising-dirt-landing-crumbling-clods-candidate-smoke-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-7e310e03-a35e-4eb8-8a15-3c1ca2ab8edd",
+    "name": "흙 폭발 · 확정된 먼지와 흙덩이 · 검토 중인 그림",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "extracted-dirt-explosion-rock-1",
+      "effect": "extracted-dirt-explosion-rock",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ],
+       "quality": {
+        "version": "enhanced-v2",
+        "strength": 100
+       },
+       "edition": "crumbling-clods"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "260 240 1e818240de24ae33e59b8cd1"
+   ]
+  },
+  "blast/whole/original": {
+   "file": "original-rock-with-rising-dirt-landing-whole-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "material-assembly",
+    "name": "흙 폭발 · 확정된 먼지와 전체 · 확정된 먼지",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "part-1",
+      "effect": "extracted-dirt-explosion-crater",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ]
+      }
+     },
+     {
+      "id": "part-2",
+      "effect": "extracted-dirt-explosion-sim-spark",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ]
+      }
+     },
+     {
+      "id": "part-3",
+      "effect": "extracted-dirt-explosion-sim-smoke",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ],
+       "edition": "rising-dirt"
+      }
+     },
+     {
+      "id": "part-4",
+      "effect": "extracted-dirt-explosion-dome",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ]
+      }
+     },
+     {
+      "id": "part-5",
+      "effect": "extracted-dirt-explosion-rock",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ],
+       "quality": {
+        "version": "enhanced-v2",
+        "strength": 100
+       }
+      }
+     },
+     {
+      "id": "part-6",
+      "effect": "extracted-dirt-explosion-pool",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ]
+      }
+     },
+     {
+      "id": "part-7",
+      "effect": "extracted-dirt-explosion-lights-draw",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ]
+      }
+     },
+     {
+      "id": "part-8",
+      "effect": "extracted-dirt-explosion-pixels",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ],
+       "quality": {
+        "version": "enhanced-v2",
+        "strength": 100
+       }
+      }
+     },
+     {
+      "id": "part-9",
+      "effect": "extracted-dirt-explosion-line",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ]
+      }
+     },
+     {
+      "id": "part-10",
+      "effect": "extracted-dirt-explosion-sim-dust",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ],
+       "edition": "landing-dust"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "260 240 61980be86c6945277b6b833e",
+    "260 240 2f3c929d634344a6f4e904e8",
+    "260 240 d8f877bbae271c294d1ac39e",
+    "260 240 dde546dc395338282a60b5b7",
+    "260 240 6ad5e30ba1108205c377aabe",
+    "260 240 96c91fdffcccae373996e550",
+    "260 264 d3d342008fd58a8c037c0e89",
+    "260 240 8addfa03afa87988b2cc3bfc",
+    "260 240 8eb7fb8330bece2e4ef90c9c",
+    "260 240 cc3017689ec3697e667a5d24"
+   ]
+  },
+  "blast/whole/candidate": {
+   "file": "crumbling-clods-with-rising-dirt-landing-candidate-whole-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "material-assembly",
+    "name": "흙 폭발 · 확정된 먼지와 전체 · 검토 중인 그림",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "part-1",
+      "effect": "extracted-dirt-explosion-crater",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ]
+      }
+     },
+     {
+      "id": "part-2",
+      "effect": "extracted-dirt-explosion-sim-spark",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ]
+      }
+     },
+     {
+      "id": "part-3",
+      "effect": "extracted-dirt-explosion-sim-smoke",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ],
+       "edition": "rising-dirt"
+      }
+     },
+     {
+      "id": "part-4",
+      "effect": "extracted-dirt-explosion-dome",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ]
+      }
+     },
+     {
+      "id": "part-5",
+      "effect": "extracted-dirt-explosion-rock",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ],
+       "quality": {
+        "version": "enhanced-v2",
+        "strength": 100
+       },
+       "edition": "crumbling-clods"
+      }
+     },
+     {
+      "id": "part-6",
+      "effect": "extracted-dirt-explosion-pool",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ]
+      }
+     },
+     {
+      "id": "part-7",
+      "effect": "extracted-dirt-explosion-lights-draw",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ]
+      }
+     },
+     {
+      "id": "part-8",
+      "effect": "extracted-dirt-explosion-pixels",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ],
+       "quality": {
+        "version": "enhanced-v2",
+        "strength": 100
+       }
+      }
+     },
+     {
+      "id": "part-9",
+      "effect": "extracted-dirt-explosion-line",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ]
+      }
+     },
+     {
+      "id": "part-10",
+      "effect": "extracted-dirt-explosion-sim-dust",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ],
+       "edition": "landing-dust"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "260 240 61980be86c6945277b6b833e",
+    "260 240 2f3c929d634344a6f4e904e8",
+    "260 240 d8f877bbae271c294d1ac39e",
+    "260 240 dde546dc395338282a60b5b7",
+    "260 240 1e818240de24ae33e59b8cd1",
+    "260 240 96c91fdffcccae373996e550",
+    "260 264 d3d342008fd58a8c037c0e89",
+    "260 240 8addfa03afa87988b2cc3bfc",
+    "260 240 8eb7fb8330bece2e4ef90c9c",
+    "260 240 cc3017689ec3697e667a5d24"
+   ]
+  },
+  "bolt/smoke/original": {
+   "file": "pointed-bolt-original-smoke-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-8571ad19-a22d-47b1-bbc3-921207f53685",
+    "name": "연속 마법탄 마법탄 머리 · 원본",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "extracted-arcane-missiles-head-1",
+      "effect": "extracted-arcane-missiles-head",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.7666666666666666,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": -94,
+       "pivotY": 30
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#140a26",
+        "#2b1252",
+        "#481c88",
+        "#6b2cc0",
+        "#9a48ec",
+        "#c684ff",
+        "#ecc8ff",
+        "#ffffff"
+       ]
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "240 116 e17ed38cf705916699a553d8"
+   ]
+  },
+  "bolt/smoke/candidate": {
+   "file": "pointed-bolt-candidate-smoke-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-6718d5a5-839d-4778-90b9-579710ab57a2",
+    "name": "연속 마법탄 마법탄 머리 · 검토 중인 그림",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "extracted-arcane-missiles-head-1",
+      "effect": "extracted-arcane-missiles-head",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.7666666666666666,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": -94,
+       "pivotY": 30
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#140a26",
+        "#2b1252",
+        "#481c88",
+        "#6b2cc0",
+        "#9a48ec",
+        "#c684ff",
+        "#ecc8ff",
+        "#ffffff"
+       ],
+       "edition": "pointed-bolt"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "240 116 9126131af0024da416b69498"
+   ]
+  },
+  "bolt/whole/original": {
+   "file": "pointed-bolt-original-whole-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-45d213c2-dafa-4d62-a4ef-11245667f3c7",
+    "name": "연속 마법탄 전체 · 원본",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-arcane-arcane-missiles-1",
+      "effect": "pixelfx-arcane-arcane-missiles",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.7666666666666666,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#140a26",
+        "#2b1252",
+        "#481c88",
+        "#6b2cc0",
+        "#9a48ec",
+        "#c684ff",
+        "#ecc8ff",
+        "#ffffff"
+       ],
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "444 184 aad7bc9701afa8c370a7ae1b"
+   ]
+  },
+  "bolt/whole/candidate": {
+   "file": "pointed-bolt-candidate-whole-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-c9e8aead-e32e-438d-bf07-cfd79b562343",
+    "name": "연속 마법탄 전체 · 검토 중인 그림",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-arcane-arcane-missiles-1",
+      "effect": "pixelfx-arcane-arcane-missiles",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.7666666666666666,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#140a26",
+        "#2b1252",
+        "#481c88",
+        "#6b2cc0",
+        "#9a48ec",
+        "#c684ff",
+        "#ecc8ff",
+        "#ffffff"
+       ],
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0,
+       "edition": "pointed-bolt"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "444 184 2c5c793953c7091ba664faaa"
+   ]
+  },
+  "surge/smoke/original": {
+   "file": "floor-surge-original-smoke-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-8e7d853d-4b9e-4008-8ea7-99a153848ef6",
+    "name": "마법진 발동 바닥 파문 · 원본",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "extracted-magic-circle-cast-pixels-1",
+      "effect": "extracted-magic-circle-cast-pixels",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.9,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 82
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#140a26",
+        "#2b1252",
+        "#481c88",
+        "#6b2cc0",
+        "#9a48ec",
+        "#c684ff",
+        "#ecc8ff",
+        "#ffffff"
+       ],
+       "quality": {
+        "version": "enhanced-v2",
+        "strength": 100
+       }
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "200 220 3d8b49c76626b251054c6cf2"
+   ]
+  },
+  "surge/smoke/candidate": {
+   "file": "floor-surge-candidate-smoke-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-3466e129-7b4a-4c70-9630-aa57af408d2a",
+    "name": "마법진 발동 바닥 파문 · 검토 중인 그림",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "extracted-magic-circle-cast-pixels-1",
+      "effect": "extracted-magic-circle-cast-pixels",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.9,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 82
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 17,
+       "palette": [
+        "#140a26",
+        "#2b1252",
+        "#481c88",
+        "#6b2cc0",
+        "#9a48ec",
+        "#c684ff",
+        "#ecc8ff",
+        "#ffffff"
+       ],
+       "quality": {
+        "version": "enhanced-v2",
+        "strength": 100
+       },
+       "edition": "floor-surge"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "200 220 71c752ebe6ad39a912d512a2"
+   ]
+  },
+  "surge/whole/original": {
+   "file": "floor-surge-original-whole-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-360ef59d-c262-4a46-9c26-85e575e60120",
+    "name": "마법진 발동 전체 · 원본",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-arcane-magic-circle-cast-1",
+      "effect": "pixelfx-arcane-magic-circle-cast",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.9,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#140a26",
+        "#2b1252",
+        "#481c88",
+        "#6b2cc0",
+        "#9a48ec",
+        "#c684ff",
+        "#ecc8ff",
+        "#ffffff"
+       ],
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "200 384 c638fa3c8853cf1434f54cbc"
+   ]
+  },
+  "surge/whole/candidate": {
+   "file": "floor-surge-candidate-whole-seed17.guided.json",
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-54b055ef-2538-43e8-a0a0-cc5ef9d45681",
+    "name": "마법진 발동 전체 · 검토 중인 그림",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-arcane-magic-circle-cast-1",
+      "effect": "pixelfx-arcane-magic-circle-cast",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.9,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#140a26",
+        "#2b1252",
+        "#481c88",
+        "#6b2cc0",
+        "#9a48ec",
+        "#c684ff",
+        "#ecc8ff",
+        "#ffffff"
+       ],
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0,
+       "edition": "floor-surge"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "200 384 3b685154a1ba57a4cd569035"
+   ]
+  }
+ },
+ "texts": {
+  "pixelfx-fireball streaming-tail": "60d8a762024bd3613cb96d28",
+  "pixelfx-arcane-orb orbit-trails": "8dda9399fb3f8d2838b9060a",
+  "pixelfx-ball-lightning held-path": "39a7ce97ea9488b859cd7e20",
+  "pixelfx-small-explosion curling-smoke": "8c5a4355dc308409e40c0a45",
+  "pixelfx-small-explosion curling-smoke-4": "8e13b9e422c843d08e1be35f",
+  "pixelfx-small-explosion torn-fire": "5ae0c7bb6fa9022b3eedbecd",
+  "pixelfx-small-explosion torn-fire-curling": "d7d2c2c2a2ac6d9e1cbf981d",
+  "pixelfx-small-explosion torn-fire-curling-4": "cd4c31bd90512871c36c780b",
+  "pixelfx-small-explosion curling-smoke-2": "f1bc8edb085893498d44ea99",
+  "pixelfx-small-explosion curling-smoke-3": "ec85a924ff06d7a6a6c0cb4a",
+  "pixelfx-plasma-explosion parted-plasma": "ae459f3400569d60a4f22224",
+  "pixelfx-plasma-explosion relit-plasma": "13041d289477e9b0d98d4a5a",
+  "pixelfx-smoke-bomb rolling-lumps": "93be4ad20b7b415076f21c6a",
+  "pixelfx-smoke-bomb rolling-lumps-2": "e988d0e9650a64245d16310e",
+  "pixelfx-ice-ice-lance torn-wake": "9d286a88d8af38493f54c1c5",
+  "pixelfx-ice-ice-lance curled-chill": "9f3b43cff580aa888011867e",
+  "pixelfx-ice-ice-lance torn-wake-curled-chill": "4689ec6eee7fb9449d5fcb73",
+  "pixelfx-ice-frost-nova narrow-glow": "2592b3e9c21c81ff8bd62af8",
+  "pixelfx-ice-frost-nova creeping-frost": "5f943b18bfd504d602fc7a1a",
+  "pixelfx-ice-frost-nova narrow-glow-frost": "c9276d3aabb6e914631d604c",
+  "pixelfx-ice-ice-spikes heaped-splinters": "a949d9a9b0d58dcce727bac3",
+  "pixelfx-ice-ice-spikes blade-splinters": "c4d9608376ff8499e6175a6e",
+  "pixelfx-ice-ice-shatter cube-chips": "5a7da55135a28ff4c43d76c2",
+  "pixelfx-ice-ice-shatter slab-edges": "b66fc6fe805355393384c4c9",
+  "pixelfx-ice-ice-shatter cube-chips-slab-edges": "852019eb997f6d024ef53dd5",
+  "pixelfx-ice-frost-breath clear-strands": "81be8cd8209a24c9bb4961a9",
+  "pixelfx-lightning-zap-hit contact-wisp": "5151dab1d11fd1936dcf91ec",
+  "pixelfx-lightning-zap-hit gripping-arc-lit": "e1b43329ff594f8be142407a",
+  "pixelfx-lightning-zap-hit gripping-arc-lit-contact-wisp": "a6bab4fca45283b000f60107",
+  "pixelfx-lightning-zap-hit gripping-arc": "2a862e22a3c5221469a6f2ea",
+  "pixelfx-lightning-zap-hit gripping-arc-contact-wisp": "02281af6bd951ecafa7258a3",
+  "pixelfx-lightning-lightning-strike scorch-haze": "9f524d29cd2d8649474edffe",
+  "pixelfx-lightning-spark-arc climbing-arc-lit": "e545c72f72266c08fc53eecd",
+  "pixelfx-lightning-spark-arc climbing-arc": "b03ac3a32b1fb5ed08c2f22f",
+  "pixelfx-melee-heavy-cleave cleft-dust": "5ace271d3593ed7cbc3f58b3",
+  "pixelfx-impacts-ground-slam rolling-front": "4773aae0693001d2b2ddadc2",
+  "pixelfx-impacts-ground-slam slam-cracks": "97ebae7435ccfb71b7fccf0b",
+  "pixelfx-impacts-ground-slam slam-stones": "5249dfaaae4b2dfdda2bf4cd",
+  "pixelfx-impacts-shield-block bent-shell": "8c6edd0a446f954474ea5fc0",
+  "pixelfx-arcane-spell-charge gathered-strands": "88d26f8230e1c1662ba129c0",
+  "pixelfx-arcane-mana-burst torn-pulse": "0d1c7a3a9a0975f9f2731178",
+  "pixelfx-nature-earth-spike breach-dust": "2672e9747397e0b85bb28d94",
+  "pixelfx-nature-earth-spike spike-rubble": "d7288b9d9bea9f0c059837f7",
+  "pixelfx-nature-quake rift-dust": "3189f0e1636713b29446cf6b",
+  "pixelfx-nature-quake heaved-slabs": "ccae2fa8c1f683dba3627deb",
+  "pixelfx-projectiles-energy-disc wound-disc": "fb935ebd5f774a78817c36b0",
+  "pixelfx-scifi-emp-blast dying-charge": "c2c4e00199893cc56fef1dee",
+  "pixelfx-scifi-emp-blast crawling-arcs": "61d18d9a9be7f8ad24e5d4a6",
+  "pixelfx-scifi-emp-blast crawling-arcs-dying-charge": "62026afd1d1bdfce147f6609",
+  "pixelfx-fire-fire-breath forked-breath": "930550018f2fabfad2e72cd8",
+  "pixelfx-fire-fire-breath trailing-smoke": "74265042758d618900b74d12",
+  "pixelfx-fire-fire-breath forked-breath-smoke": "ad2ef6e1fba52bbafe15bf18",
+  "pixelfx-fire-fire-breath licking-breath": "dc4e1dff9cf57f097da961e2",
+  "pixelfx-fire-fire-breath forked-licking-breath": "f03c0b41e0b9b8d015664c0e",
+  "pixelfx-fire-fire-breath licking-breath-smoke": "cc626f7fb915433ce0c60100",
+  "pixelfx-fire-fire-breath forked-licking-breath-smoke": "c611400abdc5a1d285728346",
+  "pixelfx-fire-fire-ring waving-ring": "02ac9e4ffbc8fd2a38d8e02f",
+  "pixelfx-fire-fire-tornado whirling-fire": "225883ec5b27cea469ec6ed7",
+  "pixelfx-fire-fire-tornado wound-smoke": "a7c394a41b8ddaaf5ed2ca70",
+  "pixelfx-fire-fire-tornado whirling-fire-smoke": "e7843dd2f819c83f289e39bc",
+  "pixelfx-fire-flame-pillar slim-core": "f67ef83a0f34f290f2c8a465",
+  "pixelfx-fire-flame-pillar skirting-dust": "f0ab1643a0b75cb52028d9ed",
+  "pixelfx-fire-flame-pillar slim-core-dust": "e52ec0dff573c42812cfa9f1",
+  "pixelfx-fire-flame-pillar lifted-soot": "cec0745cecc609718a7805cc",
+  "pixelfx-fire-flame-pillar lifted-soot-dust": "6265b6268b8a54026cba5608",
+  "pixelfx-fire-flame-pillar slim-core-soot": "9152255e05773947aa5addbb",
+  "pixelfx-fire-flame-pillar slim-core-soot-dust": "3c5d1dcb2d963543d00b641f",
+  "pixelfx-fire-flame-pillar torn-column": "de67a2ec93b0d32ac8963f08",
+  "pixelfx-fire-flame-pillar slim-core-torn": "dd61cae7e592f00faa233274",
+  "pixelfx-fire-flame-pillar skirting-dust-torn": "ab0f2b939f285d6f8b1cb49a",
+  "pixelfx-fire-flame-pillar slim-core-dust-torn": "7a2c70438d99ebba27333b7a",
+  "pixelfx-fire-flame-pillar lifted-soot-torn": "cad96403212f673fb58b9bd5",
+  "pixelfx-fire-flame-pillar lifted-soot-dust-torn": "765b993b2729eb0d43cf63ff",
+  "pixelfx-fire-flame-pillar slim-core-soot-torn": "6d123e0ed4c36b2490446a37",
+  "pixelfx-fire-flame-pillar slim-core-soot-dust-torn": "4ae00c857050903fab4bc321",
+  "pixelfx-fire-flamethrower varied-tongues": "7a2660074c4ee61f7b42b04b",
+  "pixelfx-fire-flamethrower curled-smoke": "1183a116f1c37efca8fa42a6",
+  "pixelfx-fire-flamethrower varied-tongues-smoke": "bad855de31683dc40e6056fa",
+  "pixelfx-fire-flamethrower curling-tip": "371db350e3428e692562a10c",
+  "pixelfx-fire-flamethrower varied-tongues-curling-tip": "36de07f681a9815e7e7adb2e",
+  "pixelfx-fire-flamethrower curled-smoke-curling-tip": "725b001774e624c678787955",
+  "pixelfx-fire-flamethrower varied-tongues-smoke-curling-tip": "567daf7e280142e509a34c7c",
+  "pixelfx-fire-meteor falling-smoke": "cc2d50e6c4c730a3536a7d7c",
+  "pixelfx-fire-meteor streaming-fire": "3f51ef229fcfd4adcefb2567",
+  "pixelfx-fire-meteor streaming-fire-smoke": "5d8a2c9574f567dfc032f565",
+  "pixelfx-explosions-barrel-explosion oily-smoke": "80329621d30ff0f9fdd7c4ca",
+  "pixelfx-explosions-barrel-explosion drum-fire": "bee031a85a28c5361ae0fc1f",
+  "pixelfx-explosions-barrel-explosion drum-fire-smoke": "13e5a1a66caa16895a3aeca5",
+  "pixelfx-explosions-dirt-explosion rising-dirt": "308119132c8de1c4754a92a2",
+  "pixelfx-explosions-dirt-explosion landing-dust": "892e3e89aa7e8d7aa5847f26",
+  "pixelfx-explosions-dirt-explosion rising-dirt-landing": "ae234801b601550b76b15da7",
+  "pixelfx-explosions-dirt-explosion crumbling-clods": "4e268b3061a9f96d22d6d4ad",
+  "pixelfx-explosions-firework-burst petal-haze-2": "0fae55313b0c2726c322db06",
+  "pixelfx-explosions-firework-burst petal-haze": "49247d6117901eefa387ccb6",
+  "pixelfx-explosions-grenade burst-smoke": "da3b6f5f2d99cd582ff47a14",
+  "pixelfx-explosions-grenade spitting-fire": "4231b4d103b66bceca8a7c48",
+  "pixelfx-explosions-grenade spitting-fire-smoke": "826bb298076bbfef0dd8f0cb",
+  "pixelfx-explosions-implosion folded-void": "729deca46350bbac15c439fe",
+  "pixelfx-water-geyser surging-column": "3dca35be6dac134f5f0263a3",
+  "pixelfx-water-splash necked-jet": "ed0a9abbae9ec1525d990933",
+  "pixelfx-water-water-jet frayed-stream": "f4807006dc9b958a1326b488",
+  "pixelfx-water-wave-crash hollow-wave": "6d2046b02baa2160ebe03a3f",
+  "pixelfx-water-wave-crash hollow-wave-torn-foam": "edbaf72771b6ccb0bcbe4046",
+  "pixelfx-water-wave-crash torn-foam": "7b8c37b839b819c053a20ef4",
+  "pixelfx-ice-blizzard-vortex swept-mist": "f34943a72ce9acc761a44ce4",
+  "pixelfx-ice-blizzard-vortex long-gusts": "5346fd17bf067b849ae7db0d",
+  "pixelfx-ice-blizzard-vortex snow-clumps": "98e40e69b19e283657d42611",
+  "pixelfx-ice-blizzard-vortex swept-mist-long-gusts": "866e2c4bd74f5f991824ba5a",
+  "pixelfx-ice-icicle-fall icicle-stubs": "218d74d8400af2c676fb4fac",
+  "pixelfx-lightning-chain-lightning link-wisps": "0d440dd6d52567cb77361fe7",
+  "pixelfx-lightning-tesla-coil rooted-bolt-lit": "e0c1e1c077af37e9cfeb9a4b",
+  "pixelfx-lightning-tesla-coil rooted-bolt": "0437fb88ee7150adce13b357",
+  "pixelfx-scifi-jetpack driven-smoke": "0ebf66432e9702fb114c569e",
+  "pixelfx-scifi-teleporter-pad risen-veil": "2fda20abe60627ce43dfca52",
+  "pixelfx-melee-hammer-smash slam-dust": "3db42ebe9525129dd43c56a5",
+  "pixelfx-melee-spear-sweep wake-dust": "e38bcd86da005c0138dd1cde",
+  "pixelfx-impacts-heavy-landing stamped-dust": "3846488eba6f2c3cfac3b35f",
+  "pixelfx-impacts-heavy-landing landing-cracks": "d31ccfc45d43ed5e6043f66f",
+  "pixelfx-projectiles-cannonball rolling-gunsmoke": "a43de432af25b82b79fc9ed8",
+  "pixelfx-projectiles-homing-missile hanging-trail": "a6ee791d65e5cab31fc573a1",
+  "pixelfx-projectiles-homing-missile flung-fire": "125f5d7ba0f201f257411320",
+  "pixelfx-projectiles-homing-missile flung-fire-trail": "e9ee6973a1b7ef658c7d5b41",
+  "pixelfx-projectiles-muzzle-pistol hooked-wisp": "ad8c166296a05ff410fc683f",
+  "pixelfx-projectiles-muzzle-shotgun rolling-blast": "205731804c57e5bf3dde3d19",
+  "pixelfx-projectiles-muzzle-smg drifting-haze": "b0cc7fba1b0e0e800a557da2",
+  "pixelfx-spawn-spawn-portal portal-breath": "3d77f7c1f1c61b01c6dcf9ec",
+  "pixelfx-spawn-summon-rise ringed-smoke": "116e467238f50b76d0a65434",
+  "pixelfx-spawn-summon-rise ringed-smoke-first": "ff363c98181dc4c109b0dd6e",
+  "pixelfx-arcane-arcane-missiles pointed-bolt": "280627c0be3602881f1745ab",
+  "pixelfx-arcane-magic-circle-cast floor-surge": "991d7012120e1507b1c75381",
+  "pixelfx-holy-smite struck-dust": "a0b9d860075944b76f8ce93a",
+  "pixelfx-shadow-shadow-flames violet-wisps": "f642bdf2aba5dca35c45a39a",
+  "pixelfx-nature-boulder carried-dust": "fbea33c83b732320fd2dc1b8",
+  "pixelfx-nature-leaf-storm floor-eddy": "5b6ede5cfb84fb9d82629029",
+  "pixelfx-nature-root-snare loosened-dust": "6cf7e02023d7c286f595e84f",
+  "pixelfx-nature-thorns trail-dust": "fe50b2aab7c8d69d2acffd05",
+  "pixelfx-nature-thorns sunken-dust": "667a87b790bc4afd414fd9a4",
+  "pixelfx-nature-thorns trail-dust-sunken": "f0dd0158fb18fcc52f3aa3a7",
+  "pixelfx-nature-tornado swept-skirt": "c5a8748b1c9ed216e38b34b1",
+  "pixelfx-nature-tornado coiled-cloud": "9c6317501fbc393d93105666",
+  "pixelfx-nature-tornado swept-skirt-coiled-cloud": "ba94430a706e9393b0b6cc8a",
+  "pixelfx-projectiles-flare lit-plume": "6cb81501becdcc1c48a4ab46"
+ },
+ "lists": {
+  "pixelfx-fireball": [
+   "streaming-tail"
+  ],
+  "pixelfx-arcane-orb": [
+   "orbit-trails"
+  ],
+  "pixelfx-ball-lightning": [
+   "held-path"
+  ],
+  "pixelfx-small-explosion": [
+   "curling-smoke",
+   "curling-smoke-4",
+   "torn-fire",
+   "torn-fire-curling",
+   "torn-fire-curling-4"
+  ],
+  "pixelfx-plasma-explosion": [
+   "parted-plasma"
+  ],
+  "pixelfx-smoke-bomb": [
+   "rolling-lumps",
+   "rolling-lumps-2"
+  ],
+  "pixelfx-ice-ice-lance": [
+   "torn-wake",
+   "curled-chill"
+  ],
+  "pixelfx-ice-frost-nova": [
+   "narrow-glow",
+   "creeping-frost",
+   "narrow-glow-frost"
+  ],
+  "pixelfx-ice-ice-spikes": [
+   "heaped-splinters"
+  ],
+  "pixelfx-ice-ice-shatter": [
+   "cube-chips"
+  ],
+  "pixelfx-ice-frost-breath": [
+   "clear-strands"
+  ],
+  "pixelfx-lightning-zap-hit": [
+   "contact-wisp",
+   "gripping-arc-lit",
+   "gripping-arc-lit-contact-wisp"
+  ],
+  "pixelfx-lightning-lightning-strike": [
+   "scorch-haze"
+  ],
+  "pixelfx-lightning-spark-arc": [
+   "climbing-arc-lit"
+  ],
+  "pixelfx-melee-heavy-cleave": [
+   "cleft-dust"
+  ],
+  "pixelfx-impacts-ground-slam": [
+   "rolling-front",
+   "slam-cracks"
+  ],
+  "pixelfx-impacts-shield-block": [
+   "bent-shell"
+  ],
+  "pixelfx-arcane-spell-charge": [
+   "gathered-strands"
+  ],
+  "pixelfx-arcane-mana-burst": [
+   "torn-pulse"
+  ],
+  "pixelfx-nature-earth-spike": [
+   "breach-dust"
+  ],
+  "pixelfx-nature-quake": [
+   "rift-dust"
+  ],
+  "pixelfx-scifi-emp-blast": [
+   "dying-charge"
+  ],
+  "pixelfx-fire-fire-breath": [
+   "forked-breath",
+   "trailing-smoke",
+   "forked-breath-smoke",
+   "licking-breath",
+   "forked-licking-breath",
+   "licking-breath-smoke",
+   "forked-licking-breath-smoke"
+  ],
+  "pixelfx-fire-fire-ring": [
+   "waving-ring"
+  ],
+  "pixelfx-fire-fire-tornado": [
+   "whirling-fire",
+   "wound-smoke",
+   "whirling-fire-smoke"
+  ],
+  "pixelfx-fire-flame-pillar": [
+   "slim-core",
+   "skirting-dust",
+   "slim-core-dust",
+   "lifted-soot",
+   "lifted-soot-dust",
+   "slim-core-soot",
+   "slim-core-soot-dust",
+   "torn-column",
+   "slim-core-torn",
+   "skirting-dust-torn",
+   "slim-core-dust-torn",
+   "lifted-soot-torn",
+   "lifted-soot-dust-torn",
+   "slim-core-soot-torn",
+   "slim-core-soot-dust-torn"
+  ],
+  "pixelfx-fire-flamethrower": [
+   "varied-tongues",
+   "curled-smoke",
+   "varied-tongues-smoke"
+  ],
+  "pixelfx-fire-meteor": [
+   "falling-smoke",
+   "streaming-fire",
+   "streaming-fire-smoke"
+  ],
+  "pixelfx-explosions-barrel-explosion": [
+   "oily-smoke",
+   "drum-fire",
+   "drum-fire-smoke"
+  ],
+  "pixelfx-explosions-dirt-explosion": [
+   "rising-dirt",
+   "landing-dust",
+   "rising-dirt-landing"
+  ],
+  "pixelfx-explosions-firework-burst": [
+   "petal-haze-2"
+  ],
+  "pixelfx-explosions-grenade": [
+   "burst-smoke",
+   "spitting-fire",
+   "spitting-fire-smoke"
+  ],
+  "pixelfx-water-water-jet": [
+   "frayed-stream"
+  ],
+  "pixelfx-water-wave-crash": [
+   "hollow-wave",
+   "hollow-wave-torn-foam"
+  ],
+  "pixelfx-ice-blizzard-vortex": [
+   "swept-mist",
+   "long-gusts"
+  ],
+  "pixelfx-lightning-chain-lightning": [
+   "link-wisps"
+  ],
+  "pixelfx-lightning-tesla-coil": [
+   "rooted-bolt-lit"
+  ],
+  "pixelfx-scifi-jetpack": [
+   "driven-smoke"
+  ],
+  "pixelfx-scifi-teleporter-pad": [
+   "risen-veil"
+  ],
+  "pixelfx-melee-hammer-smash": [
+   "slam-dust"
+  ],
+  "pixelfx-melee-spear-sweep": [
+   "wake-dust"
+  ],
+  "pixelfx-impacts-heavy-landing": [
+   "stamped-dust",
+   "landing-cracks"
+  ],
+  "pixelfx-projectiles-cannonball": [
+   "rolling-gunsmoke"
+  ],
+  "pixelfx-projectiles-homing-missile": [
+   "hanging-trail",
+   "flung-fire",
+   "flung-fire-trail"
+  ],
+  "pixelfx-projectiles-muzzle-pistol": [
+   "hooked-wisp"
+  ],
+  "pixelfx-projectiles-muzzle-shotgun": [
+   "rolling-blast"
+  ],
+  "pixelfx-spawn-spawn-portal": [
+   "portal-breath"
+  ],
+  "pixelfx-spawn-summon-rise": [
+   "ringed-smoke"
+  ],
+  "pixelfx-holy-smite": [
+   "struck-dust"
+  ],
+  "pixelfx-shadow-shadow-flames": [
+   "violet-wisps"
+  ],
+  "pixelfx-nature-boulder": [
+   "carried-dust"
+  ],
+  "pixelfx-nature-leaf-storm": [
+   "floor-eddy"
+  ],
+  "pixelfx-nature-root-snare": [
+   "loosened-dust"
+  ],
+  "pixelfx-nature-thorns": [
+   "trail-dust",
+   "sunken-dust",
+   "trail-dust-sunken"
+  ],
+  "pixelfx-projectiles-flare": [
+   "lit-plume"
+  ]
+ }
+}

@@ -1,10 +1,14 @@
 import {createGuidedCue,createCatalogCueProject} from '../../src/core/guided-authoring.js';
 import {materialById,materialDefaults,supportsPreset,usesPattern} from '../../src/effects/material-options.js';
+import {kitEffect,kitMargin} from '../../src/effects/kit-materials.js';
+import {setMargin} from '../../src/effects/material-parts/margin.js';
 
 // Personal presets are snapshots of procedural materials. Native part
 // corrections and named layer bundles have separate keys and lifetimes.
 export const presetPrefix='pixel-vfx-studio.material-presets.v1.';
 const schema='pixel-studio/material-preset@1';
+// What can be kept: the basic materials that are drawn from settings alone, and the separate ones.
+export const presetSpec=id=>(supportsPreset(id)?materialById(id):undefined)??kitEffect(id);
 const changed='다른 탭에서 내 재료가 바뀌었습니다. 창을 닫고 다시 열어 주세요.';
 
 function cleanName(value){
@@ -23,13 +27,15 @@ export function presetCue(item,version){
   if(!Number.isInteger(version)||!row)throw Error('저장된 버전을 선택하세요.');
   const cue=createGuidedCue(item.effect);
   cue.duration=row.duration;
-  cue.options=materialDefaults(materialById(item.effect),structuredClone(row.options));
+  cue.options=materialDefaults(presetSpec(item.effect),structuredClone(row.options));
+  // Shown the way a layer made of it now is. What was saved stays as it is.
+  if(kitEffect(item.effect))setMargin(cue.options,kitMargin(item.effect));
   return cue;
 }
 
 function verify(item){
   fields(item,['schema','name','effect','entries']);
-  if(item.schema!==schema||!supportsPreset(item.effect)||cleanName(item.name)!==item.name||
+  if(item.schema!==schema||!presetSpec(item.effect)||cleanName(item.name)!==item.name||
      !Array.isArray(item.entries)||!item.entries.length)throw Error('지원하지 않는 내 재료입니다.');
   for(const [i,row] of item.entries.entries()){
     fields(row,['renderer','options','duration','savedAt','note']);
@@ -73,17 +79,24 @@ export function readPresetVersion(storage,expected,version){
   return presetCue(current(storage,expected),version);
 }
 
+// A separate material is saved without the room of its picture, which belongs to the layer: see placePreset.
+const settings=cue=>{
+  const options=structuredClone(cue.options);
+  if(kitEffect(cue.effect))delete options.margin;
+  return options;
+};
 // Material options contain only scalar values. Ignore placement and event timing.
 export function samePresetSettings(a,b){
+  const [mine,other]=[a,b].map(settings);
   return a.effect===b.effect&&a.duration===b.duration&&
-    Object.keys(a.options).length===Object.keys(b.options).length&&
-    Object.entries(a.options).every(([k,v])=>b.options[k]===v);
+    Object.keys(mine).length===Object.keys(other).length&&
+    Object.entries(mine).every(([k,v])=>other[k]===v);
 }
 
 function append(storage,name,entries,cue,note){
-  if(!supportsPreset(cue.effect))throw Error('저장할 수 있는 기본 재료를 선택하세요.');
+  if(!presetSpec(cue.effect))throw Error('저장할 수 있는 기본 재료를 선택하세요.');
   if(typeof note!=='string'||note.length>100)throw Error('메모를 100자 이내로 적어 주세요.');
-  const row={renderer:1,options:structuredClone(cue.options),duration:cue.duration,savedAt:Date.now(),note:note.trim()};
+  const row={renderer:1,options:settings(cue),duration:cue.duration,savedAt:Date.now(),note:note.trim()};
   const item={schema,name,effect:cue.effect,entries:[...entries,row]};
   verify(item);
   if(entries.length){

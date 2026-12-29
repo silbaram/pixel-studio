@@ -1,0 +1,72 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-shield-runes",
+  "name": "신성 보호막 + 둘레를 도는 룬",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "pixelfx-holy-divine-shield-1",
+      "effect": "pixelfx-holy-divine-shield",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2.4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#3b1d2a",
+          "#7a3a2c",
+          "#c4652e",
+          "#f0a040",
+          "#ffd25e",
+          "#fff0a0",
+          "#fffbe0",
+          "#ffffff"
+        ],
+        "radius": 29,
+        "seed": 8,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "gilded-sphere"
+      }
+    },
+    {
+      "id": "kit-glyph-rune-1",
+      "effect": "kit-glyph-rune",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2.4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "glyph.turn",
+        "tint": "gold",
+        "form": "cut",
+        "studioScale": 1,
+        "size": 1.5,
+        "spread": 0.9,
+        "amount": 1,
+        "life": 1,
+        "tilt": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

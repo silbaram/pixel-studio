@@ -18,6 +18,10 @@ with studio_server() as base, chromium() as browser:
     sheets = {}
     for part, name, detail, zoom in parts:
         page.goto(base + "/pages/materials.html?part=" + quote(part))
+        if part == "arcane/arcane-orb#ring":
+            # Its confirmed version has contours of its own. The strength is for work from before it.
+            assert page.is_disabled("#single-quality") and "보정 강도를 쓰지 않습니다" in page.get_attribute("#single-quality", "title")
+            continue
         page.click("#single-quality")
         assert name in page.inner_text("#quality-title")
         if part == "holy/heal#hoop":
@@ -84,4 +88,4 @@ with studio_server() as base, chromium() as browser:
           }
         }""", [rows, group, bg])
         page.locator("main").screenshot(path=out / (view + "-" + bg + ".png"))
-    print("PASS three library links, native comparisons in two backgrounds and both views")
+    print("PASS three library links, two native comparisons in two backgrounds and both views")

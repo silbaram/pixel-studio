@@ -1,4 +1,4 @@
-import {SCHEMA,validateProject} from './runtime.js';
+import {LIMITS,SCHEMA,validateProject} from './runtime.js';
 import {frameSchedule} from './export.js';
 
 export const FRAME_SCHEMA='vfx-studio/frame-source@1';
@@ -62,6 +62,63 @@ function unpackFrame(text,size,frame){
   if(pos!==s.length)invalid();
 }
 
+// A picture that had already lost something begins with a packet that repeats its word once. The packer never writes one, and every
+// reader takes it, so a row that remembers what it lost opens in a Studio that knows nothing of it and still remembers it on the way
+// back. In the first of these pictures the names of the layers follow, one cell for a bit: repeated once if it is set, literal if not.
+function mark(text,bits){
+  const s=atob(text),packet=(n,repeat)=>String.fromCharCode(n&255,(n>>>8)|repeat);
+  let out='',pos=0,n=0,repeat=0;
+  for(const bit of bits){
+    if(!n){n=s.charCodeAt(pos)|(s.charCodeAt(pos+1)&127)<<8;repeat=s.charCodeAt(pos+1)&128;pos+=2;}
+    out+=packet(1,bit?128:0)+s.slice(pos,pos+4);
+    n--;
+    if(!repeat||!n)pos+=4;
+  }
+  return btoa(out+(n?packet(n,repeat):'')+s.slice(pos));
+}
+const marked=text=>/^AY[A-D]/.test(text);
+// The mark, a set bit, 16 bits of length and the names as JSON. Long names are shortened: they stay small beside the pictures.
+const HEAD=18,NAME_BYTES=512;
+const bitsOf=(value,count)=>Array.from({length:count},(_,i)=>value>>>i&1);
+function lossBits(names,cells){
+  const room=Math.min(NAME_BYTES,(cells-HEAD)>>3),list=names.slice(0,16).map(name=>[...name]);
+  let data;
+  while((data=new TextEncoder().encode(JSON.stringify(list.map(name=>name.join(''))))).length>room){
+    const longest=list.reduce((a,b)=>b.length>a.length?b:a,[]);
+    if(longest.length<3)return [1];
+    longest.splice(-2,2,'…');
+  }
+  return [1,1,...bitsOf(data.length,16),...[...data].flatMap(byte=>bitsOf(byte,8))];
+}
+// null if they are not there. The picture is whole without them, so damaged ones are no error.
+function namesIn(text){
+  const read=cells=>{
+    const s=atob(text.slice(0,cells*8));
+    if(s.length<cells*6)return null;
+    const bits=[];
+    for(let at=0;at<cells*6;at+=6){if(s.charCodeAt(at)!==1||s.charCodeAt(at+1)&127)return null;bits.push(s.charCodeAt(at+1)>>>7);}
+    return bits;
+  };
+  const number=(bits,at,count)=>bits.slice(at,at+count).reduce((v,bit,i)=>v|bit<<i,0);
+  const head=read(HEAD);
+  if(!head?.[1])return null;
+  const length=number(head,2,16),bits=length<=NAME_BYTES&&read(HEAD+length*8);
+  if(!bits)return null;
+  try{
+    const names=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from({length},(_,i)=>number(bits,HEAD+i*8,8))));
+    return Array.isArray(names)&&names.length<=16&&names.every(name=>typeof name==='string')?names:null;
+  }catch{return null;}
+}
+/** What was lost before the pictures of a row were taken: in which of them, and from which layers, or null if that is not told.
+ *  A row that remembers nothing may still have lost something: those that were joined before this was looked at do not tell. */
+export function lossOf({frames,cut}){
+  if(cut)return cut;
+  const lost=frames.flatMap((text,i)=>marked(text)?[i]:[]);
+  return lost.length?{frames:lost,from:namesIn(frames[lost[0]])}:undefined;
+}
+// For a short time the record was a field of its own, and a recipe has no place for it.
+const framesOf=({frames,cut,width,height})=>cut?frames.map((text,i)=>i===cut.frames[0]?mark(text,lossBits(cut.from,width*height)):cut.frames.includes(i)?mark(text,[1]):text):frames;
+
 const source='const read='+unpackFrame.toString()+';'+`
 return {layers:[{id:'frames',draw(p,t,ctx){
   const {frames,fps,opacity,light}=ctx.params;
@@ -77,7 +134,15 @@ return {layers:[{id:'frames',draw(p,t,ctx){
   }
 }}]};`;
 
-const fields=['schema','name','id','width','height','seed','fps','duration','loop','frames','opacity','light'];
+const fields=['schema','name','id','width','height','seed','fps','duration','loop','frames','opacity','light','cut'];
+// `cut` is what `lossOf` tells, as rows had it for a short time. Earlier versions do not open those.
+function validateCut(cut,count){
+  if(cut===undefined)return;
+  const {frames,from,...rest}=cut??{};
+  if(!Array.isArray(frames)||!frames.length||frames.some((n,i)=>!Number.isInteger(n)||n<0||n>=count||i&&n<=frames[i-1])||
+    !Array.isArray(from)||from.length>16||from.some(name=>typeof name!=='string'||name.length>120)||Object.keys(rest).length)
+    throw Error('프레임 원본의 잘림 기록을 확인하세요.');
+}
 function validate(doc){
   if(doc?.schema!==FRAME_SCHEMA||typeof doc.loop!=='boolean'||Object.keys(doc).some(k=>!fields.includes(k)))
     throw Error('지원하지 않는 프레임 원본입니다.');
@@ -89,14 +154,19 @@ function validate(doc){
     params:{frames,fps,opacity,light},source,layers:{},preserveSeed:true});
   if(!Array.isArray(frames)||frames.length!==frameSchedule(project).length||
     Object.keys(frames).length!==frames.length)throw Error('프레임 수가 재생 시간과 맞지 않습니다.');
+  validateCut(doc.cut,frames.length);
   let bytes=0;
   for(const text of frames){
     if(typeof text!=='string'||(bytes+=text.length)>FRAME_BUDGET||!text.length||
       text.length%4!==0||/[^A-Za-z0-9+/=]/.test(text))throw Error('프레임 형식이나 크기를 확인하세요.');
     unpackFrame(text,width*height);
   }
+  project.params.frames=framesOf(doc);
   return project;
 }
+
+/** The pictures of a row as a recipe carries them, or null if the project is no row. The code of rows is the same in every version. */
+export const recipeRow=project=>project.source===source?{schema:FRAME_SCHEMA,width:project.width,height:project.height,frames:project.params.frames}:null;
 
 export function normalizeFrameSource(doc){
   validate(doc);
@@ -119,20 +189,24 @@ export const frameFormat={
 
 // Render through the existing isolated client. Never evaluate submitted code
 // in the stage, and never copy project.source or arbitrary params to the result.
+// `lost` of a rendered picture is the names of the layers it already misses something of, if it does.
 export async function bakeFrames(project,render,progress=()=>{}){
   validateProject(project);
   const {id,name,width,height,seed,duration}=project;
   const loop=!!project.loop;
   let fps=project.fps;
+  // The result is a source of its own, with the limit of every other one.
+  while(Math.ceil(duration*fps-1e-9)>LIMITS.frames)fps--;
   while(fps>=1){
-    const schedule=frameSchedule({...project,fps});
+    const schedule=frameSchedule({...project,fps,sheetFrames:undefined});
     const frames=[];
-    let used=0,visible=false;
+    let used=0,visible=false,told=false;
     for(const {time} of schedule){
       progress(frames.length+1,schedule.length,fps);
-      const {frame,stats}=await render(project,time);
+      const {frame,stats,lost}=await render(project,time);
       if(frame.color.length!==width*height||frame.light.length!==width*height)throw Error('렌더링 결과 크기가 다릅니다.');
-      const text=packFrame(frame);
+      let text=packFrame(frame);
+      if(lost){text=mark(text,told?[1]:lossBits(lost,width*height));told=true;}
       used+=text.length;
       if(used>FRAME_BUDGET)break;
       frames.push(text);

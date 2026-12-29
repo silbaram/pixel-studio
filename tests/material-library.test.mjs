@@ -6,7 +6,7 @@ import {materialSources,createPart,createParts,materialFrame} from '../src/effec
 import {materialCatalog,getMaterial,searchMaterials,roles} from '../src/effects/material-parts/catalog.js';
 import {createBundlePlayer,newBundle,newMaterialLayer,normalizeBundle,readBundle,peakOf} from '../src/effects/material-parts/bundle.js';
 import {thumbnailGrid,partFrames} from '../src/effects/material-parts/generated/frames.js';
-import {loadShelf,saveBundle,removeBundle,saveFavorites,saveDraft} from '../studio/materials/storage.js';
+import {loadShelf,saveBundle,removeBundle,setFavorite,saveDraft} from '../studio/materials/storage.js';
 import {splitResults} from '../docs/material-audit/split-data.js';
 import {clearFrame,createFx,createFrame} from '../upstream/src/core/fx.js';
 import {buildThumbnails} from '../tools/material-audit/thumbnails.mjs';
@@ -155,7 +155,7 @@ function storage(){
 test('named bundles are isolated snapshots, stale deletion and damaged neighbors are handled safely',()=>{
   const store=storage(),input={...doc(layer(bolt)),name:'첫 묶음'};
   store.setItem('pixel-vfx-studio.vfx-library.v1.기존','original');
-  saveFavorites(store,new Set([bolt,wave]));
+  for(const id of [bolt,wave])setFavorite(store,id,true);
   saveBundle(store,input);
   const saved=loadShelf(store).items[0];
   input.layers.push(layer(wave));
@@ -169,7 +169,7 @@ test('named bundles are isolated snapshots, stale deletion and damaged neighbors
   assert.equal(results.items.length,1);
   assert.equal(results.draft.layers.length,2);
   assert.equal(results.damaged,1);
-  assert.deepEqual([...results.favorites],[bolt,wave]);
+  assert.deepEqual(results.favorites,new Set([bolt,wave]));
   assert.throws(()=>removeBundle(store,saved),/다른 탭/);
   removeBundle(store,results.items[0]);
   assert.equal(loadShelf(store).items.length,0);

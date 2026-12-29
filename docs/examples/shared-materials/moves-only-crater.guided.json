@@ -1,0 +1,165 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-moves-only-crater",
+  "name": "재료만으로 만든 운석 자국",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-floor-crack-1",
+      "effect": "kit-floor-crack",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 5.0666,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "cracks.rocket",
+        "tint": "fire",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "full"
+      }
+    },
+    {
+      "id": "kit-smoke-curl-1",
+      "effect": "kit-smoke-curl",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 4.9,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "column.rocket",
+        "tint": "fire",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "full"
+      }
+    },
+    {
+      "id": "kit-fire-torn-1",
+      "effect": "kit-fire-torn",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.7333,
+      "offsetX": 0,
+      "offsetY": -25,
+      "enabled": true,
+      "options": {
+        "motion": "burst.round",
+        "tint": "fire",
+        "studioScale": 1,
+        "size": 0.65,
+        "spread": 0.5,
+        "amount": 1,
+        "life": 1,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "full"
+      }
+    },
+    {
+      "id": "kit-stone-facet-1",
+      "effect": "kit-stone-facet",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 4.0333,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "stones.rocket",
+        "tint": "fire",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "full"
+      }
+    },
+    {
+      "id": "kit-earth-crumb-1",
+      "effect": "kit-earth-crumb",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.3,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "crumb.rocket",
+        "tint": "fire",
+        "studioScale": 1,
+        "size": 2,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "full"
+      }
+    },
+    {
+      "id": "kit-flame-clean-1",
+      "effect": "kit-flame-clean",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 5.7,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "fires.rocket",
+        "tint": "fire",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "wide"
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

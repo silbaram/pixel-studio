@@ -1,6 +1,6 @@
 # A-2 · 원본 연막은 빛이 꺼져도 왜 둥글게 보일까
 
-2026년 12월 18일 · [비교 화면](../../tools/material-research/smoke.html) · [공통 작화 원칙](../design-system/COMMON.md) · [검증 계획](../../plans/1.9.0.md#a-화풍-검증-계획)
+2026년 12월 18일 · [비교 화면](../../tools/material-research/smoke.html) · [공통 작화 원칙](../design-system/COMMON.md) · [검증 계획](../../plans/completed/v1.9.0/README.md#a-화풍-검증-계획)
 
 **원본 연막은 밝은 윗면과 어두운 아랫면을 각 덩어리에 직접 칠한다.** 뒤쪽 덩어리를 어둡게 그린 뒤 앞쪽 덩어리로 일부를 가린다. 도화선과 섬광의 가산광이 사라져도 이 두 단서는 색에 남는다.
 

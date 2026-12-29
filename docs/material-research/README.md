@@ -1,6 +1,6 @@
 # 재질별 VFX 연구
 
-[문서 홈](../README.md) · [현재 A 화풍](../design-system/README.md) · [개발계획](../../plans/1.9.0.md) · [이전 실험과 판별 기록](../archive/material-research/README.md)
+[문서 홈](../README.md) · [현재 A 화풍](../design-system/README.md) · [개발계획](../../plans/completed/v1.9.0/README.md) · [이전 실험과 판별 기록](../archive/material-research/README.md)
 
 ## 현재 연구
 
@@ -15,7 +15,7 @@
 | 참고 사례 찾기 | [외부 레퍼런스](REFERENCES.md) · [화면과 제작 사례](REFERENCE-CASES.md) · [도트 게임 움직임](PIXEL-MOTION.md) |
 | 원본의 재료 분류 확인 | [원본과 레이어 재생](../../tools/material-research/index.html) · [재질별 집계](SUMMARY.md) · [전체 분류표](CLASSIFICATION.csv) |
 
-불 폭발의 [이전 구조 실험](../archive/material-research/FIRE-BURST.md)은 보관함에서 확인한다. [공통 작화 원칙](../design-system/COMMON.md)은 재질별 관찰과 함께 사용한다. [A 화풍의 일곱 가지 표현 후보](../design-system/README.md#일곱-가지-표현-후보)의 근거는 [세 원본 비교 화면](../design-system/rules.html)에서 살펴본다.
+불 폭발의 [이전 구조 실험](../archive/material-research/FIRE-BURST.md)은 보관함에서 확인한다. [공통 작화 원칙](../design-system/COMMON.md)은 재질별 관찰과 함께 사용한다. [A 화풍의 일곱 가지 표현 후보](../archive/a-style/STUDIES.md#일곱-가지-표현-후보)의 근거는 [세 원본 비교 화면](../design-system/rules.html)에서 살펴본다.
 
 ## 어떻게 볼까
 

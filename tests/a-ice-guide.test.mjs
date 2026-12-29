@@ -1,4 +1,4 @@
-// Reproduce the measurements in docs/design-system/README.md. These are
+// Reproduce the measurements in docs/archive/a-style/ICE.md. These are
 // properties of the third orb only, not constraints on other ice materials.
 import assert from 'node:assert/strict';
 import test from 'node:test';

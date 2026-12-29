@@ -1,0 +1,1808 @@
+{
+ "cues": {
+  "extracted-cannonball-cloud": {
+   "id": "extracted-cannonball-cloud-1",
+   "effect": "extracted-cannonball-cloud",
+   "phase": "impact",
+   "trigger": "contact",
+   "attachment": "snapshot",
+   "delay": 0,
+   "duration": 3.2333333333333334,
+   "enabled": true,
+   "offsetX": 0,
+   "offsetY": 0,
+   "placement": {
+    "scale": 1,
+    "rotation": 0,
+    "pivotX": -56,
+    "pivotY": 44
+   },
+   "options": {
+    "color": "#ffffff",
+    "speed": 1,
+    "opacity": 1,
+    "repeat": true,
+    "timing": "active",
+    "seed": 4,
+    "palette": [
+     "#4a1712",
+     "#8a1f17",
+     "#c9281f",
+     "#f2561d",
+     "#ff8a2a",
+     "#ffc23d",
+     "#ffe26b",
+     "#fff3a6",
+     "#ffffff"
+    ]
+   }
+  },
+  "extracted-cannonball-sim-spark": {
+   "id": "extracted-cannonball-sim-spark-1",
+   "effect": "extracted-cannonball-sim-spark",
+   "phase": "impact",
+   "trigger": "contact",
+   "attachment": "snapshot",
+   "delay": 0,
+   "duration": 0.9,
+   "enabled": true,
+   "offsetX": 0,
+   "offsetY": 0,
+   "placement": {
+    "scale": 1,
+    "rotation": 0,
+    "pivotX": -56,
+    "pivotY": 44
+   },
+   "options": {
+    "color": "#ffffff",
+    "speed": 1,
+    "opacity": 1,
+    "repeat": true,
+    "timing": "active",
+    "seed": 4,
+    "palette": [
+     "#4a1712",
+     "#8a1f17",
+     "#c9281f",
+     "#f2561d",
+     "#ff8a2a",
+     "#ffc23d",
+     "#ffe26b",
+     "#fff3a6",
+     "#ffffff"
+    ]
+   }
+  },
+  "extracted-cannonball-sim-ember": {
+   "id": "extracted-cannonball-sim-ember-1",
+   "effect": "extracted-cannonball-sim-ember",
+   "phase": "impact",
+   "trigger": "contact",
+   "attachment": "snapshot",
+   "delay": 0,
+   "duration": 1.3333333333333333,
+   "enabled": true,
+   "offsetX": 0,
+   "offsetY": 0,
+   "placement": {
+    "scale": 1,
+    "rotation": 0,
+    "pivotX": -56,
+    "pivotY": 44
+   },
+   "options": {
+    "color": "#ffffff",
+    "speed": 1,
+    "opacity": 1,
+    "repeat": true,
+    "timing": "active",
+    "seed": 4,
+    "palette": [
+     "#4a1712",
+     "#8a1f17",
+     "#c9281f",
+     "#f2561d",
+     "#ff8a2a",
+     "#ffc23d",
+     "#ffe26b",
+     "#fff3a6",
+     "#ffffff"
+    ]
+   }
+  },
+  "extracted-cannonball-solid": {
+   "id": "extracted-cannonball-solid-1",
+   "effect": "extracted-cannonball-solid",
+   "phase": "impact",
+   "trigger": "contact",
+   "attachment": "snapshot",
+   "delay": 0,
+   "duration": 0.5,
+   "enabled": true,
+   "offsetX": 0,
+   "offsetY": 0,
+   "placement": {
+    "scale": 1,
+    "rotation": 0,
+    "pivotX": -56,
+    "pivotY": 44
+   },
+   "options": {
+    "color": "#ffffff",
+    "speed": 1,
+    "opacity": 1,
+    "repeat": true,
+    "timing": "active",
+    "seed": 4,
+    "palette": [
+     "#4a1712",
+     "#8a1f17",
+     "#c9281f",
+     "#f2561d",
+     "#ff8a2a",
+     "#ffc23d",
+     "#ffe26b",
+     "#fff3a6",
+     "#ffffff"
+    ]
+   }
+  },
+  "extracted-cannonball-pixels": {
+   "id": "extracted-cannonball-pixels-1",
+   "effect": "extracted-cannonball-pixels",
+   "phase": "impact",
+   "trigger": "contact",
+   "attachment": "snapshot",
+   "delay": 0,
+   "duration": 0.5,
+   "enabled": true,
+   "offsetX": 0,
+   "offsetY": 0,
+   "placement": {
+    "scale": 1,
+    "rotation": 0,
+    "pivotX": -56,
+    "pivotY": 44
+   },
+   "options": {
+    "color": "#ffffff",
+    "speed": 1,
+    "opacity": 1,
+    "repeat": true,
+    "timing": "active",
+    "seed": 4,
+    "palette": [
+     "#4a1712",
+     "#8a1f17",
+     "#c9281f",
+     "#f2561d",
+     "#ff8a2a",
+     "#ffc23d",
+     "#ffe26b",
+     "#fff3a6",
+     "#ffffff"
+    ]
+   }
+  },
+  "extracted-cannonball-glow": {
+   "id": "extracted-cannonball-glow-1",
+   "effect": "extracted-cannonball-glow",
+   "phase": "impact",
+   "trigger": "contact",
+   "attachment": "snapshot",
+   "delay": 0,
+   "duration": 0.5,
+   "enabled": true,
+   "offsetX": 0,
+   "offsetY": 0,
+   "placement": {
+    "scale": 1,
+    "rotation": 0,
+    "pivotX": -56,
+    "pivotY": 44
+   },
+   "options": {
+    "color": "#ffffff",
+    "speed": 1,
+    "opacity": 1,
+    "repeat": true,
+    "timing": "active",
+    "seed": 4,
+    "palette": [
+     "#4a1712",
+     "#8a1f17",
+     "#c9281f",
+     "#f2561d",
+     "#ff8a2a",
+     "#ffc23d",
+     "#ffe26b",
+     "#fff3a6",
+     "#ffffff"
+    ]
+   }
+  },
+  "extracted-cannonball-flash": {
+   "id": "extracted-cannonball-flash-1",
+   "effect": "extracted-cannonball-flash",
+   "phase": "impact",
+   "trigger": "contact",
+   "attachment": "snapshot",
+   "delay": 0,
+   "duration": 0.13333333333333333,
+   "enabled": true,
+   "offsetX": 0,
+   "offsetY": 0,
+   "placement": {
+    "scale": 1,
+    "rotation": 0,
+    "pivotX": -56,
+    "pivotY": 44
+   },
+   "options": {
+    "color": "#ffffff",
+    "speed": 1,
+    "opacity": 1,
+    "repeat": true,
+    "timing": "active",
+    "seed": 4,
+    "palette": [
+     "#4a1712",
+     "#8a1f17",
+     "#c9281f",
+     "#f2561d",
+     "#ff8a2a",
+     "#ffc23d",
+     "#ffe26b",
+     "#fff3a6",
+     "#ffffff"
+    ]
+   }
+  },
+  "extracted-cannonball-ring": {
+   "id": "extracted-cannonball-ring-1",
+   "effect": "extracted-cannonball-ring",
+   "phase": "impact",
+   "trigger": "contact",
+   "attachment": "snapshot",
+   "delay": 0,
+   "duration": 0.03333333333333333,
+   "enabled": true,
+   "offsetX": 0,
+   "offsetY": 0,
+   "placement": {
+    "scale": 1,
+    "rotation": 0,
+    "pivotX": -56,
+    "pivotY": 44
+   },
+   "options": {
+    "color": "#ffffff",
+    "speed": 1,
+    "opacity": 1,
+    "repeat": true,
+    "timing": "active",
+    "seed": 4,
+    "palette": [
+     "#4a1712",
+     "#8a1f17",
+     "#c9281f",
+     "#f2561d",
+     "#ff8a2a",
+     "#ffc23d",
+     "#ffe26b",
+     "#fff3a6",
+     "#ffffff"
+    ]
+   }
+  },
+  "extracted-cannonball-lights-draw": {
+   "id": "extracted-cannonball-lights-draw-1",
+   "effect": "extracted-cannonball-lights-draw",
+   "phase": "impact",
+   "trigger": "contact",
+   "attachment": "snapshot",
+   "delay": 0,
+   "duration": 0.3333333333333333,
+   "enabled": true,
+   "offsetX": 0,
+   "offsetY": 0,
+   "placement": {
+    "scale": 1,
+    "rotation": 0,
+    "pivotX": -56,
+    "pivotY": 44
+   },
+   "options": {
+    "color": "#ffffff",
+    "speed": 1,
+    "opacity": 1,
+    "repeat": true,
+    "timing": "active",
+    "seed": 4,
+    "palette": [
+     "#4a1712",
+     "#8a1f17",
+     "#c9281f",
+     "#f2561d",
+     "#ff8a2a",
+     "#ffc23d",
+     "#ffe26b",
+     "#fff3a6",
+     "#ffffff"
+    ]
+   }
+  },
+  "extracted-dirt-explosion-crater": {
+   "id": "extracted-dirt-explosion-crater-1",
+   "effect": "extracted-dirt-explosion-crater",
+   "phase": "impact",
+   "trigger": "contact",
+   "attachment": "snapshot",
+   "delay": 0,
+   "duration": 3.433333333333333,
+   "enabled": true,
+   "offsetX": 0,
+   "offsetY": 0,
+   "placement": {
+    "scale": 1,
+    "rotation": 0,
+    "pivotX": 0,
+    "pivotY": 86
+   },
+   "options": {
+    "color": "#ffffff",
+    "speed": 1,
+    "opacity": 1,
+    "repeat": true,
+    "timing": "active",
+    "seed": 3,
+    "palette": [
+     "#1c1610",
+     "#33281c",
+     "#4f3f2c",
+     "#6e5a40",
+     "#927a58",
+     "#b89f78",
+     "#dcc8a2"
+    ]
+   }
+  },
+  "extracted-dirt-explosion-sim-spark": {
+   "id": "extracted-dirt-explosion-sim-spark-1",
+   "effect": "extracted-dirt-explosion-sim-spark",
+   "phase": "impact",
+   "trigger": "contact",
+   "attachment": "snapshot",
+   "delay": 0,
+   "duration": 0.36666666666666664,
+   "enabled": true,
+   "offsetX": 0,
+   "offsetY": 0,
+   "placement": {
+    "scale": 1,
+    "rotation": 0,
+    "pivotX": 0,
+    "pivotY": 86
+   },
+   "options": {
+    "color": "#ffffff",
+    "speed": 1,
+    "opacity": 1,
+    "repeat": true,
+    "timing": "active",
+    "seed": 3,
+    "palette": [
+     "#1c1610",
+     "#33281c",
+     "#4f3f2c",
+     "#6e5a40",
+     "#927a58",
+     "#b89f78",
+     "#dcc8a2"
+    ]
+   }
+  },
+  "extracted-dirt-explosion-sim-smoke": {
+   "id": "extracted-dirt-explosion-sim-smoke-1",
+   "effect": "extracted-dirt-explosion-sim-smoke",
+   "phase": "impact",
+   "trigger": "contact",
+   "attachment": "snapshot",
+   "delay": 0,
+   "duration": 2.6,
+   "enabled": true,
+   "offsetX": 0,
+   "offsetY": 0,
+   "placement": {
+    "scale": 1,
+    "rotation": 0,
+    "pivotX": 0,
+    "pivotY": 86
+   },
+   "options": {
+    "color": "#ffffff",
+    "speed": 1,
+    "opacity": 1,
+    "repeat": true,
+    "timing": "active",
+    "seed": 3,
+    "palette": [
+     "#1c1610",
+     "#33281c",
+     "#4f3f2c",
+     "#6e5a40",
+     "#927a58",
+     "#b89f78",
+     "#dcc8a2"
+    ]
+   }
+  },
+  "extracted-dirt-explosion-dome": {
+   "id": "extracted-dirt-explosion-dome-1",
+   "effect": "extracted-dirt-explosion-dome",
+   "phase": "impact",
+   "trigger": "contact",
+   "attachment": "snapshot",
+   "delay": 0,
+   "duration": 0.1,
+   "enabled": true,
+   "offsetX": 0,
+   "offsetY": 0,
+   "placement": {
+    "scale": 1,
+    "rotation": 0,
+    "pivotX": 0,
+    "pivotY": 86
+   },
+   "options": {
+    "color": "#ffffff",
+    "speed": 1,
+    "opacity": 1,
+    "repeat": true,
+    "timing": "active",
+    "seed": 3,
+    "palette": [
+     "#1c1610",
+     "#33281c",
+     "#4f3f2c",
+     "#6e5a40",
+     "#927a58",
+     "#b89f78",
+     "#dcc8a2"
+    ]
+   }
+  },
+  "extracted-dirt-explosion-rock": {
+   "id": "extracted-dirt-explosion-rock-1",
+   "effect": "extracted-dirt-explosion-rock",
+   "phase": "impact",
+   "trigger": "contact",
+   "attachment": "snapshot",
+   "delay": 0,
+   "duration": 2.966666666666667,
+   "enabled": true,
+   "offsetX": 0,
+   "offsetY": 0,
+   "placement": {
+    "scale": 1,
+    "rotation": 0,
+    "pivotX": 0,
+    "pivotY": 86
+   },
+   "options": {
+    "color": "#ffffff",
+    "speed": 1,
+    "opacity": 1,
+    "repeat": true,
+    "timing": "active",
+    "seed": 3,
+    "palette": [
+     "#1c1610",
+     "#33281c",
+     "#4f3f2c",
+     "#6e5a40",
+     "#927a58",
+     "#b89f78",
+     "#dcc8a2"
+    ],
+    "quality": {
+     "version": "enhanced-v2",
+     "strength": 100
+    }
+   }
+  },
+  "extracted-dirt-explosion-pool": {
+   "id": "extracted-dirt-explosion-pool-1",
+   "effect": "extracted-dirt-explosion-pool",
+   "phase": "impact",
+   "trigger": "contact",
+   "attachment": "snapshot",
+   "delay": 0,
+   "duration": 0.3,
+   "enabled": true,
+   "offsetX": 0,
+   "offsetY": 0,
+   "placement": {
+    "scale": 1,
+    "rotation": 0,
+    "pivotX": 0,
+    "pivotY": 86
+   },
+   "options": {
+    "color": "#ffffff",
+    "speed": 1,
+    "opacity": 1,
+    "repeat": true,
+    "timing": "active",
+    "seed": 3,
+    "palette": [
+     "#1c1610",
+     "#33281c",
+     "#4f3f2c",
+     "#6e5a40",
+     "#927a58",
+     "#b89f78",
+     "#dcc8a2"
+    ]
+   }
+  },
+  "extracted-dirt-explosion-lights-draw": {
+   "id": "extracted-dirt-explosion-lights-draw-1",
+   "effect": "extracted-dirt-explosion-lights-draw",
+   "phase": "impact",
+   "trigger": "contact",
+   "attachment": "snapshot",
+   "delay": 0,
+   "duration": 0.23333333333333334,
+   "enabled": true,
+   "offsetX": 0,
+   "offsetY": 0,
+   "placement": {
+    "scale": 1,
+    "rotation": 0,
+    "pivotX": 0,
+    "pivotY": 86
+   },
+   "options": {
+    "color": "#ffffff",
+    "speed": 1,
+    "opacity": 1,
+    "repeat": true,
+    "timing": "active",
+    "seed": 3,
+    "palette": [
+     "#1c1610",
+     "#33281c",
+     "#4f3f2c",
+     "#6e5a40",
+     "#927a58",
+     "#b89f78",
+     "#dcc8a2"
+    ]
+   }
+  },
+  "extracted-dirt-explosion-pixels": {
+   "id": "extracted-dirt-explosion-pixels-1",
+   "effect": "extracted-dirt-explosion-pixels",
+   "phase": "impact",
+   "trigger": "contact",
+   "attachment": "snapshot",
+   "delay": 0,
+   "duration": 1.4333333333333333,
+   "enabled": true,
+   "offsetX": 0,
+   "offsetY": 0,
+   "placement": {
+    "scale": 1,
+    "rotation": 0,
+    "pivotX": 0,
+    "pivotY": 86
+   },
+   "options": {
+    "color": "#ffffff",
+    "speed": 1,
+    "opacity": 1,
+    "repeat": true,
+    "timing": "active",
+    "seed": 3,
+    "palette": [
+     "#1c1610",
+     "#33281c",
+     "#4f3f2c",
+     "#6e5a40",
+     "#927a58",
+     "#b89f78",
+     "#dcc8a2"
+    ],
+    "quality": {
+     "version": "enhanced-v2",
+     "strength": 100
+    }
+   }
+  },
+  "extracted-dirt-explosion-line": {
+   "id": "extracted-dirt-explosion-line-1",
+   "effect": "extracted-dirt-explosion-line",
+   "phase": "impact",
+   "trigger": "contact",
+   "attachment": "snapshot",
+   "delay": 0,
+   "duration": 0.9666666666666667,
+   "enabled": true,
+   "offsetX": 0,
+   "offsetY": 0,
+   "placement": {
+    "scale": 1,
+    "rotation": 0,
+    "pivotX": 0,
+    "pivotY": 86
+   },
+   "options": {
+    "color": "#ffffff",
+    "speed": 1,
+    "opacity": 1,
+    "repeat": true,
+    "timing": "active",
+    "seed": 3,
+    "palette": [
+     "#1c1610",
+     "#33281c",
+     "#4f3f2c",
+     "#6e5a40",
+     "#927a58",
+     "#b89f78",
+     "#dcc8a2"
+    ]
+   }
+  },
+  "extracted-dirt-explosion-sim-dust": {
+   "id": "extracted-dirt-explosion-sim-dust-1",
+   "effect": "extracted-dirt-explosion-sim-dust",
+   "phase": "impact",
+   "trigger": "contact",
+   "attachment": "snapshot",
+   "delay": 0,
+   "duration": 1,
+   "enabled": true,
+   "offsetX": 0,
+   "offsetY": 0,
+   "placement": {
+    "scale": 1,
+    "rotation": 0,
+    "pivotX": 0,
+    "pivotY": 86
+   },
+   "options": {
+    "color": "#ffffff",
+    "speed": 1,
+    "opacity": 1,
+    "repeat": true,
+    "timing": "active",
+    "seed": 3,
+    "palette": [
+     "#1c1610",
+     "#33281c",
+     "#4f3f2c",
+     "#6e5a40",
+     "#927a58",
+     "#b89f78",
+     "#dcc8a2"
+    ]
+   }
+  },
+  "pixelfx-projectiles-cannonball": {
+   "id": "pixelfx-projectiles-cannonball-1",
+   "effect": "pixelfx-projectiles-cannonball",
+   "phase": "travel",
+   "trigger": "contact",
+   "attachment": "snapshot",
+   "delay": 0,
+   "duration": 3.8,
+   "offsetX": 0,
+   "offsetY": 0,
+   "enabled": true,
+   "options": {
+    "palette": [
+     "#4a1712",
+     "#8a1f17",
+     "#c9281f",
+     "#f2561d",
+     "#ff8a2a",
+     "#ffc23d",
+     "#ffe26b",
+     "#fff3a6",
+     "#ffffff"
+    ],
+    "smoke": [
+     "#3a3542",
+     "#55505e",
+     "#736d7c",
+     "#938d9b",
+     "#b3adba",
+     "#d2cdd6",
+     "#ece8ee"
+    ],
+    "iron": [
+     "#141218",
+     "#2c2a34",
+     "#4c4a58",
+     "#8a8898"
+    ],
+    "height": 12,
+    "seed": 4,
+    "studioOpacity": 1,
+    "studioGlow": 1,
+    "studioScale": 1,
+    "studioAngle": 0
+   }
+  },
+  "pixelfx-explosions-dirt-explosion": {
+   "id": "pixelfx-explosions-dirt-explosion-1",
+   "effect": "pixelfx-explosions-dirt-explosion",
+   "phase": "impact",
+   "trigger": "contact",
+   "attachment": "snapshot",
+   "delay": 0,
+   "duration": 3.6,
+   "offsetX": 0,
+   "offsetY": 0,
+   "enabled": true,
+   "options": {
+    "palette": [
+     "#1c1610",
+     "#33281c",
+     "#4f3f2c",
+     "#6e5a40",
+     "#927a58",
+     "#b89f78",
+     "#dcc8a2"
+    ],
+    "fire": [
+     "#4a1712",
+     "#c9281f",
+     "#f2561d",
+     "#ff8a2a",
+     "#ffc23d",
+     "#ffe26b",
+     "#fff3a6",
+     "#ffffff"
+    ],
+    "seed": 3,
+    "studioOpacity": 1,
+    "studioGlow": 1,
+    "studioScale": 1,
+    "studioAngle": 0
+   }
+  }
+ },
+ "layers": {
+  "extracted-cannonball-cloud/4": "208 116 e456b7cc553cedb903367b00",
+  "extracted-cannonball-cloud/17": "208 116 7dd7b5d453cbb7fd8af05b01",
+  "extracted-cannonball-cloud/53": "208 116 30c581474bc475d9bd268726",
+  "extracted-cannonball-sim-spark/4": "208 116 48db025aa731277132b1e6cf",
+  "extracted-cannonball-sim-spark/17": "208 116 9f65308cac51265f747ea68a",
+  "extracted-cannonball-sim-spark/53": "208 116 9a22a4696c5a1b978ff5b9f8",
+  "extracted-cannonball-sim-ember/4": "208 116 f830785088340223a87e67d9",
+  "extracted-cannonball-sim-ember/17": "208 116 d88778fc85cb54fd2b662954",
+  "extracted-cannonball-sim-ember/53": "208 116 3a8fa5719981ec07c2451862",
+  "extracted-cannonball-solid/4": "208 116 ada607dad9cc9774e4ecacb5",
+  "extracted-cannonball-solid/17": "208 116 ada607dad9cc9774e4ecacb5",
+  "extracted-cannonball-solid/53": "208 116 ada607dad9cc9774e4ecacb5",
+  "extracted-cannonball-pixels/4": "208 116 e1b17f82a20ab8c58df11620",
+  "extracted-cannonball-pixels/17": "208 116 e1b17f82a20ab8c58df11620",
+  "extracted-cannonball-pixels/53": "208 116 e1b17f82a20ab8c58df11620",
+  "extracted-cannonball-glow/4": "208 132 b6142b2217d02555d29e1942",
+  "extracted-cannonball-glow/17": "208 132 b6142b2217d02555d29e1942",
+  "extracted-cannonball-glow/53": "208 132 b6142b2217d02555d29e1942",
+  "extracted-cannonball-flash/4": "208 116 21ec5bb706f7c41efea6551e",
+  "extracted-cannonball-flash/17": "208 116 9dc44c173e2121e5b61effca",
+  "extracted-cannonball-flash/53": "208 116 4f514d65f08fa3a98b8d950e",
+  "extracted-cannonball-ring/4": "208 116 b9fe5a88945c859e84edfa58",
+  "extracted-cannonball-ring/17": "208 116 b9fe5a88945c859e84edfa58",
+  "extracted-cannonball-ring/53": "208 116 b9fe5a88945c859e84edfa58",
+  "extracted-cannonball-lights-draw/4": "208 148 14ab2452805a09042b85887d",
+  "extracted-cannonball-lights-draw/17": "208 148 14ab2452805a09042b85887d",
+  "extracted-cannonball-lights-draw/53": "208 148 14ab2452805a09042b85887d",
+  "extracted-dirt-explosion-crater/3": "260 240 16bc7d59d7036f5b23855fec",
+  "extracted-dirt-explosion-crater/10": "260 240 16bc7d59d7036f5b23855fec",
+  "extracted-dirt-explosion-crater/40": "260 240 16bc7d59d7036f5b23855fec",
+  "extracted-dirt-explosion-sim-spark/3": "260 240 21499bc46679660427bccdae",
+  "extracted-dirt-explosion-sim-spark/10": "260 240 8c2dee3bcf1f518ce98da808",
+  "extracted-dirt-explosion-sim-spark/40": "260 240 2f46c1df5d87648172c8ac34",
+  "extracted-dirt-explosion-sim-smoke/3": "260 240 72ebd37157702d459b9fa8d7",
+  "extracted-dirt-explosion-sim-smoke/10": "260 240 1cf362bf7192e5260e9c75bf",
+  "extracted-dirt-explosion-sim-smoke/40": "260 240 44da3a32ccae7df2b9e2140f",
+  "extracted-dirt-explosion-dome/3": "260 240 2c6ecd5295fc8107f4d71dd7",
+  "extracted-dirt-explosion-dome/10": "260 240 2c6ecd5295fc8107f4d71dd7",
+  "extracted-dirt-explosion-dome/40": "260 240 2c6ecd5295fc8107f4d71dd7",
+  "extracted-dirt-explosion-rock/3": "260 240 d5bc353ab8faeae607513809",
+  "extracted-dirt-explosion-rock/10": "260 240 e61e0cf189f87378d8240989",
+  "extracted-dirt-explosion-rock/40": "260 240 34181fa79e38c67a60d347ea",
+  "extracted-dirt-explosion-pool/3": "260 240 1db5241a3289b492f21b19cd",
+  "extracted-dirt-explosion-pool/10": "260 240 1db5241a3289b492f21b19cd",
+  "extracted-dirt-explosion-pool/40": "260 240 1db5241a3289b492f21b19cd",
+  "extracted-dirt-explosion-lights-draw/3": "260 264 9758172166141d6fceb59d1b",
+  "extracted-dirt-explosion-lights-draw/10": "260 264 9758172166141d6fceb59d1b",
+  "extracted-dirt-explosion-lights-draw/40": "260 264 9758172166141d6fceb59d1b",
+  "extracted-dirt-explosion-pixels/3": "260 240 a5da747410c550f9f467bab4",
+  "extracted-dirt-explosion-pixels/10": "260 240 49b6f8222231613ae1b2b544",
+  "extracted-dirt-explosion-pixels/40": "260 240 91e028f6bf54b9a544d3eb95",
+  "extracted-dirt-explosion-line/3": "260 240 cb9d7e38a862b19247c0fe0b",
+  "extracted-dirt-explosion-line/10": "260 240 06a235d8a2b40b838df55918",
+  "extracted-dirt-explosion-line/40": "260 240 70825ba6809dc75eab3e8eba",
+  "extracted-dirt-explosion-sim-dust/3": "260 240 e60fbc0116b9549a5635ac95",
+  "extracted-dirt-explosion-sim-dust/10": "260 240 7549f970a6783506a298447d",
+  "extracted-dirt-explosion-sim-dust/40": "260 240 61b3e62a475f158f51487508"
+ },
+ "effects": {
+  "pixelfx-projectiles-cannonball/4": "320 204 9beceb90d7d55af1f2dcc1b5",
+  "pixelfx-projectiles-cannonball/17": "320 204 2302e7ddc1de7f5e619b0203",
+  "pixelfx-projectiles-cannonball/53": "320 204 dccf26d49301845653cef5c5",
+  "pixelfx-explosions-dirt-explosion/3": "260 412 35f3fddc4fb91693e77d300c",
+  "pixelfx-explosions-dirt-explosion/10": "260 412 c8cd1461b1b1d98bb572a79e",
+  "pixelfx-explosions-dirt-explosion/40": "260 412 96b2c203e129fbc69abb1e49"
+ },
+ "bundles": {
+  "projectiles/cannonball/all/null": {
+   "saved": {
+    "schema": "pixel-studio/material-bundle@1",
+    "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+    "name": "전",
+    "timing": "active",
+    "layers": [
+     {
+      "id": "projectiles/cannonball#cloud",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#sim-spark",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#sim-ember",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#solid",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#pixels",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#glow",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#flash",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#ring",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#lights-draw",
+      "delay": 0,
+      "hidden": false
+     }
+    ]
+   },
+   "drawn": "208 148 {\"left\":19,\"top\":0,\"w\":183,\"h\":148} 97 27697a84308493c2da6bb322"
+  },
+  "projectiles/cannonball/smoke/null": {
+   "saved": {
+    "schema": "pixel-studio/material-bundle@1",
+    "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+    "name": "전",
+    "timing": "active",
+    "layers": [
+     {
+      "id": "projectiles/cannonball#cloud",
+      "delay": 0,
+      "hidden": false
+     }
+    ]
+   },
+   "drawn": "208 116 {\"left\":52,\"top\":9,\"w\":142,\"h\":87} 97 e456b7cc553cedb903367b00"
+  },
+  "projectiles/cannonball/all/4": {
+   "saved": {
+    "schema": "pixel-studio/material-bundle@1",
+    "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+    "name": "전",
+    "timing": "active",
+    "layers": [
+     {
+      "id": "projectiles/cannonball#cloud",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#sim-spark",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#sim-ember",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#solid",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#pixels",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#glow",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#flash",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#ring",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#lights-draw",
+      "delay": 0,
+      "hidden": false
+     }
+    ],
+    "options": {
+     "seed": 4
+    }
+   },
+   "drawn": "208 148 {\"left\":0,\"top\":0,\"w\":208,\"h\":148} 97 27697a84308493c2da6bb322"
+  },
+  "projectiles/cannonball/smoke/4": {
+   "saved": {
+    "schema": "pixel-studio/material-bundle@1",
+    "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+    "name": "전",
+    "timing": "active",
+    "layers": [
+     {
+      "id": "projectiles/cannonball#cloud",
+      "delay": 0,
+      "hidden": false
+     }
+    ],
+    "options": {
+     "seed": 4
+    }
+   },
+   "drawn": "208 116 {\"left\":0,\"top\":0,\"w\":208,\"h\":116} 97 e456b7cc553cedb903367b00"
+  },
+  "projectiles/cannonball/all/17": {
+   "saved": {
+    "schema": "pixel-studio/material-bundle@1",
+    "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+    "name": "전",
+    "timing": "active",
+    "layers": [
+     {
+      "id": "projectiles/cannonball#cloud",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#sim-spark",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#sim-ember",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#solid",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#pixels",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#glow",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#flash",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#ring",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#lights-draw",
+      "delay": 0,
+      "hidden": false
+     }
+    ],
+    "options": {
+     "seed": 17
+    }
+   },
+   "drawn": "208 148 {\"left\":0,\"top\":0,\"w\":208,\"h\":148} 97 7188b116b6f9dcd63cbbb66b"
+  },
+  "projectiles/cannonball/smoke/17": {
+   "saved": {
+    "schema": "pixel-studio/material-bundle@1",
+    "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+    "name": "전",
+    "timing": "active",
+    "layers": [
+     {
+      "id": "projectiles/cannonball#cloud",
+      "delay": 0,
+      "hidden": false
+     }
+    ],
+    "options": {
+     "seed": 17
+    }
+   },
+   "drawn": "208 116 {\"left\":0,\"top\":0,\"w\":208,\"h\":116} 97 7dd7b5d453cbb7fd8af05b01"
+  },
+  "projectiles/cannonball/all/53": {
+   "saved": {
+    "schema": "pixel-studio/material-bundle@1",
+    "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+    "name": "전",
+    "timing": "active",
+    "layers": [
+     {
+      "id": "projectiles/cannonball#cloud",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#sim-spark",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#sim-ember",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#solid",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#pixels",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#glow",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#flash",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#ring",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "projectiles/cannonball#lights-draw",
+      "delay": 0,
+      "hidden": false
+     }
+    ],
+    "options": {
+     "seed": 53
+    }
+   },
+   "drawn": "208 148 {\"left\":0,\"top\":0,\"w\":208,\"h\":148} 97 8a4ef7ebfd86a8f248c56757"
+  },
+  "projectiles/cannonball/smoke/53": {
+   "saved": {
+    "schema": "pixel-studio/material-bundle@1",
+    "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+    "name": "전",
+    "timing": "active",
+    "layers": [
+     {
+      "id": "projectiles/cannonball#cloud",
+      "delay": 0,
+      "hidden": false
+     }
+    ],
+    "options": {
+     "seed": 53
+    }
+   },
+   "drawn": "208 116 {\"left\":0,\"top\":0,\"w\":208,\"h\":116} 97 30c581474bc475d9bd268726"
+  },
+  "explosions/dirt-explosion/all/null": {
+   "saved": {
+    "schema": "pixel-studio/material-bundle@1",
+    "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+    "name": "전",
+    "timing": "active",
+    "layers": [
+     {
+      "id": "explosions/dirt-explosion#crater",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#sim-spark",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#sim-smoke",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#dome",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#rock",
+      "delay": 0,
+      "hidden": false,
+      "quality": {
+       "version": "enhanced-v2",
+       "strength": 100
+      }
+     },
+     {
+      "id": "explosions/dirt-explosion#pool",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#lights-draw",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#pixels",
+      "delay": 0,
+      "hidden": false,
+      "quality": {
+       "version": "enhanced-v2",
+       "strength": 100
+      }
+     },
+     {
+      "id": "explosions/dirt-explosion#line",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#sim-dust",
+      "delay": 0,
+      "hidden": false
+     }
+    ]
+   },
+   "drawn": "260 264 {\"left\":3,\"top\":0,\"w\":253,\"h\":264} 103 36eccc5b5b489f7ae888da9d"
+  },
+  "explosions/dirt-explosion/smoke/null": {
+   "saved": {
+    "schema": "pixel-studio/material-bundle@1",
+    "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+    "name": "전",
+    "timing": "active",
+    "layers": [
+     {
+      "id": "explosions/dirt-explosion#sim-smoke",
+      "delay": 0,
+      "hidden": false
+     }
+    ]
+   },
+   "drawn": "260 240 {\"left\":14,\"top\":7,\"w\":242,\"h\":204} 78 72ebd37157702d459b9fa8d7"
+  },
+  "explosions/dirt-explosion/all/3": {
+   "saved": {
+    "schema": "pixel-studio/material-bundle@1",
+    "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+    "name": "전",
+    "timing": "active",
+    "layers": [
+     {
+      "id": "explosions/dirt-explosion#crater",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#sim-spark",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#sim-smoke",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#dome",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#rock",
+      "delay": 0,
+      "hidden": false,
+      "quality": {
+       "version": "enhanced-v2",
+       "strength": 100
+      }
+     },
+     {
+      "id": "explosions/dirt-explosion#pool",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#lights-draw",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#pixels",
+      "delay": 0,
+      "hidden": false,
+      "quality": {
+       "version": "enhanced-v2",
+       "strength": 100
+      }
+     },
+     {
+      "id": "explosions/dirt-explosion#line",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#sim-dust",
+      "delay": 0,
+      "hidden": false
+     }
+    ],
+    "options": {
+     "seed": 3
+    }
+   },
+   "drawn": "260 264 {\"left\":0,\"top\":0,\"w\":260,\"h\":264} 103 36eccc5b5b489f7ae888da9d"
+  },
+  "explosions/dirt-explosion/smoke/3": {
+   "saved": {
+    "schema": "pixel-studio/material-bundle@1",
+    "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+    "name": "전",
+    "timing": "active",
+    "layers": [
+     {
+      "id": "explosions/dirt-explosion#sim-smoke",
+      "delay": 0,
+      "hidden": false
+     }
+    ],
+    "options": {
+     "seed": 3
+    }
+   },
+   "drawn": "260 240 {\"left\":0,\"top\":0,\"w\":260,\"h\":240} 78 72ebd37157702d459b9fa8d7"
+  },
+  "explosions/dirt-explosion/all/10": {
+   "saved": {
+    "schema": "pixel-studio/material-bundle@1",
+    "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+    "name": "전",
+    "timing": "active",
+    "layers": [
+     {
+      "id": "explosions/dirt-explosion#crater",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#sim-spark",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#sim-smoke",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#dome",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#rock",
+      "delay": 0,
+      "hidden": false,
+      "quality": {
+       "version": "enhanced-v2",
+       "strength": 100
+      }
+     },
+     {
+      "id": "explosions/dirt-explosion#pool",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#lights-draw",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#pixels",
+      "delay": 0,
+      "hidden": false,
+      "quality": {
+       "version": "enhanced-v2",
+       "strength": 100
+      }
+     },
+     {
+      "id": "explosions/dirt-explosion#line",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#sim-dust",
+      "delay": 0,
+      "hidden": false
+     }
+    ],
+    "options": {
+     "seed": 10
+    }
+   },
+   "drawn": "260 264 {\"left\":0,\"top\":0,\"w\":260,\"h\":264} 103 f0436c184305f0642d7fc466"
+  },
+  "explosions/dirt-explosion/smoke/10": {
+   "saved": {
+    "schema": "pixel-studio/material-bundle@1",
+    "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+    "name": "전",
+    "timing": "active",
+    "layers": [
+     {
+      "id": "explosions/dirt-explosion#sim-smoke",
+      "delay": 0,
+      "hidden": false
+     }
+    ],
+    "options": {
+     "seed": 10
+    }
+   },
+   "drawn": "260 240 {\"left\":0,\"top\":0,\"w\":260,\"h\":240} 78 1cf362bf7192e5260e9c75bf"
+  },
+  "explosions/dirt-explosion/all/40": {
+   "saved": {
+    "schema": "pixel-studio/material-bundle@1",
+    "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+    "name": "전",
+    "timing": "active",
+    "layers": [
+     {
+      "id": "explosions/dirt-explosion#crater",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#sim-spark",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#sim-smoke",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#dome",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#rock",
+      "delay": 0,
+      "hidden": false,
+      "quality": {
+       "version": "enhanced-v2",
+       "strength": 100
+      }
+     },
+     {
+      "id": "explosions/dirt-explosion#pool",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#lights-draw",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#pixels",
+      "delay": 0,
+      "hidden": false,
+      "quality": {
+       "version": "enhanced-v2",
+       "strength": 100
+      }
+     },
+     {
+      "id": "explosions/dirt-explosion#line",
+      "delay": 0,
+      "hidden": false
+     },
+     {
+      "id": "explosions/dirt-explosion#sim-dust",
+      "delay": 0,
+      "hidden": false
+     }
+    ],
+    "options": {
+     "seed": 40
+    }
+   },
+   "drawn": "260 264 {\"left\":0,\"top\":0,\"w\":260,\"h\":264} 103 819dfeda39f1436aeb2aab12"
+  },
+  "explosions/dirt-explosion/smoke/40": {
+   "saved": {
+    "schema": "pixel-studio/material-bundle@1",
+    "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+    "name": "전",
+    "timing": "active",
+    "layers": [
+     {
+      "id": "explosions/dirt-explosion#sim-smoke",
+      "delay": 0,
+      "hidden": false
+     }
+    ],
+    "options": {
+     "seed": 40
+    }
+   },
+   "drawn": "260 240 {\"left\":0,\"top\":0,\"w\":260,\"h\":240} 78 44da3a32ccae7df2b9e2140f"
+  }
+ },
+ "documents": {
+  "smoke/17": {
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-before",
+    "name": "이전 작업",
+    "seed": 5,
+    "cues": [
+     {
+      "id": "part-1",
+      "effect": "extracted-cannonball-cloud",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.2333333333333334,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": -56,
+       "pivotY": 44
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "active",
+       "seed": 17,
+       "palette": [
+        "#4a1712",
+        "#8a1f17",
+        "#c9281f",
+        "#f2561d",
+        "#ff8a2a",
+        "#ffc23d",
+        "#ffe26b",
+        "#fff3a6",
+        "#ffffff"
+       ]
+      }
+     },
+     {
+      "id": "part-2",
+      "effect": "extracted-dirt-explosion-sim-smoke",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "active",
+       "seed": 17,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ]
+      }
+     },
+     {
+      "id": "whole-1",
+      "effect": "pixelfx-projectiles-cannonball",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.8,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#4a1712",
+        "#8a1f17",
+        "#c9281f",
+        "#f2561d",
+        "#ff8a2a",
+        "#ffc23d",
+        "#ffe26b",
+        "#fff3a6",
+        "#ffffff"
+       ],
+       "smoke": [
+        "#3a3542",
+        "#55505e",
+        "#736d7c",
+        "#938d9b",
+        "#b3adba",
+        "#d2cdd6",
+        "#ece8ee"
+       ],
+       "iron": [
+        "#141218",
+        "#2c2a34",
+        "#4c4a58",
+        "#8a8898"
+       ],
+       "height": 12,
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    }
+   },
+   "projects": [
+    "5b0c2de59eb1b2fcd68b93a1",
+    "7bfdfb74fa50ab6458c0c8a0",
+    "ed88892c24fc60f450294785"
+   ],
+   "drawn": [
+    "208 116 7dd7b5d453cbb7fd8af05b01",
+    "260 240 ff2dca11e8157dad1edbfb46",
+    "320 204 2302e7ddc1de7f5e619b0203"
+   ],
+   "sheets": [
+    "1696 1560 7ad359f4274fb5e55d3c213b 3277eefbcd951c1dd6b54bc7",
+    "2112 2440 490a57f74b231aa8515d7a9e 3528941d6b3bd4c9d38c3bdb",
+    "2592 3120 468496e604d4326175a1ee9d b586255ff1e91b209d84471b"
+   ]
+  },
+  "smoke/53": {
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-before",
+    "name": "이전 작업",
+    "seed": 5,
+    "cues": [
+     {
+      "id": "part-1",
+      "effect": "extracted-cannonball-cloud",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.2333333333333334,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": -56,
+       "pivotY": 44
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "active",
+       "seed": 53,
+       "palette": [
+        "#4a1712",
+        "#8a1f17",
+        "#c9281f",
+        "#f2561d",
+        "#ff8a2a",
+        "#ffc23d",
+        "#ffe26b",
+        "#fff3a6",
+        "#ffffff"
+       ]
+      }
+     },
+     {
+      "id": "part-2",
+      "effect": "extracted-dirt-explosion-sim-smoke",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2.6,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": 0,
+       "pivotY": 86
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "active",
+       "seed": 53,
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ]
+      }
+     },
+     {
+      "id": "whole-1",
+      "effect": "pixelfx-projectiles-cannonball",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.8,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#4a1712",
+        "#8a1f17",
+        "#c9281f",
+        "#f2561d",
+        "#ff8a2a",
+        "#ffc23d",
+        "#ffe26b",
+        "#fff3a6",
+        "#ffffff"
+       ],
+       "smoke": [
+        "#3a3542",
+        "#55505e",
+        "#736d7c",
+        "#938d9b",
+        "#b3adba",
+        "#d2cdd6",
+        "#ece8ee"
+       ],
+       "iron": [
+        "#141218",
+        "#2c2a34",
+        "#4c4a58",
+        "#8a8898"
+       ],
+       "height": 12,
+       "seed": 53,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    }
+   },
+   "projects": [
+    "7538226cb6fc573a8fdca1a4",
+    "cf4b8a17d82865be3bf20368",
+    "6e33a8e51976f6d80c99c17f"
+   ],
+   "drawn": [
+    "208 116 30c581474bc475d9bd268726",
+    "260 240 05e8559ab59f53547731c8cc",
+    "320 204 dccf26d49301845653cef5c5"
+   ],
+   "sheets": [
+    "1696 1560 4dbf9b6443f4de13f70beeaf 7f14153e44c4402c0ab4c55c",
+    "2112 2440 f52ef5d8e6af701d6aab1869 5bbd39bfc56d4b52af06ffe4",
+    "2592 3120 4e5d8ae5c15db25d085595a2 205f785f73febf308c34a9ab"
+   ]
+  }
+ }
+}

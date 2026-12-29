@@ -1,0 +1,82 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-heal-floor-light",
+  "name": "치유 + 초록으로 바꿔 끼운 바닥광",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "extracted-flame-pillar-floor-light-1",
+      "effect": "extracted-flame-pillar-floor-light",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 4.033333333333333,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+        "scale": 1.2,
+        "rotation": 0,
+        "pivotX": 0,
+        "pivotY": 104
+      },
+      "options": {
+        "color": "#7dff9a",
+        "speed": 2,
+        "opacity": 1,
+        "repeat": true,
+        "timing": "active",
+        "seed": 5,
+        "palette": [
+          "#4a1712",
+          "#8a1f17",
+          "#c9281f",
+          "#f2561d",
+          "#ff8a2a",
+          "#ffc23d",
+          "#ffe26b",
+          "#fff3a6",
+          "#ffffff"
+        ]
+      }
+    },
+    {
+      "id": "pixelfx-holy-heal-1",
+      "effect": "pixelfx-holy-heal",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.9,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#3d2027",
+          "#7d3f35",
+          "#c97a4a",
+          "#f2b46a",
+          "#ffd994",
+          "#fff0cf",
+          "#fffaf2",
+          "#ffffff"
+        ],
+        "seed": 2,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "blooming-hearts"
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

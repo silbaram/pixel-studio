@@ -19,10 +19,9 @@ with studio_server(isolated=True) as base, chromium() as browser, browser.new_co
 
     p.goto(base+"/pages/easy.html?layers=1")
     editor()
-    p.click("#tab-catalog")
     p.select_option("#material-family","fire")
-    for part,query in [("flame-tongue","불꽃"),("smoke-puff","연기")]:
-        p.fill("#material-query",query)
+    for part in ["flame-tongue","smoke-puff"]:
+        p.fill("#material-query",f"fire/campfire#{part}")
         p.click(f'#material-results [data-id="fire/campfire#{part}"]')
         p.click("#sample-add")
     delay=p.locator('#inspector [aria-label="시작을 늦추기 (초)"]')

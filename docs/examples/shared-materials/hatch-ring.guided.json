@@ -1,0 +1,107 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-hatch-ring",
+  "name": "부화 + 깨지는 순간의 금빛 바닥 충격",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "part-ring-1",
+      "effect": "part-ring",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 2.0333,
+      "duration": 0.5,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "style": "뒤쪽 절반",
+        "edition": "a-form",
+        "profile": "floor-v1",
+        "color": "#ffd25e",
+        "radius": 56,
+        "width": 3,
+        "aspect": 20,
+        "count": 1,
+        "ease": 3,
+        "glow": 0,
+        "opacity": 1,
+        "spacing": 19,
+        "expansion": "바깥으로",
+        "accentColor": "#ffffff",
+        "ending": "기본"
+      }
+    },
+    {
+      "id": "pixelfx-spawn-egg-hatch-1",
+      "effect": "pixelfx-spawn-egg-hatch",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#1e1826",
+          "#4a3e52",
+          "#857684",
+          "#c4b4ac",
+          "#ece0d2",
+          "#fffaf0"
+        ],
+        "glow": [
+          "#ff8a2a",
+          "#ffd25a",
+          "#fff3c0"
+        ],
+        "speckle": "#9a6a52",
+        "seed": 31,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "cracking-shell"
+      }
+    },
+    {
+      "id": "part-ring-2",
+      "effect": "part-ring",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 2.0333,
+      "duration": 0.5,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "style": "앞쪽 절반",
+        "edition": "a-form",
+        "profile": "floor-v1",
+        "color": "#ffd25e",
+        "radius": 56,
+        "width": 3,
+        "aspect": 20,
+        "count": 1,
+        "ease": 3,
+        "glow": 0,
+        "opacity": 1,
+        "spacing": 19,
+        "expansion": "바깥으로",
+        "accentColor": "#ffffff",
+        "ending": "기본"
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

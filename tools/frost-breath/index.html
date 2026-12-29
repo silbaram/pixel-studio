@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>냉기 숨결 전후 비교 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../ground-rings/review.css">
+  <link rel="stylesheet" href="../smoke/review.css">
+  <link rel="stylesheet" href="../smoke/ground.css">
+  <link rel="stylesheet" href="../ball-lightning/compare.css">
+  <link rel="stylesheet" href="compare.css">
+  <script type="module" src="compare.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <strong>PIXEL VFX STUDIO</strong>
+      <a href="../../pages/easy.html?layers=1">VFX 제작 열기 ↗</a>
+    </header>
+    <div class="intro">
+      <div>
+        <h1>냉기 숨결 전후 비교</h1>
+        <p>찬 바람의 갈래에 푸른 테두리와 그늘을 주고, 갈래를 덮던 빛의 폭을 좁힌 밝은 배경용 선택판입니다. 밝은 배경에서는 갈래가 더 잘 구분되고, 어두운 배경에서는 둘레의 빛이 줄어듭니다. 눈송이, 바람 줄기, 얼음 조각과 연무는 원본과 같습니다. 먼저 1배 크기와 1배속으로 보세요.</p>
+      </div>
+      <div class="switches">
+        <label>크기 <select id="zoom"><option value="1">1배</option><option value="2">2배</option><option value="4">4배 · 가운데</option></select></label>
+        <label><input id="light" type="checkbox" checked> 빛</label>
+      </div>
+    </div>
+    <div class="seeds" role="group" aria-label="시드">
+      <label for="seed">시드</label>
+      <input id="seed" type="number" min="0" max="999999" step="1">
+      <span id="presets"></span>
+    </div>
+    <div class="pair three versions">
+      <figure>
+        <figcaption>원본 <span>버전을 고르지 않았을 때</span></figcaption>
+        <div data-edition=""></div>
+      </figure>
+      <figure>
+        <figcaption>선명한 갈래 <span>확정된 선택판 · 밝은 배경용</span></figcaption>
+        <div data-edition="clear-strands"></div>
+      </figure>
+    </div>
+    <div class="transport">
+      <button id="play" class="primary">▶ 재생</button>
+      <input id="time" aria-label="재생 위치" type="range" min="0" step="1">
+      <output id="clock" for="time"></output>
+      <select id="speed" aria-label="재생 속도">
+        <option value="0.25">0.25배속</option>
+        <option value="0.5">0.5배속</option>
+        <option value="1" selected>1배속</option>
+      </select>
+    </div>
+    <div class="jumps" id="frames" aria-label="프레임으로 이동"></div>
+    <p class="note scenes">먼저 볼 장면: <a href="?seed=11&amp;frame=22">시드 11 · 22번</a> <a href="?seed=11&amp;frame=22&amp;light=0">시드 11 · 22번 빛 끔</a> <a href="?seed=11&amp;frame=9">시드 11 · 9번</a> <a href="?seed=11&amp;frame=32">시드 11 · 32번</a> <a href="?seed=17&amp;frame=9">시드 17 · 9번</a> <a href="?seed=5&amp;frame=4">시드 5 · 4번</a> <a href="?seed=11&amp;frame=0&amp;play=1">시드 11 · 1배속 재생</a> <a href="?seed=11&amp;frame=0&amp;light=0&amp;play=1">빛 끄고 1배속 재생</a></p>
+    <p class="note scenes">약한 장면: <span id="weak"></span></p>
+    <p class="note"><output id="match"></output>　<a href="../../docs/design-system/FROST-BREATH.md">비교 기록 ↗</a></p>
+    <section id="causes">
+      <h2>두 원인을 나눠 본 그림</h2>
+      <p>원본에서 빛의 폭만, 갈래의 색만 바꾼 그림을 나란히 놓았습니다. 빛을 끄면 색 때문에 묻힌 갈래만 남습니다. 가운데 두 그림은 비교용 실험입니다.</p>
+      <div id="cause-list"></div>
+    </section>
+    <p class="note">‘갈래와 틈의 차이’는 갈래 가장자리 네 칸과 옆 틈 네 칸의 평균색을 견줘 가장 크게 다른 색 채널의 값입니다(0~255). ‘묻힘’은 그 차이가 24보다 작은 곳의 비율입니다. 두 값은 멈췄을 때만 셉니다. 시드, 프레임, 크기, 빛, 배속과 재생 중인지는 주소에 남아 새로고침해도 유지됩니다.</p>
+    <p class="note">선명한 갈래는 편집기의 <b>그림 버전</b> 목록에서 고르고, 같은 목록에서 원본으로 돌아갑니다. 전체 효과에 고르면 갈래(픽셀 무늬), 선형 광원, 발광의 세 재료가 함께 바뀝니다. 재료를 따로 쓸 때는 셋 다 골라야 전체 효과와 같은 그림이 됩니다.</p>
+    <p class="note"><button data-review="whole">전체 효과 작업 파일 받기</button> <button data-review="strands">갈래 재료 파일 받기</button> <button data-review="glow">발광 재료 파일 받기</button> <button data-review="beam">선형 광원 재료 파일 받기</button> 검토할 때와 같은 파일이며 <a href="../../pages/easy.html?layers=1">VFX 제작</a>의 ‘열기’로 엽니다.</p>
+  </main>
+</body>
+</html>

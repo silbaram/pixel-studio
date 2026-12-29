@@ -1,0 +1,74 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-frog-landing",
+  "name": "개구리 + 내려앉을 때 눌려 퍼지는 먼지",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-dust-roll-1",
+      "effect": "kit-dust-roll",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 1.5333,
+      "duration": 0.9333,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "dust.press",
+        "tint": "sand",
+        "side": "both",
+        "path": "right",
+        "studioScale": 1,
+        "size": 0.5,
+        "spread": 0.5,
+        "amount": 1,
+        "life": 0.7,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "pixelfx-critters-frog-1",
+      "effect": "pixelfx-critters-frog",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2.6,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#0a160c",
+          "#173a18",
+          "#256024",
+          "#3a8a2e",
+          "#62b440",
+          "#a8e070",
+          "#e8ffc0"
+        ],
+        "belly": [
+          "#5e5a24",
+          "#bdb45a",
+          "#efe9a8"
+        ],
+        "seed": 1,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "leaping-catch"
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

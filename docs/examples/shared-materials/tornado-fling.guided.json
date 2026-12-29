@@ -1,0 +1,87 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-tornado-fling",
+  "name": "회오리바람 + 튕겨 나가는 불방울",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "pixelfx-nature-tornado-1",
+      "effect": "pixelfx-nature-tornado",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#141221",
+          "#231f33",
+          "#36314a",
+          "#4d4762",
+          "#68617d",
+          "#8a839e",
+          "#b3adc4",
+          "#e2def0"
+        ],
+        "dust": [
+          "#2a2018",
+          "#4e3e2e",
+          "#76624a",
+          "#a08a6a",
+          "#cbb894"
+        ],
+        "leaves": [
+          "#4a200c",
+          "#a8541c",
+          "#e8962e",
+          "#ffd27a",
+          "#123818",
+          "#2f7a2a",
+          "#6cb83a",
+          "#c8f070"
+        ],
+        "height": 112,
+        "seed": 4,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "wind-and-stone"
+      }
+    },
+    {
+      "id": "kit-burn-puff-1",
+      "effect": "kit-burn-puff",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2,
+      "offsetX": 0,
+      "offsetY": -8,
+      "enabled": true,
+      "options": {
+        "motion": "burn.fling",
+        "tint": "fire",
+        "path": "right",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1.2,
+        "amount": 1,
+        "life": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

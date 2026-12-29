@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>뭉게연기 전후 비교 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../ground-rings/review.css">
+  <link rel="stylesheet" href="../smoke/review.css">
+  <link rel="stylesheet" href="../smoke/ground.css">
+  <link rel="stylesheet" href="../ball-lightning/compare.css">
+  <link rel="stylesheet" href="compare.css">
+  <script type="module" src="compare.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <strong>PIXEL VFX STUDIO</strong>
+      <a href="../../pages/easy.html?layers=1">VFX 제작 열기 ↗</a>
+    </header>
+    <div class="intro">
+      <div>
+        <h1>뭉게연기 전후 비교</h1>
+        <p>덩어리의 크기와 윗면 밖의 점만 다릅니다. 색, 조절값, 길이와 움직이는 길은 같습니다. 2차는 큰 말림 옆의 보조 말림과 끝에 남는 연기를 살렸습니다. 먼저 1배 크기와 1배속으로 보세요.</p>
+      </div>
+      <div class="switches">
+        <label>설정 <select id="setting"></select></label>
+        <label>크기 <select id="zoom"><option value="1">1배 · 전체</option><option value="2">2배 · 연기</option></select></label>
+        <label><input id="light" type="checkbox" checked> 빛</label>
+        <label><input id="gray" type="checkbox"> 흑백</label>
+      </div>
+    </div>
+    <div class="seeds" role="group" aria-label="시드">
+      <label for="seed">시드</label>
+      <input id="seed" type="number" min="0" max="999999" step="1">
+      <span id="presets"></span>
+    </div>
+    <div class="pair three versions">
+      <figure>
+        <figcaption>원본 <span>버전을 고르지 않았을 때</span></figcaption>
+        <div data-edition=""></div>
+      </figure>
+      <figure>
+        <figcaption>크고 작은 말림 <span>1차 · 확정된 선택판</span></figcaption>
+        <div data-edition="mixed-sizes"></div>
+      </figure>
+      <figure>
+        <figcaption>크고 작은 말림 2차 <span>확정된 선택판</span></figcaption>
+        <div data-edition="mixed-sizes-2"></div>
+      </figure>
+    </div>
+    <div class="transport">
+      <button id="play" class="primary">▶ 재생</button>
+      <input id="time" aria-label="재생 위치" type="range" min="0" step="1">
+      <output id="clock" for="time"></output>
+      <select id="speed" aria-label="재생 속도">
+        <option value="0.25">0.25배속</option>
+        <option value="0.5">0.5배속</option>
+        <option value="1" selected>1배속</option>
+      </select>
+    </div>
+    <div class="jumps" id="frames" aria-label="프레임으로 이동"></div>
+    <p class="note"><output id="match"></output>　<a href="../../docs/design-system/BILLOW.md">비교 기록 ↗</a>　<a href="../../docs/design-system/catalog.html?id=smoke.air">공중 연기 기준작 ↗</a></p>
+    <p class="note">떨어진 조각은 가장 큰 덩어리와 닿지 않은 칸의 묶음입니다. 28번부터는 세 그림 모두 갈라지며 사라지므로 조각이 생깁니다. 이 연기는 기본 설정에서 빛을 내지 않으므로 빛을 켜고 끄는 차이는 설정 ‘발광 1’에서만 보입니다. 화면에 보이는 시드, 프레임, 설정, 크기, 빛, 흑백, 배속과 재생 중인지는 주소에 남아 새로고침해도 유지됩니다.</p>
+    <p class="note">1차와 2차는 모두 <a href="../../pages/easy.html?layers=1">VFX 제작</a>의 <b>그림 버전</b>에서 고를 수 있습니다. 새로 추가하면 기본 그림으로 시작하고, 저장한 작업은 고른 버전을 그대로 유지합니다.</p>
+  </main>
+</body>
+</html>

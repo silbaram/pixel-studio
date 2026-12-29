@@ -10,7 +10,7 @@ import {partEffectId} from '../src/effects/material-parts/stage.js';
 import {materialPresets,applyMaterialPreset} from '../src/effects/material-presets.js';
 import {ringPresets,applyRingPreset,conversionFor} from '../src/effects/ground-ring-presets.js';
 import {createGuidedCue,createCatalogCueProject} from '../src/core/guided-authoring.js';
-import {materialById} from '../src/effects/stage-materials.js';
+import {materialById,baseStyles} from '../src/effects/stage-materials.js';
 import {renderProject} from '../src/core/runtime.js';
 import {reviewRing} from './ground-rings/compare.js';
 import {baseOf} from '../studio/materials/variants.js';
@@ -46,7 +46,7 @@ function differs(a,b){
 const roles={body:'part-body',trail:'part-trail',fragment:'part-shards',smoke:'part-smoke',light:'part-glow',wave:'part-ring',line:'part-beam'};
 function candidates(id){
   const init=()=>createGuidedCue(id);
-  const defaults=materialById(id).options[0].values.map(style=>{
+  const defaults=baseStyles(materialById(id)).map(style=>{
     const cue=init();
     cue.options.style=style;
     return {name:style,cue};
@@ -57,9 +57,10 @@ function candidates(id){
 }
 const samples=new Map(Object.values(roles).map(id=>[id,candidates(id)]));
 function screen(part,target){
-  const source=createCatalogCueProject(createGuidedCue(partEffectId(part)),42);
+  const cue=createGuidedCue(partEffectId(part)),source=createCatalogCueProject(cue,42);
   const t=(part.poster-part.first)/30;
-  const {origin}=partRenderBounds(part);
+  // A part can be drawn with more room than the catalogue lists, and its origin moves with it.
+  const {origin}=partRenderBounds(part,cue.options.margin);
   const ref=shape(source,t,origin);
   const matches=samples.get(target).map(({name,cue})=>{
     const project=createCatalogCueProject({...cue,duration:source.duration},42);

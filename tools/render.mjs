@@ -10,7 +10,7 @@ import {editableSchemas,SKELETON_SCHEMA,PARTICLE_LAB_SCHEMA,GROUPED_PARTICLE_SCH
 const {values: args} = parseArgs({options: {
   search: {type:'string'}, compare: {type:'boolean'}, scan: {type:'boolean'}, times: {type:'string'},
   cue: {type:'string'}, shared: {type:'boolean'}, 'save-guided': {type:'string'}, 'export-cue': {type:'boolean'},
-  'export-stage': {type:'boolean'},
+  'export-stage': {type:'boolean'}, 'sheet-scale': {type:'string'}, 'fewer-frames': {type:'boolean'},
   effect: {type:'string'}, project: {type:'string'}, preset: {type:'string'}, out: {type:'string'},
   edits: {type:'string'}, seed: {type:'string'}, 'view-angle': {type:'string'}, describe: {type:'boolean'},
   'inspect-canvas': {type:'boolean'}, 'fit-canvas': {type:'boolean'}, 'split-depth': {type:'boolean'},
@@ -80,6 +80,7 @@ async function renderStage(text,isCuePackage=false){
   }
  }else if(args.shared||(args.cue!==undefined&&!exportCue))throw Error('--cue requires --edits, --view-angle or --export-cue; --shared requires a source edit');
  validateGuidedDocument(doc);
+ if((args['sheet-scale']!==undefined||args['fewer-frames'])&&!exportCue&&!args['export-stage'])throw Error('--sheet-scale and --fewer-frames belong to --export-cue or --export-stage');
  if(particleExportOptions){
   const source=cue&&stageSource(doc,cue.effect);
   if(!exportCue||!source||stageFormat(source.document).kind!=='particle')throw Error('Choose a particle cue with --cue <id> --export-cue for particle export options');
@@ -108,20 +109,30 @@ async function renderStage(text,isCuePackage=false){
  }
  if(exportCue){
   const {buildCueReadyPackage}=await import('../studio/export/cue-ready.js');
-  const {blob,filename,...stats}=await buildCueReadyPackage(doc,cue.id);
+  const {blob,filename,...stats}=await buildCueReadyPackage(doc,cue.id,undefined,sheetOptions());
   const path=resolve(args.out??'artifacts',filename);
   await writeResult(path,new Uint8Array(await blob.arrayBuffer()));
   console.log(JSON.stringify({path,...stats}));return;
  }
  const {buildStagePackage,buildStageReadyPackage}=await import('../studio/export/stage-package.js');
  if(args['export-stage']){
-  const {blob,filename,frameCount,requestedFrames,durationMs,clippedFrames}=await buildStageReadyPackage(doc);
+  const {blob,filename,frameCount,requestedFrames,durationMs,sheet,clippedFrames,cutFrames}=await buildStageReadyPackage(doc,sheetOptions());
   const path=resolve(args.out??'artifacts',filename);
   await writeResult(path,new Uint8Array(await blob.arrayBuffer()));
-  console.log(JSON.stringify({path,frames:frameCount,requestedFrames,durationMs,clippedFrames}));return;
+  console.log(JSON.stringify({path,frames:frameCount,requestedFrames,durationMs,sheet,clippedFrames,cutFrames}));return;
  }
  const path=resolve(args.out??'artifacts',gamePackageFilename(doc));
  await writeResult(path,new Uint8Array(await (await buildStagePackage(doc)).arrayBuffer()));console.log(JSON.stringify({path}));
+}
+
+// Frames of an assembly, or of a separate material with room for every seed, are left out, and its picture is made smaller, only when the command says so.
+function sheetOptions(){
+ const scale=args['sheet-scale']===undefined?1:Number(args['sheet-scale']);
+ return {sheetScale:scale,onLayout({frameCount,requestedFrames,whole,scaled}){
+  if(whole===undefined||frameCount===requestedFrames||args['fewer-frames'])return;
+  throw Error(requestedFrames+'장 가운데 '+frameCount+'장만 시트 한 장에 들어갑니다. '+
+   (scaled?'--sheet-scale '+Math.floor(scale*scaled.scale*100)/100+'로 줄이면 모두 담을 수 있고, ':'')+'--fewer-frames를 붙이면 크기를 두고 장수를 줄입니다.');
+ }};
 }
 
 function parseViewAngle(){
@@ -161,14 +172,14 @@ async function writeParticleGame(source) {
   // A suffix after the effect ID is a source ID in legacy stage ZIP names.
   const path=join(dir,(canvasFit?'fit-':'')+gamePackageFilename(doc));
   await checkOutput(path);
-  const {blob,frames,durationMs,clippedFrames}=await buildParticleReadyPackage(doc);
+  const {blob,frames,durationMs,clippedFrames,cutFrames}=await buildParticleReadyPackage(doc);
   await writeResult(path,new Uint8Array(await blob.arrayBuffer()));
-  console.log(JSON.stringify({id:doc.id, path, canvasFit, frames, durationMs, clippedFrames},null,2));
+  console.log(JSON.stringify({id:doc.id, path, canvasFit, frames, durationMs, clippedFrames, cutFrames},null,2));
 }
 
 async function renderSkeleton(doc) {
   if(particleExportOptions)throw Error('--fit-canvas and --split-depth require a particle effect');
-  for (const flag of ['cue','shared','save-guided','export-cue','export-stage']) {
+  for (const flag of ['cue','shared','save-guided','export-cue','export-stage','sheet-scale','fewer-frames']) {
     if (args[flag] !== undefined) throw Error('--' + flag + ' is unsupported for skeleton projects');
   }
   const {validateSkeleton,patchSkeletonOptions}=await import('../src/core/skeleton.js');
@@ -261,6 +272,7 @@ async function main() {
       'node tools/render.mjs --project <stage.zip> --cue <id> [--edits <options.json>] --export-cue [--out <dir>]',
       'node tools/render.mjs --project <work.guided.json or stage.zip> --export-stage [--out <dir>]',
       'node tools/render.mjs --project <cue.zip> [--edits <options.json>] [--export-cue] [--out <dir>]',
+      'A long assembly of modules, or a large separate material, that does not fit on one sheet needs --sheet-scale <0..1> (all frames, drawn smaller) or --fewer-frames with either export.',
       'node tools/render.mjs --list | --preset <id> [--out <dir>]',
       'node tools/render.mjs --project <file.vfx.json> --trust-source [--out <dir>]'
     ].join('\n'));
@@ -295,7 +307,7 @@ async function main() {
       project = input;
     }
   }
-  if(args.cue!==undefined||args.shared||args['export-cue']||args['export-stage']||args['save-guided']!==undefined)throw Error('Stage options require a guided stage or cue project');
+  if(args.cue!==undefined||args.shared||args['export-cue']||args['export-stage']||args['sheet-scale']!==undefined||args['fewer-frames']||args['save-guided']!==undefined)throw Error('Stage options require a guided stage or cue project');
   if (particleDoc) return renderParticles(particleDoc);
   if(particleExportOptions)throw Error('--fit-canvas and --split-depth require a particle effect');
   if (args['view-angle'] !== undefined) throw Error('--view-angle requires a particle effect or particle document');
@@ -325,7 +337,7 @@ async function main() {
 }
 
 async function renderLegacyProject(project,out) {
-  const {buildAtlas,createFerrumBundle,FERRUM_TARGET,ferrumUsageSource}=await import('../src/core/index.js');
+  const {buildAtlas,clipOf,createFerrumBundle,FERRUM_TARGET,ferrumUsageSource}=await import('../src/core/index.js');
   const {atlasContactSheet}=await import('./contact-sheet.mjs');
   const {consumerRuntimeFiles}=await import('../studio/export/export-runtime.js');
   const {encodePNG}=await import('./png.mjs');
@@ -339,7 +351,7 @@ async function renderLegacyProject(project,out) {
    await writeFile(`${out}/${project.id}.${pass}.json`,JSON.stringify(atlas.metadata,null,2));
    if(pass==='composite')combined=atlas;
   }
-  await writeFile(`${out}/${project.id}.ferrum.json`,JSON.stringify(createFerrumBundle(combined),null,2));
+  await writeFile(`${out}/${project.id}.ferrum.json`,JSON.stringify(createFerrumBundle(clipOf(combined)),null,2));
   const sheet=atlasContactSheet(combined);
   await writeFile(`${out}/${project.id}.contact.png`,encodePNG(sheet.width,sheet.height,sheet.rgba));
   const report={project:project.id,sourceSha256,target:'ferrum2d @ '+FERRUM_TARGET.commit,frames:combined.metadata.frames.length,atlas:combined.stats,files:[`${project.id}.vfx.json`,...['composite','color','light'].flatMap(p=>[`${project.id}.${p}.png`,`${project.id}.${p}.json`]),`${project.id}.ferrum.json`,`${project.id}.contact.png`]};

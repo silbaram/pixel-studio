@@ -1,0 +1,471 @@
+{
+ "about": "Made with the code from before the second versions were confirmed (2026-12-22). The third explosion was added with the code from before its fourth, and the fourth from before it was confirmed (2026-12-23).",
+ "drawings": {
+  "bomb/whole/3/rolling-lumps": "90d47e1c0756fe3dac19235e8cd96f425afcdda3a768f4933ee56e663d0eff69",
+  "bomb/cloud/3/rolling-lumps": "39ad9c70eb6997fcdff4f612a28ac2c37fae018bc6efcd7f36435d6c7dab6efe",
+  "bomb/vapour/3/rolling-lumps": "4a6f618421747ef2b06e5e6f3dafd31f130cc46253d28ab44bdd794c7b8cf1ff",
+  "bomb/whole/17/rolling-lumps": "5bda58e510ee26e650a0f3157ca3d7c5c8ddd9456d7885dd7adcd5b4ca2031ed",
+  "bomb/cloud/17/rolling-lumps": "9fe5a05d64b920a02c0ba5c401d3a161586a5c075ea3e7510fa3ce64d0770822",
+  "bomb/vapour/17/rolling-lumps": "47b578d3596ec9b4178b089bc0afb2e1263f28938d8e270bd1d36c2311a09ebb",
+  "bomb/whole/1234/rolling-lumps": "fc361bd652b05be140fe74495e898a400ae2f407af06a18494d9244e9135cbbc",
+  "bomb/cloud/1234/rolling-lumps": "fcabe216e9f4229340582924e720927db2b7374d34c4fd85f9035f90ce8b20a6",
+  "bomb/vapour/1234/rolling-lumps": "f79a7fd03137f46ee0565de7cb00ba321d4acfb0de84bdbe16e7a3681ce9f1bb",
+  "bomb/whole/3/rolling-lumps-2": "cd595cf3f85f9a90d5ab1f520f2e5019a90a0aa82d632610b754335107162a39",
+  "bomb/cloud/3/rolling-lumps-2": "1219cfc7e2e5693544bd2c4a5ac9a2f7f19cbf3061cf9478eee9dc5455f4e68b",
+  "bomb/vapour/3/rolling-lumps-2": "4a6f618421747ef2b06e5e6f3dafd31f130cc46253d28ab44bdd794c7b8cf1ff",
+  "bomb/whole/17/rolling-lumps-2": "856aa3b9636010307772396391754c68d6f180fc06c887eb71a158543e3fe08e",
+  "bomb/cloud/17/rolling-lumps-2": "473b11a8ac24b3e1e2ee72dfae74623e58343936a07f2ad2603a03945b214f21",
+  "bomb/vapour/17/rolling-lumps-2": "47b578d3596ec9b4178b089bc0afb2e1263f28938d8e270bd1d36c2311a09ebb",
+  "bomb/whole/1234/rolling-lumps-2": "4d57c95fe21ec30441563ffcf84a2579e839799ddce6e65b3e153443e27928e9",
+  "bomb/cloud/1234/rolling-lumps-2": "4c83a8c0497a2967bc17c254ee106a204fe0d3cd2a2ea640f2d03e0ad638c27f",
+  "bomb/vapour/1234/rolling-lumps-2": "f79a7fd03137f46ee0565de7cb00ba321d4acfb0de84bdbe16e7a3681ce9f1bb",
+  "blast/whole/3/curling-smoke": "e27261ffd16f905d1597a46ac610dbf70da1dae5f2cad471564d3ffeb8268a28",
+  "blast/smoke/3/curling-smoke": "13c93cfe7efd920c5c073f39126564b0b4420ab75a67e582b43a5d3b0b518f58",
+  "blast/whole/17/curling-smoke": "fb8282ec77e7124c49840124623494618f30a57b88b0e8c02aac4d530a944089",
+  "blast/smoke/17/curling-smoke": "5f920711be7fda39ae122ea4a739f7279135dba5f52c79c10d76636e048cb851",
+  "blast/whole/1234/curling-smoke": "34fbe83aa42040559a1a87c992458b3093eeed0ff32a0fb5adddec204d0195d4",
+  "blast/smoke/1234/curling-smoke": "04ba4b25e11e4409ed13e922b76abab318d56f03440b72f1f695ab7e731c5eba",
+  "blast/whole/3/curling-smoke-2": "6322bd9c78f45be28c39a8b1530f386abf1cd0087d2dc5d5b5aff40f228b9c2d",
+  "blast/smoke/3/curling-smoke-2": "8c80dd17da772bada37755e178b72e35c6a80a59d9bc62e9da573043f55a43bb",
+  "blast/whole/17/curling-smoke-2": "be590ae91ca25bca1cd9c467dc1ec276f0b997798dc273394380a667ca632acd",
+  "blast/smoke/17/curling-smoke-2": "e4be5bc4783fda5da76ba6bcd8f497fab073bd55d14d0d69a494678f1cdeeeac",
+  "blast/whole/1234/curling-smoke-2": "f611df7562fe5363b84298aa792cf0c6dda71899e5fd47a1c0e853dd0f119019",
+  "blast/smoke/1234/curling-smoke-2": "f5b745a464ddc652690dab903cf57b98300d219e27d31204a8405e5173a127d0",
+  "billow/default/3/mixed-sizes": "e565f57dac6c91d06b6dc15e0b59e220c42703445db4deac271c1fd6bfe2bacf",
+  "billow/column/3/mixed-sizes": "7313a19784a801530d92b17cd5ea5292803fea6cc58b98a4614a6acd068586e8",
+  "billow/few/3/mixed-sizes": "558eaaa1bb1bffee197345ea3c5d1ae5df35586062f131c8f8e5dbe675544101",
+  "billow/default/17/mixed-sizes": "3cb9ba4f2ee1c723007be5da80c8ec42971fb76d75bb163cfb135066a56eda2b",
+  "billow/column/17/mixed-sizes": "1759eb480c55cb938981fb5b611d6dedbf36332a78c90213bc013398525c96a4",
+  "billow/few/17/mixed-sizes": "4a04358375c1f5a48d01d5e43fa2641151fb670d1d5fab01e7d6acb394200c0f",
+  "billow/default/1234/mixed-sizes": "01cde6b7edd539eed0cbca7fe6ef0dba6fb41a2dc441fd3e455a87eb88beb283",
+  "billow/column/1234/mixed-sizes": "e23647c1ea5e570dfc67e5bb9fad1f117623d5561773aee9bd90a423baf18383",
+  "billow/few/1234/mixed-sizes": "ce254157ba121d90593883a082ef9d3e545846d4e5f1209c7fc3226733ffd892",
+  "billow/default/3/mixed-sizes-2": "7f8620b1578ab0f69a5c05320e07e293f288c86ee6a02e35dca6c65eed0ebfa9",
+  "billow/column/3/mixed-sizes-2": "a7a0ef8f6f4660c89fbaba9161406066e8088fd1dedc688d0c1dceb1dcd711c2",
+  "billow/few/3/mixed-sizes-2": "abe19e0b85f18e6a21df740a12184ef4292d7a533f894c43cedbf5da4f3c23b4",
+  "billow/default/17/mixed-sizes-2": "403a9f69f4d47064124264bdc8e2757931aec99ec0a9b8daefe4a3e65f12ed7f",
+  "billow/column/17/mixed-sizes-2": "528e2a0cb351dc3f3c3828ac787c01350a8fd41c45f1fbdf3c10b3b9fb4c75bf",
+  "billow/few/17/mixed-sizes-2": "b5b99ff5207ea5125dcc1ad75281474aa7ff800a349c7a50bec2313e5796a5d6",
+  "billow/default/1234/mixed-sizes-2": "b3dfd5bf9cd3f78dec12cb13094e98950100e67db36a8265683a0c6f7d9e91e9",
+  "billow/column/1234/mixed-sizes-2": "84fd6507964b00613517826bb54731edd5ed51730c0c44a8ebb862d63369afc0",
+  "billow/few/1234/mixed-sizes-2": "ffbbe15bf149b1e79e3cc67e42049d52247a47bd40a960934c633ef5f6fce34c",
+  "blast/whole/3/curling-smoke-3": "25a0cf5558274471880ef1b064a7ee8cd052e0bee2521f5862bc30e669f536b2",
+  "blast/smoke/3/curling-smoke-3": "3fb5f0d62eb5887384939dafd9154e7c5aec99bd81cdf7a3eabe98e70afbf52e",
+  "blast/whole/17/curling-smoke-3": "391ef0fc5a463502bc8fe8a2e8dabf483feefd546fc615f6f723302582418cd8",
+  "blast/smoke/17/curling-smoke-3": "3b5aadefef2740a76cbd7a66d8de6d7232918693cae04971f96c1d318e722d59",
+  "blast/whole/1234/curling-smoke-3": "ca68ff749d2c62730901146b15a07567545dcaa465f0c97792d35d441c1d46e3",
+  "blast/smoke/1234/curling-smoke-3": "440d9730a2ed08c7e3a5b5b62d5caec85dc30de6e84ccfbb1959ff6a54ddf91d",
+  "blast/whole/3/curling-smoke-4": "205c92209675f7e1f1e956f68815ea66c8b33aad5b2e8f442fcad4b621d07d37",
+  "blast/smoke/3/curling-smoke-4": "af8b6a83edcae1c6d9b5cce70730ba929a9b10d74bfeb35d55844fae898375e5",
+  "blast/whole/17/curling-smoke-4": "6801c5b835a78bc4dfc79677d644c09029511461ffb9e2771b2f1a05886b3f92",
+  "blast/smoke/17/curling-smoke-4": "90bedb9bc70edc28ce989b18f9d3d79164cb96ae5a2fe4321a03a9366d068e59",
+  "blast/whole/1234/curling-smoke-4": "9c5ae65636e1bfcc2650e1366d63f493f7f04dde6d93fbe04779507561addd9d",
+  "blast/smoke/1234/curling-smoke-4": "ffd6af8fa701344ba06328e1087bc5b430ab1a462b4945a27547a3a200dcb00d"
+ },
+ "documents": [
+  {
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-07b796c2-594e-4f25-9f6e-88c5b7f5123d",
+    "name": "이전 파일 rolling-lumps",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-smoke-bomb-1",
+      "effect": "pixelfx-smoke-bomb",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 5,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#0e0b14",
+        "#1e1828",
+        "#30283e",
+        "#463c58",
+        "#62567a",
+        "#867a9e",
+        "#aea4c4"
+       ],
+       "canister": [
+        "#16121e",
+        "#2a2434",
+        "#443c52",
+        "#686078",
+        "#9c94ac"
+       ],
+       "sparks": [
+        "#fff3a6",
+        "#ffe26b",
+        "#ff8a2a",
+        "#f2561d"
+       ],
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0,
+       "edition": "rolling-lumps"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    }
+   },
+   "sources": [
+    "93be4ad20b7b415076f21c6a83fd7310ee60ce141b0cf6d085bacb565447270d"
+   ]
+  },
+  {
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-38af0a5c-99f3-4229-962d-7f3d8a5d0894",
+    "name": "이전 파일 rolling-lumps-2",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-smoke-bomb-1",
+      "effect": "pixelfx-smoke-bomb",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 5,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#0e0b14",
+        "#1e1828",
+        "#30283e",
+        "#463c58",
+        "#62567a",
+        "#867a9e",
+        "#aea4c4"
+       ],
+       "canister": [
+        "#16121e",
+        "#2a2434",
+        "#443c52",
+        "#686078",
+        "#9c94ac"
+       ],
+       "sparks": [
+        "#fff3a6",
+        "#ffe26b",
+        "#ff8a2a",
+        "#f2561d"
+       ],
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0,
+       "edition": "rolling-lumps-2"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    }
+   },
+   "sources": [
+    "e988d0e9650a64245d16310ea38a7429c1d4369b592fbe936ed6ea09e17aeb54"
+   ]
+  },
+  {
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-e2701ed0-de08-4eea-84f1-0c95c32ca805",
+    "name": "이전 파일 curling-smoke",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-small-explosion-1",
+      "effect": "pixelfx-small-explosion",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 5.4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#4a1712",
+        "#c9281f",
+        "#f2561d",
+        "#ff8a2a",
+        "#ffc23d",
+        "#ffe26b",
+        "#fff3a6",
+        "#ffffff"
+       ],
+       "stone": "#4a3f69",
+       "size": 1,
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0,
+       "edition": "curling-smoke"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    }
+   },
+   "sources": [
+    "8c5a4355dc308409e40c0a4516fb7c285005f25eb1e6e430a5048c7490fae525"
+   ]
+  },
+  {
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-b19fc445-b9b9-45ed-839c-4ff317e72eeb",
+    "name": "이전 파일 curling-smoke-2",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-small-explosion-1",
+      "effect": "pixelfx-small-explosion",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 5.4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#4a1712",
+        "#c9281f",
+        "#f2561d",
+        "#ff8a2a",
+        "#ffc23d",
+        "#ffe26b",
+        "#fff3a6",
+        "#ffffff"
+       ],
+       "stone": "#4a3f69",
+       "size": 1,
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0,
+       "edition": "curling-smoke-2"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    }
+   },
+   "sources": [
+    "f1bc8edb085893498d44ea9958f403ce94436e673db19cc0f59ffc5f7f09c22f"
+   ]
+  },
+  {
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-dfaae20d-07bd-4bcc-bc33-31a9621586c7",
+    "name": "이전 파일 mixed-sizes",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "part-smoke-1",
+      "effect": "part-smoke",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.35,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "style": "뭉게연기",
+       "color": "#af8991",
+       "count": 10,
+       "rise": 40,
+       "lifetime": 100,
+       "drift": 0,
+       "startSize": 5,
+       "spread": 100,
+       "turbulence": 0,
+       "glow": 0,
+       "accentColor": "#ffffff",
+       "ending": "기본",
+       "opacity": 1,
+       "edition": "mixed-sizes"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    }
+   },
+   "sources": [
+    "9349a551e147e98477e41dce14448fdb7847f8d8d9ecbcdff48d0f694e696060"
+   ]
+  },
+  {
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-689ff367-d03b-40c4-a169-5fe4ff0d9af8",
+    "name": "이전 파일 mixed-sizes-2",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "part-smoke-1",
+      "effect": "part-smoke",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.35,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "style": "뭉게연기",
+       "color": "#af8991",
+       "count": 10,
+       "rise": 40,
+       "lifetime": 100,
+       "drift": 0,
+       "startSize": 5,
+       "spread": 100,
+       "turbulence": 0,
+       "glow": 0,
+       "accentColor": "#ffffff",
+       "ending": "기본",
+       "opacity": 1,
+       "edition": "mixed-sizes-2"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    }
+   },
+   "sources": [
+    "4a3913035cc4441695642b10a5c1e2366ed4fde2321fa5296a78d11def595695"
+   ]
+  },
+  {
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-d32b6822-ed05-4c13-96ba-b962bf7e0d91",
+    "name": "이전 파일 curling-smoke-3",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-small-explosion-1",
+      "effect": "pixelfx-small-explosion",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 5.4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#4a1712",
+        "#c9281f",
+        "#f2561d",
+        "#ff8a2a",
+        "#ffc23d",
+        "#ffe26b",
+        "#fff3a6",
+        "#ffffff"
+       ],
+       "stone": "#4a3f69",
+       "size": 1,
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0,
+       "edition": "curling-smoke-3"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    }
+   },
+   "sources": [
+    "ec85a924ff06d7a6a6c0cb4a9b7a20f66ab88128e9c5896da3bb00b33df6ed1e"
+   ]
+  },
+  {
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-014f3cec-0952-423a-8288-1b11655eb4ce",
+    "name": "이전 파일 curling-smoke-4",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-small-explosion-1",
+      "effect": "pixelfx-small-explosion",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 5.4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#4a1712",
+        "#c9281f",
+        "#f2561d",
+        "#ff8a2a",
+        "#ffc23d",
+        "#ffe26b",
+        "#fff3a6",
+        "#ffffff"
+       ],
+       "stone": "#4a3f69",
+       "size": 1,
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0,
+       "edition": "curling-smoke-4"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    }
+   },
+   "sources": [
+    "8e13b9e422c843d08e1be35f2faf8caf463c0f3f6492de841208bebd5ce06a28"
+   ]
+  }
+ ]
+}

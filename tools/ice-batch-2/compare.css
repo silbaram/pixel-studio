@@ -1,0 +1,9 @@
+/* The new drawing stands in the middle here, between its original and the picture without the layer. */
+.three figure:last-child{border-color:#34465b}
+.three figure:last-child figcaption{color:inherit}
+.three figure:nth-child(2){border-color:#55724f}
+.three figure:nth-child(2) figcaption{color:#bef789}
+main .versions figure[hidden]{display:none}
+main .versions output{min-height:92px}
+#effects{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:700px){#effects{grid-template-columns:repeat(2,minmax(0,1fr))}main .versions output{min-height:0}}

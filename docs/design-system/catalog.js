@@ -441,17 +441,25 @@ function tick(now){
   requestAnimationFrame(tick);
 }
 addEventListener('resize',size);
-open();
+// Existing bookmarks for the former combat section now open its own guide.
+function combatBookmark(){
+  if(location.hash==='#combat')location.replace('../combat-research/index.html'+location.search+'#combat');
+}
+addEventListener('hashchange',combatBookmark);
 const headings=[...document.querySelectorAll('#sections a')];
 function updateSection(){
   const section=[...document.querySelectorAll('.use')].filter(el=>el.getBoundingClientRect().top<160).pop();
   const bottom=scrollY+innerHeight>=document.documentElement.scrollHeight-2;
-  const id=bottom?'combat':section?.id??'viewer';
+  const id=bottom?'combine':section?.id??'viewer';
   for(const a of headings){
     if(a.hash==='#'+id)a.setAttribute('aria-current','location');
     else a.removeAttribute('aria-current');
   }
 }
 addEventListener('scroll',updateSection,{passive:true});
-updateSection();
-requestAnimationFrame(tick);
+if(location.hash==='#combat')combatBookmark();
+else{
+  open();
+  updateSection();
+  requestAnimationFrame(tick);
+}

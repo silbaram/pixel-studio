@@ -1,0 +1,233 @@
+{
+ "drawings": {
+  "whole/3": "11bcb3a8feba98a88a257d11fdc9aa64f182a737419be11b69038ea8fce535ef",
+  "whole/11": "1d6e4596b63ef3c5114a7161afee65333b6cd10313955259450444004205c0b2",
+  "whole/17": "27ae6e79dd02f0255574eea885aed131810e4546490752370900111c265fc46e",
+  "whole/1234": "d6641a129bebc700c9a859ef7f8cc3e816c2ca9b30a76441282a2afd1cdcb57d",
+  "strands/3": "fc65189606c00290e8be0bb5cc31575361effd89795f3b4266da7d3d3819af87",
+  "strands/11": "89ddf37520fccc1d5c6b0627525ecdb95664f6d3abb53eec4cf7d743b9c2488b",
+  "strands/17": "3889a38bde1c78816ab7d44194c317010ebd423096d3fbf3fa4f7851adb3c893",
+  "strands/1234": "5e9b21e52de298bb6cd39f9971a74034645fa304ac48d84c0cc3b3ee7ec782e3",
+  "glow/3": "75eb00353754158de96dc3824a9ab80cbccaf9789458051a94ff1219ea4fea61",
+  "glow/11": "ad04c59824da7159a406645270acd5fa53a260ba9e94d09c4b4b2784d8e4f837",
+  "glow/17": "50b79f059594c777112de53506531dba9bf850a9e5c439f488a51ceb13ff86e0",
+  "glow/1234": "65a797cb71b21ea5e971c17b16f7d312f84da287d4b37368d9af8de054e88a6c",
+  "beam/3": "36339fe848251e061ed4963554eaa69697976b37fcd7fda8b7993f367bff2dda",
+  "beam/11": "36339fe848251e061ed4963554eaa69697976b37fcd7fda8b7993f367bff2dda",
+  "beam/17": "36339fe848251e061ed4963554eaa69697976b37fcd7fda8b7993f367bff2dda",
+  "beam/1234": "36339fe848251e061ed4963554eaa69697976b37fcd7fda8b7993f367bff2dda"
+ },
+ "documents": [
+  {
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-a68dd7c8-b56d-438c-b6a6-8e30089c0351",
+    "name": "냉기 숨결 선명한 갈래 검토 · 전체 효과",
+    "seed": 11,
+    "cues": [
+     {
+      "id": "pixelfx-ice-frost-breath-1",
+      "effect": "pixelfx-ice-frost-breath",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#151a3d",
+        "#212f6b",
+        "#2c58aa",
+        "#3a8bd8",
+        "#62c8f4",
+        "#a6ecff",
+        "#dcfbff",
+        "#ffffff"
+       ],
+       "spread": 0.21,
+       "power": 1,
+       "seed": 11,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0,
+       "edition": "clear-strands"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    }
+   },
+   "projects": [
+    "0964997439512efa9fd64cd7e2a7995385e204f73c6cf7383993d7dc87bb91fb"
+   ]
+  },
+  {
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-6b43feaa-62c6-46a9-ad55-c4d010651fe1",
+    "name": "냉기 숨결 선명한 갈래 검토 · 갈래만 · 픽셀 무늬 재료",
+    "seed": 11,
+    "cues": [
+     {
+      "id": "extracted-frost-breath-pixels-1",
+      "effect": "extracted-frost-breath-pixels",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.2,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": -80,
+       "pivotY": -2
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 11,
+       "palette": [
+        "#151a3d",
+        "#212f6b",
+        "#2c58aa",
+        "#3a8bd8",
+        "#62c8f4",
+        "#a6ecff",
+        "#dcfbff",
+        "#ffffff"
+       ],
+       "edition": "clear-strands"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    }
+   },
+   "projects": [
+    "eb638bb04f30a368d8e9719ac7184350069ef3235cceb842933d262704de0159"
+   ]
+  },
+  {
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-ee53a605-97cd-45b0-959d-f992f7985ad5",
+    "name": "냉기 숨결 선명한 갈래 검토 · 빛만 · 발광 재료",
+    "seed": 11,
+    "cues": [
+     {
+      "id": "extracted-frost-breath-glow-1",
+      "effect": "extracted-frost-breath-glow",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.2,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": -80,
+       "pivotY": -2
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 11,
+       "palette": [
+        "#151a3d",
+        "#212f6b",
+        "#2c58aa",
+        "#3a8bd8",
+        "#62c8f4",
+        "#a6ecff",
+        "#dcfbff",
+        "#ffffff"
+       ],
+       "edition": "clear-strands"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    }
+   },
+   "projects": [
+    "1b8adc0ca2f741ff2c8336c4b491c31334e506cbaaad971f5fa046f3b9e9ee56"
+   ]
+  },
+  {
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-56ef8e90-327b-47b2-988b-9d1809b6aa8f",
+    "name": "냉기 숨결 선명한 갈래 검토 · 빛만 · 선형 광원 재료",
+    "seed": 11,
+    "cues": [
+     {
+      "id": "extracted-frost-breath-rays-1",
+      "effect": "extracted-frost-breath-rays",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.2,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+       "scale": 1,
+       "rotation": 0,
+       "pivotX": -80,
+       "pivotY": -2
+      },
+      "options": {
+       "color": "#ffffff",
+       "speed": 1,
+       "opacity": 1,
+       "repeat": true,
+       "timing": "original",
+       "seed": 11,
+       "palette": [
+        "#151a3d",
+        "#212f6b",
+        "#2c58aa",
+        "#3a8bd8",
+        "#62c8f4",
+        "#a6ecff",
+        "#dcfbff",
+        "#ffffff"
+       ],
+       "edition": "clear-strands"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    }
+   },
+   "projects": [
+    "ec7df5b4581ebbc135ab047ee96b6d3661f3f5e480aa9fdb9cafb27c770e6514"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+/* Three versions beside each other. The lines above and below their pictures are equally high, so the same cells are level. */
+main .versions figcaption{align-items:baseline;flex-wrap:wrap;gap:2px 10px;min-height:74px;align-content:center}
+main .versions output{min-height:72px}
+@media(max-width:700px){main .versions figcaption,main .versions output{min-height:0}}

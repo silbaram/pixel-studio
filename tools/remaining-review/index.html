@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>36종 검토 목록 · Pixel Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./gallery.css">
+</head>
+<body>
+  <header><div class="bar"><a class="brand" href="../approved-compare/index.html"><i></i>Pixel Studio</a><a href="../approved-compare/index.html?kind=latest">최근 확정 36종 ↗</a></div></header>
+  <main>
+    <div class="intro">
+      <div><div class="overline">VFX　/　REVIEW</div>
+        <h1>36종 검토 목록</h1>
+        <p>모두 확정했습니다. 카드를 열면 원본과 확정판을 같은 시드와 프레임으로 비교합니다. 보완한 3종은 첫판도 함께 봅니다.</p>
+      </div>
+      <div class="count"><strong id="ready"></strong><span>종 확정</span><small id="scope"></small></div>
+    </div>
+    <div class="tools">
+      <div role="group" aria-label="효과 종류" id="sections"></div>
+      <label><input type="search" id="search" aria-label="효과 이름 검색" placeholder="효과 검색"></label>
+      <select id="status" aria-label="상태 필터"><option value="">모두 보기</option><option value="확정">확정</option><option value="미확정">미확정</option></select>
+    </div>
+    <div class="labels"><span id="total" role="status"></span><span>원본 → 첫 검토판 등급</span></div>
+    <section id="grid" aria-label="비교 목록"></section>
+    <p id="empty" hidden>해당하는 효과가 없어요. <button id="clear">필터 해제</button></p>
+    <footer>타격 강조와 화면 오류에는 빠른 밝기 변화가 있어요. 비교 화면은 정지 상태로 열립니다.</footer>
+  </main>
+  <script type="module" src="./gallery.js"></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-marks-only-bolt",
+  "name": "효과 조각과 재료로 만든 벼락 · 줄기가 지나간 길이 식는 선",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-floor-scorch-1",
+      "effect": "kit-floor-scorch",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.9333,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "scorch.cool",
+        "tint": "fire",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.5,
+        "amount": 1,
+        "life": 0.6,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "extracted-lightning-strike-bolt-1",
+      "effect": "extracted-lightning-strike-bolt",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.7333333333333333,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+        "scale": 1,
+        "rotation": 0,
+        "pivotX": 0,
+        "pivotY": 96
+      },
+      "options": {
+        "color": "#ffffff",
+        "speed": 1,
+        "opacity": 1,
+        "repeat": true,
+        "timing": "active",
+        "seed": 5,
+        "palette": [
+          "#120a33",
+          "#2a1b78",
+          "#4630c0",
+          "#5a62f0",
+          "#58a6ff",
+          "#9ed8ff",
+          "#e4f6ff",
+          "#ffffff"
+        ],
+        "quality": {
+          "version": "enhanced-v2",
+          "strength": 100
+        }
+      }
+    },
+    {
+      "id": "extracted-lightning-strike-cooling-1",
+      "effect": "extracted-lightning-strike-cooling",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.7333,
+      "duration": 0.7666666666666667,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+        "scale": 1,
+        "rotation": 0,
+        "pivotX": 0,
+        "pivotY": 96
+      },
+      "options": {
+        "color": "#ffffff",
+        "speed": 1,
+        "opacity": 1,
+        "repeat": true,
+        "timing": "active",
+        "seed": 5,
+        "palette": [
+          "#120a33",
+          "#2a1b78",
+          "#4630c0",
+          "#5a62f0",
+          "#58a6ff",
+          "#9ed8ff",
+          "#e4f6ff",
+          "#ffffff"
+        ],
+        "quality": {
+          "version": "enhanced-v2",
+          "strength": 100
+        }
+      }
+    },
+    {
+      "id": "kit-volt-arc-1",
+      "effect": "kit-volt-arc",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.0333,
+      "duration": 0.4666,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "volt.run",
+        "tint": "volt",
+        "form": "core",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.5,
+        "amount": 1,
+        "life": 1,
+        "land": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "wide"
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

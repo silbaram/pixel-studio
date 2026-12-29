@@ -26,7 +26,7 @@
 
 **완료 기준** — 빈 작업에서 불꽃과 연기를 추가하고 연기만 0.12초 늦춘다. 편집 화면을 떠나지 않고 재생·실행 취소·보관·개별 시트 출력을 마친다. 저장한 작업을 다시 열면 레이어 순서와 지연이 일치한다.
 
-**관련 위치** · [편집기](../../../pages/easy.html?layers=1) · [화면 동작](../../../studio/easy/easy-editor.js) · [재료 검색과 미리보기](../../../studio/easy/layer-browser.js) · [묶음 선택](../../../studio/easy/library-picker.js) · [저장과 출력](../../../studio/easy/layer-workspace.js) · [레이어 설정](../../../studio/easy/layer-controls.js) · [제작 과정 검사](../../../qa/layer-editor-browser.py) · [스킬 재사용 검사](../../../qa/layer-workflow-browser.py)
+**관련 위치** · [편집기](../../../pages/easy.html?layers=1) · [화면 동작](../../../studio/easy/easy-editor.js) · [재료 검색과 미리보기](../../../studio/easy/library-browser.js) · [묶음 선택](../../../studio/easy/library-picker.js) · [저장과 출력](../../../studio/easy/layer-workspace.js) · [레이어 설정](../../../studio/easy/layer-controls.js) · [제작 과정 검사](../../../qa/layer-editor-browser.py) · [스킬 재사용 검사](../../../qa/layer-workflow-browser.py)
 
 ## 3단계. 내 VFX 전용 보관함 구축
 

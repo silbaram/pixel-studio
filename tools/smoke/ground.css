@@ -1,0 +1,20 @@
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.three figure+figure{border-color:#34465b}
+.three figure+figure figcaption{color:inherit}
+.three figure:last-child{border-color:#55724f}
+.three figure:last-child figcaption{color:#bef789}
+.three .stage{height:auto;padding:0;overflow:hidden}
+.three .stage.bright{--backdrop:#dde2eb}
+.three .stage canvas{width:var(--size);max-width:none;max-height:none;height:auto}
+.seeds{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.seeds input{width:84px;font:inherit;font-size:14px;background:#192431;color:inherit;border:1px solid #34465b;border-radius:7px;padding:6px 8px}
+#presets{display:flex;flex-wrap:wrap;gap:6px}
+#presets button,#frames button{padding:6px 11px;font-size:13px}
+#frames button{text-align:center}
+@media(max-width:700px){
+  .three{grid-template-columns:minmax(0,1fr)}
+  .three figcaption{flex-direction:row;align-items:center;padding:6px 10px}
+  /* Keep both backgrounds next to each other so all three rows stay close. */
+  .three figure{display:grid;grid-template-columns:1fr 1fr}
+  .three figcaption{grid-column:1/-1}
+}

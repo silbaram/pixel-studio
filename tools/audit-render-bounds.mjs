@@ -120,7 +120,7 @@ async function originals(){
   }
 }
 function basics(){
-  for(const {key,cue} of materialSamples({limits:mode==='limits'}))project(cue,key);
+  for(const {key,cue} of materialSamples({limits:mode==='limits',added:true}))project(cue,key);
 }
 function generate(){
   const read=key=>JSON.parse(readFileSync(dir+'/'+key+'.json','utf8'));

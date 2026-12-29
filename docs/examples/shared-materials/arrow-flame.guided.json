@@ -1,0 +1,105 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-arrow-flame",
+  "name": "화살 비행 + 뒤로 펄럭이는 불과 흘리는 불씨",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-burn-ember-1",
+      "effect": "kit-burn-ember",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.6,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "burn.shed",
+        "tint": "fire",
+        "form": "cross",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.8,
+        "amount": 1,
+        "life": 1,
+        "turn": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "pixelfx-projectiles-arrow-1",
+      "effect": "pixelfx-projectiles-arrow",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.6,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#7a1f2c",
+          "#b8323c",
+          "#e8e2d6",
+          "#ffffff"
+        ],
+        "wood": [
+          "#3a2414",
+          "#6e4422",
+          "#a8723c",
+          "#d8a868"
+        ],
+        "steel": [
+          "#2e3648",
+          "#5a6680",
+          "#9aa6ba",
+          "#dfe7f2"
+        ],
+        "wind": "#b8c8e8",
+        "seed": 3,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "flexing-fletching"
+      }
+    },
+    {
+      "id": "kit-burn-layer-1",
+      "effect": "kit-burn-layer",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.6,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "burn.flare",
+        "tint": "fire",
+        "side": "both",
+        "path": "right",
+        "studioScale": 1,
+        "size": 0.6,
+        "spread": 0.6,
+        "amount": 1,
+        "life": 1,
+        "turn": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

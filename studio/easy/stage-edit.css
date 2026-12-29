@@ -251,3 +251,10 @@
  .preview-bottom { flex-wrap:wrap; gap:7px }
  #stage-surface:not(.magnified) #scene-overlay { touch-action:pan-y }
 }
+/* A phone has no room for the tools of the desktop timeline. It keeps the ones it had. */
+@media(max-width:700px){:is(#redo,#beat-toggle) {display:none}}
+/* Down to the width at which the bar of the pages broke into two lines before, it still is one with ↷ in it. */
+@media(min-width:1201px) and (max-width:1340px){
+ .ws-easy .studio-bar .studio-nav + .file-actions { gap:4px }
+ .ws-easy .file-actions > button { padding-inline:7px }
+}

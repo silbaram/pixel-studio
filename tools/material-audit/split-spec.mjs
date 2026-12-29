@@ -5,7 +5,7 @@ const particle=(key,label,kind)=>({...part(key,label),kind});
 
 export const splits=[
   {
-    id:'lightning/lightning-strike',title:'낙뢰',backEnd:179,streams:{ps:[177,254],hot:[178,255]},
+    id:'lightning/lightning-strike',title:'낙뢰',backEnd:179,streams:{ps:[177,254],hot:[178,255]},styled:true,
     note:'세 차례 낙뢰가 같은 경로를 따라갑니다. 균열과 지면 방전은 갈라진 지면의 좌표를, 줄기와 흩어지는 빛은 소멸 시점을 공유합니다.',
     parts:[
       part('sigil','예고 문양',158,182),part('veil','화면 암전',[151,157]),
@@ -20,7 +20,7 @@ export const splits=[
     ]
   },
   {
-    id:'explosions/big-explosion',title:'대폭발',backEnd:158,streams:{ps:[154,171]},
+    id:'explosions/big-explosion',title:'대폭발',backEnd:158,streams:{ps:[154,171]},styled:true,
     // This unconnected original has no entry in the original subset manifest.
     hash:'3f0eea9e36abfd9d8c1b15430fc13412c4b18abb55545f5f589e882ad50b4b0a',
     note:'세 번의 폭발이 화염구와 연기 기둥을 밀어 올립니다. 바위가 떨어지면 먼지가 일고 불이 붙습니다. 남은 불에는 지면 광원과 그 자리에서 나온 화염·잔불이 포함됩니다.',

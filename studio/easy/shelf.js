@@ -5,6 +5,7 @@ import {assemblyPreview} from './assembly-vfx.js';
 import {createRenderClient} from '../../src/core/worker-client.js';
 import {createLayerDocument} from './layer-model.js';
 import {placeSource,previewEndTime} from './easy-model.js';
+import {josa} from '../josa.js';
 
 const $=id=>document.getElementById(id);
 const canvas=$('shelf-canvas'),seek=$('shelf-seek'),search=$('shelf-search');
@@ -139,7 +140,7 @@ if(skills){
 }
 $('shelf-delete').onclick=()=>{
   const item=selected;
-  if(!item||!confirm('「'+item.document.name+'」을 '+library+'에서 삭제할까요? '+(skills?'편집 중인 작업은 유지됩니다.':'이미 사용한 작업은 유지됩니다.')))return;
+  if(!item||!confirm('「'+item.document.name+'」'+josa(item.document.name,'을')+' '+library+'에서 삭제할까요? '+(skills?'편집 중인 작업은 유지됩니다.':'이미 사용한 작업은 유지됩니다.')))return;
   try{(skills?removeSkill:removeVfx)(localStorage,item);status('보관본을 삭제했어요.');refresh();}
   catch(error){status(error.message);}
 };

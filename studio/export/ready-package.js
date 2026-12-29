@@ -1,5 +1,8 @@
-import {buildAtlas} from '../../src/core/export.js';
+import {buildAtlas,frameSchedule} from '../../src/core/export.js';
+import {countCut} from '../../src/core/stage-room.js';
+import {cutNote} from '../particles/room-words.js';
 import {encodeAtlasPng} from '../../src/core/png.js';
+import {sheetReport,sheetNote} from '../../src/core/sheet-size.js';
 import {zipBlob} from './download.js';
 import {gameNotices, rendererNotice} from './game-notices.js';
 import {createVfxPlayer, startParticlePreview} from './particle-player.js';
@@ -8,7 +11,8 @@ import {gamePackageFilename} from './game-package-filename.js';
 
 function previewHtml(project, atlas) {
   // This is an HTML raw-text element even though the content is JSON.
-  const data = JSON.stringify({name: project.name, atlas}).replaceAll('<', '\\u003c');
+  const {vfx} = atlas.meta, shown = vfx.omittedAtMs ? {...atlas, meta:{...atlas.meta, vfx:{...vfx, fps:'최대 ' + vfx.fps}}} : atlas;
+  const data = JSON.stringify({name: project.name, atlas: shown}).replaceAll('<', '\\u003c');
   return `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VFX 미리보기</title><style>
@@ -85,7 +89,7 @@ drawCharacter(context);
 layered.drawFront(context, now);
 `;
 
-export async function buildReadyPackage(project, {sourceFile, sourceText, workspace, document, reopenHint, columns, depthLayers, includePreview = false, filename = gamePackageFilename(document)}, renderAtlas = buildAtlas) {
+export async function buildReadyPackage(project, {sourceFile, sourceText, workspace, document, reopenHint, columns, depthLayers, cutAt, notes = [], includePreview = false, filename = gamePackageFilename(document)}, renderAtlas = buildAtlas) {
   async function sheet(disabledLayers, keep = false) {
     const options = {pass:'composite', columns};
     if (disabledLayers) options.disabledLayers = disabledLayers;
@@ -99,7 +103,13 @@ export async function buildReadyPackage(project, {sourceFile, sourceText, worksp
   metadata.meta.vfx.sourceProject = 'effect.vfx.json';
   metadata.meta.vfx.renderer.notice = rendererNotice;
 
-  const extra = {};
+  // `clipped` counts the pictures that touch the border. Only the source itself can tell in which of them something is missing.
+  const cutFrames = cutAt && countCut(frameSchedule(project), cutAt);
+  if (cutFrames) {
+    metadata.meta.vfx.cutFrames = cutFrames;
+    notes = [...notes, cutNote(cutFrames)];
+  }
+  const size = sheetReport(metadata), extra = {};
   if (depthLayers) {
     metadata.meta.vfx.depthSheets = {back:'atlas-back.png', front:'atlas-front.png'};
     extra['atlas-back.png'] = (await sheet(depthLayers.front)).png;
@@ -111,7 +121,8 @@ export async function buildReadyPackage(project, {sourceFile, sourceText, worksp
     ...playerFiles(project, metadata, png),
     [sourceFile]: sourceText,
     'effect.vfx.json': JSON.stringify(project, null, 2),
-    'START-HERE-KO.txt': playerUsage(workspace, sourceFile, reopenHint) + (depthLayers ? depthUsage : ''),
+    'START-HERE-KO.txt': playerUsage(workspace, sourceFile, reopenHint) + (depthLayers ? depthUsage : '') +
+      (project.sheet && !size.compatible ? '\n' + sheetNote(size) + '\n' : '') + notes.map(note => '\n' + note + '\n').join(''),
     ...gameNotices
   };
   return {
@@ -120,6 +131,8 @@ export async function buildReadyPackage(project, {sourceFile, sourceText, worksp
     filename,
     frames: metadata.frames.length,
     durationMs: metadata.meta.vfx.durationMs,
-    clippedFrames: clipped
+    sheet: size,
+    clippedFrames: clipped,
+    ...(cutAt && {cutFrames})
   };
 }

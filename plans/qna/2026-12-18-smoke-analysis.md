@@ -4,11 +4,11 @@
 
 ## 질문
 
-[A 화풍 검증 계획](../1.9.0.md#a-화풍-검증-계획)의 2단계인 [원본 연막 분석](../../docs/material-research/SMOKE-BOMB.md) 결과를 검토해 줘. 원본 낙뢰를 기준작으로 공통 작화 원칙을 정리했고, [지난 검토](2026-12-17-design-system-a.md)를 반영해 A-1을 마친 뒤 원본 연막을 분석했다.
+[A 화풍 검증 계획](../completed/v1.9.0/README.md#a-화풍-검증-계획)의 2단계인 [원본 연막 분석](../../docs/material-research/SMOKE-BOMB.md) 결과를 검토해 줘. 원본 낙뢰를 기준작으로 공통 작화 원칙을 정리했고, [지난 검토](2026-12-17-design-system-a.md)를 반영해 A-1을 마친 뒤 원본 연막을 분석했다.
 
 기존 분석에 동의할 필요는 없다. 숙련된 픽셀 아트 디자이너와 게임 VFX 아티스트의 관점에서 독립적으로 평가해 줘. 원본의 구현 방식을 이해하는 것과 좋은 그림을 만드는 원리를 발견하는 것을 구분해 줘. 직접 확인한 사실, 시각적 판단, 추가 검증이 필요한 가설을 나누고 개선 제안은 우선순위별로 정리해 줘. 코드와 기존 문서는 수정하지 않는다.
 
-검토 대상 · [계획](../1.9.0.md) · [지난 검토](2026-12-17-design-system-a.md) · [A 화풍](../../docs/design-system/README.md) · [공통 작화 원칙](../../docs/design-system/COMMON.md) · [원본 낙뢰 분석](../../docs/material-research/LIGHTNING-STRIKE.md) · [원본 연막 분석](../../docs/material-research/SMOKE-BOMB.md) · [분리 코드](../../tools/material-research/smoke-analysis.js) · [원본 연막](../../upstream/src/fx/explosions/smoke-bomb.js) · [공용 그리기](../../upstream/src/fx/explosions/_lib.js) · [비교 화면](../../tools/material-research/smoke.html)
+검토 대상 · [계획](../completed/v1.9.0/README.md) · [지난 검토](2026-12-17-design-system-a.md) · [A 화풍](../../docs/design-system/README.md) · [공통 작화 원칙](../../docs/design-system/COMMON.md) · [원본 낙뢰 분석](../../docs/material-research/LIGHTNING-STRIKE.md) · [원본 연막 분석](../../docs/material-research/SMOKE-BOMB.md) · [분리 코드](../../tools/material-research/smoke-analysis.js) · [원본 연막](../../upstream/src/fx/explosions/smoke-bomb.js) · [공용 그리기](../../upstream/src/fx/explosions/_lib.js) · [비교 화면](../../tools/material-research/smoke.html)
 
 1. 연막의 입체감과 고품질 도트 감성을 만드는 핵심 원리를 충분히 찾아냈는가?
 2. 명암, 깊이, 외곽선, 덩어리의 형태와 배치, 움직임, 소멸 과정에서 놓친 분석 요소가 있는가?

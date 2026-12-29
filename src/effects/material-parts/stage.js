@@ -3,6 +3,7 @@ import {materialCatalog} from './catalog.js';
 import {partRenderBounds} from './render-bounds.js';
 import {materialSources} from './index.js';
 import {currentQuality,setQuality} from './quality.js';
+import {newMargin,setMargin} from './margin.js';
 import {fps,maxDelay,span} from './bundle.js';
 
 const sources=new Map(materialSources.map(s=>[s.id,s]));
@@ -37,6 +38,7 @@ export function partCue(effect,id){
   const {part:p,options,suggestedPhase:phase}=effect;
   const settings=Object.fromEntries(options.map(o=>[o.key,structuredClone(o.default)]));
   setQuality(settings,currentQuality(p.id,settings));
+  setMargin(settings,newMargin(effect.id));
   return {id,effect:effect.id,phase,trigger:phase==='travel'?'shot':'contact',
     attachment:phase==='travel'?'follow':'snapshot',delay:0,duration:(p.last-p.first+1)/fps,
     enabled:true,offsetX:0,offsetY:0,placement:nativePlacement(p),
@@ -56,7 +58,7 @@ export const materialDrawSource='return {layers:[{id:"part",name:"원본 재료"
 export function partProject(cue){
   const {part:p,label}=partEffect(cue.effect);
   const origin=sources.get(p.source);
-  const {size:[width,height]}=partRenderBounds(p);
+  const {size:[width,height]}=partRenderBounds(p,cue.options.margin);
   const [first,last]=span(p,cue.options.timing);
   return validateProject({
     schema:SCHEMA,id:cue.effect,name:label,width,height,duration:cue.duration,

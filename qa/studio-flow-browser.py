@@ -76,10 +76,9 @@ with studio_server() as base, chromium() as browser, TemporaryDirectory() as tem
     page.on("dialog", respond)
     page.goto(base + "/")
     page.click(".start")
-    page.click("#tab-catalog")
     page.wait_for_selector("#material-query")
     for part in ["explosions/big-explosion#fire", "fire/campfire#smoke-puff"]:
-        page.fill("#material-query", "연기" if "smoke" in part else "불꽃")
+        page.fill("#material-query", part)
         page.locator('#material-results [data-id="'+part+'"]').click()
         page.click("#sample-add")
         if part.endswith("#fire"):
@@ -106,6 +105,7 @@ with studio_server() as base, chromium() as browser, TemporaryDirectory() as tem
     vfx_zip = save("#export-composite")
     page.click("#layer-export")
     page.click("#layer-solo")
+    page.click("#tab-effects")
     page.click("#layer-add")
     page.click("#cancel-pick")
     page.click("#layer-solo")

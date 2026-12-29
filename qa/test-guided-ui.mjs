@@ -10,7 +10,8 @@ import {effectStatusReport} from '../src/effects/effect-status.js';
 import {createVerificationModel,verificationFilters,matchesVerification} from '../studio/guided/verification-status.js';
 import {encodePNG} from '../tools/png.mjs';
 import {createProject} from '../src/core/index.js';
-import {catalog,createGuidedCue,createDefaultGuidedDocument} from '../src/core/guided-authoring.js';
+import {catalog,createDefaultCue,createGuidedCue,createDefaultGuidedDocument} from '../src/core/guided-authoring.js';
+import {defaultEdition} from '../src/effects/material-parts/defaults.js';
 const downloads=[],blobs=new Map();let blobCounter=0;URL.createObjectURL=blob=>{const url='blob:qa-'+(++blobCounter);blobs.set(url,blob);return url};URL.revokeObjectURL=url=>blobs.delete(url);
 class Element {
  constructor(tag='div',attrs={}){this.tagName=tag.toUpperCase();this.attrs=attrs;this.id=attrs.id??'';this.className=attrs.class??'';this.dataset={};for(const[k,v]of Object.entries(attrs))if(k.startsWith('data-'))this.dataset[k.slice(5).replace(/-([a-z])/g,(_,a)=>a.toUpperCase())]=v;this.style={setProperty(k,v){this[k]=v}};this.children=[];this.listeners={};this.value=attrs.value??'';this.checked='checked'in attrs;this.disabled='disabled'in attrs;this.hidden='hidden'in attrs;this.textContent='';this.selectionStart=0;this.selectionEnd=0;this.scrollTop=0;this.width=Number(attrs.width)||192;this.height=Number(attrs.height)||128;this.classList={contains:c=>this.className.split(' ').includes(c),add:c=>{if(!this.classList.contains(c))this.className+=' '+c},remove:c=>this.className=this.className.split(' ').filter(x=>x!==c).join(' '),toggle:(c,v)=>{v=v??!this.classList.contains(c);v?this.classList.add(c):this.classList.remove(c);return v;}};}
@@ -47,7 +48,7 @@ class BrowserWorkerShim{constructor(url){const src=`import{parentPort}from'node:
 globalThis.Worker=BrowserWorkerShim;
 
 
-assert.ok(html.includes('원본 효과 하나에 준비·발동·잔여가 함께 들어갈 수 있으며'));assert.ok(html.includes('원본 내부 구간을 자동으로 나누거나 분리하는 기능은 아닙니다'));
+assert.ok(html.includes('효과 하나에 준비·발동·잔여가 함께 들어갈 수 있으며'));assert.ok(html.includes('원본 내부 구간을 자동으로 나누거나 분리하는 기능은 아닙니다'));
 const restoreMode=process.argv.find(arg=>arg.startsWith('--restore-'));
 if(restoreMode){const fixture=createDefaultGuidedDocument();fixture.name='Reload restored';if(restoreMode==='--restore-upstream')fixture.cues=catalog.effects.filter(e=>e.upstream).slice(0,16).map(e=>{const c=createGuidedCue(e.id);c.options.studioOpacity=.65;return c;});else fixture.cues[0].options.radius=8;saved.set('pixel-vfx-studio.guided.v1',restoreMode!=='--restore-invalid'?JSON.stringify(fixture):JSON.stringify({...fixture,source:'untrusted'}));}
 await import('../studio/guided/guided-editor.js');
@@ -119,39 +120,19 @@ await change('#effect-search','no-such-effect-qa','input');assert.equal($('#effe
 await change('#effect-search','','input');
 for(const effect of catalog.effects){await change('#effect-inspect',effect.id);assert.ok($('#effect-details').querySelector('h3').textContent.includes(effect.label));assert.ok($('#effect-details').querySelectorAll('li').length===effect.options.length);}
 assert.equal(JSON.stringify(state()),libraryBefore);
-// All archived sources are discoverable but cannot become executable cues.
-assert.equal($('#archive-list').options.length,upstreamInventory.length);
+// The list of every original is gone from the page. Each effect still says how far it was checked.
+assert.ok(!$('#archive-list')&&!$('#archive-details'));
 const verification=createVerificationModel(upstreamInventory,catalog.effects,effectStatusReport);
-const connected=item=>verification.forSource(item.id).connection==='connected';
-const sourceOnly=upstreamInventory.filter(e=>!connected(e));
-assert.equal(verification.states.length,upstreamInventory.length);
+const sourceOnly=upstreamInventory.filter(e=>verification.forSource(e.id).connection!=='connected');
 assert.equal(new Set(effectStatusReport.effects.map(record=>record.id)).size,upstreamInventory.length,'every source has an individual status record');
-assert.ok($('#verification-count').textContent.includes('개별 동작 시각검수 대기 '+verification.summary.visualPending+'개'));
 assert.ok($('#effect-count').textContent.includes('연결은 동작 시각검수 승인이 아닙니다'));
-for(const item of upstreamInventory){
- await change('#archive-list',item.id);
- const view=verification.forSource(item.id),rows=all($('#archive-details')).filter(el=>el.dataset.stage);
- assert.equal(rows.length,8,item.id+' separate verification stages');
- assert.equal(rows.find(el=>el.dataset.stage==='connection').dataset.stageStatus,view.connection);
- assert.equal(rows.find(el=>el.dataset.stage==='visualReview').dataset.stageStatus,view.visualReview.status);
- if(view.failureReason)assert.ok(all($('#archive-details')).some(el=>el.dataset.failureReason&&el.textContent.includes(view.failureReason)));
-}
 for(const [filter]of verificationFilters){
- await change('#archive-verification',filter);
- assert.equal($('#archive-list').options.length,upstreamInventory.filter(item=>matchesVerification(verification.forSource(item.id),filter)).length,'archive verification filter '+filter);
  await change('#effect-verification',filter);
  assert.equal($('#effect-catalog').querySelectorAll('button').length,catalog.effects.filter(effect=>matchesVerification(verification.forEffect(effect.id),filter)).length,'connected verification filter '+filter);
 }
-await change('#archive-verification','all');await change('#effect-verification','all');
-await change('#archive-status','source');assert.equal($('#archive-list').options.length,sourceOnly.length);
-for(const item of sourceOnly){const record=effectStatusReport.effects.find(record=>record.id===item.id);for(const deniedId of new Set([item.id,item.adapterId,record?.adapterId].filter(Boolean))){assert.throws(()=>createGuidedCue(deniedId),/Unsupported effect/);await load({...savedDoc,cues:[{...savedDoc.cues[0],effect:deniedId}]});assert.equal(JSON.stringify(state()),libraryBefore,'source-only imported cue must be rejected '+deniedId);}await change('#archive-list',item.id);assert.ok($('#archive-details').children.find(e=>e.dataset.status).textContent.includes('조립 미지원'));assert.equal($('#archive-details').querySelectorAll('button').length,0);assert.ok(!$('#effect-inspect').options.some(o=>o.value===item.adapterId));}
-await change('#archive-status','connected');assert.equal($('#archive-list').options.length,upstreamInventory.filter(connected).length);
-await change('#archive-status','all');
-for(const category of new Set(upstreamInventory.map(e=>e.category))){await change('#archive-category',category);assert.equal($('#archive-list').options.length,upstreamInventory.filter(e=>e.category===category).length);}
-await change('#archive-category','all');const archiveSearchSample=sourceOnly[0]??upstreamInventory[0];await change('#archive-search',archiveSearchSample.id,'input');assert.ok($('#archive-list').options.some(o=>o.value===archiveSearchSample.id));
-await change('#archive-search','not-found-in-archive-qa','input');assert.equal($('#archive-list').options.length,0);await change('#archive-search','','input');
-const connectedSample=upstreamInventory.find(connected);if(connectedSample){await change('#archive-status','connected');await change('#archive-category',connectedSample.category);await change('#archive-search',connectedSample.id,'input');assert.ok($('#archive-list').options.some(item=>item.value===connectedSample.id));await change('#archive-status','source');assert.equal($('#archive-list').options.length,0);await change('#archive-status','all');await change('#archive-category','all');await change('#archive-search','','input');}
-assert.equal(JSON.stringify(state()),libraryBefore,'archive browsing must never alter document');console.log('PASS archive: '+upstreamInventory.length+' sources browsable; '+sourceOnly.length+' source-only entries read-only and rejected as cues');
+await change('#effect-verification','all');
+for(const item of sourceOnly){const record=effectStatusReport.effects.find(record=>record.id===item.id);for(const deniedId of new Set([item.id,item.adapterId,record?.adapterId].filter(Boolean))){assert.throws(()=>createGuidedCue(deniedId),/Unsupported effect/);await load({...savedDoc,cues:[{...savedDoc.cues[0],effect:deniedId}]});assert.equal(JSON.stringify(state()),libraryBefore,'source-only imported cue must be rejected '+deniedId);}}
+assert.equal(JSON.stringify(state()),libraryBefore,'browsing must never alter the document');
 // One representative per category plus schema-type representatives. All original
 // options are exhaustively exercised by core tests; do not claim every effect had UI/playback QA.
 const representatives=new Map();for(const e of upstreamEffects)if(!representatives.has(e.category??'other'))representatives.set(e.category??'other',e);
@@ -159,7 +140,9 @@ for(const type of ['boolean','palette','color','select']){const e=upstreamEffect
 for(const effect of new Set(representatives.values())){
  for(const cue of state().cues)await labelled(cue.id+' remove').click();
  await change('#effect-inspect',effect.id);await $('#effect-add-selected').click();const cue=state().cues[0],id=cue.id;assert.equal(cue.effect,effect.id);
- assert.deepEqual(cue.options,createGuidedCue(effect.id,id).options);
+ assert.deepEqual(cue.options,createDefaultCue(effect.id,id).options);
+ assert.equal(cue.options.edition,defaultEdition(effect.id),effect.id+' starts with its settled version');
+ if(cue.options.edition){const choice=document.querySelectorAll('select').find(el=>el.parent?.className?.includes('edition-control'));assert.equal(choice.value,cue.options.edition);assert.ok(choice.options.every(o=>o.value),effect.id+' does not offer the drawing from before there were versions');}
  const control=key=>document.querySelectorAll('input,select').find(el=>el.dataset.optionKey===key);
  for(const option of effect.options){assert.ok(control(option.key),`${effect.id}/${option.key} control`);assert.equal(control(option.key).parent.dataset.provenance,option.provenance??'studio-existing');}
  await change(labelled(id+' 사건 · Trigger'),'shot');
@@ -179,7 +162,7 @@ for(const effect of new Set(representatives.values())){
  await $('#document-save').click();const authored=JSON.parse(await downloads.at(-1).blob.text());assert.deepEqual(authored,state());
  await $('#recipe-export').click();assert.deepEqual(JSON.parse(await downloads.at(-1).blob.text()),window.vfxGuided.recipe);
  await $('#handoff-export').click();assert.deepEqual(JSON.parse(await downloads.at(-1).blob.text()).guidedDocument,authored);
- await labelled(id+' reset options').click();assert.deepEqual(state().cues[0].options,createGuidedCue(effect.id,id).options);
+ await labelled(id+' reset options').click();assert.deepEqual(state().cues[0].options,createDefaultCue(effect.id,id).options);
  await load(authored);assert.deepEqual(state(),authored);assert.deepEqual(JSON.parse(saved.get('pixel-vfx-studio.guided.v1')),authored);
  await seek(previewTime);const restoredPixels=Buffer.from($('#guided-canvas').lastImage.data);await seek(Math.min(cue.duration*.1,previewTime*.5));await seek(previewTime);assert.deepEqual(Buffer.from($('#guided-canvas').lastImage.data),restoredPixels,effect.id+' reverse seek after restore');
  const prior=JSON.stringify(state()),stored=saved.get('pixel-vfx-studio.guided.v1');const invalid=structuredClone(authored);invalid.cues[0].options.unknownOption=true;await load(invalid);assert.equal(JSON.stringify(state()),prior);assert.equal(saved.get('pixel-vfx-studio.guided.v1'),stored);

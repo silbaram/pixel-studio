@@ -1,0 +1,96 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-rune-tower",
+  "name": "룬 마법진 + 가장자리를 두르는 불혀와 치솟는 불기둥",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "pixelfx-arcane-rune-circle-1",
+      "effect": "pixelfx-arcane-rune-circle",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#140a26",
+          "#2b1252",
+          "#481c88",
+          "#6b2cc0",
+          "#9a48ec",
+          "#c684ff",
+          "#ecc8ff",
+          "#ffffff"
+        ],
+        "seed": 8,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "orbiting-runes"
+      }
+    },
+    {
+      "id": "kit-burn-layer-1",
+      "effect": "kit-burn-layer",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.6667,
+      "duration": 2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "burn.skirt",
+        "tint": "violet",
+        "side": "both",
+        "path": "right",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1.5,
+        "amount": 1,
+        "life": 1,
+        "turn": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-burn-fork-1",
+      "effect": "kit-burn-fork",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 1,
+      "duration": 1.4666,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "burn.tower",
+        "tint": "violet",
+        "side": "both",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "turn": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

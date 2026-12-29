@@ -1,0 +1,93 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-landing-debris",
+  "name": "무거운 착지 + 솟는 흙과 깔리는 연기",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-smoke-grain-1",
+      "effect": "kit-smoke-grain",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2.4666,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "dust.ground",
+        "tint": "fire",
+        "studioScale": 1,
+        "size": 0.7,
+        "spread": 0.6,
+        "amount": 1,
+        "life": 1,
+        "warm": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "pixelfx-impacts-heavy-landing-1",
+      "effect": "pixelfx-impacts-heavy-landing",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.6,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#1c1a24",
+          "#2f2a3a",
+          "#4a4258",
+          "#6b6280",
+          "#9088a4",
+          "#bdb6cc",
+          "#e6e1ee"
+        ],
+        "stone": "#4a3f69",
+        "seed": 14,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "landing-cracks"
+      }
+    },
+    {
+      "id": "kit-earth-crumb-1",
+      "effect": "kit-earth-crumb",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.0333,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "crumb.ground",
+        "tint": "fire",
+        "studioScale": 1,
+        "size": 2,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "warm": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

@@ -1,0 +1,223 @@
+{
+ "text": "49247d6117901eefa387ccb6",
+ "frames": {
+  "smoke 9": "c328a4ade780c049d53981c7",
+  "whole 9": "d127e2c67e6427d4313e02d9",
+  "smoke 17": "f5fbc34b9f8526c757847ba2",
+  "whole 17": "d818a3dda62c2e866829eee5",
+  "smoke 34": "6c40ad8d8d758336c53fac16",
+  "whole 34": "e1941101ad630892dcca1c9e",
+  "smoke 53": "873aea7267017e25f0a83565",
+  "whole 53": "5234c47635ab3075cfbe5d3d",
+  "smoke 64": "9404236c09d8a49f18f870e0",
+  "whole 64": "fda8bb95089a896222d2b9cf"
+ },
+ "documents": {
+  "smoke original": {
+   "schema": "vfx-studio/guided-authoring@1",
+   "id": "layers-633a728b-b657-4d70-937f-a76361482c44",
+   "name": "불꽃놀이 연무 · 원본",
+   "seed": 17,
+   "cues": [
+    {
+     "id": "extracted-firework-burst-sim-vapour-1",
+     "effect": "extracted-firework-burst-sim-vapour",
+     "phase": "impact",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0,
+     "duration": 3.6,
+     "enabled": true,
+     "offsetX": 0,
+     "offsetY": 0,
+     "placement": {
+      "scale": 1,
+      "rotation": 0,
+      "pivotX": 0,
+      "pivotY": -24
+     },
+     "options": {
+      "color": "#ffffff",
+      "speed": 1,
+      "opacity": 1,
+      "repeat": true,
+      "timing": "original",
+      "seed": 17,
+      "palette": [
+       "#3d0a33",
+       "#701560",
+       "#b0228f",
+       "#f53cd1",
+       "#ff86e6",
+       "#ffd2f6",
+       "#ffffff"
+      ]
+     }
+    }
+   ],
+   "scene": {
+    "type": "layers",
+    "duration": 0
+   },
+   "sheet": {
+    "maxSize": 4096
+   }
+  },
+  "smoke candidate": {
+   "schema": "vfx-studio/guided-authoring@1",
+   "id": "layers-7d660a70-e167-4e1b-9afa-25020bce77ee",
+   "name": "불꽃놀이 연무 · 검토 중인 그림",
+   "seed": 17,
+   "cues": [
+    {
+     "id": "extracted-firework-burst-sim-vapour-1",
+     "effect": "extracted-firework-burst-sim-vapour",
+     "phase": "impact",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0,
+     "duration": 3.6,
+     "enabled": true,
+     "offsetX": 0,
+     "offsetY": 0,
+     "placement": {
+      "scale": 1,
+      "rotation": 0,
+      "pivotX": 0,
+      "pivotY": -24
+     },
+     "options": {
+      "color": "#ffffff",
+      "speed": 1,
+      "opacity": 1,
+      "repeat": true,
+      "timing": "original",
+      "seed": 17,
+      "palette": [
+       "#3d0a33",
+       "#701560",
+       "#b0228f",
+       "#f53cd1",
+       "#ff86e6",
+       "#ffd2f6",
+       "#ffffff"
+      ],
+      "edition": "petal-haze"
+     }
+    }
+   ],
+   "scene": {
+    "type": "layers",
+    "duration": 0
+   },
+   "sheet": {
+    "maxSize": 4096
+   }
+  },
+  "whole original": {
+   "schema": "vfx-studio/guided-authoring@1",
+   "id": "layers-c3bf9ebe-18a0-4bc6-98de-4549a71e7daf",
+   "name": "불꽃놀이 전체 · 원본",
+   "seed": 17,
+   "cues": [
+    {
+     "id": "pixelfx-explosions-firework-burst-1",
+     "effect": "pixelfx-explosions-firework-burst",
+     "phase": "impact",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0,
+     "duration": 3.6,
+     "offsetX": 0,
+     "offsetY": 0,
+     "enabled": true,
+     "options": {
+      "palette": [
+       "#3d0a33",
+       "#701560",
+       "#b0228f",
+       "#f53cd1",
+       "#ff86e6",
+       "#ffd2f6",
+       "#ffffff"
+      ],
+      "core": [
+       "#4a2c08",
+       "#86520c",
+       "#c48412",
+       "#f0b424",
+       "#ffe066",
+       "#fff6c4",
+       "#ffffff"
+      ],
+      "seed": 17,
+      "studioOpacity": 1,
+      "studioGlow": 1,
+      "studioScale": 1,
+      "studioAngle": 0
+     }
+    }
+   ],
+   "scene": {
+    "type": "layers",
+    "duration": 0
+   },
+   "sheet": {
+    "maxSize": 4096
+   }
+  },
+  "whole candidate": {
+   "schema": "vfx-studio/guided-authoring@1",
+   "id": "layers-afca4f47-f233-4a16-8d6b-d4df10faac32",
+   "name": "불꽃놀이 전체 · 검토 중인 그림",
+   "seed": 17,
+   "cues": [
+    {
+     "id": "pixelfx-explosions-firework-burst-1",
+     "effect": "pixelfx-explosions-firework-burst",
+     "phase": "impact",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0,
+     "duration": 3.6,
+     "offsetX": 0,
+     "offsetY": 0,
+     "enabled": true,
+     "options": {
+      "palette": [
+       "#3d0a33",
+       "#701560",
+       "#b0228f",
+       "#f53cd1",
+       "#ff86e6",
+       "#ffd2f6",
+       "#ffffff"
+      ],
+      "core": [
+       "#4a2c08",
+       "#86520c",
+       "#c48412",
+       "#f0b424",
+       "#ffe066",
+       "#fff6c4",
+       "#ffffff"
+      ],
+      "seed": 17,
+      "studioOpacity": 1,
+      "studioGlow": 1,
+      "studioScale": 1,
+      "studioAngle": 0,
+      "edition": "petal-haze"
+     }
+    }
+   ],
+   "scene": {
+    "type": "layers",
+    "duration": 0
+   },
+   "sheet": {
+    "maxSize": 4096
+   }
+  }
+ }
+}

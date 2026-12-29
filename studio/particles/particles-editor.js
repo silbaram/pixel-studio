@@ -14,8 +14,12 @@ import {buildExportPackage} from '../export/export-package.js';
 import {buildParticleReadyPackage} from '../export/particle-ready.js';
 import {createDocumentAutosave} from '../document-autosave.js';
 import {bindCanvasFit} from './canvas-fit-control.js';
+import {bindParticleRoom} from './particle-room.js';
+import {countParticleRoom} from '../../src/effects/particle-room.js';
+import {cutNote,roomLoss,touchNote} from './room-words.js';
 import {bindLayerTiming} from './layer-timing.js';
 import {bindViewAngle} from './view-angle.js';
+import {josa} from '../josa.js';
 const $=s=>document.querySelector(s),clone=structuredClone;
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const button=(text,fn,cls)=>{const n=el('button',text,cls);n.type='button';n.onclick=fn;return n;};
@@ -35,6 +39,7 @@ function notice(message){clearTimeout(noticeTimer);$('#notice').textContent=mess
 const selected=()=>doc.emitters.find(e=>e.id===selectedId);
 const emitterLabel=emitter=>emitter.name??presetById(emitter.preset).label;
 const autosave=createDocumentAutosave(PARTICLE_STORAGE_KEY,$('#save-status'),$('#autosave-copies'));
+const showRoom=bindParticleRoom($('#particle-room'),{canvas:true});
 const invalidateSize=bindCanvasFit($('#inspect-size'),$('#size-report'),$('#apply-size'),()=>doc,(width,height)=>{
  commit({...doc,width,height});drawProjectSettings();
  notice('권장 캔버스 크기를 적용했습니다.');
@@ -85,7 +90,7 @@ zoom.onchange=syncZoom;
 const splitToggle=$('#split-depth');
 splitToggle.onchange=()=>edit(d=>{if(splitToggle.checked)d.splitDepth=true;else delete d.splitDepth;});
 function sync(){
- previewRange.sync(project);splitToggle.checked=!!doc.splitDepth;syncViewAngle(doc.viewElevation??0);if(canvas.width!==project.width||canvas.height!==project.height){canvas.width=project.width;canvas.height=project.height;syncZoom();}$('#document-name').value=doc.name;$('#save-vfx-panel').replaceChildren(vfxSavePanel(doc));$('#undo').disabled=!history.length;$('#redo').disabled=!future.length;$('#layer-count').textContent=doc.emitters.length+' / 12';transport();}
+ showRoom([[doc,'']]);previewRange.sync(project);splitToggle.checked=!!doc.splitDepth;syncViewAngle(doc.viewElevation??0);if(canvas.width!==project.width||canvas.height!==project.height){canvas.width=project.width;canvas.height=project.height;syncZoom();}$('#document-name').value=doc.name;$('#save-vfx-panel').replaceChildren(vfxSavePanel(doc));$('#undo').disabled=!history.length;$('#redo').disabled=!future.length;$('#layer-count').textContent=doc.emitters.length+' / 12';transport();}
 function frameCount(duration=project.duration){return Math.max(1,Math.round(duration*doc.fps));}
 function frameIndex(at=time,duration=project.duration){return Math.min(frameCount(duration)-1,Math.floor(at*doc.fps+1e-9));}
 function frameTime(){return frameIndex()/doc.fps;}
@@ -126,7 +131,7 @@ $('#save-bundle').onclick=()=>{
  try{
   const bundle=saveParticleBundle(localStorage,doc,bundleSelection,$('#bundle-name').value);
   bundleSelection=null;drawLayers();drawSavedMaterials();$('#start-bundle').focus();
-  notice('「'+bundle.name+'」을 내 묶음에 저장했습니다.');
+  notice('「'+bundle.name+'」'+josa(bundle.name,'을')+' 내 묶음에 저장했습니다.');
  }catch(error){notice(error.message);}
 };
 function bundleCheckbox(emitter){
@@ -229,7 +234,7 @@ function materialSaveControl(emitter){
   try{
    const material=saveParticleMaterial(localStorage,selected(),name.value);
    drawSavedMaterials();
-   notice('「'+material.name+'」을 내 재료에 저장했습니다.');
+   notice('「'+material.name+'」'+josa(material.name,'을')+' 내 재료에 저장했습니다.');
   }catch(error){notice('재료를 저장하지 못했습니다: '+error.message);}
  });
  controls.append(name,save);
@@ -531,11 +536,11 @@ function openExample(example,startTime){
  notice('「'+example.name+'」 예제를 열었습니다.');
 }
 $('#load-example').onclick=()=>openExample(createStarterDocument(),.6);
-async function particleHandoff(snapshot,stage){
+async function particleHandoff(snapshot,stage,loss){
  const {exportParticleRecipe}=await import('../../src/core/particle-recipe.js');
  const out=exportParticleRecipe(snapshot,stage);
  const p=out.recipe.assets[0].project;
- const entries={[snapshot.id+'.particles.json']:serializeParticleLabDocument(snapshot),[p.id+'.vfx.json']:JSON.stringify(p,null,2),[snapshot.id+'.skill.json']:JSON.stringify(out.recipe,null,2),[snapshot.id+'.handoff.json']:JSON.stringify(out.handoff,null,2),'START-HERE-KO.txt':'파티클 작업실\n\n.particles.json: 이 편집기에서 다시 열기.\n.vfx.json: 검토된 pixelfx 입자 렌더 코드를 포함한 실행 프로젝트. 기존 Studio 코드 편집기에서 열 수 있습니다.\n.skill.json: 선택한 시점용 레시피. 게임의 실제 이벤트와 좌표에 연결하세요.\n\n원본 그림 함수를 바탕으로 입자 움직임을 조립한 실험적 편집기입니다. 원본 완성 효과를 그대로 실행하는 것이 아닙니다. 충돌 판정, 피해, 주변 조명, 엔진 설치는 포함하지 않습니다. 입자 예산과 잘림, 실제 게임 성능을 확인하세요.\n'};const {gameNotices,rendererNotice}=await import('../export/game-notices.js');
+ const entries={[snapshot.id+'.particles.json']:serializeParticleLabDocument(snapshot),[p.id+'.vfx.json']:JSON.stringify(p,null,2),[snapshot.id+'.skill.json']:JSON.stringify(out.recipe,null,2),[snapshot.id+'.handoff.json']:JSON.stringify(loss?{...out.handoff,losses:[loss]}:out.handoff,null,2),'START-HERE-KO.txt':'파티클 작업실\n\n'+(loss?loss+'\n\n':'')+'.particles.json: 이 편집기에서 다시 열기.\n.vfx.json: 검토된 pixelfx 입자 렌더 코드를 포함한 실행 프로젝트. 기존 Studio 코드 편집기에서 열 수 있습니다.\n.skill.json: 선택한 시점용 레시피. 게임의 실제 이벤트와 좌표에 연결하세요.\n\n원본 그림 함수를 바탕으로 입자 움직임을 조립한 실험적 편집기입니다. 원본 완성 효과를 그대로 실행하는 것이 아닙니다. 충돌 판정, 피해, 주변 조명, 엔진 설치는 포함하지 않습니다. 입자 예산과 잘림, 실제 게임 성능을 확인하세요.\n'};const {gameNotices,rendererNotice}=await import('../export/game-notices.js');
  Object.assign(entries,gameNotices);
  // Existing handoff consumers also read the two notices at the top level.
  entries['pixelfx-LICENSE.txt']=gameNotices[rendererNotice];
@@ -554,11 +559,11 @@ async function runExport(kind){
  $('#cancel-export').hidden=false;
  $('#export-status').textContent='출력 준비 중…';
  try{
-  let blob,filename,preview,clippedFrames=0;
+  let blob,filename,preview,clippedFrames=0,cutFrames=0,loss='';
   if(kind==='ready'){
    $('#export-status').textContent='재생용 스프라이트 시트를 만드는 중…';
    const result=await buildParticleReadyPackage(snapshot,client.atlasPng,{includePreview:true});
-   ({blob,filename,clippedFrames,preview}=result);
+   ({blob,filename,clippedFrames,cutFrames,preview}=result);
   }else if(kind==='frame'){
    const r=await client.framePng(createParticleLabPreview(snapshot),at,{pass:'composite',background:null});
    blob=r.png;filename=particleFileStem(snapshot)+'.frame.png';
@@ -568,13 +573,17 @@ async function runExport(kind){
    preview=out.preview;
    out.entries[snapshot.id+'.particles.json']=serializeParticleLabDocument(snapshot);
    blob=await zipBlob(out.entries);filename=particleFileStem(snapshot)+'.atlas.zip';clippedFrames=out.summary.clippedFrames;
+   cutFrames=countParticleRoom(snapshot).cut;
   }else{
-   blob=await particleHandoff(snapshot,stage);filename=particleFileStem(snapshot)+'-particle-handoff.zip';
+   loss=roomLoss(countParticleRoom(snapshot),snapshot.name);
+   blob=await particleHandoff(snapshot,stage,loss);filename=particleFileStem(snapshot)+'-particle-handoff.zip';
   }
   if(exportCancelled)return;
   downloadBlob(blob,filename);
   if(preview) showExportedSheet(preview,filename);
-  if(clippedFrames)notice(clippedFrames+'개 프레임이 캔버스 가장자리에 닿습니다. 크기나 위치를 확인해 주세요.');
+  // To touch the border is no loss. When something is lost that is what has to be known.
+  if(cutFrames||loss)notice(loss||cutNote(cutFrames));
+  else if(clippedFrames)notice(touchNote(clippedFrames));
   $('#export-status').textContent=filename+' 다운로드를 시작했습니다.'+
    (kind==='ready'?' 내보낸 시트 재생에서 결과를 확인할 수 있습니다.':'');
  }catch(error){

@@ -1,0 +1,11 @@
+/* Three effects on one page, each with its original on the left. */
+.state:not([hidden]){display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 10px;border:1px solid #7a6535;border-radius:999px;font-size:13px;letter-spacing:0;color:#f3cf7a}
+main{--backdrop:#101722}
+.versions .stage.bright{--backdrop:#d8dce3}
+#effects{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}
+#effects button{padding:10px 5px}
+main .versions figcaption b{font-weight:700}
+#scenes b{margin-right:8px;color:#d5e0ee}
+#whole:empty{display:none}
+#files button{margin:2px 4px 2px 0}
+main .versions output{min-height:32px}

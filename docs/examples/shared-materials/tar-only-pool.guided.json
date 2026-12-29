@@ -1,0 +1,95 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-tar-only-pool",
+  "name": "재료만으로 만든 그림자 웅덩이 · 끓는 방울과 떨어지는 방울",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-glyph-ring-1",
+      "effect": "kit-glyph-ring",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "loop",
+        "tint": "violet",
+        "form": "broken",
+        "studioScale": 1,
+        "size": 0.6,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "tilt": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-tar-drop-1",
+      "effect": "kit-tar-drop",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "loop",
+        "tint": "shadow",
+        "form": "blunt",
+        "studioScale": 1,
+        "size": 2,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "tail": 1,
+        "land": 1,
+        "turn": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-tar-drop-2",
+      "effect": "kit-tar-drop",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.5,
+      "offsetX": 0,
+      "offsetY": -72,
+      "enabled": true,
+      "options": {
+        "motion": "tar.wring",
+        "tint": "shadow",
+        "form": "tailed",
+        "studioScale": 1,
+        "size": 2,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "tail": 1,
+        "land": 1,
+        "turn": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

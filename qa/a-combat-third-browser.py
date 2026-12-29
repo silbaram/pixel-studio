@@ -4,7 +4,7 @@ import json
 import sys
 
 with studio_server() as base, chromium() as browser:
-    root = base + '/docs/design-system/'
+    root = base + '/docs/combat-research/'
     p = browser.new_page(viewport={'width':1320,'height':950}, device_scale_factor=1)
     p.set_default_timeout(40000)
     errors = []
@@ -50,8 +50,23 @@ with studio_server() as base, chromium() as browser:
                           'key misses',sorted(set(keys)&set(missing)),'prep',int(r['prep']),
                           'MiB',round(r['bytes']/1048576,2),'mean/max ms',round(r['ms']/r['count'],2),round(r['max'],2),flush=True)
         sys.exit(0)
-    p.goto(root+'catalog.html#combat')
-    p.click('#combat a[href="./combat-third.html"]')
+    # The old catalogue fragment and shared frame URLs remain usable.
+    p.goto(base+'/docs/design-system/catalog.html#combat')
+    p.wait_for_url(root+'index.html#combat')
+    assert p.locator('#combat li').count()==4
+    p.wait_for_selector('.preview:nth-of-type(1) canvas:visible')
+    previews = p.eval_on_selector_all('.preview', 'as=>as.map(a=>[a.href,a.querySelector("canvas").toDataURL()])')
+    assert len(previews)==3
+    for width in (360, 768, 1320):
+        p.set_viewport_size({'width':width,'height':950})
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    for (href, image), side in zip(previews,['left','right','right']):
+        for link in [href,href.replace('/combat-research/','/design-system/')]:
+            p.goto(link)
+            p.wait_for_selector('#marks button')
+            assert p.url.startswith(root) and shot(side)==image, link
+    p.click('a[href="./index.html"]')
+    p.click('a[href="./combat-third.html"]')
     p.wait_for_selector('#marks button')
     assert p.locator('#chapters a').count()==6
     cases=[

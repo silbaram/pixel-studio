@@ -1,6 +1,6 @@
 # 1.8.0 화풍 실험과 검증
 
-[완료 목록](../README.md) · [당시 결과와 예외](../../../docs/archive/design-system/README.md) · [보류한 6~8단계](../../pending/1.8.0.md) · [후속 재질 연구](../../1.9.0.md)
+[완료 목록](../README.md) · [당시 결과와 예외](../../../docs/archive/design-system/README.md) · [보류한 6~8단계](../../pending/1.8.0.md) · [후속 재질 연구](../v1.9.0/README.md)
 
 2026년 12월 16일에 1~5단계 실험을 마쳤다. 기본 재료 일괄 전환은 보류했다.
 

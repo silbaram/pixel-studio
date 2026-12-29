@@ -1,0 +1,159 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-scorch-grounds",
+  "name": "세 배경 위의 탄 바닥 · 크기와 퍼짐, 양과 색",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-floor-scorch-1",
+      "effect": "kit-floor-scorch",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.2,
+      "offsetX": -90,
+      "offsetY": -24,
+      "enabled": true,
+      "options": {
+        "motion": "scorch.cool",
+        "tint": "fire",
+        "studioScale": 1,
+        "size": 0.6,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-floor-scorch-2",
+      "effect": "kit-floor-scorch",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.2,
+      "offsetX": 0,
+      "offsetY": -24,
+      "enabled": true,
+      "options": {
+        "motion": "scorch.cool",
+        "tint": "fire",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-floor-scorch-3",
+      "effect": "kit-floor-scorch",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.2,
+      "offsetX": 100,
+      "offsetY": -24,
+      "enabled": true,
+      "options": {
+        "motion": "scorch.cool",
+        "tint": "fire",
+        "studioScale": 1,
+        "size": 2,
+        "spread": 0.7,
+        "amount": 1,
+        "life": 1,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-floor-scorch-4",
+      "effect": "kit-floor-scorch",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.2,
+      "offsetX": -90,
+      "offsetY": 24,
+      "enabled": true,
+      "options": {
+        "motion": "scorch.cool",
+        "tint": "fire",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 0.1,
+        "life": 1,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-floor-scorch-5",
+      "effect": "kit-floor-scorch",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.2,
+      "offsetX": 0,
+      "offsetY": 24,
+      "enabled": true,
+      "options": {
+        "motion": "scorch.cool",
+        "tint": "blue",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-floor-scorch-6",
+      "effect": "kit-floor-scorch",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.9333,
+      "offsetX": 100,
+      "offsetY": 24,
+      "enabled": true,
+      "options": {
+        "motion": "scorch.cool",
+        "tint": "violet",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 0.6,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-drift-only-autumn",
+  "name": "나뭇잎 재료만으로 만든 가을 돌풍",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-drift-leaf-1",
+      "effect": "kit-drift-leaf",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "drift.gale",
+        "tint": "amber",
+        "form": "mixed",
+        "studioScale": 1,
+        "size": 0.8,
+        "spread": 0.75,
+        "amount": 0.7,
+        "life": 1,
+        "land": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-drift-leaf-2",
+      "effect": "kit-drift-leaf",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 1.3333,
+      "duration": 2.0666,
+      "offsetX": 0,
+      "offsetY": -34,
+      "enabled": true,
+      "options": {
+        "motion": "drift.gust",
+        "tint": "amber",
+        "form": "mixed",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "land": 1,
+        "turn": -15,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 5
+      }
+    },
+    {
+      "id": "kit-drift-leaf-3",
+      "effect": "kit-drift-leaf",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 1.6667,
+      "duration": 4.5333,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "drift.toss",
+        "tint": "amber",
+        "form": "mixed",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1.2,
+        "amount": 1,
+        "life": 1,
+        "land": 1.4,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 9
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

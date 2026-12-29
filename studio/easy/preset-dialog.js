@@ -1,12 +1,14 @@
-import {createCatalogCueProject,createGuidedCue} from '../../src/core/guided-authoring.js';
+import {createCatalogCueProject,createDefaultCue} from '../../src/core/guided-authoring.js';
 import {renderProject} from '../../src/core/runtime.js';
 import {ringPreset} from '../../src/effects/ground-ring-presets.js';
-import {materialById} from '../../src/effects/stage-materials.js';
 import {snapshotMaterial} from '../../src/effects/material-presets.js';
-import {listPresets,presetCue,readPresetVersion,savePreset,savePresetVersion,
+import {visibleOptions} from '../../src/effects/material-options.js';
+import {editionLabel} from '../materials/editions.js';
+import {listPresets,presetCue,presetSpec,readPresetVersion,savePreset,savePresetVersion,
   restorePresetVersion,renamePreset,deletePreset} from '../materials/preset-library.js';
 import {materialPreviewTime} from './easy-model.js';
 import {displayFrame} from './dialog-preview.js';
+import {josa} from '../josa.js';
 
 const field=id=>document.querySelector('#preset-'+id);
 
@@ -42,10 +44,10 @@ export function createPresetDialog({accept,notify,onChange}){
     play(false);
     project=createCatalogCueProject(cue,42);
     position=materialPreviewTime(cue)/cue.duration;
-    const o=cue.options,spec=materialById(cue.effect);
-    const details=spec.options.filter(s=>!['style','color','opacity'].includes(s.key))
-      .map(s=>s.label.replace(/ \((.+)\)$/,'')+' '+(o[s.key]??s.default)+(s.label.match(/\((.+)\)$/)?.[1]??''));
-    field('settings').textContent=[ringPreset(o.profile)?.name??spec.label,o.style,o.color,...details,
+    const o=cue.options,spec=presetSpec(cue.effect);
+    const details=visibleOptions(spec,cue).filter(s=>!['style','color','opacity'].includes(s.key))
+      .map(s=>s.label.replace(/ \((.+)\)$/,'')+' '+(s.labels?.[o[s.key]]??o[s.key]??s.default)+(s.label.match(/\((.+)\)$/)?.[1]??''));
+    field('settings').textContent=[ringPreset(o.profile)?.name??spec.label,...(o.style?[o.style]:[]),...(o.edition&&!ringPreset(o.profile)?[editionLabel(spec.id,o.edition,o.style)]:[]),...(o.color?[o.color]:[]),...details,
       ...(o.opacity!==1?['불투명도 '+o.opacity]:[])].join(' · ');
     draw();
   }
@@ -57,7 +59,7 @@ export function createPresetDialog({accept,notify,onChange}){
     const when=new Date(entry.savedAt).toLocaleString('ko-KR');
     field('info').textContent=when+(entry.note?' · '+entry.note:'');
     field('restore').hidden=n===item.entries.length;
-    field('restore').textContent='v'+n+'을 v'+(item.entries.length+1)+'으로 복원';
+    field('restore').textContent='v'+n+josa(n,'을')+' v'+(item.entries.length+1)+josa(item.entries.length+1,'으로')+' 복원';
     preview(presetCue(item,n));
   }
   function editingName(edit){
@@ -84,7 +86,7 @@ export function createPresetDialog({accept,notify,onChange}){
     field('note-field').hidden=!save;
     field('history').hidden=save;
     if(empty){
-      const spec=materialById(session.cue?.effect);
+      const spec=presetSpec(session.cue?.effect);
       field('empty-title').textContent=spec?'보관한 '+spec.label+' 재료가 없습니다.':'아직 보관한 재료가 없습니다.';
       play(false);project=null;
       submit.hidden=session.mode.type!=='add';
@@ -94,7 +96,7 @@ export function createPresetDialog({accept,notify,onChange}){
     submit.hidden=false;
     if(save){
       preview(session.cue);
-      submit.textContent=fresh?'내 재료에 저장':'v'+(item.entries.length+1)+'으로 저장';
+      submit.textContent=fresh?'내 재료에 저장':'v'+(item.entries.length+1)+josa(item.entries.length+1,'으로')+' 저장';
       field('hint').textContent=fresh?'모양과 보이는 시간을 저장합니다. 시작 지연과 위치는 작업에 남습니다.':
         '선택한 재료에 현재 설정을 추가합니다. 이전 버전은 그대로 남습니다.';
       return;
@@ -118,7 +120,7 @@ export function createPresetDialog({accept,notify,onChange}){
     field('warning').hidden=!data.unreadable;
     field('warning').textContent='읽을 수 없는 재료 '+data.unreadable+'개는 목록에서 제외했습니다.';
     items.replaceChildren();
-    for(const item of session.items)items.add(new Option(materialById(item.effect).label+' · '+item.name+' · v'+item.entries.length,item.name));
+    for(const item of session.items)items.add(new Option(presetSpec(item.effect).label+' · '+item.name+' · v'+item.entries.length,item.name));
     if(session.items.some(item=>item.name===preferred))items.value=preferred;
     refresh();
   }
@@ -176,7 +178,7 @@ export function createPresetDialog({accept,notify,onChange}){
     const updated=restorePresetVersion(localStorage,selected(),n);
     onChange(updated);
     load(updated.name);
-    status.textContent='v'+n+'을 v'+updated.entries.length+'으로 복원했습니다. 편집 중인 작업은 그대로입니다.';
+    status.textContent='v'+n+josa(n,'을')+' v'+updated.entries.length+josa(updated.entries.length,'으로')+' 복원했습니다. 편집 중인 작업은 그대로입니다.';
   });
   field('delete').onclick=()=>run(()=>{
     const item=selected();
@@ -184,7 +186,7 @@ export function createPresetDialog({accept,notify,onChange}){
     deletePreset(localStorage,item);
     onChange(null);
     load();
-    status.textContent='「'+item.name+'」을 삭제했습니다.';
+    status.textContent='「'+item.name+'」'+josa(item.name,'을')+' 삭제했습니다.';
   });
   submit.onclick=()=>run(()=>{
     if(saving()){
@@ -197,7 +199,7 @@ export function createPresetDialog({accept,notify,onChange}){
       return;
     }
     const item=selected();
-    const cue=item?readPresetVersion(localStorage,item,version()):createGuidedCue('part-ring');
+    const cue=item?readPresetVersion(localStorage,item,version()):createDefaultCue('part-ring');
     const label=item?'「'+item.name+'」 v'+version():'기본 지면 고리';
     accept(session.doc,session.mode,cue,label);
     lastName=item?.name??'';

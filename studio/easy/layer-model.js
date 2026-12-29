@@ -1,10 +1,13 @@
 import {createEasyDocument,nextId} from './easy-model.js';
 import {sceneDefaults} from '../../src/core/stage-scenes.js';
 import {validateGuidedDocument} from '../../src/core/guided-authoring.js';
+import {newSheet} from '../../src/core/sheet-size.js';
 import {stageSource,detachStageSource} from '../../src/core/stage-sources.js';
+import {leaveGroup,ungroupLayers} from './layer-groups.js';
+import {settleSum} from './frame-time.js';
 
 export function createLayerDocument(){
- return {...createEasyDocument(),id:'layers-'+crypto.randomUUID(),name:'나의 VFX',scene:sceneDefaults('layers'),cues:[]};
+ return {...createEasyDocument(),id:'layers-'+crypto.randomUUID(),name:'나의 VFX',scene:sceneDefaults('layers'),sheet:newSheet(),cues:[]};
 }
 
 export function changeLayer(input,id,action,delta=0){
@@ -15,7 +18,7 @@ export function changeLayer(input,id,action,delta=0){
  if(action==='duplicate'){
   if(rows.length>=16)throw Error('최대 16개까지 추가할 수 있어요.');
   cue={...structuredClone(cue),id:nextId(document,'cue')};
-  delete cue.group;
+  leaveGroup(document,cue);
   rows.splice(index+1,0,cue);
   if(stageSource(document,cue.effect))detachStageSource(document,cue.id);
  }else if(action==='front'||action==='back'){
@@ -23,11 +26,8 @@ export function changeLayer(input,id,action,delta=0){
   if(dest<0||dest>=rows.length)throw Error('더 이동할 수 없습니다.');
   [rows[index],rows[dest]]=[rows[dest],rows[index]];
  }else if(cue.group&&(action==='shift'||action==='ungroup')){
-  const group=cue.group.id;
-  for(const c of rows.filter(c=>c.group?.id===group)){
-   if(action==='ungroup')delete c.group;
-   else c.delay=Number((c.delay+delta).toFixed(9));
-  }
+  if(action==='ungroup')return {document:ungroupLayers(input,[cue.group.id]).document,cueId:id};
+  for(const c of rows.filter(c=>c.group?.id===cue.group.id))c.delay=settleSum(c.delay+delta);
  }else throw Error('레이어 동작을 선택하세요.');
  validateGuidedDocument(document);
  return {document,cueId:cue.id};

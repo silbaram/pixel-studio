@@ -1,0 +1,83 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-chest-beacon",
+  "name": "상자 열기 + 뒤에서 솟는 빛기둥",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-beam-shaft-1",
+      "effect": "kit-beam-shaft",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 1,
+      "duration": 1.5333,
+      "offsetX": 0,
+      "offsetY": -8,
+      "enabled": true,
+      "options": {
+        "motion": "beam.burst",
+        "tint": "gold",
+        "form": "pulse",
+        "studioScale": 1,
+        "size": 1.3,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "tall": 1,
+        "turn": 0,
+        "plate": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "pixelfx-pickups-chest-open-1",
+      "effect": "pixelfx-pickups-chest-open",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 4.6,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#1e1206",
+          "#4a2c08",
+          "#86520c",
+          "#c48412",
+          "#f0b424",
+          "#ffe066",
+          "#fff6c4",
+          "#ffffff"
+        ],
+        "wood": [
+          "#110a10",
+          "#24131a",
+          "#3a1f1f",
+          "#552d24",
+          "#73402c",
+          "#925737",
+          "#b07246"
+        ],
+        "coins": 12,
+        "seed": 3,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "tumbling-treasure"
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

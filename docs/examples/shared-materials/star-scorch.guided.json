@@ -1,0 +1,117 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-star-scorch",
+  "name": "별똥별 낙하 + 큰 별이 남긴 보랏빛 탄 바닥",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-floor-scorch-3",
+      "effect": "kit-floor-scorch",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 1.4333,
+      "duration": 1.9333,
+      "offsetX": 25,
+      "offsetY": -1,
+      "enabled": true,
+      "options": {
+        "motion": "scorch.cool",
+        "tint": "violet",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.35,
+        "amount": 1,
+        "life": 0.6,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-floor-scorch-2",
+      "effect": "kit-floor-scorch",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 1.0333,
+      "duration": 1.9333,
+      "offsetX": 35,
+      "offsetY": -1,
+      "enabled": true,
+      "options": {
+        "motion": "scorch.cool",
+        "tint": "violet",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.35,
+        "amount": 1,
+        "life": 0.6,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-floor-scorch-1",
+      "effect": "kit-floor-scorch",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.7,
+      "duration": 1.9333,
+      "offsetX": -41,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "scorch.cool",
+        "tint": "violet",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.35,
+        "amount": 1,
+        "life": 0.6,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "pixelfx-arcane-star-fall-1",
+      "effect": "pixelfx-arcane-star-fall",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2.5,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#140a26",
+          "#2b1252",
+          "#481c88",
+          "#6b2cc0",
+          "#9a48ec",
+          "#c684ff",
+          "#ecc8ff",
+          "#ffffff"
+        ],
+        "seed": 13,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "trailing-stars"
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

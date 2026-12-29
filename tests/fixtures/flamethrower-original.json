@@ -1,0 +1,189 @@
+{
+ "drawings": {
+  "tongue/3": {
+   "size": "184x104",
+   "all": "0a037450b19143cbf00c9465a4e59298b55c51b75778f1a26e0b85e618beb908"
+  },
+  "tongue/5": {
+   "size": "184x104",
+   "all": "4e1cc1824a28648b013d977c28c10af0a752eeacda8c4eb25ce4f2c78268bb66"
+  },
+  "tongue/9": {
+   "size": "184x104",
+   "all": "c2f2bcbf336ca99ccec1680375f48f8b91aa168f4667dd9a24bdaa0eb41ce266"
+  },
+  "tongue/17": {
+   "size": "184x104",
+   "all": "432dff31503ea03fec2a6b5a7023ea9633b702ca655e5b4358bcce51f0b47cbb"
+  },
+  "tongue/53": {
+   "size": "184x104",
+   "all": "1c170e550c47c94cd3802e416438316087fb69c020e77c841594be7178bfaf33"
+  },
+  "tongue/79": {
+   "size": "184x104",
+   "all": "d53b51939f06baa0c8151953fb3360fdd9bc9da6c9594f2f7f95a3417412ccda"
+  },
+  "tongue/1234": {
+   "size": "184x104",
+   "all": "78bcadbab6680c371ea4147eeb8bdef75e437a32c8278b4eae1f38307b76e221"
+  },
+  "whole/3": {
+   "size": "324x120",
+   "all": "07ab8e88ad56c9c28a35e2085a068ded354a14556d92d337c4255becb82d8bc7"
+  },
+  "whole/5": {
+   "size": "324x120",
+   "all": "aaa314acaa5b7aec5f952fffefdc1513af086462f3e8f3771a7cf31404948322"
+  },
+  "whole/9": {
+   "size": "324x120",
+   "all": "146090ad361b2afc249b56300d4ebc21efcaf4aa473cd674fb475565453fd284"
+  },
+  "whole/17": {
+   "size": "324x120",
+   "all": "d6cbf8ccbe09a13481620c1c58767f47f71f1bd32d0616543444e2315eeb97f4"
+  },
+  "whole/53": {
+   "size": "324x120",
+   "all": "f750a87003eaf92f6e6c6ccaf66637db38c41f76cceb0539934a330f37f19e31"
+  },
+  "whole/79": {
+   "size": "324x120",
+   "all": "1e631e3965d486cb65ef7ce81244a449b80ca19cb67b28c8648f3b70b2f173b2"
+  },
+  "whole/1234": {
+   "size": "324x120",
+   "all": "69b0c721d0cb8a2268eee440a30e72f15ffad411e07fd03361fd76d3ce1747bd"
+  }
+ },
+ "document": {
+  "saved": {
+   "schema": "vfx-studio/guided-authoring@1",
+   "id": "my-fireball",
+   "name": "나의 파이어볼",
+   "seed": 5,
+   "cues": [
+    {
+     "id": "jet-1",
+     "effect": "pixelfx-fire-flamethrower",
+     "phase": "residual",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0,
+     "duration": 1.6,
+     "offsetX": 0,
+     "offsetY": 0,
+     "enabled": true,
+     "options": {
+      "palette": [
+       "#4a1712",
+       "#8a1f17",
+       "#c9281f",
+       "#f2561d",
+       "#ff8a2a",
+       "#ffc23d",
+       "#ffe26b",
+       "#fff3a6",
+       "#ffffff"
+      ],
+      "pilot": [
+       "#1b2a8a",
+       "#3a62e0",
+       "#a8d4ff"
+      ],
+      "reach": 112,
+      "speed": 280,
+      "seed": 3,
+      "studioOpacity": 1,
+      "studioGlow": 1,
+      "studioScale": 1,
+      "studioAngle": 0
+     }
+    },
+    {
+     "id": "jet-2",
+     "effect": "extracted-flamethrower-flame-tongue",
+     "phase": "impact",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0.2,
+     "duration": 1.6,
+     "enabled": true,
+     "offsetX": 0,
+     "offsetY": 0,
+     "placement": {
+      "scale": 1,
+      "rotation": 0,
+      "pivotX": -62,
+      "pivotY": 8
+     },
+     "options": {
+      "color": "#ffffff",
+      "speed": 1,
+      "opacity": 1,
+      "repeat": true,
+      "timing": "active",
+      "seed": 3,
+      "palette": [
+       "#4a1712",
+       "#8a1f17",
+       "#c9281f",
+       "#f2561d",
+       "#ff8a2a",
+       "#ffc23d",
+       "#ffe26b",
+       "#fff3a6",
+       "#ffffff"
+      ]
+     }
+    }
+   ]
+  },
+  "digests": [
+   "07ab8e88ad56c9c28a35e2085a068ded354a14556d92d337c4255becb82d8bc7",
+   "0a037450b19143cbf00c9465a4e59298b55c51b75778f1a26e0b85e618beb908"
+  ]
+ },
+ "bundle": {
+  "saved": {
+   "schema": "pixel-studio/material-bundle@1",
+   "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+   "name": "화염 분사 전체",
+   "timing": "original",
+   "layers": [
+    {
+     "id": "fire/flamethrower#smoke-puff",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "fire/flamethrower#fire-puff",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "fire/flamethrower#flame-tongue",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "fire/flamethrower#pixels",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "fire/flamethrower#glow",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "fire/flamethrower#spark",
+     "delay": 0,
+     "hidden": false
+    }
+   ]
+  },
+  "digest": "7a3bd4c26af2191a0128ef675401f4b2655373800aa4f4c338d51ea99da3c0a3"
+ }
+}

@@ -1,6 +1,6 @@
 # 5-2 · 어떤 움직임이 재질을 알아보게 할까?
 
-2026년 12월 17일 · [개발계획](../../../../plans/1.9.0.md) · [도트 게임 관찰](../../../material-research/PIXEL-MOTION.md) · [기존 조합 화면](../../../../tools/material-research/combinations/index.html) · [판별 기록 양식](../../../material-research/TEMPLATE.md)
+2026년 12월 17일 · [개발계획](../../../../plans/completed/v1.9.0/README.md) · [도트 게임 관찰](../../../material-research/PIXEL-MOTION.md) · [기존 조합 화면](../../../../tools/material-research/combinations/index.html) · [판별 기록 양식](../../../material-research/TEMPLATE.md)
 
 - **배운 점** · 같은 얼음이라도 구체는 면의 밝기가 바뀌고 폭발은 조각이 떨어진다. 잔상에는 떨어지는 조각이 없다. 세 형태에 같은 동작을 요구하면 이미 잘 읽히는 형태까지 바꿀 수 있다.
 - **한계** · 첫 비교 대상 네 가지는 검증할 가설이다. 실제로 그린 기준판과 과거의 다른 실험을 대조했다. 이번 12개 조합을 처음 보는 사람의 식별과 선호 응답은 아직 없다.

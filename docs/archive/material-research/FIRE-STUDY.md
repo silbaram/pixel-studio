@@ -1,6 +1,6 @@
 # 5-4 후속 · 불 구체와 불 폭발
 
-2026년 12월 17일 · [불 구체 비교](../../../tools/material-research/combinations/fire.html#orb-tips) · [불 폭발 · 불티 비교](../../../tools/material-research/combinations/fire.html#burst-embers) · [제작자 판별 기록](ROUND5.md) · [개발계획](../../../plans/1.9.0.md)
+2026년 12월 17일 · [불 구체 비교](../../../tools/material-research/combinations/fire.html#orb-tips) · [불 폭발 · 불티 비교](../../../tools/material-research/combinations/fire.html#burst-embers) · [제작자 판별 기록](ROUND5.md) · [개발계획](../../../plans/completed/v1.9.0/README.md)
 
 - **배운 점** · 구체에서 작은 불끝을 없애도 둥근 중심과 도는 선이 남았다. 폭발에서 불티를 길게 그리면 초반의 방사형 선이 두드러졌다. 섬광과 연기 사이에 열기가 남도록 그리면 주로 8~15번이 달라졌다.
 - **한계** · 이름을 가린 판별에서 제작자 한 명이 7번은 모름, 12번은 연기로 답했다. 이후 불 폭발의 입자 연출이 어색하다는 의견이 있었다. 정확한 시안과 시점은 특정되지 않았다. 변경판 8개에 대한 첫 식별 결과는 아직 없다. 아래 측정값은 그림 차이만 설명한다.

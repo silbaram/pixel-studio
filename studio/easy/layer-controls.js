@@ -3,6 +3,7 @@ import {sampleMotion,cycleFraction} from '../../src/core/layer-playback.js';
 import {isLayerDocument} from '../../src/core/stage-scenes.js';
 import {cueStart,applyStage} from './easy-model.js';
 import {setKey} from './layer-model.js';
+import {FPS,frameTime,framesOf} from './frame-time.js';
 
 function el(tag,text,cls){
  const node=document.createElement(tag);
@@ -44,17 +45,28 @@ export function layerControls(root,doc,cue,{change,update,read,seek,previousKeys
  copy.disabled=doc.cues.length>=16;
  tools.append(copy);
  (actions??panel).append(tools);
- let groupTime;
- if(cue.group){
-  const members=doc.cues.filter(c=>c.group?.id===cue.group.id);
+ let showGroupTime;
+ const members=cue.group?doc.cues.filter(c=>c.group?.id===cue.group.id):[];
+ // A layer that is alone in its group only keeps its own seed there. See layer-groups.js.
+ if(members.length>1){
   const group=el('div',undefined,'layer-group');
   group.append(el('strong',cue.group.name+' · '+members.length+'개 묶음'));
-  const time=number(group,'묶음 시작 지연 (초)',Math.min(...members.map(c=>c.delay)),0,30);
-  groupTime=time;
-  time.onchange=()=>{
-   const start=Math.min(...read().doc.cues.filter(c=>c.group?.id===cue.group.id).map(c=>c.delay));
-   if(!time.checkValidity()||!change('shift',Number(time.value)-start))time.value=start;
+  const first=doc=>Math.min(...doc.cues.filter(c=>c.group?.id===cue.group.id).map(c=>c.delay));
+  const time=number(group,'묶음 시작 지연 (초)',0,0,30);
+  const picture=layers?number(group,'묶음 시작 (장)',0,0,30*FPS):null;
+  if(picture)picture.step=1;
+  showGroupTime=start=>{
+   time.value=Number(start.toFixed(4));
+   if(picture)picture.value=framesOf(start).count;
   };
+  showGroupTime(first(doc));
+  // The first layer goes to the time that was entered, and the others the same way.
+  const moved=(input,to)=>()=>{
+   const start=first(read().doc);
+   if(!input.checkValidity()||!change('shift',to(Number(input.value))-start))showGroupTime(start);
+  };
+  time.onchange=moved(time,n=>n);
+  if(picture)picture.onchange=moved(picture,frameTime);
   group.append(button('묶음 해제',()=>change('ungroup')));
   panel.append(group);
  }
@@ -139,6 +151,6 @@ export function layerControls(root,doc,cue,{change,update,read,seek,previousKeys
  return (nextDoc,nextCue)=>{
   cue=nextCue;
   period=cue.cycle??cue.duration;
-  if(groupTime)groupTime.value=Math.min(...nextDoc.cues.filter(c=>c.group?.id===cue.group.id).map(c=>c.delay));
+  showGroupTime?.(Math.min(...nextDoc.cues.filter(c=>c.group?.id===cue.group.id).map(c=>c.delay)));
  };
 }

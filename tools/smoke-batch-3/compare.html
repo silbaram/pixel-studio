@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>연기 셋째 묶음 비교 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../ground-rings/review.css">
+  <link rel="stylesheet" href="../smoke/review.css">
+  <link rel="stylesheet" href="../smoke/ground.css">
+  <link rel="stylesheet" href="../ball-lightning/compare.css">
+  <link rel="stylesheet" href="../shot-dirt/compare.css">
+  <link rel="stylesheet" href="../impact-smoke/compare.css">
+  <link rel="stylesheet" href="../smoke-batch/compare.css">
+  <script type="module" src="compare.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <strong>PIXEL VFX STUDIO</strong>
+      <a href="../../pages/easy.html?layers=1">VFX 제작 열기 ↗</a>
+    </header>
+    <div class="intro">
+      <div>
+        <h1>연기 셋째 묶음 비교 <span class="state" id="state" hidden>검토 중 · 미확정</span></h1>
+        <p id="about"></p>
+      </div>
+      <div class="switches">
+        <label>크기 <select id="zoom"><option value="1">1배</option><option value="2">2배</option><option value="4">4배 · 가까이</option></select></label>
+        <label><input id="light" type="checkbox" checked> 빛</label>
+        <label id="way-label" hidden>전체 그림 <select id="way"><option value="file">편집 파일 16층</option><option value="whole">22재료 참고</option></select></label>
+      </div>
+    </div>
+    <nav id="effects" aria-label="효과"></nav>
+    <div class="seeds" role="group" aria-label="시드">
+      <label for="seed">시드</label>
+      <input id="seed" type="number" min="0" max="999999" step="1">
+      <span id="presets"></span>
+    </div>
+    <div class="pair three versions two">
+      <figure>
+        <figcaption><b id="base">원본</b> <span id="based">지금 쓰이는 그림</span></figcaption>
+        <div data-form="original"></div>
+      </figure>
+      <figure>
+        <figcaption><b id="title"></b> <span id="status"></span></figcaption>
+        <div data-form="candidate"></div>
+      </figure>
+    </div>
+    <div class="transport">
+      <button id="play" class="primary">▶ 재생</button>
+      <input id="time" aria-label="재생 위치" type="range" min="0" step="1">
+      <output id="clock" for="time"></output>
+      <select id="speed" aria-label="재생 속도">
+        <option value="0.25">0.25배속</option>
+        <option value="0.5">0.5배속</option>
+        <option value="1" selected>1배속</option>
+      </select>
+    </div>
+    <div class="jumps" id="frames" aria-label="프레임으로 이동"></div>
+    <div id="scenes"></div>
+    <p class="note"><b>편집기에서 사용</b> <span id="use"></span></p>
+    <p class="note"><span id="files"></span> <a href="../../pages/easy.html?layers=1">VFX 제작</a>의 ‘열기’로 엽니다. 속성의 <b>그림 버전</b>에서 ‘원본’으로 돌아가고, 실행 취소로 다시 옵니다.</p>
+    <p class="note" id="whole"></p>
+    <p class="note"><a href="../../docs/design-system/SMOKE-BATCH-3.md">비교 기록 ↗</a> · <a href="../fire-batch-2/compare.html?effect=big">대폭발의 불결 비교 ↗</a> · <a href="../smoke-batch-2/compare.html">둘째 묶음의 비교 ↗</a> · <a href="../smoke-batch/compare.html">첫 묶음의 비교 ↗</a></p>
+    <p class="note">‘바닥에 닿은 열’은 연기가 있는 열 가운데 가장 낮은 칸이 바닥 위 여섯 줄 안에 있는 열의 비율이고, ‘빈 줄’은 맞은 자리 24열에서 바닥과 연기 사이에 비어 있는 줄 수입니다. ‘좌우 겹침’은 맞은 자리를 축으로 뒤집었을 때 서로 겹치는 비율, ‘원호’는 윤곽 가운데 반지름 4~26칸의 원에 들어맞는 비율입니다. 넷 다 단독 재료에서 셉니다. 기준은 터진 자리입니다. 소형 폭발은 수류탄이 굴러가 멈춘 곳이라 원본이 서 있는 자리보다 오른쪽입니다. 터지기 전의 연기와 공중에 뜬 연기도 함께 세므로 바닥 수치는 참고로만 봅니다. 효과, 시드, 프레임, 크기, 빛, 배속과 재생 중인지는 주소에 남아 새로고침해도 유지됩니다.</p>
+  </main>
+</body>
+</html>

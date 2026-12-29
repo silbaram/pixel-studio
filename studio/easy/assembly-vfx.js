@@ -2,11 +2,13 @@ import {compileGuidedDocument,validateGuidedDocument} from '../../src/core/guide
 import {addStageSource,stageSource} from '../../src/core/stage-sources.js';
 import {lastGuidedCueEnd,guidedCueWindows} from '../../src/core/stage-routes.js';
 import {isLayerDocument} from '../../src/core/stage-scenes.js';
+import {stageCutter,wideStage} from '../../src/core/stage-room.js';
 import {defaultPlacement} from '../../src/core/placement.js';
 import {frameSchedule} from '../../src/core/export.js';
 import {bakeFrames} from '../../src/core/frame-source.js';
 import {createFrame,LIMITS,SCHEMA} from '../../src/core/runtime.js';
 import {applySource,applyStage,followFireball,nextId,stageOf} from './easy-model.js';
+import {placesOf,relink} from './layer-links.js';
 
 // A reusable effect can consist entirely of a missed shot, a cancellation or
 // a late flight layer. Change only the library preview, never the saved cues.
@@ -41,7 +43,9 @@ export function expandAssembly(doc,snapshot,{atStage}={}){
   throw Error('자유 레이어 또는 단발 효과만 한 사건에 묶어 추가할 수 있습니다.');
  if(!atStage&&isLayerDocument(doc))throw Error('자유 레이어에는 편집 묶음이나 한 줄로 추가하세요.');
  if(doc.cues.length+snapshot.cues.length>16)throw Error('펼치면 16줄을 넘습니다. 한 줄로 추가하거나 줄 수를 줄여 주세요.');
- const next=structuredClone(doc),sources=new Map(),groups=new Map();
+ if(!isLayerDocument(doc)&&snapshot.cues.some(c=>c.follow))
+  throw Error('다른 레이어의 위치를 따라가는 줄이 있어 스킬에 펼칠 수 없습니다. 한 줄로 추가하거나, VFX 제작에서 위치를 고정한 뒤 다시 보관하세요.');
+ const next=structuredClone(doc),sources=new Map(),groups=new Map(),names=new Map();
  const events=atStage?compileGuidedDocument(snapshot).scenario.events:null;
  const used=new Set(next.cues.map(c=>c.group?.id));
  function groupId(key){
@@ -74,11 +78,13 @@ export function expandAssembly(doc,snapshot,{atStage}={}){
    if(stage!=='custom')applyStage(cue,stage,next);
   }
   next.cues.push(cue);
+  names.set(original.id,cue.id);
  }
+ const note=relink(next,{id:null,cues:snapshot.cues,places:placesOf(snapshot,snapshot.cues)},names);
  const added=next.cues.slice(doc.cues.length);
  if(!lastGuidedCueEnd(added,assemblyPreview(next,added).scenario.events))
   throw Error('현재 조립에서 재생할 수 있는 줄이 없습니다. 한 줄로 추가해 주세요.');
- return {document:next,cueId:added.find(c=>c.enabled).id};
+ return {document:next,cueId:added.find(c=>c.enabled).id,note};
 }
 
 function copyRect(from,to,{x,y,width,height},dx,dy){
@@ -93,7 +99,7 @@ function copyRect(from,to,{x,y,width,height},dx,dy){
 // Capture transparent planes outside the working document. Every frame uses
 // the same crop and origin so moving parts never drift as their bounds change.
 export async function prepareAssembly(snapshot,client,onProgress=()=>{}){
- const {recipe,scenario,condition}=assemblyPreview(snapshot);
+ const view=assemblyPreview(snapshot),{recipe,scenario,condition}=view,cutLayers=stageCutter(snapshot,recipe),from=new Set();
  const duration=lastGuidedCueEnd(snapshot.cues,scenario.events);
  if(!duration)throw Error('재생할 수 있는 구간이 없습니다.');
  if(duration>30)throw Error('한 줄로 합칠 수 있는 길이는 최대 30초입니다.');
@@ -109,8 +115,11 @@ export async function prepareAssembly(snapshot,client,onProgress=()=>{}){
  let budget=LIMITS.atlasPixels/2;
  for(const [i,sample] of samples.entries()){
   onProgress(i+1,samples.length);
-  const {frame,stats}=await render(sample.time);
+  const {state,frame,stats}=await render(sample.time);
   sample.stats=stats;
+  const lost=cutLayers(state);
+  sample.cut=!!lost.length;
+  for(const layer of lost)from.add(layer.name);
   const box=stats.bounds;
   if(!box)continue;
   sample.box=box;
@@ -126,6 +135,9 @@ export async function prepareAssembly(snapshot,client,onProgress=()=>{}){
   }
  }
  if(!Number.isFinite(left))throw Error('보이는 효과가 없습니다. 위치와 불투명도를 확인하세요.');
+ // Whatever is missing now can never be brought back by a value of the row, so the row remembers it.
+ const past=wideStage(view);
+ for(const sample of samples)if(sample.stats.clipped&&!sample.cut)sample.cut=await past(client.renderScenario.bind(client),sample.time);
  const width=Math.max(8,right-left),height=Math.max(8,bottom-top);
  // When the frame budget requires a lower rate, sample the captured sequence
  // at playback time. Keep its duration and the same bounds on every retry.
@@ -142,7 +154,7 @@ export async function prepareAssembly(snapshot,client,onProgress=()=>{}){
    const source=tile??(await render(sample.time)).frame;
    copyRect(source,frame,tile?{...box,x:0,y:0}:box,box.x-left,box.y-top);
   }
-  return {frame,stats:sample.stats};
+  return {frame,stats:sample.stats,lost:sample.cut?[...from]:undefined};
  },onProgress);
  return {document,pivotX:ox-left-width/2,pivotY:oy-top-height/2,firstVisible,focusTime,clipped,condition};
 }

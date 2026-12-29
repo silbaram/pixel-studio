@@ -1,0 +1,7 @@
+/* Four versions beside each other, two and two when they are drawn larger. The lines above and below their pictures are equally high, so the same cells are level. */
+main .versions.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+main.close .versions.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+main .versions.four figcaption{align-items:baseline;flex-wrap:wrap;gap:2px 10px;min-height:74px;align-content:center}
+main .versions.four output{min-height:72px}
+@media(max-width:1180px){main .versions.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){main .versions.four,main.close .versions.four{grid-template-columns:minmax(0,1fr)}main .versions.four figcaption,main .versions.four output{min-height:0}}

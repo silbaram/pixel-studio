@@ -12,6 +12,7 @@ with studio_server() as base,chromium() as browser:
     page.on("pageerror",lambda exc:errors.append(str(exc)))
     page.set_default_timeout(8000)
     page.goto(base+"/")
+    page.click("#studio-tools summary")
     page.click('a[href="pages/materials.html"]')
     page.wait_for_selector('#grid .card')
     def visible():

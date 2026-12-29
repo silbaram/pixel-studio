@@ -1,6 +1,6 @@
 # 5-1 · 게임 화면과 제작 사례 관찰
 
-2026년 12월 17일 · [재질별 조사와 다음 비교](REFERENCES.md) · [도트 게임 추가 조사](PIXEL-MOTION.md) · [연구용 조합과 출력](../archive/material-research/COMBINATIONS.md) · [개발계획](../../plans/1.9.0.md)
+2026년 12월 17일 · [재질별 조사와 다음 비교](REFERENCES.md) · [도트 게임 추가 조사](PIXEL-MOTION.md) · [연구용 조합과 출력](../archive/material-research/COMBINATIONS.md) · [개발계획](../../plans/completed/v1.9.0/README.md)
 
 - **배운 점** · 한 장에서도 재질 간 대비와 진행 방향은 비교할 수 있다. 잔상이 어느 경로에 남고 어떤 순서로 사라지는지는 시간 순서대로 봐야 한다.
 - **한계** · 아래 장면은 공개된 일부 표본이다. 스크린샷에서 속도·판정·프레임 수를 추정하지 않았고, 제작 설명에서 실제 재질 식별률을 유추하지 않았다.

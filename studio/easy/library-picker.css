@@ -73,6 +73,8 @@
 #part-list>div{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
 #part-list small{margin-left:auto}
 #part-list>div:has(.variant-control){flex-wrap:wrap;gap:5px}
+/* A long name breaks inside its own space, so the buttons and the note under them stay together. */
+#part-list>div:has(.variant-control)>small:not(.quality-held){flex:1 1 0;min-width:0;text-align:right;word-break:keep-all}
 #part-list .variant-control{flex-basis:100%;margin:0}
 #part-list button.adjust-quality{white-space:nowrap;padding:4px 6px;font-size:12px}
 #part-hint{margin:0}

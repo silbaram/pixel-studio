@@ -1,5 +1,7 @@
 export * from './runtime.js';
 export * from './export.js';
+export * from './sheet-size.js';
+export * from './sheet-fit.js';
 export * from '../effects/presets.js';
 export * from '../adapters/ferrum.js';
 

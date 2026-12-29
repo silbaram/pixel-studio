@@ -130,6 +130,7 @@ with studio_server(isolated=True) as base, chromium() as browser, TemporaryDirec
     assert page.locator('#creation-stage option:checked').inner_text()=="반복할 때"
     page.click("#node-close")
     page.get_by_role("button",name="끝날 때 효과 추가").click()
+    page.click("#picker-parts")
     page.click("#picker-materials")
     page.click("#material-apply")
     assert work()["cues"][-1]["reason"]=="completed"

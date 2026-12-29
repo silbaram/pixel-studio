@@ -1,0 +1,3 @@
+/* Two 288 px drawings fit side by side in each version. */
+main{max-width:1250px}
+.versions .stage{justify-items:safe center}

@@ -1,0 +1,560 @@
+{
+ "presets": {
+  "part-body": [
+   {
+    "name": "숨쉬는 불씨",
+    "effect": "part-body",
+    "duration": 1.4,
+    "options": {
+     "style": "에너지 구체",
+     "color": "#f84b15",
+     "accentColor": "#ffe281",
+     "radius": 19,
+     "pulse": 0.95,
+     "pulseSpeed": 0.6,
+     "motion": 0.4,
+     "coreSize": 65,
+     "glow": 0.95,
+     "ending": "서서히 사라짐",
+     "opacity": 1,
+     "satellites": 0
+    }
+   },
+   {
+    "name": "얼음 쐐기",
+    "effect": "part-body",
+    "duration": 1.2,
+    "options": {
+     "style": "얼음 결정",
+     "color": "#239fff",
+     "accentColor": "#8effff",
+     "radius": 21,
+     "pulse": 0.15,
+     "pulseSpeed": 1.6,
+     "motion": 0.3,
+     "coreSize": 80,
+     "glow": 0.4,
+     "opacity": 1,
+     "satellites": 0,
+     "ending": "기본"
+    }
+   },
+   {
+    "name": "회전별",
+    "effect": "part-body",
+    "duration": 1.2,
+    "options": {
+     "style": "별의 핵",
+     "color": "#9550e7",
+     "accentColor": "#ffbae2",
+     "radius": 19,
+     "pulse": 0.65,
+     "pulseSpeed": 1.3,
+     "motion": 1.6,
+     "satellites": 3,
+     "glow": 0.85,
+     "ending": "중심으로 수축",
+     "opacity": 1,
+     "coreSize": 100
+    }
+   }
+  ],
+  "part-trail": [
+   {
+    "name": "불꽃 꼬리",
+    "effect": "part-trail",
+    "duration": 1.2,
+    "options": {
+     "style": "불꽃 꼬리",
+     "color": "#ff5418",
+     "accentColor": "#ffea54",
+     "length": 108,
+     "width": 22,
+     "flow": 1.4,
+     "bend": 16,
+     "sway": 5,
+     "density": 130,
+     "glow": 1.3,
+     "ending": "서서히 사라짐",
+     "opacity": 1
+    }
+   },
+   {
+    "name": "혜성비",
+    "effect": "part-trail",
+    "duration": 1.2,
+    "options": {
+     "style": "혜성 입자",
+     "color": "#53dcff",
+     "accentColor": "#eee2ff",
+     "length": 106,
+     "width": 19,
+     "flow": 1.7,
+     "bend": -32,
+     "density": 170,
+     "glow": 0.35,
+     "opacity": 1,
+     "sway": 0,
+     "ending": "기본"
+    }
+   },
+   {
+    "name": "물결 리본",
+    "effect": "part-trail",
+    "duration": 1.6,
+    "options": {
+     "style": "나선 리본",
+     "color": "#954ff5",
+     "accentColor": "#76edff",
+     "length": 112,
+     "width": 21,
+     "flow": 0.7,
+     "bend": 24,
+     "density": 150,
+     "sway": 10,
+     "glow": 0.6,
+     "ending": "중심으로 수축",
+     "opacity": 1
+    }
+   }
+  ],
+  "part-glow": [
+   {
+    "name": "잔광",
+    "effect": "part-glow",
+    "duration": 0.72,
+    "options": {
+     "style": "빛무리",
+     "color": "#ff713d",
+     "accentColor": "#ffdf73",
+     "radius": 74,
+     "glow": 1.8,
+     "fade": 100,
+     "shimmer": 0,
+     "coreSize": 140,
+     "ending": "서서히 사라짐",
+     "opacity": 1,
+     "coreDisplay": "표시",
+     "pulse": 0,
+     "rays": 0,
+     "raySpeed": 0
+    }
+   },
+   {
+    "name": "서리별",
+    "effect": "part-glow",
+    "duration": 1.2,
+    "options": {
+     "style": "별빛 광선",
+     "color": "#38b4ff",
+     "accentColor": "#baffff",
+     "radius": 78,
+     "glow": 1.65,
+     "fade": 25,
+     "shimmer": 1.7,
+     "coreSize": 70,
+     "rays": 8,
+     "pulse": 25,
+     "ending": "중심으로 수축",
+     "opacity": 1,
+     "coreDisplay": "표시",
+     "raySpeed": 0
+    }
+   },
+   {
+    "name": "달무리",
+    "effect": "part-glow",
+    "duration": 1.6,
+    "options": {
+     "style": "고리 광채",
+     "color": "#9166ff",
+     "accentColor": "#ff8ab9",
+     "radius": 76,
+     "glow": 1.35,
+     "fade": 0,
+     "shimmer": 0.75,
+     "coreSize": 105,
+     "pulse": 30,
+     "opacity": 1,
+     "coreDisplay": "표시",
+     "rays": 0,
+     "raySpeed": 0,
+     "ending": "기본"
+    }
+   }
+  ],
+  "part-shards": [
+   {
+    "name": "솟는 불티",
+    "effect": "part-shards",
+    "duration": 0.72,
+    "options": {
+     "style": "불꽃 줄기",
+     "color": "#ff7824",
+     "accentColor": "#fff567",
+     "count": 19,
+     "range": 71,
+     "direction": 90,
+     "spread": 102,
+     "gravity": 20,
+     "size": 115,
+     "glow": 1.3,
+     "ending": "서서히 사라짐",
+     "opacity": 1,
+     "twist": 0
+    }
+   },
+   {
+    "name": "얼음 부채",
+    "effect": "part-shards",
+    "duration": 0.65,
+    "options": {
+     "style": "얼음 파편",
+     "color": "#358fea",
+     "accentColor": "#afffff",
+     "count": 14,
+     "range": 66,
+     "direction": 0,
+     "spread": 72,
+     "size": 140,
+     "gravity": 0,
+     "glow": 0.45,
+     "opacity": 1,
+     "twist": 0,
+     "ending": "기본"
+    }
+   },
+   {
+    "name": "별빛 폭발",
+    "effect": "part-shards",
+    "duration": 0.95,
+    "options": {
+     "style": "별가루",
+     "color": "#f29545",
+     "accentColor": "#fff0a4",
+     "count": 32,
+     "range": 58,
+     "direction": 180,
+     "spread": 360,
+     "gravity": 0,
+     "twist": 110,
+     "glow": 0.95,
+     "ending": "중심으로 수축",
+     "opacity": 1,
+     "size": 100
+    }
+   }
+  ],
+  "part-smoke": [
+   {
+    "name": "잿빛 기둥",
+    "effect": "part-smoke",
+    "duration": 1.65,
+    "options": {
+     "style": "뭉게연기",
+     "color": "#b49588",
+     "accentColor": "#ffd395",
+     "count": 15,
+     "rise": 50,
+     "drift": 12,
+     "startSize": 10,
+     "spread": 40,
+     "turbulence": 6,
+     "ending": "서서히 사라짐",
+     "opacity": 1,
+     "lifetime": 100,
+     "glow": 0
+    }
+   },
+   {
+    "name": "서리 안개",
+    "effect": "part-smoke",
+    "duration": 1.25,
+    "options": {
+     "style": "서리 안개",
+     "color": "#72aeff",
+     "accentColor": "#a8fcff",
+     "count": 19,
+     "rise": 10,
+     "lifetime": 75,
+     "drift": -22,
+     "startSize": 9,
+     "glow": 0.55,
+     "turbulence": 4,
+     "opacity": 1,
+     "spread": 100,
+     "ending": "기본"
+    }
+   },
+   {
+    "name": "보랏빛 소용돌이",
+    "effect": "part-smoke",
+    "duration": 1.5,
+    "options": {
+     "style": "마력 소용돌이",
+     "color": "#aa6dff",
+     "accentColor": "#ffa7db",
+     "count": 12,
+     "rise": 28,
+     "lifetime": 90,
+     "startSize": 7,
+     "turbulence": 11,
+     "glow": 1.25,
+     "ending": "중심으로 수축",
+     "opacity": 1,
+     "drift": 0,
+     "spread": 100
+    }
+   }
+  ],
+  "part-ring": [
+   {
+    "name": "삼중 파문",
+    "effect": "part-ring",
+    "duration": 1.2,
+    "options": {
+     "style": "전체 고리",
+     "color": "#409bff",
+     "accentColor": "#a5ffff",
+     "radius": 118,
+     "width": 6,
+     "count": 3,
+     "spacing": 13,
+     "ease": 2,
+     "aspect": 28,
+     "glow": 0.75,
+     "ending": "서서히 사라짐",
+     "opacity": 1,
+     "expansion": "바깥으로"
+    }
+   },
+   {
+    "name": "흡수 고리",
+    "effect": "part-ring",
+    "duration": 1.05,
+    "options": {
+     "style": "전체 고리",
+     "color": "#a54bf2",
+     "accentColor": "#ffbcdf",
+     "radius": 108,
+     "width": 10,
+     "count": 2,
+     "spacing": 24,
+     "ease": 1.1,
+     "aspect": 32,
+     "glow": 1.1,
+     "expansion": "안쪽으로",
+     "opacity": 1,
+     "ending": "기본"
+    }
+   },
+   {
+    "name": "되돌이 파동",
+    "effect": "part-ring",
+    "duration": 1.45,
+    "options": {
+     "style": "전체 고리",
+     "color": "#ff7829",
+     "accentColor": "#ffff89",
+     "radius": 123,
+     "width": 9,
+     "count": 2,
+     "spacing": 15,
+     "ease": 1.6,
+     "aspect": 24,
+     "glow": 0.9,
+     "expansion": "퍼졌다 모이기",
+     "ending": "중심으로 수축",
+     "opacity": 1
+    }
+   }
+  ],
+  "part-beam": [
+   {
+    "name": "섬광선",
+    "effect": "part-beam",
+    "duration": 0.48,
+    "options": {
+     "style": "직선",
+     "color": "#ff493d",
+     "coreColor": "#fff6ad",
+     "length": 204,
+     "count": 1,
+     "startWidth": 9,
+     "endWidth": 2,
+     "wobble": 0,
+     "glow": 1.45,
+     "speed": 2.4,
+     "ending": "즉시 꺼짐",
+     "opacity": 1,
+     "caps": "양쪽",
+     "raySpeed": 0
+    }
+   },
+   {
+    "name": "서리 곡선",
+    "effect": "part-beam",
+    "duration": 1.15,
+    "options": {
+     "style": "곡선",
+     "color": "#16b9ff",
+     "coreColor": "#d6fcff",
+     "length": 182,
+     "count": 3,
+     "startWidth": 11,
+     "endWidth": 5,
+     "wobble": 2,
+     "glow": 0.75,
+     "speed": 0.7,
+     "ending": "끝으로 수축",
+     "opacity": 1,
+     "caps": "양쪽",
+     "raySpeed": 0
+    }
+   },
+   {
+    "name": "별빛 나선",
+    "effect": "part-beam",
+    "duration": 1.4,
+    "options": {
+     "style": "나선",
+     "color": "#b063ff",
+     "coreColor": "#ffe3ff",
+     "length": 192,
+     "count": 2,
+     "startWidth": 16,
+     "endWidth": 9,
+     "wobble": 3,
+     "glow": 1.1,
+     "speed": 1.2,
+     "ending": "서서히 사라짐",
+     "opacity": 1,
+     "caps": "양쪽",
+     "raySpeed": 0
+    }
+   }
+  ]
+ },
+ "samples": [
+  "part-body/에너지 구체",
+  "part-body/에너지 구체/숨쉬는 불씨",
+  "part-body/얼음 결정",
+  "part-body/얼음 결정/얼음 쐐기",
+  "part-body/별의 핵",
+  "part-body/별의 핵/회전별",
+  "part-trail/불꽃 꼬리",
+  "part-trail/불꽃 꼬리/불꽃 꼬리",
+  "part-trail/혜성 입자",
+  "part-trail/혜성 입자/혜성비",
+  "part-trail/나선 리본",
+  "part-trail/나선 리본/물결 리본",
+  "part-glow/빛무리",
+  "part-glow/빛무리/잔광",
+  "part-glow/별빛 광선",
+  "part-glow/별빛 광선/서리별",
+  "part-glow/고리 광채",
+  "part-glow/고리 광채/달무리",
+  "part-wave/이중 고리",
+  "part-wave/육각 파동",
+  "part-wave/회전 파동",
+  "part-shards/불꽃 줄기",
+  "part-shards/불꽃 줄기/솟는 불티",
+  "part-shards/얼음 파편",
+  "part-shards/얼음 파편/얼음 부채",
+  "part-shards/별가루",
+  "part-shards/별가루/별빛 폭발",
+  "part-smoke/뭉게연기",
+  "part-smoke/뭉게연기/잿빛 기둥",
+  "part-smoke/서리 안개",
+  "part-smoke/서리 안개/서리 안개",
+  "part-smoke/마력 소용돌이",
+  "part-smoke/마력 소용돌이/보랏빛 소용돌이",
+  "part-smoke/지면 연막",
+  "part-ring/전체 고리",
+  "part-ring/전체 고리/삼중 파문",
+  "part-ring/전체 고리/흡수 고리",
+  "part-ring/전체 고리/되돌이 파동",
+  "part-ring/전체 고리/blast-v1",
+  "part-ring/전체 고리/frost-v1",
+  "part-ring/전체 고리/slam-v1",
+  "part-ring/전체 고리/shadow-v1",
+  "part-ring/앞쪽 절반",
+  "part-ring/앞쪽 절반/삼중 파문",
+  "part-ring/앞쪽 절반/흡수 고리",
+  "part-ring/앞쪽 절반/되돌이 파동",
+  "part-ring/앞쪽 절반/blast-v1",
+  "part-ring/앞쪽 절반/frost-v1",
+  "part-ring/앞쪽 절반/slam-v1",
+  "part-ring/앞쪽 절반/shadow-v1",
+  "part-ring/뒤쪽 절반",
+  "part-ring/뒤쪽 절반/삼중 파문",
+  "part-ring/뒤쪽 절반/흡수 고리",
+  "part-ring/뒤쪽 절반/되돌이 파동",
+  "part-ring/뒤쪽 절반/blast-v1",
+  "part-ring/뒤쪽 절반/frost-v1",
+  "part-ring/뒤쪽 절반/slam-v1",
+  "part-ring/뒤쪽 절반/shadow-v1",
+  "part-beam/직선",
+  "part-beam/직선/섬광선",
+  "part-beam/곡선",
+  "part-beam/곡선/서리 곡선",
+  "part-beam/나선",
+  "part-beam/나선/별빛 나선"
+ ],
+ "drawings": {
+  "original/5": "7dda74a4a9282c944439069f540133c1f2f9fe4ae693d57b925d7b9b93d5fc96",
+  "original/9": "121dff21ed25c201beeb3fc7072dd3c68f59ed9fe07a6b887e1467d35352030a",
+  "original/1234": "9952cbb9232e58f81bcc4442518916822c0c47ee676f09fbb0addbbe221ab087",
+  "mixed-sizes/5": "1746b568d3f602f54bc9cce62fb2101e3a2d3106f6a2b58cdd5498b90e3f0565",
+  "mixed-sizes/9": "2f9c858611361df36422caf116bfb231d14df68a60801429edded36d78df7e1e",
+  "mixed-sizes/1234": "e23647c1ea5e570dfc67e5bb9fad1f117623d5561773aee9bd90a423baf18383",
+  "mixed-sizes-2/5": "5bb60fcb0ef9d9844ae21b8ae5016458aff092039c416294fe9039836c33fcaa",
+  "mixed-sizes-2/9": "601f04ff095618aa2d6b3ba08b4d9229258e5874eac375fa507f8b692d1ef9b7",
+  "mixed-sizes-2/1234": "84fd6507964b00613517826bb54731edd5ed51730c0c44a8ebb862d63369afc0"
+ },
+ "document": {
+  "saved": {
+   "schema": "vfx-studio/guided-authoring@1",
+   "id": "layers-before",
+   "name": "이전 작업",
+   "seed": 17,
+   "cues": [
+    {
+     "id": "part-smoke-1",
+     "effect": "part-smoke",
+     "phase": "impact",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0,
+     "duration": 1.65,
+     "offsetX": 0,
+     "offsetY": 0,
+     "enabled": true,
+     "options": {
+      "style": "뭉게연기",
+      "color": "#b49588",
+      "accentColor": "#ffd395",
+      "count": 15,
+      "rise": 50,
+      "drift": 12,
+      "startSize": 10,
+      "spread": 40,
+      "turbulence": 6,
+      "ending": "서서히 사라짐",
+      "opacity": 1,
+      "lifetime": 100,
+      "glow": 0,
+      "edition": "mixed-sizes"
+     }
+    }
+   ],
+   "scene": {
+    "type": "layers",
+    "duration": 0
+   }
+  },
+  "projects": [
+   "82951d14871786d86cc0adfc92402f4a6e8d31a6bb0da1622a20ace99d6c9078"
+  ]
+ }
+}

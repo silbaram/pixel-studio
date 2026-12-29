@@ -1,0 +1,245 @@
+﻿효과,이름,규칙,기본판,고를 수 있는 다른 확정판,기본판 이름
+moves/arrow-shot,화살 발사,A 확정,bowed-arrow,trembling-arrow,재제작 · 휘었다 튕기는 화살
+moves/dash-strike,돌진 타격,A 확정,lagging-dust,floor-line-dash,재제작 · 먼지가 뒤따르는 돌진
+moves/earth-stomp,대지 강타,유일 확정,rising-seam,,재제작 · 발끝에서 번지는 균열
+moves/fireball-throw,파이어볼 던지기,A 확정,tempered-fire,splashing-fire,재제작 · 식으며 퍼지는 불덩이
+moves/ground-pound,지면 내리찍기,A 확정,pressed-floor,lifted-floor,재제작 · 눌렸다 들리는 지면
+moves/holy-smite,신성 강타,A 확정,bevelled-hammer,falling-weight,재제작 · 각진 빛의 망치
+moves/ice-lance-throw,얼음 창 던지기,A 확정,faceted-lance,rooting-lance,재제작 · 면이 선 얼음 창
+moves/lightning-call,번개 소환,A 확정,relit-path,answering-bolt,재제작 · 같은 길로 다시 치는 번개
+moves/meteor-call,운석 소환,A 확정,driven-boulder,opened-rift lone-meteor,재제작 · 바닥에 박히는 운석
+moves/pistol-shots,연속 발사,A 확정,heavier-third,pierced-smoke,재제작 · 마지막이 무거운 세 발
+moves/rocket-launcher,발사와 폭발,A 확정,piercing-blast,sagging-rocket,재제작 · 표적을 뚫고 식는 폭발
+moves/sword-combo,연속 베기,A 확정,blazing-finish,three-weights,재제작 · 불기둥으로 맺는 연속 베기
+fire/brazier,화로,유일 확정,banked-coals,,재제작 · 불씨가 튀는 화로
+fire/campfire,모닥불,유일 확정,warm-hearth,,재제작 · 장작 사이 금빛 불심
+fire/candle,촛불,유일 확정,wick-glow,,재제작 · 은은한 심지 빛
+fire/fire-breath,화염 숨결,대표 확정,forked-licking-breath-smoke,forked-breath trailing-smoke forked-breath-smoke licking-breath forked-licking-breath licking-breath-smoke,"두 겹으로 갈라지는 불길, 휘어 오르는 불끝과 풀리는 연기"
+fire/fire-ring,불의 고리,유일 확정,waving-ring,,높낮이가 이는 불의 고리
+fire/fire-tornado,불 회오리,대표 확정,whirling-fire-smoke,whirling-fire wound-smoke,감겨 도는 불길과 풀리는 연기
+fire/fireball,파이어볼,유일 확정,streaming-tail,,뒤로 풀리는 불꼬리
+fire/flame-pillar,화염 기둥,대표 확정,slim-core-soot-dust-torn,slim-core skirting-dust slim-core-dust lifted-soot lifted-soot-dust slim-core-soot slim-core-soot-dust torn-column slim-core-torn skirting-dust-torn slim-core-dust-torn lifted-soot-torn lifted-soot-dust-torn slim-core-soot-torn,"좁은 흰 심, 밀려 깔리는 먼지, 풀리는 그을음과 찢겨 무너지는 불기둥"
+fire/flamethrower,화염 분사,대표 확정,varied-tongues-smoke,varied-tongues curled-smoke,크고 작은 불끝과 되말리는 매연
+fire/meteor,운석 낙하,대표 확정,streaming-fire-smoke,falling-smoke streaming-fire,꼬리를 끄는 불덩이와 꼬리에서 이어지는 연기
+fire/spirit-flame,영혼불,유일 확정,flickering-soul,,재제작 · 일렁이는 영혼불
+fire/torch,횃불,유일 확정,pitch-flame,,재제작 · 송진이 흐르는 횃불
+explosions/barrel-explosion,폭발 통,대표 확정,drum-fire-smoke,oily-smoke drum-fire,통에서 솟는 불기둥과 검은 연기
+explosions/big-explosion,대폭발,재료,plume:rolling-fire fire:fanned-fire smoke:stacked-smoke,,재료 22개 가운데 3개가 확정판: 한 덩이로 도는 불결 / 사방으로 뻗는 불길 / 세 번 솟는 연기
+explosions/cartoon-pow,만화 타격,유일 확정,rubber-burst,,재제작 · 고무처럼 출렁이는 별
+explosions/dirt-explosion,흙 폭발,대표 확정,rising-dirt-landing,rising-dirt landing-dust,솟는 흙먼지와 떨어진 자리마다 이는 흙먼지
+explosions/firework-burst,둥근 불꽃놀이,유일 확정,petal-haze-2,,꽃잎처럼 번지는 연무 2차
+explosions/firework-rocket,야자수 불꽃놀이,재료,sim-vapour:hung-haze,,재료 10개 가운데 1개가 확정판: 하늘에 걸린 연무
+explosions/grenade,소형 폭발,대표 확정,spitting-fire-smoke,burst-smoke spitting-fire,짧게 튀는 불길과 말리는 연기
+explosions/implosion,내파,유일 확정,spiral-rebound,,재제작 · 나선 흡입과 반동
+explosions/nuke,대형 구름 폭발,재료,sim-smoke:base-surge,,재료 13개 가운데 1개가 확정판: 바닥을 훑는 폭풍 먼지
+explosions/plasma-explosion,플라스마 폭발,유일 확정,parted-plasma,,서로 갈라져 뻗는 방전
+explosions/small-explosion,지면 폭발,대표 확정,torn-fire-curling-4,curling-smoke curling-smoke-4 torn-fire torn-fire-curling,찢겨 오르는 불길과 말려 오르는 연기 4차
+explosions/smoke-bomb,연막,대표 확정,rolling-lumps-2,rolling-lumps,크고 작은 덩이 2차
+water/bubbles,물거품,유일 확정,surfacing-bubbles,,재제작 · 수면에서 터지는 거품
+water/drip,물방울 낙하,유일 확정,crowned-drop,,재제작 · 왕관과 두 번째 물결
+water/fountain,분수,유일 확정,falling-beads,,재제작 · 물방울이 번지는 분수
+water/geyser,간헐천,유일 확정,mist-crown,,재제작 · 물마루와 흩어지는 김
+water/rain-splash,빗물 튐,유일 확정,rain-crowns,,재제작 · 빗방울과 물보라
+water/ripples,수면 파동,유일 확정,second-ripple,,재제작 · 되튄 방울이 만드는 파문
+water/splash,물 튀김,유일 확정,ripple-crown,,재제작 · 왕관처럼 솟는 물막
+water/water-jet,물 분사,유일 확정,frayed-stream,,끝이 갈라지는 물줄기
+water/water-orb,물 구체,유일 확정,clear-current,,재제작 · 맑은 물 구체
+water/waterfall,폭포,유일 확정,cascading-foam,,재제작 · 바위 사이로 쏟아지는 폭포
+water/wave-crash,부서지는 파도,대표 확정,hollow-wave-torn-foam,hollow-wave,속이 파여 말리는 파도와 뜯겨 넘어가는 거품
+water/whirlpool,소용돌이,유일 확정,inward-spiral,,재제작 · 안으로 감기는 물살
+ice/blizzard-vortex,눈보라 소용돌이,대표 확정,long-gusts,swept-mist,끊기지 않고 감기는 바람 띠
+ice/freeze,빙결,재료,sim-vapour:foot-chill line:cut-edges,,재료 12개 가운데 2개가 확정판: 발치로 깔리는 냉기 / 그늘진 단면으로 갈라지는 조각
+ice/frost-breath,냉기 숨결,유일 확정,clear-strands,,선명한 갈래
+ice/frost-nova,서리 파동,대표 확정,narrow-glow-frost,narrow-glow creeping-frost,좁은 발광과 바닥을 기는 냉기
+ice/ice-crystal,얼음 결정,유일 확정,refracted-ice,,재제작 · 빛이 꺾이는 얼음
+ice/ice-lance,얼음 창,대표 확정,torn-wake,curled-chill,갈래로 찢겨 흐르는 서리
+ice/ice-shatter,얼음 파열,유일 확정,cube-chips,,모서리가 남은 얼음 부스러기
+ice/ice-spikes,얼음 가시,유일 확정,heaped-splinters,,모로 서서 쌓이는 가시 부스러기
+ice/icicle-fall,고드름 낙하,유일 확정,faceted-fall,,재제작 · 결을 따라 부서지는 고드름
+ice/snowflake-burst,눈송이 폭발,유일 확정,drifting-crystals,,재제작 · 흩날리는 눈결정
+lightning/ball-lightning,구형 번개,유일 확정,held-path,,경로 유지
+lightning/chain-lightning,연쇄 번개,유일 확정,link-wisps,,마디마다 풀리는 잔연
+lightning/charge-up,전기 충전,재료,sim-smoke:spent-haze stroke:flung-bolts-lit,,재료 13개 가운데 2개가 확정판: 맴도는 잔연 / 빛을 두른 채 뻗는 번개
+lightning/electrified,감전,유일 확정,grounded-arcs,,재제작 · 발끝으로 흐르는 전류
+lightning/lightning-strike,낙뢰,유일 확정,scorch-haze,,그을린 자리의 잔연
+lightning/plasma-ball,플라스마 볼,유일 확정,branching-glass,,재제작 · 유리를 타고 갈라지는 전류
+lightning/spark-arc,상승 전류,유일 확정,climbing-arc-lit,,빛을 이고 오르는 전류
+lightning/storm-cloud,폭풍 구름,유일 확정,forked-storm,,재제작 · 먹구름 아래 갈라지는 번개
+lightning/tesla-coil,전기 코일,유일 확정,rooted-bolt-lit,,빛과 함께 식는 방전
+lightning/thunderclap,천둥 파동,재료,stroke:clapped-bolts-lit crackle:fading-sparks,,재료 15개 가운데 2개가 확정판: 빛을 두른 채 내리친 번개 / 식으며 사그라드는 잔전류
+lightning/zap-hit,전기 타격,대표 확정,gripping-arc-lit-contact-wisp,contact-wisp gripping-arc-lit,빛까지 물고 있는 전류와 풀리는 잔연
+scifi/emp-blast,전자기 파동,유일 확정,dying-charge,,꺼진 장치의 연기
+scifi/energy-core,에너지 코어,유일 확정,pulse-reactor,,재제작 · 맥동하는 에너지 코어
+scifi/force-field,에너지 보호막,유일 확정,resonant-dome,,재제작 · 파동이 번지는 유리 돔
+scifi/glitch,화면 오류,유일 확정,torn-signal,,재제작 · 어긋났다 돌아오는 화면
+scifi/hologram,홀로그램,유일 확정,scanning-prism,,재제작 · 빛으로 읽는 결정
+scifi/jetpack,추진 불꽃,유일 확정,driven-smoke,,아래로 밀려 퍼지는 연기
+scifi/laser-grid,광선 격자,유일 확정,sweeping-lasers,,재제작 · 교차하는 탐색광
+scifi/scanner,스캔,유일 확정,scanning-relief,,재제작 · 몸의 굴곡을 읽는 판독선
+scifi/teleporter-pad,전송 발판,유일 확정,risen-veil,,걷혀 오르는 빛 막
+scifi/tractor-beam,견인 광선,유일 확정,lifting-stones,,재제작 · 돌을 끌어올리는 광선
+scifi/warp-in,전송 등장,재료,sim-vapour:parted-mist,,재료 14개 가운데 1개가 확정판: 좌우로 갈라지는 냉기
+scifi/warp-out,전송 퇴장,유일 확정,unspooling-body,,재제작 · 빛줄기로 풀리는 몸
+melee/claw-swipe,할퀴기,유일 확정,cooling-claws,,재제작 · 차례로 식는 세 자국
+melee/dagger-flurry,빠른 연속 베기,유일 확정,violet-flurry,,재제작 · 여섯 획과 마무리 베기
+melee/double-slash,교차 베기,유일 확정,crossed-cuts,,재제작 · 엇갈려 갈라지는 검기
+melee/hammer-smash,내려치기,유일 확정,slam-dust,,눌려 번지는 먼지
+melee/heavy-cleave,강한 베기,유일 확정,cleft-dust,,갈라 밀리는 먼지
+melee/scythe-reap,어둠 베기,유일 확정,unraveling-scythe,,재제작 · 냉기와 말리는 연무
+melee/spear-sweep,하단 휩쓸기,유일 확정,wake-dust,,쓸려 가는 먼지
+melee/spin-slash,회전 베기,유일 확정,recoiling-arc,,재제작 · 반동하는 회전 검기
+melee/sword-slash,초승달 베기,유일 확정,layered-crescent,,재제작 · 두 겹의 푸른 잔상
+melee/thrust,찌르기,유일 확정,piercing-rings,,재제작 · 관통하는 두 고리
+melee/uppercut,올려치기,유일 확정,springing-star,,재제작 · 되튀는 타격별
+melee/whip-crack,파동 타격,유일 확정,braided-whip,,재제작 · 파열과 되감기
+impacts/blunt-hit,둔탁한 타격,유일 확정,rebounding-dust,,재제작 · 가라앉는 분진
+impacts/bullet-impact,벽면 충돌,유일 확정,chipped-wall,,재제작 · 돌조각과 탄흔
+impacts/crit-hit,치명타,유일 확정,cleaved-star,,재제작 · 갈라지는 별
+impacts/ground-slam,지면 강타,대표 확정,golden-impact,rolling-front slam-cracks,재제작 · 바위를 깨뜨리는 금빛 충격파
+impacts/heavy-landing,무거운 착지,대표 확정,landing-cracks,stamped-dust,발밑에서 갈라지는 지면
+impacts/hit-flash,피격 점멸,유일 확정,spreading-shock,,재제작 · 상처에서 번지는 충격
+impacts/hit-spark,타격 불꽃,유일 확정,splitting-sparks,,재제작 · 갈라지는 불티
+impacts/impact-frame,타격 강조,유일 확정,parting-strokes,,재제작 · 무게대로 빠지는 획
+impacts/parry,튕겨내기,유일 확정,rebounding-blades,,재제작 · 맞물려 튕기는 칼날
+impacts/ricochet,튕김 궤적,유일 확정,skimming-shot,,재제작 · 바닥을 스치는 탄환
+impacts/shield-block,방어막 충돌,유일 확정,bent-shell,,눌려 휘는 방어막
+projectiles/arrow,화살 비행,유일 확정,flexing-fletching,,재제작 · 휘날리는 화살깃
+projectiles/bullet-tracer,빛 궤적,유일 확정,copper-tracer,,재제작 · 구리 탄두와 금빛 잔선
+projectiles/cannonball,포물선 비행,유일 확정,rolling-gunsmoke,,말리는 포연
+projectiles/energy-disc,에너지 원반,유일 확정,hooked-saw,,재제작 · 맞물려 도는 갈고리 날
+projectiles/flare,신호 섬광,유일 확정,lit-plume,,불빛을 머금은 연기
+projectiles/homing-missile,유도 비행,대표 확정,flung-fire-trail,hanging-trail flung-fire,한쪽으로 튀는 불꽃과 궤적에 걸린 연기
+projectiles/laser-bolt,붉은 광탄,유일 확정,winding-bolt,,재제작 · 감겨 도는 빛띠
+projectiles/magic-missile,마법탄,유일 확정,spiral-missile,,재제작 · 풀리는 보랏빛 궤도
+projectiles/muzzle-pistol,짧은 발사광,유일 확정,hooked-wisp,,갈고리로 말리는 연기
+projectiles/muzzle-shotgun,넓은 발사광,유일 확정,rolling-blast,,밀려 구르는 포연
+projectiles/muzzle-smg,연속 발사광,유일 확정,shoved-smoke,,재제작 · 반동에 밀리는 총구 연기
+projectiles/plasma-shot,플라스마탄,유일 확정,arcing-plasma,,재제작 · 방전하는 녹색 핵
+projectiles/rocket,추진 비행,유일 확정,rolling-exhaust,,재제작 · 마름모 불꽃과 뒤틀린 연기
+spawn/coin-drop,동전 드롭,유일 확정,tumbling-coins,,재제작 · 튀고 구르는 금화
+spawn/disintegrate,빛 분해,유일 확정,windborne-shards,,재제작 · 바람에 흩어지는 조각
+spawn/dissolve-burn,연소 소멸,재료,sim-smoke:ember-smoke,,재료 11개 가운데 1개가 확정판: 타며 풀리는 연기
+spawn/egg-hatch,부화,유일 확정,cracking-shell,,재제작 · 금빛이 새는 알껍질
+spawn/poof,연기 소멸,유일 확정,bitten-puff,,재제작 · 아래부터 비어 가는 연기
+spawn/respawn-beam,부활 광선,유일 확정,restoring-beam,,재제작 · 빛으로 되살리는 몸
+spawn/shatter-death,빙결 소멸,재료,sim-vapour:broken-chill,,재료 9개 가운데 1개가 확정판: 깨지며 빠지는 냉기
+spawn/soul-rise,영혼 상승,유일 확정,rising-spirit,,재제작 · 물결치는 영혼
+spawn/spawn-portal,소환문,유일 확정,portal-breath,,문이 뱉는 연기
+spawn/summon-rise,소환 등장,유일 확정,ringed-smoke,,마법진 둘레로 번지는 연기
+arcane/arcane-beam,마력 광선,유일 확정,twisted-beam,,재제작 · 속이 빈 빛의 밧줄
+arcane/arcane-missiles,연속 마법탄,A 확정,splintering-darts,homing-darts,재제작 · 온 길로 찢겨 튀는 다섯 발
+arcane/arcane-orb,마력 구체,유일 확정,orbit-trails,,꼬리를 끄는 궤도
+arcane/blink-in,점멸 등장,유일 확정,spiral-arrival,,재제작 · 나선으로 모이는 빛
+arcane/blink-out,점멸 퇴장,유일 확정,shattering-departure,,재제작 · 파편으로 흩어지는 잔상
+arcane/magic-circle-cast,마법진 발동,유일 확정,runic-pillar,,재제작 · 룬에서 솟는 직선 빛기둥
+arcane/mana-burst,마력 폭발,유일 확정,torn-pulse,,찢기며 번지는 파동
+arcane/portal,차원문,유일 확정,spiral-gate,,재제작 · 별빛을 빨아들이는 차원문
+arcane/rune-circle,룬 마법진,유일 확정,orbiting-runes,,재제작 · 빛이 도는 열두 룬
+arcane/spell-charge,주문 충전,유일 확정,gathered-strands,,감겨 모이는 마력 줄기
+arcane/star-fall,별똥별 낙하,유일 확정,trailing-stars,,재제작 · 꼬리를 끄는 별똥별
+arcane/time-stop,시간 정지,유일 확정,shattered-dial,,재제작 · 얼어붙는 시계
+holy/blessing,축복,유일 확정,falling-gold,,재제작 · 금빛이 내려앉는 축복
+holy/divine-shield,신성 보호막,유일 확정,gilded-sphere,,재제작 · 금빛 구면 보호막
+holy/feather-burst,깃털 폭발,유일 확정,drifting-feathers,,재제작 · 흩날리는 깃털
+holy/halo,빛의 후광,유일 확정,gilded-orbit,,재제작 · 빛이 도는 금고리
+holy/heal,치유,유일 확정,blooming-hearts,,재제작 · 꽃잎과 솟아오르는 하트
+holy/heal-aoe,범위 치유,유일 확정,sprouting-ring,,재제작 · 새싹이 돋는 치유 고리
+holy/holy-pillar,신성 기둥,유일 확정,converging-rays,,재제작 · 한 점에 모이는 금빛 기둥
+holy/resurrection,부활,유일 확정,rising-wings,,재제작 · 황금 날개의 부활
+holy/smite,천벌,유일 확정,struck-dust,,꽂혀 퍼지는 먼지
+holy/sunburst,태양광,유일 확정,radiant-spokes,,재제작 · 뻗어 나가는 햇살
+shadow/black-hole,블랙홀,유일 확정,bent-starlight,,재제작 · 휘어지는 별빛
+shadow/curse,저주,유일 확정,fractured-skull,,재제작 · 갈라지는 해골 각인
+shadow/dark-explosion,어둠 폭발,유일 확정,curling-void,,재제작 · 말리며 흩어지는 어둠
+shadow/eclipse,일식,유일 확정,pearl-corona,,재제작 · 일식의 진주빛 후광
+shadow/grasping-hands,그림자 손,유일 확정,locking-grasp,,재제작 · 움켜쥐고 끌어내리는 손
+shadow/hex-sigil,저주 문양,유일 확정,shattering-sigil,,재제작 · 부서지는 칠각별
+shadow/life-steal,생명 흡수,유일 확정,returning-blood,,재제작 · 방울져 돌아오는 피
+shadow/necro-skulls,망령 해골,유일 확정,orbiting-skulls,,재제작 · 불길을 도는 망령 해골
+shadow/shadow-flames,그림자 불꽃,유일 확정,violet-wisps,,감겨 오르는 보랏빛 연기
+shadow/shadow-tendrils,그림자 촉수,유일 확정,coiling-tendrils,,재제작 · 휘감는 그림자 촉수
+shadow/soul-drain,영혼 흡수,유일 확정,crystal-drain,,재제작 · 영혼을 끌어당기는 수정
+shadow/void-orb,공허 구체,유일 확정,inward-void,,재제작 · 어둠으로 감기는 빛
+status/bleeding,출혈,유일 확정,pulsing-drops,,재제작 · 맥박에 맺히는 핏방울
+status/burning,연소,유일 확정,flaring-embers,,재제작 · 번져 오르는 불길
+status/charmed,매혹,유일 확정,double-beat,,재제작 · 두 번 뛰는 하트
+status/confused,혼란,유일 확정,orbiting-questions,,재제작 · 나선 위의 물음표
+status/cursed,저주 상태,유일 확정,coalescing-skull,,재제작 · 연기로 맺히는 해골
+status/frozen,한기,유일 확정,branching-frost,,재제작 · 가지처럼 자라는 서리
+status/haste,가속,유일 확정,streaming-afterimages,,재제작 · 흩어지는 잔상
+status/petrified,석화,재료,sim-smoke:settling-dust,,재료 9개 가운데 1개가 확정판: 가라앉는 돌가루
+status/poisoned,중독,유일 확정,clinging-venom,,재제작 · 늘어지는 독방울
+status/rage,분노,유일 확정,seething-cracks,,재제작 · 열기로 갈라지는 바닥
+status/sleep,수면,유일 확정,breathing-letters,,재제작 · 숨결을 타는 글자
+status/slowed,감속,유일 확정,weighted-clock,,재제작 · 묵직한 유리 시계
+status/stunned,기절,유일 확정,dizzy-orbit,,재제작 · 별과 새의 궤도
+nature/acid-splash,산성 튐,유일 확정,etching-splash,,재제작 · 파고드는 산성 방울
+nature/boulder,바위 낙하,유일 확정,carried-dust,,쏠려 솟는 먼지
+nature/earth-spike,대지 가시,유일 확정,breach-dust,,뚫고 나온 흙먼지
+nature/healing-bloom,치유의 꽃,유일 확정,petal-light,,재제작 · 금빛 꽃술과 흩날리는 꽃잎
+nature/leaf-storm,나뭇잎 폭풍,유일 확정,floor-eddy,,발밑을 쓸고 도는 바람
+nature/poison-cloud,독구름,유일 확정,rolling-miasma,,재제작 · 낮게 말리는 독구름
+nature/quake,지진,유일 확정,rift-dust,,갈라진 틈의 먼지
+nature/root-snare,뿌리 속박,유일 확정,loosened-dust,,풀려 흩어지는 흙먼지
+nature/spore-burst,포자 폭발,유일 확정,luminous-spores,,재제작 · 갓 위로 퍼지는 포자
+nature/thorns,가시 지대,대표 확정,trail-dust-sunken,trail-dust sunken-dust,가시마다 이는 흙먼지와 가라앉는 흙먼지
+nature/tornado,회오리바람,유일 확정,wind-and-stone,,재제작 · 잎과 돌을 감아 올리는 회오리
+nature/toxic-puddle,독 웅덩이,유일 확정,bursting-oil,,재제작 · 터지고 가라앉는 독액
+nature/vine-whip,덩굴 채찍,유일 확정,thorn-lash,,재제작 · 가시 덩굴 채찍
+weather/aurora,오로라,유일 확정,flowing-curtains,,재제작 · 굽이치는 빛의 장막
+weather/blizzard,눈보라,유일 확정,driven-snow,,재제작 · 눈가루를 일으키는 돌풍
+weather/cherry-blossoms,벚꽃비,유일 확정,drifting-blossoms,,재제작 · 바람을 타는 벚꽃비
+weather/clouds,구름,유일 확정,moonlit-clouds,,재제작 · 달빛을 머금은 구름
+weather/falling-leaves,낙엽,유일 확정,gusting-leaves,,재제작 · 돌풍에 뒤집히는 낙엽
+weather/fireflies,반딧불이,유일 확정,meadow-lanterns,,재제작 · 풀잎을 비추는 반딧불이
+weather/fog,안개,유일 확정,rolling-fog,,재제작 · 발밑에 감기는 안개
+weather/god-rays,빛내림,유일 확정,shifting-sunbeams,,재제작 · 틈새로 번지는 햇살
+weather/rain,비,유일 확정,rippling-rain,,재제작 · 파문을 남기는 비
+weather/shooting-stars,유성,유일 확정,fragmenting-stars,,재제작 · 파편을 남기는 유성
+weather/snow,눈,유일 확정,turning-flakes,,재제작 · 돌며 내려앉는 눈
+weather/storm,폭풍,유일 확정,return-stroke,,재제작 · 두 번 내리치는 번개
+ui/achievement,업적 알림,유일 확정,swinging-medal,,재제작 · 흔들리는 금메달
+ui/coin-collect,동전 획득,유일 확정,golden-tally,,재제작 · 쌓이는 금화
+ui/combo-counter,연속 타격 표시,유일 확정,timed-combo,,재제작 · 배수 강조와 시간 막대
+ui/confetti,축하 꽃가루,유일 확정,tumbling-paper,,재제작 · 공기를 타는 종이와 리본
+ui/countdown,카운트다운,유일 확정,breaking-countdown,,재제작 · 깨지는 시간 고리
+ui/crit-number,치명타 숫자,유일 확정,stamped-crit,,재제작 · 금빛 숫자와 치명타 표식
+ui/damage-number,피해 숫자,유일 확정,bouncing-damage,,재제작 · 두 번 튀는 피해 숫자
+ui/exclamation,느낌표,유일 확정,springing-mark,,재제작 · 두 번 튀는 느낌표
+ui/health-bar-hit,체력 감소,유일 확정,amber-loss,,재제작 · 금 간 호박색 체력 칸
+ui/heart-lost,하트 감소,유일 확정,split-heart,,재제작 · 갈라지는 붉은 하트
+ui/level-up,레벨 상승,유일 확정,golden-letters,,재제작 · 솟는 기둥과 금빛 글자
+ui/quest-complete,의뢰 완료,유일 확정,stamped-ribbon,,재제작 · 금빛 도장과 붉은 천
+pickups/chest-open,상자 열기,유일 확정,tumbling-treasure,,재제작 · 쏟아지는 금화와 보석
+pickups/coin-spin,동전 회전,유일 확정,gliding-reflection,,재제작 · 금빛 반사광
+pickups/collect-burst,획득 섬광,유일 확정,twinkling-burst,,재제작 · 두 고리와 별빛
+pickups/crystal-shard,결정 조각,유일 확정,amber-facets,,재제작 · 금이 빛나는 호박석
+pickups/gem-spin,보석 회전,유일 확정,ruby-facets,,재제작 · 빛을 머금은 루비
+pickups/heart-pickup,회복 하트,유일 확정,pulsing-heart,,재제작 · 두 번 뛰는 하트
+pickups/key-glint,열쇠 반짝임,유일 확정,silver-glint,,재제작 · 모서리를 타는 은빛
+pickups/loot-beam,전리품 광선,유일 확정,surging-beacon,,재제작 · 맥동하는 전리품 광선
+pickups/potion,물약,유일 확정,sloshing-elixir,,재제작 · 유리병 속 출렁이는 물약
+pickups/power-star,힘의 별,유일 확정,radiant-star,,재제작 · 빛이 도는 금별
+pickups/xp-orb,경험치 구슬,유일 확정,trailing-orb,,재제작 · 꼬리가 휘는 구슬
+transitions/blinds,블라인드 전환,유일 확정,swinging-slats,,재제작 · 줄에 걸려 출렁이는 나무판
+transitions/burn-away,연소 전환,유일 확정,running-embers,,재제작 · 가장자리를 타고 도는 불
+transitions/crt-off,브라운관 전환,유일 확정,springing-tube,,재제작 · 접혔다 튀어 켜지는 화면
+transitions/diamond-wipe,마름모 전환,유일 확정,locking-gems,,재제작 · 돌며 맞물리는 보석
+transitions/glitch-wipe,오류 전환,유일 확정,stalled-bands,,재제작 · 멈칫거리다 튀는 신호 띠
+transitions/iris,원형 전환,유일 확정,leaved-iris,,재제작 · 맞물려 닫히는 조리개
+transitions/pixel-dissolve,픽셀 전환,유일 확정,locking-pixels,,재제작 · 밀려 나와 잠기는 픽셀
+transitions/shatter-wipe,유리 전환,유일 확정,cracking-pane,,재제작 · 세 번 갈라지는 유리판
+transitions/slash-wipe,절단 전환,유일 확정,severed-dark,,재제작 · 잘려 미끄러지는 어둠
+transitions/star-iris,별 전환,유일 확정,whirling-star,,재제작 · 끝이 휘어 도는 금별
+critters/bat,박쥐,유일 확정,moonlit-wings,,재제작 · 달빛을 받는 날개
+critters/bird,새,유일 확정,soaring-feathers,,재제작 · 활공하는 날개
+critters/butterfly,나비,유일 확정,iridescent-wings,,재제작 · 빛깔이 바뀌는 날개
+critters/eyeball,눈알,유일 확정,watchful-iris,,재제작 · 시선을 좇는 홍채
+critters/fish-school,물고기 떼,유일 확정,silver-shoal,,재제작 · 물결을 타는 은빛 무리
+critters/flying-skull,떠다니는 해골,유일 확정,blazing-skull,,재제작 · 불숨을 뿜는 해골
+critters/frog,개구리,유일 확정,leaping-catch,,재제작 · 파리를 낚아채는 도약
+critters/ghost,유령,유일 확정,rippling-sheet,,재제작 · 물결치는 천 자락
+critters/jellyfish,해파리,유일 확정,tidal-bell,,재제작 · 맥을 따라 빛나는 해파리
+critters/slime,슬라임,유일 확정,springy-slime,,재제작 · 늘었다 돌아오는 슬라임
+critters/snake,뱀,유일 확정,winding-scales,,재제작 · 물결치는 비늘
+critters/wisp,도깨비불,유일 확정,trailing-wisp,,재제작 · 바람을 타는 불꼬리

@@ -2,7 +2,9 @@ import {createFrame,clearFrame} from '../../../upstream/src/core/fx.js';
 import {materialSources,createPart,createParts} from './index.js';
 import {getMaterial} from './catalog.js';
 import {partRenderBounds} from './render-bounds.js';
-import {enhance,currentQuality,qualityStyle,setQuality,validateQuality} from './quality.js';
+import {besideVersion,enhance,currentQuality,qualityStyle,setQuality,validateQuality} from './quality.js';
+import {editionRoom,editionStyle,validateEdition} from './editions.js';
+import {newMargin,setMargin,validateMargin} from './margin.js';
 
 export const bundleSchema='pixel-studio/material-bundle@1';
 const commit=materialSources[0].commit;
@@ -13,6 +15,7 @@ export const newBundle=()=>({schema:bundleSchema,commit,name:'',timing:'active',
 export function newMaterialLayer(id){
   const layer={id,delay:0,hidden:false};
   setQuality(layer,currentQuality(id,layer));
+  setMargin(layer,newMargin(id));
   return layer;
 }
 const check=(ok,message)=>{if(!ok)throw Error(message);};
@@ -54,6 +57,8 @@ function validateBundle(input,{empty=false}={}){
     check(typeof row.hidden==='boolean','재료 표시 설정을 확인하세요.');
     const layer={id:row.id,delay:row.delay,hidden:row.hidden};
     if(Object.hasOwn(row,'quality'))layer.quality=validateQuality(row.id,row.quality);
+    if(Object.hasOwn(row,'edition'))layer.edition=validateEdition(row.id,row.edition);
+    if(Object.hasOwn(row,'margin'))layer.margin=validateMargin(row.id,row.margin);
     return layer;
   });
   return {schema:bundleSchema,commit,name:input.name.trim().normalize('NFC'),timing:input.timing,
@@ -159,9 +164,10 @@ export function createBundlePlayer(input){
   let extents,crop,frames=1;
   for(const row of doc.layers){
     const item=getMaterial(row.id),[first,last]=span(item,doc.timing);
-    const {size:[w,h],origin:[ox,oy],bounds:[l,t,r,b]}=partRenderBounds(item);
+    const {size:[w,h],origin:[ox,oy],bounds:[l,t,r,b]}=partRenderBounds(item,row.margin);
     extents=union(extents,[-ox,-oy,w-ox,h-oy]);
-    crop=union(crop,[l-ox,t-oy,r-ox,b-oy]);
+    const room=editionRoom(row.id,row.edition);
+    crop=union(crop,[l-ox-room[0],t-oy-room[1],r-ox+room[2],b-oy+room[3]]);
     frames=Math.max(frames,row.delay+last-first+1);
     if(row.hidden)continue;
     const source=item.source,offset=first-row.delay;
@@ -172,16 +178,20 @@ export function createBundlePlayer(input){
     }
     group.end=Math.max(group.end,last-offset);
     group.keys.push(item.key);
-    group.layers.push(row);
+    group.layers.push(besideVersion(row));
   }
   const [x,y,x1,y1]=extents;
   const frame=createFrame(x1-x,y1-y,x,y);
   for(const g of groups){
     // Expanded sources can visit one part multiple times between other
     // parts. Shade those writes in place without sorting by source line.
-    const stylePass=qualityStyle(g.source,g.layers);
+    // One layer can carry a chosen version and another a quality profile.
+    // A version takes the place of a profile that is a style, so every pass is styled by at most
+    // one of them. A grade is no style: it goes over the finished layer, with or without a version.
+    const version=editionStyle(g.source,g.layers,doc.options),profile=qualityStyle(g.source,g.layers);
+    const stylePass=version&&profile?(view,key,t)=>version(view,key,t)??profile(view,key,t):version??profile;
     g.options=stylePass?{...doc.options,stylePass}:doc.options;
-    if(!stylePass)g.passes=qualityPasses(g.layers);
+    if(!profile)g.passes=qualityPasses(g.layers);
   }
   const scratch=groups.some(g=>g.passes)?createFrame(frame.w,frame.h,x,y):null;
   // The bounds were measured using the default options. With another seed,

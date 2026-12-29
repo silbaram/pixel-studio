@@ -1,0 +1,69 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-glitch-climb",
+  "name": "화면 오류의 인물 + 몸을 타고 오르는 전류",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "pixelfx-scifi-glitch-1",
+      "effect": "pixelfx-scifi-glitch",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2.4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#14101f",
+          "#3b1f5c",
+          "#ff2e63",
+          "#ff7aa8",
+          "#2ef2ff",
+          "#b4fbff",
+          "#ffffff"
+        ],
+        "seed": 7,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "torn-signal"
+      }
+    },
+    {
+      "id": "kit-volt-wrap-1",
+      "effect": "kit-volt-wrap",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "volt.climb",
+        "tint": "green",
+        "form": "glow",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.95,
+        "amount": 1,
+        "life": 1,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

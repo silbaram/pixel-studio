@@ -1,0 +1,73 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-portal-tar",
+  "name": "소환문 + 열리며 튀어 오르는 그림자 방울",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "pixelfx-spawn-spawn-portal-1",
+      "effect": "pixelfx-spawn-spawn-portal",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.8,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#12081f",
+          "#2a0f4d",
+          "#481b8c",
+          "#7330d0",
+          "#a35cff",
+          "#cf9bff",
+          "#f1dcff",
+          "#ffffff"
+        ],
+        "width": 28,
+        "seed": 6,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "portal-breath"
+      }
+    },
+    {
+      "id": "kit-tar-drop-1",
+      "effect": "kit-tar-drop",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 1.4333,
+      "duration": 1.3,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "tar.leap",
+        "tint": "shadow",
+        "form": "blunt",
+        "studioScale": 1,
+        "size": 2,
+        "spread": 1.6,
+        "amount": 1,
+        "life": 1,
+        "tail": 1,
+        "land": 1,
+        "turn": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

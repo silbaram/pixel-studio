@@ -122,8 +122,9 @@ export function prepareRecipePreview(input){
   const recipe=structuredClone(validateSkillRecipe(input));
   const scenarios=new Map(recipe.scenarios.map(s=>[s.id,s]));
   const projects=bindingProjects(recipe);
-  let cursor;
-  return (scenarioId,time,options={})=>{
+  const compiled=Object.create(null),last={};
+  let cursor,played=null;
+  function draw(scenarioId,time,options){
     const scenario=scenarios.get(scenarioId);
     if(!scenario)throw Error('Unknown preview scenario: '+scenarioId);
     finite(time,0,scenario.duration,'Seek time');
@@ -131,8 +132,46 @@ export function prepareRecipePreview(input){
     dispatchThrough(cursor,time);
     const snapshot=cursor.runtime.snapshotAfter(Math.max(0,time-cursor.clock));
     const state={...snapshot,scenarioId,rejected:cursor.rejected.map(entry=>({...entry}))};
-    const result=renderEventScene(state,projects,{...options,projectByBinding:true});
-    if(options.includeFrame)return {frame:result.frame,stats:result.stats};
+    // The planes are handed over to the caller, so only a finished picture can be kept.
+    const result=renderEventScene(state,projects,{...options,projectByBinding:true,compiled,last:options.includeFrame?undefined:last});
+    if(options.nameOnly)return result;
+    if(options.includeFrame)return {state,frame:result.frame,stats:result.stats};
     return {state,stats:result.stats,width:result.width,height:result.height,rgba:result.rgba};
+  }
+  // Some drawings now and then take longer than one picture is shown. While they play on,
+  // the time left between two requests goes to the next pictures. A caller can keep them
+  // as long as nothing it asked for changes, so `still` says of a picture that it is the
+  // same for all of its 1/30 s. A layer that begins in between, or moves, makes it another.
+  const indexOf=time=>Math.floor(time*30+1e-6);
+  function still(scenarioId,time,options){
+    const n=indexOf(time),end=scenarios.get(scenarioId).duration;
+    const [first,last]=[n/30,(n+1)/30-1e-5].map(t=>draw(scenarioId,Math.min(t,end),{...options,nameOnly:true}));
+    return first!==null&&first===last;
+  }
+  function follow(scenarioId,time,options){
+    const at=indexOf(time),same=JSON.stringify([scenarioId,options]);
+    const steady=played?.same===same&&time>played.time&&at-played.at<=1;
+    played={scenarioId,time,options,at,same,steady,to:steady?Math.max(at,played.to):at};
+  }
+  function show(scenarioId,time,options={}){
+    const result=draw(scenarioId,time,options);
+    if(!last.slow||options.includeFrame)played=null;
+    else{
+      follow(scenarioId,time,options);
+      result.still=still(scenarioId,time,options);
+    }
+    return result;
+  }
+  // The caller had a picture already and tells what it shows now.
+  show.passed=time=>{if(played)follow(played.scenarioId,time,played.options);};
+  // Draws one of the next pictures, unless `most` of them are there.
+  show.ahead=most=>{
+    if(!played?.steady||played.to>=played.at+most)return null;
+    const {scenarioId,options}=played,index=played.to+1,time=index/30;
+    if(time>scenarios.get(scenarioId).duration)return null;
+    played.to=index;
+    const result=draw(scenarioId,time,options);
+    return {index,result:{...result,still:still(scenarioId,time,options)}};
   };
+  return show;
 }

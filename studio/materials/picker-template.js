@@ -4,8 +4,8 @@ export const template=`
   <div class="part-body">
     <section class="part-browse">
       <div class="part-filters">
-        <input id="part-search" type="search" aria-label="재료 검색" placeholder="이름, 원본, 역할 검색">
-        <select id="part-category" aria-label="원본 분류"><option value="">모든 분류</option></select>
+        <input id="part-search" type="search" aria-label="재료 검색" placeholder="이름, 효과, 역할 검색">
+        <select id="part-category" aria-label="효과 분류"><option value="">모든 분류</option></select>
         <select id="part-role" aria-label="재료 역할"><option value="">모든 역할</option></select>
         <button id="part-fav" aria-pressed="false">★ 즐겨찾기</button>
       </div>

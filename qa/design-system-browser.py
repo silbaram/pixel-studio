@@ -21,7 +21,7 @@ with studio_server(isolated=True) as base, chromium() as browser:
         samples = page.evaluate("""async bg => {
             const {createGuidedCue,createCatalogCueProject}=await import('../../src/core/guided-authoring.js');
             const {renderProject}=await import('../../src/core/runtime.js');
-            const {materials}=await import('../../src/effects/stage-materials.js');
+            const {materials,baseStyles}=await import('../../src/effects/stage-materials.js');
             const sheet=document.createElement('canvas');
             sheet.width=1080;
             sheet.height=80+materials.length*174;
@@ -38,7 +38,7 @@ with studio_server(isolated=True) as base, chromium() as browser:
             const results={};
             for(const [row,spec] of materials.entries()){
                 const cue=createGuidedCue(spec.id);
-                const samples=spec.options[0].values.map(style=>{
+                const samples=baseStyles(spec).map(style=>{
                     cue.options.style=style;
                     const project=createCatalogCueProject(cue,5);
                     const result=renderProject(project,project.duration*.4,{background:bg});

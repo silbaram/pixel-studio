@@ -349,7 +349,7 @@ water/drip#glow,물,물방울 낙하,물,발광,발광,빛,공통 기능,,발광
 water/drip#line,물,물방울 낙하,물,선과 광선,선,물,맥락 추정,필요,선과 광선 · 물방울 낙하의 여러 요소가 함께 그려질 수 있음,20,41,32,water/drip#line
 water/drip#ring,물,물방울 낙하,물,고리,파동,물,맥락 추정,필요,고리 · 물방울 낙하의 여러 요소가 함께 그려질 수 있음,36,47,46,water/drip#ring
 water/fountain#paint,물,분수,물,면 채색,형태,물,맥락 추정,필요,면 채색 · 분수의 여러 요소가 함께 그려질 수 있음,0,59,4,water/fountain#paint
-water/fountain#pool,물,분수,물,빛 웅덩이,발광,물,개별 단서,,분수의 빛 웅덩이 · pool,0,59,16,water/fountain#pool
+water/fountain#pool,물,분수,물,물웅덩이,발광,물,개별 단서,,분수의 물웅덩이 · pool,0,59,16,water/fountain#pool
 water/fountain#arc,물,분수,물,호,선,물,개별 단서,,분수의 호 · arc,0,59,30,water/fountain#arc
 water/fountain#solid,물,분수,물,원과 타원,형태,물,맥락 추정,필요,원과 타원 · 분수의 여러 요소가 함께 그려질 수 있음,0,59,0,water/fountain#solid
 water/fountain#glow,물,분수,물,발광,발광,빛,공통 기능,,발광 · 공통 glow 동작,0,59,6,water/fountain#glow

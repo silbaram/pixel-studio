@@ -28,3 +28,9 @@
 #inspector .variant-settings .option {margin:7px 0 0}
 #inspector .variant-settings .variant-appearance .option {margin:0;padding:0;border:0}
 #inspector .variant-settings .subtle {margin:4px 0 0;font-size:12px}
+#part-library .edition-control,.edition-control,.margin-control {flex-wrap:wrap}
+.edition-control small,.margin-control small {
+  flex-basis:100%;font-size:12px;font-weight:400;line-height:1.45;color:#a9bccd;
+  white-space:normal;word-break:keep-all
+}
+#inspector .margin-control input,.margin-control input {width:16px;height:16px;margin:0 2px 0 0;vertical-align:-3px;cursor:pointer}

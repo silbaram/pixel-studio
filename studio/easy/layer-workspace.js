@@ -26,7 +26,7 @@ export function setupLayerWorkspace({saveHint}){
   $('#save-status').textContent||='편집하면 자동 저장';
   $('.preview .stage-heading h2').textContent='캔버스';
   $('.inspector .panel-heading h2').textContent='레이어 속성';
-  $('#timeline-name').after($('#cue-count'));
+  $('#track-view').after($('#cue-count'));
   const player=document.createElement('div');
   player.id='layer-player';
   $('.preview').prepend(player);
@@ -37,14 +37,39 @@ export function setupLayerWorkspace({saveHint}){
   tracks.id='layer-tracks';
   $('.preview').append(tracks);
   tracks.append($('#timeline'),$('#preview-message'),$('.preview-bottom'));
-  $('#layer-sources').append($('#open-library'),$('#layer-add'),$('#create-vfx'));
-  $('#base-materials').append($('#open-materials'));
+  $('#layer-sources').append($('#open-library'),$('#open-materials'),$('#create-vfx'));
+  $('#effect-actions').append($('#layer-add'));
   $('#open-library').textContent='여러 개 선택 · 내 묶음';
-  $('#layer-add').textContent='효과 · 내 VFX';
+  $('#layer-add').textContent='내 VFX · 파일 가져오기';
   $('#layer-add').classList.remove('primary');
-  $('#open-materials span').textContent='＋ 재료 조합';
-  $('#open-materials small').textContent='여러 재료를 한 번에 추가';
+  $('#open-materials').textContent='재료 조합';
   $('#assembly-vfx-status').textContent=saveHint;
+
+  // On a narrow screen one panel shows at a time.
+  function showPanel(id){
+    for(const button of document.querySelectorAll('.layer-tabs button')){
+      const panel=button.getAttribute('aria-controls'),current=panel===id;
+      button.setAttribute('aria-pressed',String(current));
+      $('#'+panel).classList.toggle('inactive-panel',!current);
+    }
+  }
+  for(const button of document.querySelectorAll('.layer-tabs button'))button.onclick=()=>showPanel(button.getAttribute('aria-controls'));
+  // The wide library has an address of its own: `browse` names the list that is open. A reload shows the same list and adds nothing.
+  const wide=$('#library-wide');
+  let list=null;
+  function address(){
+    const url=new URL(location.href);
+    if(wide.getAttribute('aria-pressed')==='true')url.searchParams.set('browse',list);
+    else url.searchParams.delete('browse');
+    if(url.href!==location.href)history.replaceState(history.state,'',url);
+  }
+  function setWide(on){
+    wide.setAttribute('aria-pressed',String(on));
+    wide.textContent=on?'좁게':'넓게';
+    document.body.classList.toggle('library-wide',on);
+    address();
+  }
+  wide.onclick=()=>setWide(wide.getAttribute('aria-pressed')!=='true');
 
   function expand(panel){
     save.open=panel===save;
@@ -76,6 +101,8 @@ export function setupLayerWorkspace({saveHint}){
     panel.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
   }
   return {
+    showPanel,setWide,
+    viewed(view){list=view;address();},
     reset(){link.hidden=true;},
     saved(){link.hidden=false;},
     sync(doc){

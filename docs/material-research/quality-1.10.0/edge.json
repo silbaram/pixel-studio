@@ -1,0 +1,53 @@
+{
+  "fire/campfire#glow": {
+    "hits": [
+      {
+        "i": 40,
+        "a": 0,
+        "l": 1,
+        "pixels": 8
+      },
+      {
+        "i": 44,
+        "a": 0,
+        "l": 1,
+        "pixels": 8
+      },
+      {
+        "i": 65,
+        "a": 0,
+        "l": 1,
+        "pixels": 12
+      }
+    ],
+    "edgeFrames": 0
+  },
+  "projectiles/muzzle-shotgun#glow": {
+    "hits": [
+      {
+        "i": 3,
+        "a": 0,
+        "l": 6,
+        "pixels": 4
+      }
+    ],
+    "edgeFrames": 0
+  },
+  "status/charmed#glow": {
+    "hits": [
+      {
+        "i": 1,
+        "a": 0,
+        "l": 1,
+        "pixels": 28
+      },
+      {
+        "i": 37,
+        "a": 0,
+        "l": 1,
+        "pixels": 28
+      }
+    ],
+    "edgeFrames": 0
+  }
+}

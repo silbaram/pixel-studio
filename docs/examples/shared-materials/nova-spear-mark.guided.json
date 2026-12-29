@@ -1,0 +1,85 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-nova-spear-mark",
+  "name": "서리 파동 + 얼음빛으로 바꿔 끼운 창 휩쓸기 자국",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "pixelfx-ice-frost-nova-1",
+      "effect": "pixelfx-ice-frost-nova",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#151a3d",
+          "#212f6b",
+          "#2c58aa",
+          "#3a8bd8",
+          "#62c8f4",
+          "#a6ecff",
+          "#dcfbff",
+          "#ffffff"
+        ],
+        "reach": 104,
+        "seed": 4,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "narrow-glow-frost"
+      }
+    },
+    {
+      "id": "extracted-spear-sweep-slash-1",
+      "effect": "extracted-spear-sweep-slash",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.6333333333333333,
+      "enabled": true,
+      "offsetX": 0,
+      "offsetY": 0,
+      "placement": {
+        "scale": 1,
+        "rotation": 0,
+        "pivotX": -4,
+        "pivotY": 28
+      },
+      "options": {
+        "color": "#ffffff",
+        "speed": 1,
+        "opacity": 1,
+        "repeat": true,
+        "timing": "active",
+        "seed": 10,
+        "palette": [
+          "#0d2b57",
+          "#1a4c8f",
+          "#2f78c8",
+          "#58a6f2",
+          "#8fd0ff",
+          "#c9ecff",
+          "#ffffff"
+        ],
+        "quality": {
+          "version": "enhanced-v2",
+          "strength": 100
+        }
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

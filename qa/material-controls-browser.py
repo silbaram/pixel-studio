@@ -51,8 +51,9 @@ with studio_server(isolated=True) as base,chromium() as browser,TemporaryDirecto
     page.on("dialog",lambda d:d.accept())
     layer=base+'/pages/easy.html?layers=1'
     page.goto(layer)
-    assert page.locator('#base-materials [data-add-material]').count()==len(controls)
-    assert page.locator('#base-materials #add-ground-ring').count()==1
+    # The seven that a material set is made of, the shock wave and nothing twice.
+    assert page.locator('#material-results [data-add-material]').count()==len(controls)+1
+    assert page.locator('#material-results #add-ground-ring').count()==1
     for role,key,value in controls:
         name='시험 '+role
         page.click('[data-add-material="'+role+'"]')
@@ -146,7 +147,7 @@ with studio_server(isolated=True) as base,chromium() as browser,TemporaryDirecto
     page.set_viewport_size({'width':360,'height':800})
     page.click('[aria-controls="layer-browser"]')
     check_width('html')
-    check_width('#base-materials')
+    check_width('#material-results')
     page.click('[data-add-material="beam"]')
     pick(2)
     ready()
@@ -184,9 +185,11 @@ with studio_server(isolated=True) as base,chromium() as browser,TemporaryDirecto
     page.click('#undo')
     for role,_,_ in controls:
         page.get_by_role('button',name='맞았을 때 효과 추가').click()
-        page.click('#picker-my-materials')
-        assert page.locator('#preset-item option').count()==len(controls)
-        page.select_option('#preset-item','시험 '+role)
+        page.click('#picker-parts')
+        if page.get_attribute('#open-my-materials','aria-pressed')=='false':
+            page.click('#open-my-materials')
+        assert page.locator('#material-results [data-preset-name]').count()==len(controls)
+        page.click('#material-results [data-preset-name="시험 '+role+'"]')
         assert page.input_value('#preset-version')=='3'
         if role=='shards':
             capture('controls-shelf')

@@ -5,12 +5,17 @@ import {gameNotices,rendererNotice} from './game-notices.js';
 import {playerFiles,playerUsage} from './ready-package.js';
 import {buildStageAtlas} from '../../src/core/stage-atlas.js';
 import {encodeAtlasPng} from '../../src/core/png.js';
+import {sheetReport,sheetNote} from '../../src/core/sheet-size.js';
+import {clipOf,enlarge,percent,scaledWork,validSheetScale} from '../../src/core/sheet-fit.js';
 import {createFerrumBundle} from '../../src/adapters/ferrum.js';
+import {roomSources,sourceRoom} from '../../src/core/stage-room.js';
+import {cutNote,roomLoss,touchNote} from '../particles/room-words.js';
 
 function stageFiles(out,withSheet=false){
- const snapshot=out.handoff.guidedDocument;
+ const snapshot=out.handoff.guidedDocument,losses=roomSources(snapshot).map(source=>roomLoss(sourceRoom(source),source.name)).filter(Boolean);
  const instructions=[
   snapshot.name,
+  ...losses,
   '',
   '다시 편집하려면 '+(snapshot.scene?.type==='layers'?'VFX 제작':'스킬 제작')+'에서 이 ZIP을 끌어놓거나 열기에서 선택하세요. .guided.json도 열 수 있습니다.',
   '전투 테스트 → 작업 파일 열기에서 이 ZIP을 선택하고 표적에 사용을 누르세요. '+
@@ -36,7 +41,7 @@ function stageFiles(out,withSheet=false){
  return {
   [snapshot.id+'.guided.json']:serializeGuidedDocument(snapshot),
   [snapshot.id+'.skill.json']:serializeSkillRecipe(out.recipe),
-  [snapshot.id+'.handoff.json']:JSON.stringify(out.handoff,null,2),
+  [snapshot.id+'.handoff.json']:JSON.stringify(losses.length?{...out.handoff,losses}:out.handoff,null,2),
   ...gameNotices,'START-HERE-KO.txt':instructions.join('\n')
  };
 }
@@ -45,26 +50,36 @@ export async function buildStagePackage(snapshot){
  return zipBlob(stageFiles(compileGuidedDocument(snapshot)));
 }
 
-export async function buildStageReadyPackage(input,options={}){
+// `sheetScale` draws the whole work smaller for this sheet alone. The work and the recipe inside the package keep their size.
+export async function buildStageReadyPackage(input,{sheetScale=1,...options}={}){
  const out=compileGuidedDocument(input);
  const snapshot=out.handoff.guidedDocument;
- const atlas=await buildStageAtlas(out,options);
+ const small=validSheetScale(sheetScale)<1?scaledWork(snapshot,sheetScale):null;
+ if(sheetScale<1&&!small)throw Error('이 작업은 시트에 맞춰 줄여 저장할 수 없습니다. 투사체 경로와 25%보다 작은 효과는 줄이지 않습니다.');
+ const atlas=await buildStageAtlas(small?compileGuidedDocument(small):out,options);
  options.signal?.throwIfAborted();
  const {metadata,stats}=atlas, vfx=metadata.meta.vfx;
+ if(small)vfx.sheetScale=sheetScale;
  vfx.renderer.notice=rendererNotice;
+ const sheet=sheetReport(metadata);
  const png=await encodeAtlasPng(atlas);
  options.signal?.throwIfAborted();
  const files=stageFiles(out,true);
- files['stage.ferrum.json']=JSON.stringify(createFerrumBundle(atlas,{textureId:'stage-'+snapshot.id}),null,2);
+ // A clip of that engine ends at 256 frames. A longer sheet stays whole, and only the list for the engine passes over some of it.
+ const clip=clipOf(atlas),skipped=metadata.frames.length-clip.metadata.frames.length,skipping=skipped?'Ferrum2D는 한 클립에 256장까지 재생합니다. stage.ferrum.json만 '+metadata.frames.length+'장 가운데 '+skipped+'장을 건너뜁니다. 발사·타격과 마지막 장면, 전체 시간은 그대로이고 시트에는 모두 들어 있습니다.':'';
+ files['stage.ferrum.json']=JSON.stringify(createFerrumBundle(clip,{textureId:'stage-'+snapshot.id}),null,2);
  const help='START-HERE-KO.txt';
  files[help]=[
   snapshot.scene?'재생 위치는 효과의 중심입니다.':'투사체 경로는 미리보기와 같습니다. 재생 위치가 발사점입니다. 실제 표적에 맞춰 이동하려면 구간 연동 자료를 사용하세요.',
   '각 프레임의 duration에 따라 재생하세요. 투명 PNG의 빛은 배경에 따라 원본의 더하기 혼합과 다르게 보일 수 있습니다.',
-  ...(stats.frameCount<stats.requestedFrames?['한 시트에 맞춰 재생 시간을 유지하고 중간 프레임을 줄였습니다.']:[]),
-  ...(stats.clippedFrames?['화면 가장자리에 닿는 프레임이 있습니다. 위치와 배율을 확인하세요.']:[]),
+  ...(small?['시트의 그림은 작업의 '+percent(sheetScale)+' 크기입니다. 원래 크기로 보이려면 '+enlarge(sheetScale)+'배로 그리세요. 편집 원본과 레시피는 원래 크기 그대로입니다.']:[]),
+  ...(stats.frameCount<stats.requestedFrames?['한 시트에 맞춰 재생 시간을 유지하고 중간 프레임을 줄였습니다.'+(vfx.omittedAtMs?' '+stats.requestedFrames+'장 가운데 '+stats.frameCount+'장이 들어 있고, 빠진 시각은 atlas.json의 omittedAtMs에 있습니다.':'')]:[]),
+  ...(stats.clippedFrames&&!stats.cutFrames?[touchNote(stats.clippedFrames)]:[]),
+  ...(stats.cutFrames?[cutNote(stats.cutFrames)]:[]),
+  ...(snapshot.sheet&&!sheet.compatible?[sheetNote(sheet)]:[]),
   playerUsage(snapshot.scene?.type==='layers'?'VFX 제작':'스킬 제작',vfx.sourceProject,undefined,false),
-  'Ferrum2D용 stage.ferrum.json에는 atlas.png의 텍스처와 기준점, 프레임별 재생 시간이 들어 있습니다.',
-  '명령줄에서 다시 만들려면 node tools/render.mjs --project "이 파일.zip" --export-stage --out artifacts 를 실행하세요.',
+  'Ferrum2D용 stage.ferrum.json에는 atlas.png의 텍스처와 기준점, 프레임별 재생 시간이 들어 있습니다.'+(skipping?' '+skipping:''),
+  '명령줄에서 다시 만들려면 node tools/render.mjs --project "이 파일.zip" --export-stage'+(small?' --sheet-scale '+sheetScale:vfx.omittedAtMs?' --fewer-frames':'')+' --out artifacts 를 실행하세요.',
   files[help]
  ].join('\n\n');
  // A projectile can travel much further to one side of the firing point.
@@ -72,6 +87,6 @@ export async function buildStageReadyPackage(input,options={}){
  const preview={name:snapshot.name,width:2*Math.max(x,rect.width-x),height:2*Math.max(y,rect.height-y)};
  const blob=await zipBlob({...files,...playerFiles(preview,metadata,png)});
  options.signal?.throwIfAborted();
- return {blob,filename:'stage-'+snapshot.id+'.sheet.zip',durationMs:vfx.durationMs,...stats,
+ return {blob,filename:'stage-'+snapshot.id+'.sheet.zip',durationMs:vfx.durationMs,sheet,...stats,sheetScale,skipping,
   preview:{png,width:atlas.width,rgba:atlas.rgba,metadata}};
 }

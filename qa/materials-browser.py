@@ -117,6 +117,7 @@ with studio_server(isolated=True) as base, chromium() as browser, TemporaryDirec
     page.click("#undo")
     assert document()==edited
     page.get_by_role("button",name="쏠 때 효과 추가").click()
+    page.click("#picker-parts")
     page.click("#picker-materials")
     assert page.locator(".material-pick input:checked").count()==1
     assert page.is_hidden("#material-mode")

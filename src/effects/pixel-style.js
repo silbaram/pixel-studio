@@ -14,6 +14,52 @@ const profiles={
   }
 };
 
+// Values taken from one approved drawing, separate from the glow and beam
+// profiles above. Every group states where it was read and how far it holds.
+// None of them is a rule for other smoke, other materials or saved layers.
+const smoke={
+  // Dark to light. Highlights stay narrow and there is no additive light.
+  ink:['#201e32','#302c45','#413c56','#554f6a','#6e6681','#8b8198','#aaa1b3','#cec5cc'],
+  // The tone shown as the layer colour. A new colour is applied around it.
+  swatch:5,
+  // 41 drawings at 30 fps. The first and the last one are empty.
+  clock:{fps:30,frames:41,end:40,duration:1.35},
+  // Exponential rates: rolls open quickly, then slow down.
+  expansion:{reach:6.2,radius:8,start:.13},
+  // x travel, lift, size, start frame, curl direction, depth, break-up (0–1).
+  rolls:[
+    [-33,16,8,2,-1,-1,.41],[31,21,10,3,1,-1,.51],
+    [11,46,11,2,1,-1,.55],[-12,40,13,1,-1,-.7,.52],
+    [1,54,16,0,1,0,.62],[-21,20,13,1,-1,-.18,.51],
+    [21,15,12,1,1,0,.44],[5,24,17,1,-1,.28,.62],
+    [-10,17,12,3,1,.48,.6],[12,14,10,4,1,.73,.58],
+    [-1,11,10,5,-1,.91,.5],[-27,10,6,5,-1,.48,.42]
+  ],
+  // Which rolls remain when there are fewer: the column, both shoulders and
+  // the two in front of its foot, so the base never opens under the peak.
+  keep:[4,7,5,6,8,9,3,2,10,11,1,0],
+  // 248 is the most frames of this size that fit one exported sheet with its
+  // 2 px padding. A longer layer lowers its fps, as the other shapes do at 256.
+  canvas:{width:256,height:256,frames:248},
+  limits:{count:[6,12],rise:[24,44],spread:[60,100],drift:[-32,32],turbulence:[0,14],startSize:[2,14]}
+};
+const study='지면 연막 기준작 · docs/design-system/catalog.html?id=smoke.ground';
+const smokeEvidence={
+  ink:{source:study,scope:'고정 시점의 지면 연막. 공중·잔상·모닥불 연기는 따로 정한다.'},
+  swatch:{source:'편집기 이식',scope:'색상 조절에서 바꿀 단계. 기본 색이면 여덟 색이 그대로 나온다.'},
+  clock:{source:study,scope:'30fps 41장. 보이는 시간을 바꾸면 같은 비율로 늘거나 준다.'},
+  expansion:{source:study,scope:'같은 크기와 길이의 지면 연막.'},
+  rolls:{source:study,scope:'12덩이의 시작 0~5번, 이동, 말림과 풀리는 시점. 다른 형태의 기본값이 아니다.'},
+  keep:{source:'편집기 이식',scope:'연기 수를 줄일 때만 쓴다. 기준작은 12개 모두 그린다.'},
+  canvas:{source:'시드 1~1000의 범위 측정',scope:'지면 연막만. 발밑이 중심이며 기존 세 모양은 256×192px다. 프레임 상한은 출력 시트 한 장의 크기에서 나왔다.'},
+  limits:{source:'편집기 이식',scope:'시드 1~1000의 경계와 형태를 확인한 조절 범위.'}
+};
+function freeze(value){
+  for(const child of Object.values(value))if(child&&typeof child==='object')freeze(child);
+  return Object.freeze(value);
+}
+export const groundSmoke=freeze({material:'smoke',reference:'smoke.ground',...smoke,evidence:smokeEvidence});
+
 // Only accept the fields for this material. Copy arrays before freezing so
 // comparisons cannot alter defaults, another drawing, or the caller's data.
 export function pixelTokens(material,overrides={}){

@@ -1,0 +1,124 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-beam-only-rescue",
+  "name": "재료만으로 만든 구원의 빛",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-beam-shaft-1",
+      "effect": "kit-beam-shaft",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.4666,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "beam.strike",
+        "tint": "gold",
+        "form": "woven",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "tall": 1,
+        "turn": 0,
+        "plate": 1,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-glyph-ring-1",
+      "effect": "kit-glyph-ring",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.0667,
+      "duration": 0.7333,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "glyph.flare",
+        "tint": "gold",
+        "form": "double",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.7,
+        "amount": 1,
+        "life": 1,
+        "tilt": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-drift-feather-1",
+      "effect": "kit-drift-feather",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.1333,
+      "duration": 5.3333,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "drift.fall",
+        "tint": "shine",
+        "form": "body",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.8,
+        "amount": 1,
+        "life": 1,
+        "land": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "full"
+      }
+    },
+    {
+      "id": "kit-glint-cross-1",
+      "effect": "kit-glint-cross",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.1333,
+      "duration": 2.2333,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "glint.rise",
+        "tint": "gold",
+        "studioScale": 1,
+        "size": 1.4,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "tail": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "full"
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

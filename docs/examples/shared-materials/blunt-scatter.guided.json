@@ -1,0 +1,74 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-blunt-scatter",
+  "name": "둔탁한 타격 + 흩어져 남는 잔불",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-blow-spark-1",
+      "effect": "kit-blow-spark",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.7333,
+      "offsetX": 0,
+      "offsetY": -21,
+      "enabled": true,
+      "options": {
+        "motion": "blow.scatter",
+        "tint": "crimson",
+        "studioScale": 1,
+        "size": 1.8,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "tail": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "pixelfx-impacts-blunt-hit-1",
+      "effect": "pixelfx-impacts-blunt-hit",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.9,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#1d1620",
+          "#4a3a3c",
+          "#7d6a66",
+          "#b09c90",
+          "#dccab4",
+          "#f6ead2",
+          "#ffffff"
+        ],
+        "warm": "#ffc98a",
+        "dust": "#b7a8a6",
+        "clod": "#6e5a5a",
+        "height": 22,
+        "seed": 9,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "rebounding-dust"
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

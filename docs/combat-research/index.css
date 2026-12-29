@@ -1,0 +1,48 @@
+:root{color-scheme:dark;--line:#2b384a;--soft:#afbed1;--accent:#8bdcd1;background:#0c111a;color:#f2f5fb;font:15px/1.7 "Segoe UI","Malgun Gothic",sans-serif;word-break:keep-all}
+body{width:min(1120px,92%);margin:auto}
+header,nav,footer{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap}
+header,footer{padding:20px 0;font-size:14px}
+header{justify-content:space-between;border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line);margin:36px 0 24px}
+a{color:var(--accent);text-decoration:none;text-underline-offset:4px}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.brand{color:inherit;font-weight:700;font-size:17px}
+h1,h2,h3,p,ol{margin:0}
+h1{margin-top:28px;font-size:clamp(26px,4vw,36px);letter-spacing:-.05em}
+h2{font-size:22px;letter-spacing:-.035em}
+h3{font-size:16px}
+p,li div,ul{color:var(--soft)}
+.local{margin-top:14px;font-size:14px}
+section{scroll-margin-top:18px;margin-top:34px}
+#studies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+article{background:#141e2c;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+article h2,article p,article nav{margin:0 18px}
+article h2{font-size:19px}
+article p{margin-top:5px;font-size:14px;flex:1}
+article nav{margin-block:16px;font-weight:600;font-size:14px}
+article nav a+a{color:var(--soft);font-weight:400}
+.preview{display:block;outline-offset:-3px}
+.preview span{display:block;margin:12px 18px 3px;font-size:13px;color:#a6c5eb}
+canvas{width:100%;height:auto;vertical-align:top;image-rendering:pixelated}
+ol{list-style:none;padding:0;counter-reset:stage;margin-top:16px}
+ol li{display:grid;grid-template-columns:30px 145px 1fr 106px;gap:4px 12px;align-items:baseline;border-top:1px solid var(--line);padding:16px 0;counter-increment:stage}
+ol li::before{content:counter(stage,decimal-leading-zero);color:var(--accent);font-variant-numeric:tabular-nums}
+ol li>a{justify-self:end;font-size:14px}
+ul{padding-left:20px}
+ul li{padding:5px 0}
+@media(max-width:800px){
+  #studies{grid-template-columns:1fr}
+  article{display:grid;grid-template-columns:40% 1fr;align-content:center;padding:12px;gap:6px 12px}
+  article h2,article p,article nav,.preview span{margin:0}
+  .preview{grid-row:1/4;align-self:center}
+  ol li{grid-template-columns:26px 1fr auto}
+  ol li div{grid-column:2/-1}
+  ol li>a{grid-row:1;grid-column:3}
+}
+@media(max-width:520px){
+  article{display:flex;padding:0 0 14px;gap:8px}
+  article h2,article p,article nav,.preview span{margin-inline:14px}
+  .preview span{margin-top:8px}
+  header,nav{gap:8px 14px}
+}

@@ -25,23 +25,24 @@ with studio_server() as base, chromium() as browser:
         field.press("Tab")
     p.goto(base+"/pages/easy.html?layers=1")
     p.wait_for_function("!!window.vfxEasy")
-    p.click("#tab-catalog")
-    assert "1,584종" in p.inner_text("#material-total")
+    # Both are flames that fly, so the search for the one shows it on the card of its kind.
+    p.fill("#material-query",body)
     c=card("#material-results",body)
-    assert c.locator(".variant-badge").inner_text()=="옵션 2"
-    assert not card("#material-results",jet).count()
+    assert c.locator(".variant-badge").inner_text()=="모양 1/8" and p.locator("#material-results .library-open").count()==1
     p.locator("#layer-browser").screenshot(path=out/"list.png")
     c.click()
-    menu="#sample-variants select"
-    assert p.input_value(menu)==body
+    pick=lambda key:p.locator(f'#sample-shapes [data-shape="{key}"]')
+    core="fire/fireball#core"
+    assert p.locator("#sample-shapes .shape-pick").count()==8 and pick(body).get_attribute("aria-pressed")=="true"
     p.click("#sample-quality")
     p.locator("#quality-strength").evaluate("s=>{s.value=56;s.dispatchEvent(new Event('input'))}")
     p.click("#quality-apply")
-    p.select_option(menu,jet)
-    assert p.is_hidden("#sample-quality") and "추진 비행" in p.inner_text("#sample-description")
-    assert card("#material-results",jet).count()==1
+    pick(core).click()
+    assert "중심 화염구" in p.inner_text("#sample-title") and pick(core).get_attribute("aria-pressed")=="true"
+    # The search did not ask for this one, so the card in the list stays as it is.
+    assert card("#material-results",core).count()==0
     p.click("#sample-star")
-    p.select_option(menu,body)
+    pick(body).click()
     assert card("#material-results",body).count()==1
     assert "56%" in p.inner_text("#sample-quality")
     assert p.locator("#sample-star").get_attribute("aria-pressed")=="false"
@@ -67,10 +68,9 @@ with studio_server() as base, chromium() as browser:
     assert cue()==before
     if p.is_visible('[aria-controls="layer-browser"]'):
         p.click('[aria-controls="layer-browser"]')
-    p.click("#tab-catalog")
     p.click("#material-favorites")
-    assert card("#material-results",jet).count()==1
-    card("#material-results",jet).click()
+    assert p.locator("#material-results .library-open").count()==1
+    card("#material-results","fire/fireball#core").click()
     p.set_viewport_size({"width":360,"height":790})
     width("#sample-dialog")
     p.locator("#sample-dialog").screenshot(path=out/"mobile.png")

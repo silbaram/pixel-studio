@@ -1,8 +1,11 @@
 import {createGuidedCue,validateGuidedDocument} from '../../src/core/guided-authoring.js';
 import {sceneDefaults} from '../../src/core/stage-scenes.js';
+import {newSheet} from '../../src/core/sheet-size.js';
 import {normalizeBundle,span,fps} from '../../src/effects/material-parts/bundle.js';
 import {getMaterial} from '../../src/effects/material-parts/catalog.js';
 import {setQuality} from '../../src/effects/material-parts/quality.js';
+import {setEdition} from '../../src/effects/material-parts/editions.js';
+import {setMargin} from '../../src/effects/material-parts/margin.js';
 import {partEffect,partEffectId} from '../../src/effects/material-parts/stage.js';
 import {applyStage,followFireball,nextId,createEasyDocument,replaceEffect} from './easy-model.js';
 import {baseOf} from '../materials/variants.js';
@@ -35,14 +38,17 @@ export function placeMaterialBundle(doc,input,mode){
     const cue=result.document.cues.find(c=>c.id===mode.cueId);
     Object.assign(cue.options,bundle.options,{timing:bundle.timing});
     setQuality(cue.options,bundle.layers[0].quality);
+    setEdition(cue.options,bundle.layers[0].edition);
+    setMargin(cue.options,bundle.layers[0].margin);
     if(!partEffect(cue.effect).options.some(o=>o.key==='palette'))delete cue.options.palette;
     validateGuidedDocument(result.document);
     return result;
   }
   const fresh=mode.type==='new';
   if(!fresh&&mode.type!=='add')throw Error('조립 방법을 확인하세요.');
+  const layers=doc?.scene?.type==='layers';
   const next=fresh?{...createEasyDocument(),id:'material-assembly',name:bundle.name||'나의 재료 조립',
-    scene:sceneDefaults(doc?.scene?.type==='layers'?'layers':'burst'),cues:[]}:structuredClone(doc);
+    scene:sceneDefaults(layers?'layers':'burst'),...(layers?{sheet:newSheet()}:{}),cues:[]}:structuredClone(doc);
   if(next.cues.length+bundle.layers.length>16)throw Error('한 조립에는 최대 16개까지 담을 수 있어요.');
   let focus;
   for(const layer of bundle.layers){
@@ -54,6 +60,8 @@ export function placeMaterialBundle(doc,input,mode){
     cue.delay=layer.delay/fps;
     Object.assign(cue.options,structuredClone(bundle.options),{timing:bundle.timing});
     setQuality(cue.options,layer.quality);
+    setEdition(cue.options,layer.edition);
+    setMargin(cue.options,layer.margin);
     if(!partEffect(cue.effect).options.some(o=>o.key==='palette'))delete cue.options.palette;
     next.cues.push(followFireball(cue,next));
     if(cue.enabled&&!focus)focus=cue.id;

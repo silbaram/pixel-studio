@@ -1,0 +1,42 @@
+{
+ "thunder": [
+  "14a061cd657a52db87a7",
+  "1a88bce9f3345cbac364"
+ ],
+ "haze": [
+  "ca6495b3b9f9307b0e21",
+  "2eac4e1577f75cb84f52"
+ ],
+ "active": [
+  "dad02fc5315cd4f770ee",
+  "aaa999d5f66aeb938ec5"
+ ],
+ "mixed": [
+  "4b18b7e486ea5b78bc39",
+  "2cd5b419ee7119981148"
+ ],
+ "hammer": [
+  "53c17118c3bd19c1fdc6",
+  "4a248e0ac684640bd003"
+ ],
+ "boulder": [
+  "e04b96a84ce17af41161",
+  "503462eece22b0891613"
+ ],
+ "orb": [
+  "f4351c5c3232501e84db",
+  "bd31a694af8c7723879b"
+ ],
+ "whirlpool": [
+  "1174ce649bec98b9176f",
+  "bfa056544df15d0b2544"
+ ],
+ "hole": [
+  "42e6aeaf12476b1fa7b8",
+  "ca9980024fde826a1b46"
+ ],
+ "spark": [
+  "95805ef76a0dcc201739",
+  "fdc7a4746e28c55139ba"
+ ]
+}

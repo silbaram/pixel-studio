@@ -1,0 +1,108 @@
+{
+  "schema": "vfx-studio/guided-authoring@2",
+  "id": "shared-icicle-vapour",
+  "name": "고드름 낙하 + 부서진 자리의 김",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "cue-1",
+      "effect": "particle-1",
+      "enabled": true,
+      "options": {},
+      "delay": 0.9667,
+      "duration": 1.4,
+      "offsetX": 0,
+      "offsetY": 4,
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot"
+    },
+    {
+      "id": "pixelfx-ice-icicle-fall-1",
+      "effect": "pixelfx-ice-icicle-fall",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2.6,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#151a3d",
+          "#212f6b",
+          "#2c58aa",
+          "#3a8bd8",
+          "#62c8f4",
+          "#a6ecff",
+          "#dcfbff",
+          "#ffffff"
+        ],
+        "seed": 4,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "faceted-fall"
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  },
+  "particleSources": [
+    {
+      "id": "particle-1",
+      "document": {
+        "schema": "vfx-studio/particle-lab@1",
+        "id": "grain-vapour",
+        "name": "부서진 자리의 김",
+        "seed": 42,
+        "width": 192,
+        "height": 192,
+        "fps": 30,
+        "emitters": [
+          {
+            "id": "emitter-1",
+            "preset": "native-vapour",
+            "enabled": true,
+            "options": {
+              "count": 40,
+              "mode": "burst",
+              "duration": 1,
+              "delay": 0,
+              "life": 1,
+              "lifeVariation": 0.4,
+              "speed": 130,
+              "speedVariation": 0.8,
+              "direction": -90,
+              "spread": 180,
+              "motionPlane": "volume",
+              "characterSide": "auto",
+              "size": 3.5,
+              "endSize": 1,
+              "gravity": -25,
+              "drag": 4,
+              "color": "#cfe6f5",
+              "colorMode": "tint",
+              "opacity": 1,
+              "glow": 0,
+              "fadeIn": 0,
+              "fadeOut": 0,
+              "x": 0,
+              "y": 0,
+              "areaX": 0,
+              "areaY": 0,
+              "seed": 1
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

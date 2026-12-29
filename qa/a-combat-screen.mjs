@@ -1,6 +1,6 @@
 // Invoked in Chrome over the same local server as the comparison.
 import {pair} from '../tools/material-research/combat-pair.js';
-import {renderer} from '../docs/design-system/combat-render.js';
+import {renderer} from '../docs/combat-research/combat-render.js';
 const seeds=[5,17,53,79];
 const range=values=>[Math.min(...values),Math.max(...values)].map(v=>Number(v.toFixed(2)));
 const pct=values=>range(values.map(v=>v*100));

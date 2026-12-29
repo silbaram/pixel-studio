@@ -7,11 +7,17 @@ import {validateProject} from '../../src/core/runtime.js';
 import {createRenderClient} from '../../src/core/worker-client.js';
 import {downloadBlob,jsonBlob} from '../export/download.js';
 import {createDocumentAutosave} from '../document-autosave.js';
+import {bindParticleRoom,lossesOf} from '../particles/particle-room.js';
+import {recipeWarning} from '../particles/room-words.js';
+import {recipeSources} from '../../src/core/stage-room.js';
 const $=s=>document.querySelector(s),clone=x=>structuredClone(x),KEY='pixel-vfx-studio.recipe.v1',PROJECT_KEY='pixel-vfx-studio.project.v1';
 let recipe=createSkillRecipe(),scenarioId=recipe.scenarios[0].id,time=0,playing=false,revision=0,pending=false,needsRender=true,last=0,timer,busy=false,lastState=null,lastStats=null;
 const renderer=createRenderClient(),canvas=$('#recipe-canvas'),context=canvas.getContext('2d');
 const autosave=createDocumentAutosave(KEY,$('#save-status'),$('#autosave-copies'));
 let unacceptedSave=false;
+// What the sources that are played lose, above everything that saves them.
+const showRoom=bindParticleRoom($('#recipe-room'),{words:recipeWarning});
+async function tellLoss(items,saved){const losses=await lossesOf(items);if(losses.length)notice(saved+' '+losses.join('\n'));}
 const attachmentNames = {follow:'따라가기', snapshot:'사건 위치', detached:'분리'};
 const routes=[['body','shot',null,'본체','발사'],['trail','move',null,'잔상','이동'],['contact','contact',null,'접촉','발사체 유지'],['end-expired','end','expired','정상 만료','발사체 종료'],['end-broken','end','broken','파괴','발사체 종료'],['end-cancelled','end','cancelled','취소','발사체 종료'],['end-completed','end','completed','완료','발사체 종료'],['end-hit','end','hit','명중','발사체 종료']];
 const scenario=()=>recipe.scenarios.find(s=>s.id===scenarioId);
@@ -38,6 +44,7 @@ function drawSources(){const selected=$('#source-inspect').value;$('#source-insp
 function editBindings(edit){try{const next=clone(recipe);next.schema=RECIPE_SCHEMA_V2;edit(next);validateSkillRecipe(next);recipe=next;changed();drawBindings();}catch(error){notice(error.message);drawBindings();}}
 function cueId(base){let id=base,n=2;while(recipe.bindings.some(b=>b.id===id))id=base.slice(0,54)+'-'+n++;return id;}
 function drawBindings(){
+  showRoom(recipeSources(recipe));
   $('#binding-list').replaceChildren(...routes.map(([id,trigger,reason,title,caption])=>{
     const section=document.createElement('section');section.className='binding-route';section.dataset.route=id;
     const heading=document.createElement('div');heading.className='section-head';
@@ -84,9 +91,9 @@ function acceptRecipe(candidate,{persist=true}={}){validateSkillRecipe(candidate
 async function importSource(candidate){validateProject(candidate);const next=clone(recipe);let id=candidate.id,n=1;while(next.assets.some(a=>a.id===id))id=candidate.id.slice(0,56)+'-'+n++;next.assets.push({id,project:clone(candidate)});validateSkillRecipe(next);recipe=next;changed();drawSources();drawBindings();notice('원본을 추가했습니다. 원하는 사건에서 원본을 선택해 연결하세요.');}
 async function render(){if(pending||!needsRender)return;const s=scenario();if(!s){context.clearRect(0,0,canvas.width,canvas.height);$('#scene-error').hidden=true;$('#scene-stats').textContent='레시피에 시나리오를 추가하면 미리보기를 재생할 수 있습니다.';needsRender=false;return;}pending=true;needsRender=false;const epoch=revision;try{const result=await renderer.renderScenario(recipe,s.id,time,{width:canvas.width,height:canvas.height,pass:$('#render-pass').value,background:$('#render-bg').value});if(epoch!==revision)return;context.putImageData(new ImageData(result.rgba,result.width,result.height),0,0);const state=result.state;lastState=state;lastStats=result.stats;$('#scene-error').hidden=true;$('#scene-stats').textContent=`본체 ${state.bodies.length} · 잔상 ${state.trails.length} · 사건 효과 ${state.impacts.length} · 발사체 ${state.projectiles.length} · 거부된 사건 ${state.rejected.length}`;for(const row of $('#scenario-events').children)row.classList.toggle('fired',Number(row.dataset.at)<=state.time+1e-9);}catch(error){if(epoch===revision){playing=false;needsRender=false;updateTransport();$('#scene-error').textContent='렌더링 중단 · '+error.message;$('#scene-error').hidden=false;}}finally{pending=false;}}
 function tick(now){const dt=last?Math.min((now-last)/1000,.1):0;last=now;if(playing&&scenario()){time=Math.min(scenario().duration,time+dt);needsRender=true;if(time>=scenario().duration)playing=false;updateTransport();}render();requestAnimationFrame(tick);}
-$('#source-inspect').onchange=inspect;$('#source-download').onclick=()=>{const a=recipe.assets.find(a=>a.id===$('#source-inspect').value);if(a)downloadBlob(jsonBlob(a.project),a.project.id+'.vfx.json');};
+$('#source-inspect').onchange=inspect;$('#source-download').onclick=()=>{const a=recipe.assets.find(a=>a.id===$('#source-inspect').value);if(!a)return;downloadBlob(jsonBlob(a.project),a.project.id+'.vfx.json');tellLoss(recipeSources({assets:[a],bindings:[{assetId:a.id}]}),'원본을 저장했습니다.');};
 $('#recipe-name').onchange=()=>{try{const next=clone(recipe);next.name=$('#recipe-name').value;validateSkillRecipe(next);recipe=next;changed();}catch(e){notice(e.message);$('#recipe-name').value=recipe.name;}};
-$('#recipe-save').onclick=()=>{try{downloadBlob(new Blob([serializeSkillRecipe(recipe)],{type:'application/json'}),recipe.id+'.skill.json');notice('레시피와 시나리오, 연결된 원본을 저장했습니다.');}catch(e){notice(e.message);}};
+$('#recipe-save').onclick=()=>{try{downloadBlob(new Blob([serializeSkillRecipe(recipe)],{type:'application/json'}),recipe.id+'.skill.json');const saved='레시피와 시나리오, 연결된 원본을 저장했습니다.';notice(saved);tellLoss(recipeSources(recipe),saved);}catch(e){notice(e.message);}};
 $('#recipe-open').onclick=()=>$('#recipe-file').click();$('#recipe-file').onchange=async()=>{try{const file=$('#recipe-file').files[0];if(!file)return;if(file.size>RECIPE_LIMIT)throw new Error('레시피 파일이 4 MiB를 넘습니다.');const candidate=parseSkillRecipe(await file.text());const epoch=revision;if(await confirmTrust('스킬 레시피를 열까요?','현재 레시피를 교체합니다. 원본에는 실행할 JavaScript가 포함됩니다. 워커에 시간 제한은 있지만 보안 격리 환경은 아니므로 신뢰하는 코드만 여세요.',candidate.assets.map(a=>a.project.name+'\n'+a.project.source).join('\n\n'))){if(epoch!==revision)throw new Error('작업이 바뀌었습니다. 레시피를 다시 여세요.');await acceptRecipe(candidate);}}catch(e){notice(e.message);}finally{$('#recipe-file').value='';}};
 $('#source-import').onclick=()=>$('#source-file').click();$('#source-file').onchange=async()=>{try{const file=$('#source-file').files[0];if(!file)return;if(file.size>1024*1024)throw new Error('원본 프로젝트가 1 MiB를 넘습니다.');const candidate=JSON.parse(await file.text());validateProject(candidate);const epoch=revision;if(await confirmTrust('효과 원본을 가져올까요?','원본 코드는 연결 후 Worker에서 실행됩니다. 작성자와 코드를 신뢰하는 경우에만 계속하세요.',candidate.source)){if(epoch!==revision)throw new Error('작업이 바뀌었습니다. 원본을 다시 가져오세요.');await importSource(candidate);}}catch(e){notice(e.message);}finally{$('#source-file').value='';}};
 $('#source-current').onclick=async()=>{try{const fromEditor=new URLSearchParams(window.location?.search).get('from')==='effect';

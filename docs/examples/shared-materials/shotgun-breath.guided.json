@@ -1,0 +1,112 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-shotgun-breath",
+  "name": "넓은 발사광 + 앞으로 뿜는 불과 말려 오르는 불방울",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-burn-fork-1",
+      "effect": "kit-burn-fork",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.0333,
+      "duration": 1,
+      "offsetX": 6,
+      "offsetY": -27,
+      "enabled": true,
+      "options": {
+        "motion": "burn.gush",
+        "tint": "fire",
+        "side": "both",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "turn": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-burn-puff-1",
+      "effect": "kit-burn-puff",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.1,
+      "duration": 1,
+      "offsetX": 62,
+      "offsetY": -27,
+      "enabled": true,
+      "options": {
+        "motion": "burn.curl",
+        "tint": "fire",
+        "path": "right",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "pixelfx-projectiles-muzzle-shotgun-1",
+      "effect": "pixelfx-projectiles-muzzle-shotgun",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#4a1712",
+          "#8a1f17",
+          "#c9281f",
+          "#f2561d",
+          "#ff8a2a",
+          "#ffc23d",
+          "#ffe26b",
+          "#fff3a6",
+          "#ffffff"
+        ],
+        "smoke": [
+          "#221e2a",
+          "#36313f",
+          "#4e4858",
+          "#6a6474",
+          "#888192",
+          "#a8a1b1",
+          "#c8c1cf"
+        ],
+        "shell": [
+          "#4a0f14",
+          "#9a1e22",
+          "#d8423a",
+          "#8c5c1c",
+          "#e9b54a"
+        ],
+        "height": 26,
+        "seed": 5,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "rolling-blast"
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

@@ -1,8 +1,8 @@
 // Final pixels and potential masks. The interval is fixed across both mixes.
 import {third} from '../tools/material-research/combat-third.js';
-import {renderer} from '../docs/design-system/combat-render.js';
+import {renderer} from '../docs/combat-research/combat-render.js';
 const seeds=[5,17,53,79];
-import {summary,mean} from '../docs/design-system/combat-interval.js';
+import {summary,mean} from '../docs/combat-research/combat-interval.js';
 export function volley3(seed,rate,step,mode='color',backdrop='dark'){
   const s=third({view:'volley',seed,rate,step,mode,backdrop}),read=renderer(s);
   const last=s.arrivals.at(-1),rows=[[],[]];

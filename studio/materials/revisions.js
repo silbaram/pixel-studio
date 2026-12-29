@@ -1,4 +1,7 @@
-import {newMaterialLayer} from '../../src/effects/material-parts/bundle.js';
+import {materialSources} from '../../src/effects/material-parts/index.js';
+import {newBundle,newMaterialLayer} from '../../src/effects/material-parts/bundle.js';
+import {defaultEdition,materialOnly} from '../../src/effects/material-parts/defaults.js';
+import {setEdition} from '../../src/effects/material-parts/editions.js';
 import {qualityDescription,qualityVersion,validateQuality} from '../../src/effects/material-parts/quality.js';
 
 // These are per-material editing revisions. The engine's format version
@@ -38,12 +41,24 @@ export function saveRevision(storage,history,strength,note=''){
   return current;
 }
 
-// Resolve the default only on a new pick, never during playback or import.
+// Resolve the defaults only on a new pick, never during playback or import: a layer that was
+// saved without a version keeps its drawing.
 export function pickMaterial(id){
   const layer=newMaterialLayer(id);
+  setEdition(layer,defaultEdition(id));
   if(layer.quality){
     try{layer.quality.strength=readRevisions(localStorage,id).entries.at(-1).strength;}
     catch{/* Storage may be unavailable. The adjustment dialog reports this. */}
   }
   return layer;
 }
+
+// Every material of an effect, in its own order and on its own clock, with the confirmed
+// versions where there are any. For the effects that are only there as materials, this is the
+// whole effect.
+export function pickWhole(id){
+  const source=materialSources.find(s=>s.id===id);
+  if(!source)throw Error('재료로 나눈 효과를 선택하세요.');
+  return {...newBundle(),timing:'original',name:source.title,layers:source.parts.map(({key})=>pickMaterial(id+'#'+key))};
+}
+export const wholeEffects=()=>materialOnly.map(pickWhole);

@@ -1,0 +1,69 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-circle-bowl",
+  "name": "마법진 발동 + 빛이 걷힌 자리에 타는 푸른 불",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "pixelfx-arcane-magic-circle-cast-1",
+      "effect": "pixelfx-arcane-magic-circle-cast",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.9,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#140a26",
+          "#2b1252",
+          "#481c88",
+          "#6b2cc0",
+          "#9a48ec",
+          "#c684ff",
+          "#ecc8ff",
+          "#ffffff"
+        ],
+        "seed": 6,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "runic-pillar"
+      }
+    },
+    {
+      "id": "kit-burn-log-1",
+      "effect": "kit-burn-log",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 2.5333,
+      "duration": 2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "burn.bowl",
+        "tint": "blue",
+        "form": "heart",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

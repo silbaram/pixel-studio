@@ -1,0 +1,98 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-hammer-needles",
+  "name": "망치 강타 + 뻗는 빛살과 튀는 바늘빛",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-glint-needle-1",
+      "effect": "kit-glint-needle",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.1667,
+      "duration": 0.1,
+      "offsetX": 22,
+      "offsetY": -6,
+      "enabled": true,
+      "options": {
+        "motion": "glint.strike",
+        "tint": "blue",
+        "form": "auto",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1.2,
+        "amount": 1,
+        "life": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "pixelfx-melee-hammer-smash-1",
+      "effect": "pixelfx-melee-hammer-smash",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#141834",
+          "#242c5c",
+          "#38479a",
+          "#5a72d0",
+          "#8fa8f0",
+          "#c4d4ff",
+          "#eef3ff",
+          "#ffffff"
+        ],
+        "stone": "#4a3f69",
+        "seed": 9,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "slam-dust"
+      }
+    },
+    {
+      "id": "kit-glint-needle-2",
+      "effect": "kit-glint-needle",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.1667,
+      "duration": 0.2,
+      "offsetX": 22,
+      "offsetY": -8,
+      "enabled": true,
+      "options": {
+        "motion": "glint.fan",
+        "tint": "gold",
+        "form": "auto",
+        "studioScale": 1,
+        "size": 1.6,
+        "spread": 1.8,
+        "amount": 1,
+        "life": 1,
+        "turn": 0,
+        "edge": 0.8,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

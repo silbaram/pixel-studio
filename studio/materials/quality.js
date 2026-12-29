@@ -1,13 +1,31 @@
-import {pickMaterial,readRevisions,saveRevision} from './revisions.js';
+import {pickWhole,readRevisions,saveRevision} from './revisions.js';
 import {composite} from '../../upstream/src/core/fx.js';
-import {materialSources} from '../../src/effects/material-parts/index.js';
-import {createBundlePlayer,peakOf,newBundle} from '../../src/effects/material-parts/bundle.js';
-import {qualityVersion,qualityDescription,setQuality} from '../../src/effects/material-parts/quality.js';
+import {createBundlePlayer,peakOf} from '../../src/effects/material-parts/bundle.js';
+import {heldQuality,qualityVersion,qualityDescription,setQuality} from '../../src/effects/material-parts/quality.js';
+import {setEdition} from '../../src/effects/material-parts/editions.js';
+import {setMargin} from '../../src/effects/material-parts/margin.js';
 import {contours} from '../../src/effects/material-parts/contour-quality.js';
 
 export {qualityDescription};
 export const adjustmentFrame=part=>contours.get(part.id)?.frame??part.poster;
 export const qualityLabel=q=>q?'보정 '+q.strength+'%':'보정 강도';
+// A version that takes the place of the correction leaves the button of its strength nothing to do.
+// It is switched off and says why. The saved strength stays in the layer. Returns the note, or
+// nothing where the button works.
+export function holdQuality(button,id,{edition,quality}){
+  const held=heldQuality({id,edition});
+  button.disabled=held;
+  button.removeAttribute('aria-describedby');
+  button.removeAttribute('title');
+  if(!held)return null;
+  const note=document.createElement('small');
+  note.className='quality-held';
+  note.id='held-'+(button.id||id.replace(/\W/g,'-'));
+  note.textContent='이 그림 버전은 윤곽까지 새로 그려서 보정 강도를 쓰지 않습니다.'+(quality?' 저장된 '+quality.strength+'%는 지우지 않고 그대로 둡니다.':'');
+  button.setAttribute('aria-describedby',note.id);
+  button.title=note.textContent;
+  return note;
+}
 
 export function adjustMaterial(bundle,part,apply){
   const layer=bundle.layers.find(l=>l.id===part.id);
@@ -16,8 +34,13 @@ export function adjustMaterial(bundle,part,apply){
   base.layers.find(l=>l.id===part.id).hidden=false;
   // A single selection has no neighbours yet. Use the complete native
   // effect, matching the source clock even for a trimmed solitary part.
-  const whole=reference?{...newBundle(),timing:'original',options:base.options,
-    layers:materialSources.find(s=>s.id===part.source).parts.map(({key})=>pickMaterial(part.source+'#'+key))}:base;
+  const whole=reference?{...pickWhole(part.source),options:base.options}:base;
+  if(reference){
+    // The layer keeps the version it has. Only its neighbours start with theirs.
+    const row=whole.layers.find(l=>l.id===part.id);
+    setEdition(row,layer.edition);
+    setMargin(row,layer.margin);
+  }
   const offset=reference&&base.timing==='active'?part.first:0;
   const solo=reference?{...base,layers:[{...base.layers[0],delay:0}]}:base;
   // Many small gaps occur during motion, away from the brightest poster.

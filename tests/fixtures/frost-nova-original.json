@@ -1,0 +1,186 @@
+{
+ "drawings": {
+  "flake/4": {
+   "size": "288x192",
+   "all": "eb8318e81ef1857f8bfcd032069a713b4f7e12fa040bd8f72378e94ee6657775"
+  },
+  "whole/4": {
+   "size": "288x300",
+   "all": "4bb27ad6d11a00d66931a6310fafec24e398c04ef1054f0be81233a92429c6e4"
+  },
+  "whole/5": {
+   "size": "288x300",
+   "all": "b70495fca84a1d864883a7564442070b39525420d2a4b4a050d0acae73a02a00"
+  },
+  "whole/9": {
+   "size": "288x300",
+   "all": "5d828384b29ab7c789532a7d6272cfedaf34788b3498db085413b03f72981cff"
+  },
+  "whole/17": {
+   "size": "288x300",
+   "all": "bfea72f0827129f94b841c8bb0f9a7615275c8b64c5610d43c48ca6cea8e4e94"
+  },
+  "whole/53": {
+   "size": "288x300",
+   "all": "f0616855db0a04ac2db537999134b8f9342d11338c41ce086ae24eb3624ea4e6"
+  },
+  "whole/79": {
+   "size": "288x300",
+   "all": "7c685e81bfb9b85bb7fd431fea74f587845bf3b8ee1bf9a80a7b8c2c96eb0fcd"
+  },
+  "whole/1234": {
+   "size": "288x300",
+   "all": "694243107c27b101e80acade4d9cebf7e79e88d4973b5b5cbd8fc5300cf56a71"
+  }
+ },
+ "document": {
+  "saved": {
+   "schema": "vfx-studio/guided-authoring@1",
+   "id": "my-fireball",
+   "name": "나의 파이어볼",
+   "seed": 5,
+   "cues": [
+    {
+     "id": "frost-1",
+     "effect": "pixelfx-ice-frost-nova",
+     "phase": "impact",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0,
+     "duration": 3.4,
+     "offsetX": 0,
+     "offsetY": 0,
+     "enabled": true,
+     "options": {
+      "palette": [
+       "#151a3d",
+       "#212f6b",
+       "#2c58aa",
+       "#3a8bd8",
+       "#62c8f4",
+       "#a6ecff",
+       "#dcfbff",
+       "#ffffff"
+      ],
+      "reach": 104,
+      "seed": 4,
+      "studioOpacity": 1,
+      "studioGlow": 1,
+      "studioScale": 1,
+      "studioAngle": 0
+     }
+    },
+    {
+     "id": "frost-2",
+     "effect": "extracted-frost-nova-snowflake",
+     "phase": "impact",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0.2,
+     "duration": 0.43333333333333335,
+     "enabled": true,
+     "offsetX": 0,
+     "offsetY": 0,
+     "placement": {
+      "scale": 1,
+      "rotation": 0,
+      "pivotX": 0,
+      "pivotY": 54
+     },
+     "options": {
+      "color": "#ffffff",
+      "speed": 1,
+      "opacity": 1,
+      "repeat": true,
+      "timing": "active",
+      "seed": 4,
+      "palette": [
+       "#151a3d",
+       "#212f6b",
+       "#2c58aa",
+       "#3a8bd8",
+       "#62c8f4",
+       "#a6ecff",
+       "#dcfbff",
+       "#ffffff"
+      ]
+     }
+    }
+   ]
+  },
+  "digests": [
+   "4bb27ad6d11a00d66931a6310fafec24e398c04ef1054f0be81233a92429c6e4",
+   "21827df50fe7ec85e7d652fc09b46ee63e071d3785797dddc2c3439662a65829"
+  ]
+ },
+ "bundle": {
+  "saved": {
+   "schema": "pixel-studio/material-bundle@1",
+   "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+   "name": "서리 파동 전체",
+   "timing": "original",
+   "layers": [
+    {
+     "id": "ice/frost-nova#ring",
+     "delay": 0,
+     "hidden": false,
+     "quality": {
+      "version": "enhanced-v2",
+      "strength": 100
+     }
+    },
+    {
+     "id": "ice/frost-nova#snowflake",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "ice/frost-nova#bits-draw",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "ice/frost-nova#lights-draw",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "ice/frost-nova#sim-streak",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "ice/frost-nova#sim-vapour",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "ice/frost-nova#pixels",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "ice/frost-nova#sim-flake",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "ice/frost-nova#flare",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "ice/frost-nova#glow",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "ice/frost-nova#sim-star",
+     "delay": 0,
+     "hidden": false
+    }
+   ]
+  },
+  "digest": "f41528c3751c526de0ea13cbe33f097663857043b096a65b81524940111740fe"
+ }
+}

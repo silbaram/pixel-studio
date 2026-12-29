@@ -10,6 +10,11 @@ const pilotParts=new Set([
 ]);
 export const qualityDescription=id=>fireProfiles.get(id)??elementProfiles.get(id)??repairProfiles.get(id);
 export const qualityStyle=(source,layers)=>elementStyle(source,layers)??repairStyle(source,layers);
+// A chosen version takes the place of a profile that is a style of its own, here and in the
+// complete effect. A grade is no style: it goes over the finished layer and stays.
+export const besideVersion=layer=>layer.edition&&layer.quality&&qualityStyle(layer.id.split('#')[0],[layer])?{...layer,quality:undefined}:layer;
+// So with such a version there is nothing its strength could change, whatever it is.
+export const heldQuality=({id,edition})=>!!edition&&!!qualityDescription(id)&&!!qualityStyle(id.split('#')[0],[{id,quality:{version:qualityVersion,strength:100}}]);
 
 export function validateQuality(id,q){
   if(!q||![Object.prototype,null].includes(Object.getPrototypeOf(q))||

@@ -81,6 +81,7 @@ with studio_server(isolated=True) as base, chromium() as browser, TemporaryDirec
     assert document()['cues'][-1]['trigger']=='contact'
     page.click('#undo')
     page.get_by_role('button',name='맞았을 때 효과 추가').click()
+    page.click('#picker-parts')
     page.click('#picker-materials')
     assert page.locator('.material-row').count()==8
     assert not page.is_checked('[data-material="beam"] .material-pick input')

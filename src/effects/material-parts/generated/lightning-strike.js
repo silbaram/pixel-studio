@@ -290,6 +290,13 @@ const kinds = {[P.SPARK]: "sparks", [P.EMBER]: "embers", [P.GRIT]: "grit", [P.DU
 function visibleParticles(ps,o){
   const view=Object.create(ps);
   view.list=ps.list.filter(q=>o.show(kinds[q.k]));
+  // A version of a layer can draw some particles itself and hand back the others.
+  if(o.stylePass)view.draw=(p,side)=>{
+    const pass=Object.create(p);
+    o.stylePass(pass,"stream",ps.t);
+    if(pass.particles)view.list=pass.particles(view.list,side);
+    ps.draw.call(view,p,side);
+  };
   return view;
 }
 

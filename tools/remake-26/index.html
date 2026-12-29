@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>회복 하트 · 힘의 별 · 획득 섬광 — Pixel Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%235de2c2' fill-rule='evenodd' d='M3 2h14v3h4v10h-4v3h-8v4H3zm6 5v6h6V7z'/%3E%3Cpath fill='%2398adff' d='M18 18h4v4h-4z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../remake-15/compare.css">
+</head>
+<body>
+  <header><div class="content row">
+    <div class="brand"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#67efd2" d="M3 2h14v3h4v10h-4v3h-8v4H3zm6 5v6h6V7z" fill-rule="evenodd"/><path fill="#9aaaff" d="M18 18h4v4h-4z"/></svg>Pixel Studio</div>
+    <span class="divider"></span><span class="section">VFX 재제작실　/　확정판</span>
+    <a class="out" href="../approved-compare/index.html" target="_blank" rel="noopener">전체 원본·확정판 ↗</a>
+  </div></header>
+  <main class="content">
+    <nav aria-label="효과 선택" id="tabs">
+      <button data-id="heart" style="--hue:#ff7088"><canvas width="1" height="1"></canvas><span><small>01　PICKUPS</small>회복 하트</span></button>
+      <button data-id="star" style="--hue:#ffcc42"><canvas width="1" height="1"></canvas><span><small>02　PICKUPS</small>힘의 별</span></button>
+      <button data-id="burst" style="--hue:#ff93ff"><canvas width="1" height="1"></canvas><span><small>03　PICKUPS</small>획득 섬광</span></button>
+    </nav>
+    <div class="row intro">
+      <div><h1 id="title">원본과 확정판</h1><p id="blurb">시드와 재생 시간을 맞춰 두 그림을 비교합니다.</p></div>
+      <div class="row control">
+        <div class="pair"><button id="both" aria-pressed="true">나란히</button><button id="split" aria-pressed="false">겹쳐 보기</button></div>
+        <div class="pair">
+          <button id="bg" aria-pressed="false" title="밝은 배경과 어두운 배경 전환">밝은 배경</button>
+          <button id="light" aria-pressed="true">빛 켬</button>
+        </div>
+        <select id="zoom" aria-label="화면 배율">
+          <option value="0">화면 맞춤</option><option value="1">원본 1배</option><option value="2">원본 2배</option><option value="4">원본 4배</option>
+        </select>
+      </div>
+    </div>
+    <article>
+      <div id="stage">
+        <div class="pane original"><div><canvas id="before" width="1" height="1" aria-label="오리지널 원본"></canvas></div></div>
+        <div class="pane final"><div><canvas id="after" width="1" height="1" aria-label="확정판"></canvas></div></div>
+        <div class="tag first">오리지널 <span id="small"></span></div>
+        <div class="tag last">확정판 <span id="large"></span></div>
+        <div id="bar" hidden><span>↔</span></div>
+        <input type="range" id="wipe" aria-label="겹쳐 보기 경계" min="0" max="1000" value="500" hidden>
+        <div id="error" role="alert" hidden></div>
+      </div>
+      <div class="row player">
+        <button id="play">▶ 재생</button>
+        <button id="minus" aria-label="이전 프레임" title="이전 프레임">−1</button><button id="plus" aria-label="다음 프레임" title="다음 프레임">+1</button>
+        <input type="range" id="seek" aria-label="프레임" value="0" min="0" max="95">
+        <output id="counter" for="seek">F000 / 071</output>
+        <select id="speed" aria-label="재생 속도">
+          <option value="1">1배속</option><option value=".5">0.5배속</option><option value=".25">0.25배속</option>
+        </select>
+      </div>
+      <div class="row beats"><span>주요 장면</span><div id="keys"></div></div>
+    </article>
+    <div class="row foot">
+      <label>시드 <input type="number" id="seed" min="0" max="999999" step="1" value="1"></label>
+      <button id="shuffle">무작위</button>
+      <button id="reset">처음 설정</button>
+      <span class="space"></span>
+      <button id="save">확정판 PNG ↓</button>
+      <button id="capture">비교 PNG ↓</button>
+      <button id="copy">현재 장면 링크 복사</button>
+    </div>
+    <div id="status" role="status"></div>
+    <div class="row note"><p>원본과 같은 크기·기준점·시간으로 표시합니다. 오른쪽은 완성 효과에서 고를 수 있는 확정판입니다. 편집기에서는 확정판이 기본입니다.</p><p>Space 재생·정지　← → 프레임 이동</p></div>
+  </main>
+  <script type="module" src="compare.js"></script>
+</body>
+</html>

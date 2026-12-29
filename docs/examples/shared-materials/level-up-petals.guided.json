@@ -1,0 +1,72 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-level-up-petals",
+  "name": "레벨 상승 + 둘레를 감아 오르는 꽃잎",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "pixelfx-ui-level-up-1",
+      "effect": "pixelfx-ui-level-up",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#2a1405",
+          "#5c3008",
+          "#9a5a0e",
+          "#d48e18",
+          "#f5b92c",
+          "#ffde5e",
+          "#fff4bc",
+          "#ffffff"
+        ],
+        "seed": 5,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "golden-letters"
+      }
+    },
+    {
+      "id": "kit-drift-petal-1",
+      "effect": "kit-drift-petal",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.1333,
+      "duration": 2.4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "drift.spiral",
+        "tint": "blossom",
+        "form": "long",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 0.8,
+        "life": 1,
+        "land": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

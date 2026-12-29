@@ -1,4 +1,4 @@
-import {createGuidedCue,validateGuidedDocument} from '../../src/core/guided-authoring.js';
+import {createDefaultCue,validateGuidedDocument} from '../../src/core/guided-authoring.js';
 import {sceneDefaults} from '../../src/core/stage-scenes.js';
 import {getMaterial} from '../../src/effects/material-parts/catalog.js';
 import {partEffectId} from '../../src/effects/material-parts/stage.js';
@@ -27,7 +27,7 @@ export function elementExample(type,seed){
   doc.scene=sceneDefaults(loop?'sustain':'burst');
   doc.cues=keys.split(' ').map(key=>{
     const part=getMaterial(source+'#'+key);
-    const cue=createGuidedCue(partEffectId(part),key);
+    const cue=createDefaultCue(partEffectId(part),key);
     applyStage(cue,loop?'travel':'impact',doc);
     // A short ring must stay silent through the next drop's fall.
     // Every layer repeats on the source period, never on its active span.

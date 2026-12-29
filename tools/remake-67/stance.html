@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>시연 인물의 대기 자세 — Pixel Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%235de2c2' fill-rule='evenodd' d='M3 2h14v3h4v10h-4v3h-8v4H3zm6 5v6h6V7z'/%3E%3Cpath fill='%2398adff' d='M18 18h4v4h-4z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../remake-15/compare.css">
+  <style>
+    .block{margin-top:16px;border:1px solid #2a364b;border-radius:12px;overflow:hidden;background:#131b2a}
+    .block h2{margin:0;padding:13px 18px;font-size:15px;font-weight:600}
+    .scroll{overflow-x:auto;background:var(--ground,#0c1221)}
+    .scroll table{border-collapse:collapse;margin:0 auto}.scroll th,.scroll td{padding:8px 14px;text-align:center;font-size:13px;font-weight:500;color:var(--label,#aebbd2)}
+    .duo{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px;padding:10px 0 4px}.duo figure{margin:0;text-align:center;font-size:13px;color:var(--label,#aebbd2)}.duo figcaption{padding-bottom:6px}
+    .scroll canvas{image-rendering:pixelated;display:block;margin:0 auto}
+    .block>p,.block li{margin:0;color:#c9d5e8;font-size:14px;line-height:1.65}.block>p{padding:12px 18px}.block ul{margin:0;padding:12px 18px 14px 36px}
+    .block a{color:#8fd8c8;text-decoration:none}.block a:hover{text-decoration:underline}
+    .player{padding:12px 18px;gap:10px;flex-wrap:wrap}.player input[type=range]{flex:1 1 160px;min-width:0;accent-color:#67efd2}
+  </style>
+</head>
+<body>
+  <header><div class="content row">
+    <div class="brand"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#67efd2" d="M3 2h14v3h4v10h-4v3h-8v4H3zm6 5v6h6V7z" fill-rule="evenodd"/><path fill="#9aaaff" d="M18 18h4v4h-4z"/></svg>Pixel Studio</div>
+    <span class="divider"></span><span class="section">시연 인물의 대기 자세</span>
+    <a class="out" href="index.html">전투 동작 5종 비교 ↗</a>
+  </div></header>
+  <main class="content">
+    <div class="row intro">
+      <div><h1>기존 인물과 새 인물</h1><p>효과 없이 몸만 봅니다. 새 인물은 비교 화면에서만 쓰는 미리보기입니다.</p></div>
+      <div class="row control">
+        <button id="bg" aria-pressed="false">밝은 배경</button>
+        <select id="zoom" aria-label="화면 배율"><option value=".5">원본 1배</option><option value="1">원본 2배</option><option value="2" selected>원본 4배</option></select>
+      </div>
+    </div>
+    <section class="block" aria-label="가만히 서 있을 때">
+      <h2>가만히 서 있을 때</h2>
+      <div class="scroll duo"><figure><figcaption>호흡 없음</figcaption><canvas id="still"></canvas></figure><figure><figcaption>호흡</figcaption><canvas id="alive"></canvas></figure></div>
+      <div class="row player">
+        <select id="stand" aria-label="자세 선택"></select>
+        <button id="breathe">▶ 재생</button><button id="less" aria-label="호흡 이전 프레임">−1</button><button id="more" aria-label="호흡 다음 프레임">+1</button>
+        <input type="range" id="beat" aria-label="호흡 프레임" min="0"><output id="count" for="beat"></output>
+      </div>
+      <p>한 번 숨 쉬는 데 3.4초입니다. 가슴이 먼저 부풀고 어깨, 옷, 팔꿈치, 머리, 손이 조금씩 늦게 따라옵니다. 내쉴 때는 더 천천히 내려오고 잠깐 쉽니다. 두 발과 골반은 움직이지 않습니다.</p>
+    </section>
+    <section class="block" aria-label="서 있는 자세">
+      <h2>서 있는 자세</h2>
+      <div class="scroll"><table id="poses"></table></div>
+      <ul>
+        <li>기존의 편한 자세는 두 다리가 뻗은 채 붙고 손이 엉덩이에 겹칩니다. 대기 자세는 무릎이 골반보다 앞서 의자에 앉은 듯하고, 두 손이 같은 높이로 포개집니다.</li>
+        <li>새 자세는 뒷발 위에 골반과 가슴을 두고, 앞발은 반걸음 앞에서 무릎을 살짝 굽힙니다. 두 손은 몸 양쪽에서 따로 보입니다. 무기를 들어도 같은 박자로 숨을 쉽니다.</li>
+      </ul>
+    </section>
+    <section class="block" aria-label="공격 후 복귀">
+      <h2>공격 후 복귀</h2>
+      <div class="scroll duo"><figure><figcaption>기존 인물</figcaption><canvas id="was"></canvas></figure><figure><figcaption>새 인물</figcaption><canvas id="now"></canvas></figure></div>
+      <div class="row player">
+        <select id="move" aria-label="동작 선택"></select>
+        <button id="play">▶ 반복 재생</button><button id="minus" aria-label="이전 프레임">−1</button><button id="plus" aria-label="다음 프레임">+1</button>
+        <input type="range" id="seek" aria-label="프레임"><output id="counter" for="seek"></output>
+      </div>
+      <p>기존 인물은 두 발을 바닥에 끌며 돌아옵니다. 새 인물은 한 발씩 들어 옮기고, 디딘 발은 그 자리에 머뭅니다. 돌아서면서 다시 숨을 쉽니다. 타격 자세와 그 시점은 두 인물이 같습니다. <a id="full" target="_blank" rel="noopener">효과와 함께 보기 ↗</a></p>
+    </section>
+  </main>
+  <script type="module" src="stance.js"></script>
+</body>
+</html>

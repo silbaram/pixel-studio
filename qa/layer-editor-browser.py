@@ -35,11 +35,10 @@ with studio_server() as base, chromium() as browser, TemporaryDirectory() as tar
         assert page.locator("#sample-preview").evaluate("c=>c.width>0 && c.height>0")
 
     fire, smoke = "fire/campfire#flame-tongue", "fire/campfire#smoke-puff"
-    page.click("#tab-catalog")
-    assert "1,584종" in page.inner_text("#material-total") and "1,890" in page.inner_text("#material-total")
+    assert page.inner_text("#material-total") == "576종 · 모양 1,989가지"
     assert page.is_disabled("#layer-save") and page.is_disabled("#layer-export")
     page.select_option("#material-family", "fire")
-    page.fill("#material-query", "불꽃")
+    page.fill("#material-query", fire)
     preview(fire)
     assert page.is_hidden("#sample-replace")
     page.click("#sample-star")
@@ -54,7 +53,7 @@ with studio_server() as base, chromium() as browser, TemporaryDirectory() as tar
     assert cursor()[0] == first["id"]
     page.click("#material-favorites")
     page.select_option("#material-role", "smoke")
-    page.fill("#material-query", "연기")
+    page.fill("#material-query", smoke)
     seek(.2)
     before = cursor()
     preview(smoke)
@@ -83,7 +82,7 @@ with studio_server() as base, chromium() as browser, TemporaryDirectory() as tar
 
     # Preview and replace never insert a third cue or move the original.
     page.select_option("#material-role", "")
-    page.fill("#material-query", "불꽃")
+    page.fill("#material-query", fire)
     preview(fire)
     page.click("#sample-replace")
     changed = doc()["cues"]

@@ -12,6 +12,7 @@ export function validatePlayback(item){
  if(item.untilEnd!==undefined&&(item.untilEnd!==true||item.attachment!=='follow'))
   throw Error('대상을 따라가는 효과만 종료 시점까지 반복할 수 있습니다.');
  if(item.blend!==undefined&&item.blend!=='add')throw Error('지원하지 않는 합성 방식입니다.');
+ if(item.track!==undefined)validateTrack(item.track);
  if(item.motion===undefined)return;
  if(!Array.isArray(item.motion)||item.motion.length<1||item.motion.length>64)
   throw Error('레이어마다 키프레임은 1~64개까지 사용할 수 있습니다.');
@@ -30,8 +31,26 @@ export function validatePlayback(item){
 
 export function playbackFields(item){
  const result={};
- for(const k of ['cycle','untilEnd','blend','motion'])if(item[k]!==undefined)result[k]=item[k];
+ for(const k of ['cycle','untilEnd','blend','motion','track'])if(item[k]!==undefined)result[k]=item[k];
  return result;
+}
+
+// ---- the way of another layer. A layer that keeps to one carries a copy of what moves it, so a recipe needs nothing but its own binding.
+export function trackOf({delay,duration,cycle,offsetX,offsetY,motion}){
+ return {delay,duration,...(cycle!==undefined?{cycle}:{}),x:offsetX,y:offsetY,...(motion?{motion}:{})};
+}
+function validateTrack(track){
+ if(!track||typeof track!=='object'||Object.keys(track).some(k=>!['delay','duration','cycle','x','y','motion'].includes(k)))throw Error('따라갈 위치를 확인하세요.');
+ for(const [key,min,max] of [['delay',0,300],['duration',.001,300],['x',-512,512],['y',-512,512]])
+  if(!Number.isFinite(track[key])||track[key]<min||track[key]>max)throw Error('따라갈 위치의 범위 초과 · '+key);
+ const {cycle,motion}=track;
+ validatePlayback({cycle,motion});
+}
+/** Where the layer of a track stands at its own age. Before its start it waits at its first place, and after its end it keeps the last one. */
+export function trackPosition({duration,cycle,x,y,motion},age){
+ const own=Math.max(0,Math.min(duration,age));
+ const key=sampleMotion(motion,!cycle?own/duration:own<duration?cycleFraction(own,cycle):duration/cycle%1||1);
+ return {x:x+key.x,y:y+key.y};
 }
 
 export function cycleFraction(age,period){

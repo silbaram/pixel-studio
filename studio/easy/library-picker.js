@@ -1,4 +1,4 @@
-import {pickMaterial} from '../materials/revisions.js';
+import {pickMaterial,wholeEffects} from '../materials/revisions.js';
 import {composite} from '../../upstream/src/core/fx.js';
 import {roles,getMaterial} from '../../src/effects/material-parts/catalog.js';
 import {categoryOptions,thumbnail,paginate,groupCount,optionBadge,variantControl} from '../materials/browse.js';
@@ -7,8 +7,10 @@ import {newBundle,createBundlePlayer,peakOf} from '../../src/effects/material-pa
 import {loadShelf} from '../materials/storage.js';
 import {receiveSelection} from '../materials/transfer.js';
 import {template} from '../materials/picker-template.js';
-import {adjustMaterial,qualityDescription,qualityLabel} from '../materials/quality.js';
+import {adjustMaterial,holdQuality,qualityDescription,qualityLabel} from '../materials/quality.js';
 import {setQuality} from '../../src/effects/material-parts/quality.js';
+import {setEdition} from '../../src/effects/material-parts/editions.js';
+import {editionControl,editionLabel} from '../materials/editions.js';
 
 const element=(tag,text)=>{
   const node=document.createElement(tag);
@@ -42,7 +44,7 @@ export function createBundlePreview(ui,label='선택 묶음'){
     animation=requestAnimationFrame(tick);
   }
   function preview(bundle){
-    pause();player=paint=null;
+    pause();player=paint=null;bind();
     const canvas=ui('preview'),first=bundle.layers.find(l=>!l.hidden);
     canvas.hidden=ui('playback').hidden=!first;
     ui('empty').hidden=!!first;
@@ -64,8 +66,12 @@ export function createBundlePreview(ui,label='선택 묶음'){
     };
     paint(peakOf(bundle,first));
   }
-  ui('play').onclick=play;
-  ui('time').oninput=()=>{pause();paint(+ui('time').value);};
+  // Another player can share these controls: whoever shows something has them.
+  function bind(){
+    ui('play').onclick=play;
+    ui('time').oninput=()=>{pause();paint(+ui('time').value);};
+  }
+  bind();
   return {preview,play,pause,stop(){pause();player=paint=null;}};
 }
 
@@ -119,6 +125,7 @@ export function createLibraryPicker(accept,capacity=16){
       remove.setAttribute('aria-label',p.title+' '+p.label+' 빼기');
       remove.onclick=()=>choose(p);
       row.append(element('span',p.label),element('small',p.title+(layer.hidden?' · 숨김':'')+
+        (layer.edition?' · '+editionLabel(p.id,layer.edition):'')+
         (layer.delay?' · +'+layer.delay+'f':'')),remove);
       const control=variantControl(p,next=>{
         switchBundleVariant(bundle.layers,index,next);
@@ -127,6 +134,11 @@ export function createLibraryPicker(accept,capacity=16){
         list.children[index].querySelector('select').focus();
       },bundle.layers);
       if(control)row.append(control);
+      const edition=editionControl(p.id,p.title+' '+p.label,layer.edition,id=>{
+        setEdition(layer,id);ui('saved').value='';update();
+        list.children[index].querySelector('.edition-control select')?.focus();
+      });
+      if(edition)row.append(edition);
       if(qualityDescription(p.id)){
         const adjust=element('button',qualityLabel(layer.quality));
         adjust.className='adjust-quality'+(layer.quality?' enhanced':'');
@@ -138,6 +150,8 @@ export function createLibraryPicker(accept,capacity=16){
           });
         };
         row.insertBefore(adjust,remove);
+        const held=holdQuality(adjust,p.id,layer);
+        if(held)remove.after(held);
       }
       list.append(row);
     }
@@ -188,6 +202,7 @@ export function createLibraryPicker(accept,capacity=16){
     used=advanced()?mode.used:doc.cues.length;
     const layers=doc?.scene?.type==='layers';
     ui('context').textContent=advanced()?'고급 효과 편집기':layers?'VFX 제작':'스킬 제작';
+    ui('heading').textContent=advanced()?'재료 라이브러리':'여러 재료 골라 담기';
     ui('new').textContent=advanced()?'새 효과로 열기':layers?'새 레이어 작업으로 열기':'새 단발 조립으로 열기';
     ui('search').value=ui('role').value=ui('category').value='';
     ui('fav').setAttribute('aria-pressed','false');
@@ -208,6 +223,13 @@ export function createLibraryPicker(accept,capacity=16){
     }
     if(shelf.draft?.layers.length)add('지금 담은 재료',shelf.draft);
     for(const {bundle:item} of shelf.items)add('내 묶음 · '+item.name,item);
+    // Effects without an entry of their own in the editor. No group of the advanced one holds them.
+    if(!advanced())for(const item of wholeEffects())add('효과 전체 · '+item.name,item);
+    // One whole effect to choose from, when all of it is too much for one work.
+    if(mode.whole){
+      const at=bundles.findIndex(b=>b.layers.length&&b.layers.every(l=>l.id.startsWith(mode.whole+'#')));
+      if(at>=0){bundle=structuredClone(bundles[at]);saved.value=String(at);}
+    }
     ui('stage').replaceChildren(...(mode.routes??[]).map(s=>new Option(s.label,s.id)));
     ui('stage').value=mode.stage??'impact';
     ui('saved').parentElement.hidden=ui('new').hidden=replacing();

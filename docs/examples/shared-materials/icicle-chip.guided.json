@@ -1,0 +1,69 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-icicle-chip",
+  "name": "고드름 낙하 + 부서져 튀는 마름모 조각",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "pixelfx-ice-icicle-fall-1",
+      "effect": "pixelfx-ice-icicle-fall",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2.6,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#151a3d",
+          "#212f6b",
+          "#2c58aa",
+          "#3a8bd8",
+          "#62c8f4",
+          "#a6ecff",
+          "#dcfbff",
+          "#ffffff"
+        ],
+        "seed": 4,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "faceted-fall"
+      }
+    },
+    {
+      "id": "kit-rock-pebble-1",
+      "effect": "kit-rock-pebble",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.9667,
+      "duration": 1.3666,
+      "offsetX": 0,
+      "offsetY": 2,
+      "enabled": true,
+      "options": {
+        "motion": "rock.fling",
+        "tint": "ice",
+        "form": "chip",
+        "studioScale": 1,
+        "size": 1.2,
+        "spread": 0.6,
+        "amount": 1,
+        "life": 0.6,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

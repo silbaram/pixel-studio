@@ -4,7 +4,7 @@ import json
 
 with studio_server() as base, chromium() as browser:
     p = browser.new_page()
-    p.goto(base + '/docs/design-system/combat-lab.html?view=flight&frame=0')
+    p.goto(base + '/docs/combat-research/combat-lab.html?view=flight&frame=0')
     p.evaluate("async()=>{window.measure=await import('/qa/a-combat-screen.mjs')}")
     for test in [[24, 3, 'front'], [24, 3, 'add'], [24, 3, 'full'], [24, 3, 'reduce'], [24, 2, 'full'],
                  [60, 0, 'full'], [60, 3, 'full'], [24, 3, 'full', 'ink', 'light']]:

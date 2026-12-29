@@ -1,0 +1,124 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#ecf2fc;--dim:#9caac0;--line:#2d394d;--a:#67efd2;--b:#151d2b;--bg:#0c1221}
+body{margin:0;background:#0b101b;color:var(--ink);font:14px/1.5 "Pretendard","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;letter-spacing:-.025em}
+.content{width:min(1480px,95%);margin:auto}
+.row,.brand,.pair,nav,nav button,.tag,#keys,label{display:flex;align-items:center;gap:9px}
+header{border-bottom:1px solid #222c3e;color:var(--dim)}
+header .row{height:55px;gap:16px}
+.brand{color:var(--ink);font:700 16px system-ui;letter-spacing:-.05em}
+.section,.out{font-size:13px}
+.divider{height:15px;width:1px;background:var(--line)}
+.out{color:var(--dim);text-decoration:none;margin-left:auto}
+.out:hover{color:var(--a)}
+input,select,button{font:inherit;letter-spacing:inherit;color:inherit;min-width:0}
+button,select,#seed{border:1px solid var(--line);background:var(--b);border-radius:8px;padding:7px 13px;min-height:37px;white-space:nowrap;line-height:1.3}
+button,select,input[type=range]{cursor:pointer}
+button:hover,select:hover{border-color:#627491;background:#202b3c}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+button[aria-pressed=true]{color:var(--a);background:#14302f;border-color:#296457}
+button:disabled,select:disabled{opacity:.5;cursor:default}
+nav{gap:14px;padding-top:20px}
+nav button{flex:1;gap:17px;position:relative;background:linear-gradient(103deg,#151d2b,#101723);text-align:left;border-radius:13px;overflow:hidden;font-size:17px;font-weight:bold;padding:0 12px;height:80px}
+nav button[aria-pressed=true]{border-color:var(--hue);background:linear-gradient(120deg,color-mix(in srgb,var(--hue) 14%,#101724),#111b2a);color:#fbfdff}
+nav button[aria-pressed=true]:after{content:"";height:7px;width:7px;border-radius:50%;background:var(--hue);margin-left:auto;margin-right:10px;box-shadow:0 0 12px var(--hue)}
+nav canvas{width:25%;height:76px;object-fit:contain;max-width:104px;image-rendering:pixelated}
+nav small{display:block;color:var(--hue);font:600 10px/1.6 system-ui;letter-spacing:.12em;margin-bottom:3px}
+.intro{justify-content:space-between;gap:16px;margin:21px 0 15px;flex-wrap:wrap}
+h1{font-size:clamp(23px,2vw,29px);letter-spacing:-.065em;line-height:1.22;margin:0 0 6px}
+p{margin:0;color:var(--dim)}
+.pair{gap:0}
+.pair>:first-child{border-radius:8px 0 0 8px}
+.pair>:last-child{border-radius:0 8px 8px 0}
+.control{flex-wrap:wrap}
+.control button,.control select{font-size:13px}
+article{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#121b2a}
+#stage{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);isolation:isolate}
+.pane{background:var(--bg);min-width:0;height:clamp(305px,49vh,560px);overflow:auto;scrollbar-width:thin}
+.pane>div{display:grid;place-items:center;width:max-content;min-width:100%;height:max-content;min-height:100%;padding:36px 8px 12px}
+.pane canvas{display:block;image-rendering:pixelated;max-width:none}
+.tag{position:absolute;top:13px;background:#151f31ee;border:1px solid #8899c12b;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:bold;pointer-events:none}
+.tag span{color:#a8bbce;font:12px ui-monospace,Consolas,monospace}
+.first{left:16px}
+.center{left:calc(33.333% + 16px);color:var(--a);border-color:#2e695f}
+.last{left:calc(66.667% + 16px)}
+#stage:not(.wipe) .middle{box-shadow:inset 0 3px #60e5cd}
+.wipe:not(.reverse) .classic,.wipe:not(.reverse) .last,.reverse .original,.reverse .first{display:none}
+.wipe:not(.reverse) .center{left:auto;right:16px}
+.reverse .center{left:16px}
+.modes button:nth-child(2){border-radius:0}
+.hint{font-size:13px;color:#c0ccdf;margin:0 0 7px}
+#capture{color:var(--a)}
+#status{overflow-wrap:anywhere}
+.foot button{font-size:13px}
+.wipe .last{left:auto;right:16px}
+#stage.wipe{display:grid;grid-template-columns:1fr;gap:0}
+.wipe .pane{grid-area:1 / 1;overflow:hidden}
+.wipe:not(.reverse) .middle,.reverse .classic{clip-path:inset(0 0 0 var(--cut,50%))}
+#bar{position:absolute;pointer-events:none;top:0;bottom:0;width:1px;left:var(--cut,50%);background:#d9eafaad}
+#bar span{position:absolute;display:grid;place-items:center;left:-17px;top:49%;width:35px;height:35px;border-radius:50%;background:var(--ink);color:var(--bg);font:bold 19px system-ui;color:#152134}
+#wipe{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+#wipe:focus-visible{opacity:.09}
+#error{position:absolute;bottom:10px;left:10px;right:10px;text-align:center;background:#5e2544;border-radius:8px;padding:12px;color:#fff}
+.player{padding:15px 19px 12px;border-top:1px solid var(--line)}
+#play{background:var(--a);color:#072621;border-color:transparent;font-weight:bold;min-width:86px}
+#seek{flex:1;margin:0 10px;accent-color:var(--a);height:24px}
+#counter{font:14px ui-monospace,Consolas,monospace;min-width:90px;text-align:center}
+.beats{padding:0 19px 14px;gap:18px;color:var(--dim);font-size:13px}
+#keys{flex-wrap:wrap;gap:8px}
+#keys button{min-height:30px;padding:4px 10px;font-size:13px;background:#1c283b;border:0;color:#d3deee}
+#keys button:hover,#keys button[aria-pressed=true]{color:var(--a);background:#183635}
+#keys b{font:12px ui-monospace,Consolas,monospace;color:#8eccd7;margin-left:8px}
+.foot{padding:15px 0;flex-wrap:wrap}
+.foot label{color:var(--dim)}
+#seed{color:var(--ink);width:97px}
+.space{flex:1}
+.note{padding:0 0 20px;justify-content:space-between;font-size:12px}
+#status{color:#9fe7d6;font-size:13px;overflow-wrap:anywhere}
+#status:not(:empty){padding:0 0 10px}
+[hidden]{display:none!important}
+@media(max-width:960px){
+  nav button{height:72px;gap:9px;font-size:16px}
+  nav canvas{width:33%;height:68px}
+  nav button[aria-pressed=true]:after,.note p+p{display:none}
+  .intro{gap:11px}
+  .note{font-size:12px}
+  .pane{height:clamp(280px,42vh,470px)}
+}
+@media(max-width:710px){
+  .content{width:95%}header .row{gap:10px;height:47px}.brand{font-size:14px}.section,.out{font-size:12px}
+  nav{gap:6px;padding-top:12px}
+  nav button{height:87px;justify-content:center;flex-direction:column;gap:1px;padding:0 2px 5px;font-size:14px}
+  nav small,.tag span,.beats>span{display:none}
+  nav canvas{width:85%;height:57px}.intro{margin:14px 0 10px}
+  #blurb{font-size:13px}h1{font-size:22px;margin-bottom:4px}
+  button,select,.control button,.control select,#seed{font-size:12px;padding:7px 8px;min-height:34px}
+  .control{gap:5px}
+  .pane{height:clamp(210px,59vw,345px)}.wipe .pane{height:clamp(295px,80vw,390px)}
+  .tag{font-size:11px;top:7px;padding:3px 7px}.first{left:7px}.last{left:calc(66.66% + 7px)}.center{left:calc(33.33% + 7px)}
+  .player{padding:11px 10px;gap:6px;flex-wrap:wrap}#play{min-width:65px}
+  #seek{order:2;flex:1 0 94%;margin:0;height:25px}#counter{flex:1;font-size:13px;min-width:78px}
+  .beats{padding:0 10px 11px}#keys{gap:5px}#keys button{font-size:12px;padding:5px 8px}#keys b{margin-left:5px;font-size:11px}
+  .foot{gap:6px;padding:10px 0}.space{display:none}#seed{width:77px}
+}
+@media(max-width:390px){.divider,.section{display:none}.control button,.control select{padding-inline:6px}}
+
+@media(max-width:1150px){.intro{gap:12px}.control{gap:8px}.control button,.control select{padding-inline:10px}.intro p{font-size:13px}}
+@media(max-width:880px){.tag span{display:none}.space{display:none}.note p+p{display:none}}
+@media(max-width:710px){
+  #stage:not(.wipe){grid-template-columns:1fr;--height:clamp(155px,44vw,238px)}
+  #stage:not(.wipe) .pane{height:var(--height)}
+  #stage:not(.wipe) .pane>div{padding:23px 6px 4px}
+  #stage:not(.wipe) .center{left:7px;top:calc(8px + var(--height))}
+  #stage:not(.wipe) .last{left:7px;top:calc(9px + 2 * var(--height))}
+  #stage:not(.wipe) .middle{box-shadow:inset 2px 0 #60e5cd}
+  .intro{margin:12px 0}.control{width:100%;gap:6px;justify-content:space-between}
+  .control button,.control select{padding:6px;font-size:12px}
+  .section{font-size:0}.section:after{content:"세 판 비교";font-size:12px}
+  .player{position:relative}
+  .tag{padding:1px 5px}
+  .foot button{font-size:12px}
+  .hint{font-size:12px}
+}
+@media(max-width:440px){
+  .modes{width:100%}.modes button{flex:1}.control .pair:nth-child(2){flex:1}.pair:nth-child(2) button{flex:1}
+}

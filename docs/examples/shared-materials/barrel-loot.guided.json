@@ -1,0 +1,107 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-barrel-loot",
+  "name": "폭발 통 + 쏟아지는 동전과 보석",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "pixelfx-explosions-barrel-explosion-1",
+      "effect": "pixelfx-explosions-barrel-explosion",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 5.2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#4a1712",
+          "#c9281f",
+          "#f2561d",
+          "#ff8a2a",
+          "#ffc23d",
+          "#ffe26b",
+          "#fff3a6",
+          "#ffffff"
+        ],
+        "barrel": [
+          "#1c0a0e",
+          "#4a1218",
+          "#7c1a1e",
+          "#b02a26",
+          "#d8483a",
+          "#f08a70"
+        ],
+        "seed": 8,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "drum-fire-smoke"
+      }
+    },
+    {
+      "id": "kit-loot-coin-1",
+      "effect": "kit-loot-coin",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.8,
+      "duration": 3.4333,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "loot.spill",
+        "tint": "gold",
+        "form": "star",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1.4,
+        "amount": 1,
+        "life": 1.4,
+        "land": 1.3,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-loot-gem-1",
+      "effect": "kit-loot-gem",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.8667,
+      "duration": 3.4333,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "loot.spill",
+        "tint": "mixed",
+        "form": "round",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1.2,
+        "amount": 0.5,
+        "life": 1.4,
+        "land": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 6
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

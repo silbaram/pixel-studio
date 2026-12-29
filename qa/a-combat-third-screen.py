@@ -3,7 +3,7 @@ import json
 
 with studio_server() as base, chromium() as browser:
     p=browser.new_page()
-    p.goto(base+'/docs/design-system/combat-third.html?view=zones&frame=0')
+    p.goto(base+'/docs/combat-research/combat-third.html?view=zones&frame=0')
     p.evaluate("async()=>{window.check=await import('/qa/a-combat-third-screen.mjs')}")
     for rate in [3,2]:
         for step in ['full','last']:

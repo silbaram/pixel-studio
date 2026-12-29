@@ -1,0 +1,234 @@
+{
+ "drawings": {
+  "whole/7": {
+   "size": "300x392",
+   "all": "f31f4c6ac384324deff9be9e82b9dd3ca45b81a59e861f61cf1069b4ba06e73d"
+  },
+  "whole/3": {
+   "size": "300x392",
+   "all": "df9edbb087cb8fb924f58356d6db1bd207dedfdfe3fa59d088082cdaa615f9a3"
+  },
+  "whole/9": {
+   "size": "300x392",
+   "all": "e36670da96ed59894a3d95083fef97a6241a6dd58e09948d1aee1509185fa264"
+  },
+  "whole/17": {
+   "size": "300x392",
+   "all": "075f54e26ab54073fbee7a151c4f4110c99fbd0319dc22fa0d5a7f8c1ab4dd84"
+  },
+  "whole/53": {
+   "size": "300x392",
+   "all": "86ddf42969ba520e0f0f1f3b5ab83c9a9c5cbcb654a8de3ab6bed3560fbc76f1"
+  },
+  "whole/79": {
+   "size": "300x392",
+   "all": "7508ad26c70b044886447b30ac8d7b14c1d73e1e7ff9d3141f219771e2c82ec4"
+  },
+  "whole/1234": {
+   "size": "300x392",
+   "all": "52cd2e46e386a86bb87199141dd9676cb7119e16da12094f3f1d87fe9a00bfc1"
+  },
+  "smoke/7": {
+   "size": "300x240",
+   "all": "40ab09805649334c54eff35305edb2caa61c69b1e116e6cc8f80d00a0878f372"
+  },
+  "smoke/3": {
+   "size": "300x240",
+   "all": "757e69a4a440b52f0ba1c80c963036e886d6899eec6da906c9714ace79deaaa3"
+  },
+  "smoke/9": {
+   "size": "300x240",
+   "all": "e3db9c2084d868dee40ba20180b7586ad4ea255969eb48285c5abc61750e5b8f"
+  },
+  "smoke/17": {
+   "size": "300x240",
+   "all": "4bb711a1e0ba627c30ade24a46e85da1370da663d9d911f6fd691049e8c09c33"
+  },
+  "smoke/53": {
+   "size": "300x240",
+   "all": "5e8139b9fb886c680d92edfd47354631cb7697ada49816ccff897a1a28098294"
+  },
+  "smoke/79": {
+   "size": "300x240",
+   "all": "3379d308f2beffdaaa515440a7ee4f57fac5b024c3004bf0aa5987d1cd8a3c88"
+  },
+  "smoke/1234": {
+   "size": "300x240",
+   "all": "a0443986558345fa8b5b6f3f731e2dbe11cecb6466391bee5bac930231063bf4"
+  }
+ },
+ "document": {
+  "saved": {
+   "schema": "vfx-studio/guided-authoring@1",
+   "id": "my-fireball",
+   "name": "나의 파이어볼",
+   "seed": 5,
+   "cues": [
+    {
+     "id": "blast-1",
+     "effect": "pixelfx-small-explosion",
+     "phase": "impact",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0,
+     "duration": 5.4,
+     "offsetX": 0,
+     "offsetY": 0,
+     "enabled": true,
+     "options": {
+      "palette": [
+       "#4a1712",
+       "#c9281f",
+       "#f2561d",
+       "#ff8a2a",
+       "#ffc23d",
+       "#ffe26b",
+       "#fff3a6",
+       "#ffffff"
+      ],
+      "stone": "#4a3f69",
+      "size": 1,
+      "seed": 7,
+      "studioOpacity": 1,
+      "studioGlow": 1,
+      "studioScale": 1,
+      "studioAngle": 0
+     }
+    },
+    {
+     "id": "blast-2",
+     "effect": "extracted-small-explosion-sim-smoke",
+     "phase": "impact",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0.2,
+     "duration": 3.2333333333333334,
+     "enabled": true,
+     "offsetX": 0,
+     "offsetY": 0,
+     "placement": {
+      "scale": 1,
+      "rotation": 0,
+      "pivotX": 0,
+      "pivotY": 76
+     },
+     "options": {
+      "color": "#ffffff",
+      "speed": 1,
+      "opacity": 1,
+      "repeat": true,
+      "timing": "active",
+      "seed": 7,
+      "palette": [
+       "#4a1712",
+       "#c9281f",
+       "#f2561d",
+       "#ff8a2a",
+       "#ffc23d",
+       "#ffe26b",
+       "#fff3a6",
+       "#ffffff"
+      ]
+     }
+    }
+   ]
+  },
+  "digests": [
+   "f31f4c6ac384324deff9be9e82b9dd3ca45b81a59e861f61cf1069b4ba06e73d",
+   "87aa0cd3ca7ef9214dc15fed2d446ab9369f675840dc7782d86f3d1d8ad2b129"
+  ]
+ },
+ "bundle": {
+  "saved": {
+   "schema": "pixel-studio/material-bundle@1",
+   "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+   "name": "지면 폭발 전체",
+   "timing": "original",
+   "layers": [
+    {
+     "id": "explosions/small-explosion#scorch",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "explosions/small-explosion#sim-fire",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "explosions/small-explosion#sim-smoke",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "explosions/small-explosion#sim-spark",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "explosions/small-explosion#sim-ember",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "explosions/small-explosion#sim-brand",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "explosions/small-explosion#sim-grit",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "explosions/small-explosion#blazes-draw-back",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "explosions/small-explosion#rock",
+     "delay": 0,
+     "hidden": false,
+     "quality": {
+      "version": "enhanced-v2",
+      "strength": 100
+     }
+    },
+    {
+     "id": "explosions/small-explosion#solid",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "explosions/small-explosion#ring",
+     "delay": 0,
+     "hidden": false,
+     "quality": {
+      "version": "enhanced-v2",
+      "strength": 100
+     }
+    },
+    {
+     "id": "explosions/small-explosion#lights-draw",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "explosions/small-explosion#pixels",
+     "delay": 0,
+     "hidden": false,
+     "quality": {
+      "version": "enhanced-v2",
+      "strength": 100
+     }
+    },
+    {
+     "id": "explosions/small-explosion#sim-dust",
+     "delay": 0,
+     "hidden": false
+    }
+   ]
+  },
+  "digest": "ac50b4924db26c755f41b6f90130d9a8685bf89e8c0ca1bd146d78d1e0850e58"
+ }
+}

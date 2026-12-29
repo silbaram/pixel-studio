@@ -175,6 +175,9 @@ dd{padding:0 5px}
 .use li::marker{color:var(--accent)}
 .use b,.use strong{color:white;margin-right:9px}
 .use .row,footer{flex-wrap:wrap}
+.examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px;margin:18px 0}
+.examples>div{border-top:1px solid var(--line);padding-top:10px}
+.examples h3{font-size:16px;margin-bottom:4px}
 table{width:100%;border-collapse:collapse;text-align:left;margin:16px 0}
 th,td{border-bottom:1px solid var(--line);padding:12px}
 th,#keep{background:#0f121a}

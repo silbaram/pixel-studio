@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {compileProject,renderProject} from '../src/core/runtime.js';
 import {createCatalogCueProject,createGuidedCue} from '../src/core/guided-authoring.js';
-import {materials} from '../src/effects/stage-materials.js';
+import {materials,baseStyles} from '../src/effects/stage-materials.js';
 import {crop,smokePair,cameraFor,materialPair} from '../tools/smoke/compare.js';
 
 test('the editor plays the approved smoke sequence and the previous version stays isolated',()=>{
@@ -59,7 +59,7 @@ test('pixel smoke keeps six opaque tones, curls away and seeks deterministically
 
 test('every base shape fits the same camera before and after the pixel pass',()=>{
   for(const spec of materials){
-    for(const style of spec.options[0].values){
+    for(const style of baseStyles(spec)){
       const cue=createGuidedCue(spec.id);
       cue.options.style=style;
       const box=cameraFor(cue);

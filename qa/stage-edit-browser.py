@@ -122,11 +122,12 @@ with studio_server(isolated=True) as base, chromium() as browser, TemporaryDirec
     ready()
     assert cue() == moved
     # Build a multi-row scene with an event-relative impact.
-    for stage, effect in [("맞았을 때","섬광"), ("사라질 때","연기"), ("쏠 때","불티")]:
+    for stage, piece in [("맞았을 때","flash"), ("사라질 때","smoke"), ("쏠 때","embers")]:
         page.get_by_role("button",name=stage+" 효과 추가").click()
-        page.select_option("#effect-scope","all")
-        page.get_by_role("button",name=effect+" 미리보기",exact=True).first.click()
-        page.click("#confirm-pick")
+        page.click("#picker-parts")
+        page.fill("#material-query",piece)
+        page.click(f'#material-results [data-add="{piece}"]')
+        page.wait_for_selector("#picker",state="hidden")
     assert page.locator(".seq-clip").count()==4
     drag('[data-phase="impact"] .seq-delay',37,0)
     assert cue()["delay"]>0 and cue()["trigger"]=="contact"

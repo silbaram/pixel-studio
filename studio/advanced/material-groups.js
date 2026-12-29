@@ -3,6 +3,8 @@ import {LIMITS,validateProject} from '../../src/core/runtime.js';
 import {getMaterial} from '../../src/effects/material-parts/catalog.js';
 import {partRenderBounds} from '../../src/effects/material-parts/render-bounds.js';
 import {setQuality} from '../../src/effects/material-parts/quality.js';
+import {setEdition} from '../../src/effects/material-parts/editions.js';
+import {setMargin} from '../../src/effects/material-parts/margin.js';
 import {normalizeBundle,span,fps,peakOf} from '../../src/effects/material-parts/bundle.js';
 import {nativePlacement,partCue,partEffect,partEffectId,partProject,materialDrawSource} from '../../src/effects/material-parts/stage.js';
 
@@ -15,7 +17,7 @@ export function materialGroups(project,selection,fresh=false){
   const inputs=fresh?[]:getCompositionInputs(project);
   if(inputs.length+bundle.layers.length>groupCapacity)throw Error('한 효과에는 최대 '+groupCapacity+'그룹까지 추가할 수 있어요.');
   const parts=bundle.layers.map(l=>getMaterial(l.id));
-  const bounds=parts.map(partRenderBounds);
+  const bounds=parts.map((p,i)=>partRenderBounds(p,bundle.layers[i].margin));
   const anchor=[0,0],size=[0,0];
   let fit=1;
   for(let axis=0;axis<2;axis++){
@@ -36,6 +38,8 @@ export function materialGroups(project,selection,fresh=false){
     cue.duration=(last-first+1)/fps;
     Object.assign(cue.options,bundle.options,{timing:bundle.timing});
     setQuality(cue.options,layer.quality);
+    setEdition(cue.options,layer.edition);
+    setMargin(cue.options,layer.margin);
     const child=partProject(cue);
     child.loop=true;
     const {pivotX,pivotY}=nativePlacement(p),start=layer.delay/fps,end=start+cue.duration;

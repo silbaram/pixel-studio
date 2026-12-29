@@ -25,6 +25,15 @@ with studio_server() as base, chromium() as browser:
               return el.scrollWidth <= el.clientWidth + 1;
             })"""), (p.url, p.viewport_size)
 
+    visit("#rules")
+    assert p.locator("#examples h3").count() == 4
+    principle_links = p.eval_on_selector_all("#rules ol a", "as=>as.map(a=>a.href)")
+    assert len(principle_links) == 5
+    for link in principle_links:
+        p.goto(link)
+        p.wait_for_selector('#chapters [aria-current="page"]')
+        assert p.eval_on_selector('#chapters [aria-current="page"]', "a=>a.hash") == "#" + urlparse(link).fragment
+    print("PASS five principle links and four material examples")
     visit()
     assert p.locator("#groups canvas").count() == 4
     assert p.locator("#items canvas").count() == 7

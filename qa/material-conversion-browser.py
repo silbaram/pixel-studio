@@ -15,7 +15,6 @@ def selected():
 
 
 def add(part):
-    page.click('#tab-catalog')
     page.fill('#material-query',part)
     page.click('#material-results [data-id="'+part+'"]')
     page.click('#sample-add')

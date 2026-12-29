@@ -1,0 +1,285 @@
+{
+ "drawings": {
+  "whole/3": {
+   "size": "260x312",
+   "all": "aa33aca098d1a806b5d52c809e3b4805d356f7a3ac8f0a75c25659cbaecc8290"
+  },
+  "whole/5": {
+   "size": "260x312",
+   "all": "78b58d8ba6290e87a2805af87646185dd8fe20eca3a72e31d60fbe0b5768e765"
+  },
+  "whole/9": {
+   "size": "260x312",
+   "all": "59eade50e3df0f56f1e4b9c290e205ba67b66382194313fb3e03fcd1cad49e5e"
+  },
+  "whole/17": {
+   "size": "260x312",
+   "all": "825cbe6d6f333965bfda96d2d4248c386b30fdd1e14d2b8277419e92e244d7d7"
+  },
+  "whole/53": {
+   "size": "260x312",
+   "all": "2383351f61cb85811e05688bafb969e6e6769feea58a37caa5379ae309f053d9"
+  },
+  "whole/79": {
+   "size": "260x312",
+   "all": "42c7bf9d12550f526a9c1e943c27a6512fb5825c4b913a8b31a5eef17b663b1c"
+  },
+  "whole/1234": {
+   "size": "260x312",
+   "all": "ff47a1cce938fe0f4912c96523dcc5bf01988433e58ed11ecff6349a7c753fb6"
+  },
+  "cloud/3": {
+   "size": "260x176",
+   "all": "3a06978183546da29dfe148a697e242e5b9bbc0140f3343e718c41d58f06b732"
+  },
+  "cloud/5": {
+   "size": "260x176",
+   "all": "506a216d05d41762bffbe6e4aec38aa2c10a82035738fd3ab32840c260807fdc"
+  },
+  "cloud/9": {
+   "size": "260x176",
+   "all": "a9396cfe4db95ae2c7ff92018cbf496c2167fb6bd00f33321dd92e3f20f0d007"
+  },
+  "cloud/17": {
+   "size": "260x176",
+   "all": "dcf2844b48d2e79c062a8f6aaab73c2dfea6303a35eb5c4562c92ba1673520b3"
+  },
+  "cloud/53": {
+   "size": "260x176",
+   "all": "0192c6daf05108a3fb20e90778e29a0f26f7cbea745b97b01bf6422f05dfcae4"
+  },
+  "cloud/79": {
+   "size": "260x176",
+   "all": "b87124e040e30738e7119a187430c47ba6e15067672600efd5da2e17361bf109"
+  },
+  "cloud/1234": {
+   "size": "260x176",
+   "all": "5553c40c6352f6ccc0da6925054de02999667990ff1c7e8a41d1e348645efee2"
+  },
+  "vapour/3": {
+   "size": "260x176",
+   "all": "be3460da31fcb8d9a8771c1f96e60e59cc7ab3f9440ec7b1a42258c06701d1f6"
+  },
+  "vapour/5": {
+   "size": "260x176",
+   "all": "16f38223421ae26b17f06b38024855534055ea0f46df1e5ed65e27e5d0b47351"
+  },
+  "vapour/9": {
+   "size": "260x176",
+   "all": "42974369a96a3414b9382a7b937b7b96a25f92b34c76ff793cb36970866cc95d"
+  },
+  "vapour/17": {
+   "size": "260x176",
+   "all": "8f0fec038b8cedb5531eda47c17746c43b121d9b2cc97b097540c5352b7ed922"
+  },
+  "vapour/53": {
+   "size": "260x176",
+   "all": "d83ed8e0f43106d7c62a978d3eda2cccfbb91499fef95f9ffcf9eb2688a4416c"
+  },
+  "vapour/79": {
+   "size": "260x176",
+   "all": "926d5fca77487c5b2fa185073bdfbce983832103928eda888decba3307203c7f"
+  },
+  "vapour/1234": {
+   "size": "260x176",
+   "all": "07b979ff80bf2ca8278e69c3427fd34adc05a37137dda656d14c559dab048887"
+  }
+ },
+ "document": {
+  "saved": {
+   "schema": "vfx-studio/guided-authoring@1",
+   "id": "my-fireball",
+   "name": "나의 파이어볼",
+   "seed": 5,
+   "cues": [
+    {
+     "id": "bomb-1",
+     "effect": "pixelfx-smoke-bomb",
+     "phase": "impact",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0,
+     "duration": 5,
+     "offsetX": 0,
+     "offsetY": 0,
+     "enabled": true,
+     "options": {
+      "palette": [
+       "#0e0b14",
+       "#1e1828",
+       "#30283e",
+       "#463c58",
+       "#62567a",
+       "#867a9e",
+       "#aea4c4"
+      ],
+      "canister": [
+       "#16121e",
+       "#2a2434",
+       "#443c52",
+       "#686078",
+       "#9c94ac"
+      ],
+      "sparks": [
+       "#fff3a6",
+       "#ffe26b",
+       "#ff8a2a",
+       "#f2561d"
+      ],
+      "seed": 3,
+      "studioOpacity": 1,
+      "studioGlow": 1,
+      "studioScale": 1,
+      "studioAngle": 0
+     }
+    },
+    {
+     "id": "bomb-2",
+     "effect": "extracted-smoke-bomb-pixels",
+     "phase": "impact",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0.2,
+     "duration": 4.5,
+     "enabled": true,
+     "offsetX": 0,
+     "offsetY": 0,
+     "placement": {
+      "scale": 1,
+      "rotation": 0,
+      "pivotX": 0,
+      "pivotY": 68
+     },
+     "options": {
+      "color": "#ffffff",
+      "speed": 1,
+      "opacity": 1,
+      "repeat": true,
+      "timing": "active",
+      "seed": 3,
+      "palette": [
+       "#0e0b14",
+       "#1e1828",
+       "#30283e",
+       "#463c58",
+       "#62567a",
+       "#867a9e",
+       "#aea4c4"
+      ]
+     }
+    },
+    {
+     "id": "bomb-3",
+     "effect": "extracted-smoke-bomb-sim-vapour",
+     "phase": "impact",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0.4,
+     "duration": 4.8,
+     "enabled": true,
+     "offsetX": 0,
+     "offsetY": 0,
+     "placement": {
+      "scale": 1,
+      "rotation": 0,
+      "pivotX": 0,
+      "pivotY": 68
+     },
+     "options": {
+      "color": "#ffffff",
+      "speed": 1,
+      "opacity": 1,
+      "repeat": true,
+      "timing": "active",
+      "seed": 3,
+      "palette": [
+       "#0e0b14",
+       "#1e1828",
+       "#30283e",
+       "#463c58",
+       "#62567a",
+       "#867a9e",
+       "#aea4c4"
+      ]
+     }
+    }
+   ]
+  },
+  "digests": [
+   "aa33aca098d1a806b5d52c809e3b4805d356f7a3ac8f0a75c25659cbaecc8290",
+   "d9bc8b342902f0bee7d1342875aa359fba37c42de62251ceb38a974ef648820c",
+   "1862a7079ec7c30a7e8152d7fe2f4d06eb9c45fca48b329ffdd3bd65fc2381a7"
+  ]
+ },
+ "bundle": {
+  "saved": {
+   "schema": "pixel-studio/material-bundle@1",
+   "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+   "name": "연막 전체",
+   "timing": "original",
+   "layers": [
+    {
+     "id": "explosions/smoke-bomb#paint",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "explosions/smoke-bomb#line",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "explosions/smoke-bomb#pixels",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "explosions/smoke-bomb#glow",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "explosions/smoke-bomb#lights-draw",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "explosions/smoke-bomb#sim-spark",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "explosions/smoke-bomb#sim-vapour",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "explosions/smoke-bomb#sim-dust",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "explosions/smoke-bomb#sim-grit",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "explosions/smoke-bomb#solid",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "explosions/smoke-bomb#flare",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "explosions/smoke-bomb#pool",
+     "delay": 0,
+     "hidden": false
+    }
+   ]
+  },
+  "digest": "ea384a003c42b77fd7f96708cd5a7048cb11547fe76c2a8b9c5bd14a06a69fe7"
+ }
+}

@@ -44,13 +44,24 @@ with studio_server() as base, chromium() as browser:
     p.set_viewport_size({"width":1280,"height":880})
     p.goto(base+"/pages/easy.html?layers=1")
     p.wait_for_function("!!window.vfxEasy")
-    p.click("#tab-catalog")
+    held=[]
     for term,id in (("낙뢰","lightning/lightning-strike#bolt"),("ice-spikes","ice/ice-spikes#blade"),
                     ("drip","water/drip#ring"),("nature/tornado","nature/tornado#body"),
                     ("룬 마법진","arcane/rune-circle#line"),("마력 구체","arcane/arcane-orb#ring"),
                     ("치유","holy/heal#hoop")):
+        # The name finds it on some card, the ID puts it on top.
         p.fill("#material-query",term)
+        assert p.locator("#material-results [data-id]").count(),term
+        p.fill("#material-query",id)
         p.locator('#material-results [data-id="'+id+'"]').click()
+        p.wait_for_function("vfxEasy&&document.querySelector('#sample-dialog').open")
+        # A confirmed drawing with contours of its own does not use the strength, and says so.
+        if p.is_disabled("#sample-quality"):
+            assert "보정 강도를 쓰지 않습니다" in p.get_attribute("#sample-quality","title"),id
+            held.append(id)
+            p.keyboard.press("Escape")
+            p.wait_for_selector("#sample-dialog",state="hidden")
+            continue
         p.click("#sample-quality")
         p.select_option("#quality-zoom","0.5")
         p.select_option("#quality-view","group")
@@ -62,5 +73,7 @@ with studio_server() as base, chromium() as browser:
         p.click("#quality-close")
         p.keyboard.press("Escape")
         p.wait_for_selector("#sample-dialog",state="hidden")
+    # The one of the seven whose first version is such a drawing.
+    assert held==["arcane/arcane-orb#ring"],held
     assert not errors,errors
-    print("PASS four elemental skills, two field scales, cleanup and seven half-scale previews in the editor")
+    print("PASS four elemental skills, two field scales, cleanup and six half-scale previews in the editor")

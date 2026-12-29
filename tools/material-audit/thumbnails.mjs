@@ -1,7 +1,9 @@
 import {deflateSync} from 'node:zlib';
 import {clearFrame,composite} from '../../upstream/src/core/fx.js';
 import {materialFrame,materialSources,createPart,createParts} from '../../src/effects/material-parts/index.js';
-import {currentQuality,qualityStyle,enhance} from '../../src/effects/material-parts/quality.js';
+import {besideVersion,currentQuality,qualityStyle,enhance} from '../../src/effects/material-parts/quality.js';
+import {defaultEdition} from '../../src/effects/material-parts/defaults.js';
+import {editionStyle} from '../../src/effects/material-parts/editions.js';
 import {partRenderBounds} from '../../src/effects/material-parts/render-bounds.js';
 import {pngParts,pngScanlines} from '../../src/core/png.js';
 
@@ -16,19 +18,23 @@ const posters={'explosions/big-explosion#plume':22};
 const previewEnds={'explosions/big-explosion#lights':21};
 // Keep the native measurement loop independent of the card artwork. This
 // runs before generated/frames.js exists, so derive the clock from the audit.
+// A card shows the version a new layer starts with, on the same clock.
 function cardAdjustment(source,key,frames,windows){
-  const id=source+'#'+key,quality=currentQuality(id,{});
-  if(!quality)return;
-  const stylePass=qualityStyle(source,[{id,quality}]);
-  if(!stylePass){
-    const part={source,key,frames,first:windows[0][0],last:windows.at(-1)[1]};
-    return (frame,i)=>enhance(frame,part,i,quality);
-  }
-  const player=createPart(source,key,{stylePass});
+  const id=source+'#'+key,layer=besideVersion({id,quality:currentQuality(id,{}),edition:defaultEdition(id)});
+  const {quality,edition}=layer;
+  if(!quality&&!edition)return;
+  const profile=quality&&qualityStyle(source,[layer]);
+  const stylePass=edition?editionStyle(source,[layer],{}):profile;
+  const part={source,key,frames,first:windows[0][0],last:windows.at(-1)[1]};
+  const player=stylePass&&createPart(source,key,{stylePass});
   let at=0;
   return (frame,i)=>{
-    while(at<i){player.update(1/player.meta.fps);at++;}
-    player.draw(clearFrame(frame));
+    if(player){
+      while(at<i){player.update(1/player.meta.fps);at++;}
+      player.draw(clearFrame(frame));
+    }
+    if(quality&&!profile)enhance(frame,part,i,quality);
+    return !!edition;
   };
 }
 function bounds(frame){
@@ -100,19 +106,24 @@ export function buildThumbnails(results,sources=materialSources){
           // Keep the source survey native. Cards and hover animations must
           // include the same light outside that crop as the live preview.
           if(card!==frame)fx.draw(clearFrame(card));
-          const crop=card===frame?rect:bounds(card);
-          if(card!==frame)track.strip=union(track.strip,crop);
-          track.adjust?.(card,i);
+          let crop=card===frame?rect:bounds(card),seen=true;
+          if(track.adjust?.(card,i)){const own=bounds(card);seen=!!own;crop=own??crop;track.versioned=true;}
+          if(card!==frame||track.versioned)track.strip=union(track.strip,crop);
           const rgba=new Uint8ClampedArray(card.w*card.h*4);
           composite(card,rgba);
-          cells.set(i,{rgba,rect:crop});
+          cells.set(i,{rgba,rect:crop,seen});
         }
       }
     }
     for(const {key,info,poster,samples,cells,bounds:rect,card,strip} of tracks){
       const peak=cells.get(poster);
       stamp(peak.rgba,card.w,peak.rect,0,row%perPage);
-      samples.forEach((i,col)=>stamp(cells.get(i).rgba,card.w,strip??rect,col+1,row%perPage));
+      // A version can be gone before the original is. The last cells then keep what was there.
+      let last=cells.get(samples[0]);
+      samples.forEach((i,col)=>{
+        if(cells.get(i).seen)last=cells.get(i);
+        stamp(last.rgba,card.w,strip??rect,col+1,row%perPage);
+      });
       entries[id+'#'+key]={row,first:info.windows[0][0],last:info.windows.at(-1)[1],peak:info.peak,poster,bounds:rect};
       row++;
       if(row%perPage===0||row===rows)flush();

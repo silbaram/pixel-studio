@@ -1,0 +1,89 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-stomp-pearls",
+  "name": "대지 강타 + 얕은 물에서 튀는 구슬",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-water-ring-1",
+      "effect": "kit-water-ring",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.5,
+      "duration": 0.9,
+      "offsetX": 110,
+      "offsetY": 2,
+      "enabled": true,
+      "options": {
+        "motion": "water.spread",
+        "tint": "water",
+        "form": "swell",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1.2,
+        "amount": 1,
+        "life": 1,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "pixelfx-moves-earth-stomp-1",
+      "effect": "pixelfx-moves-earth-stomp",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.46,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "seed": 1,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "rising-seam"
+      }
+    },
+    {
+      "id": "kit-water-drop-1",
+      "effect": "kit-water-drop",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.5,
+      "duration": 1.2333,
+      "offsetX": 110,
+      "offsetY": 2,
+      "enabled": true,
+      "options": {
+        "motion": "water.burst",
+        "tint": "water",
+        "form": "pearl",
+        "studioScale": 1,
+        "size": 1.8,
+        "spread": 1.2,
+        "amount": 1,
+        "life": 1,
+        "tail": 1,
+        "land": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "full"
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

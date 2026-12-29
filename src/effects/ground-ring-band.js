@@ -21,6 +21,9 @@ function sampleTime(d,frame){
   return {age,left:1-age/d.life};
 }
 
+// A ring that was taken from a confirmed drawing has no steps of its own: it goes on evenly with the layer it is in.
+const evenTime=(d,u)=>({age:u*d.life,left:1-u});
+
 // Map the base colour onto the user's swatch. Keep the relative positions
 // of highlights and shadows in each ramp, including mid-flight changes.
 function recolor(ramp,base,tint){
@@ -36,26 +39,35 @@ function recolor(ramp,base,tint){
   });
 }
 
-// One projected band and colour ramp for all four profiles. Coordinates
+// A blow lights the edge of the ring, not the floor: its first tones are those of the stone, whatever the colour.
+const onFloor=(d,tint)=>[...d.ramp.slice(0,d.floor),tint,mix(tint,hex('#ffffff'),.65)];
+
+/** The brush of every ring here, for who lays one by a clock of his own. */
+export {band};
+/** How far a ring has come from where it begins to its reach: fast at first, then slower and slower. `left` is what is left of its time. */
+export const swept=(from,to,left,ease=3,anchor=1)=>from+(to-from)*(1-left**ease*anchor**(3-ease));
+
+// One projected band and colour ramp for all profiles. Coordinates
 // stay local so moving the layer never changes the ordered dither pattern.
 export function drawRingBand(p,o,u,side,index,travel=u){
   const d=ringPreset(o.profile);
   const frame=Math.min(d.frames-1,Math.floor(u*d.frames+1e-8));
-  const {age,left}=sampleTime(d,frame),life=age/d.life;
+  const at=d.steady?v=>evenTime(d,v):v=>sampleTime(d,Math.min(d.frames-1,Math.floor(v*d.frames+1e-8)));
+  const {age,left}=at(u),life=age/d.life;
   const start=d.start??0,end=d.outer??d.reach;
-  const motion=travel===u?{age,left}:sampleTime(d,Math.min(d.frames-1,Math.floor(travel*d.frames+1e-8)));
+  const motion=travel===u?{age,left}:at(travel);
   const remaining=d.spread?Math.max(0,1-motion.age/d.spread):motion.left;
   // A projected sphere has already reached the floor at the first visible
   // frame. Changing the easing must not move its start back into the air.
   const anchor=d.altitude?sampleTime(d,0).left:1;
-  const outer=start+(end-start)*(1-remaining**o.ease*anchor**(3-o.ease));
+  const outer=swept(start,end,remaining,o.ease,anchor);
   const radius=(d.altitude?Math.sqrt(Math.max(0,outer*outer-d.altitude*d.altitude)):outer)
     *(o.radius/d.reach)*(1-.1*index);
   const thickness=Math.max(Math.min(o.width,d.minWidth??1),o.width*left**(d.taper??1));
   const fadeEnd=d.fadeEnd??1;
   const power=life<d.fadeAt?(d.initialAlpha??1):(fadeEnd-life)/(d.fadeLength??(fadeEnd-d.fadeAt));
   const tint=hex(o.color);
-  let ramp=recolor(d.lateRamp&&life>=d.changeAt?d.lateRamp:d.ramp,hex(d.color),tint);
+  let ramp=d.floor&&tint!==hex(d.color)?onFloor(d,tint):recolor(d.lateRamp&&life>=d.changeAt?d.lateRamp:d.ramp,hex(d.color),tint);
   const custom=o.accentColor&&o.accentColor.toLowerCase()!=='#ffffff';
   if(custom){
     const accent=hex(o.accentColor);
@@ -68,7 +80,7 @@ export function drawRingBand(p,o,u,side,index,travel=u){
   for(const back of [true,false]){
     if((side===1&&back)||(side===2&&!back))continue;
     const brush=Object.create(painterFor(buffer));
-    const finish=d.warm?null:bridge(brush,{kind:'ring'},1);
+    const finish=d.warm||d.plain?null:bridge(brush,{kind:'ring'},1);
     band(brush,0,d.y??.5,radius,o.aspect/100,thickness,power,ramp,
       angle=>(Math.sin(angle)<0)===back,!custom&&age<d.flash);
     finish?.();

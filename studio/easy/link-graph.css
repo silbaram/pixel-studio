@@ -1,0 +1,261 @@
+/* Layers and their two moments as nodes, in the place of the timeline. The nodes stand where somebody put them. Each connection has a line, a mark and a name of its own: 발사 is dashed,
+   비행 double, 충돌 solid, and the way to a followed layer dotted on the other side of the nodes. */
+#track-view,#link-graph {--launch:#ffd894;--flight:#8fdcff;--hit:#ff9f72;--place:#d3b2ff;--field:#0f1620}
+#track-view,#link-graph,#graph-arrange {display:none}
+@media(min-width:701px){
+  .is-layers #track-view {display:inline-flex}
+  .is-layers #timeline-name {position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .is-layers #link-graph:not([hidden]) {display:block}
+  .is-layers .sequence.as-nodes #graph-arrange:not([hidden]) {display:inline-block;margin-left:auto}
+  .is-layers .sequence.as-nodes :is(.track-scroll,#beat-tools,#beat-toggle,#track-zoom,.sequence-hint) {display:none!important}
+}
+.sequence-head #track-view button {padding:5px 11px;font-size:13px;border-radius:0}
+.sequence-head #track-view button:first-child {border-radius:7px 0 0 7px}
+.sequence-head #track-view button:last-child {border-radius:0 7px 7px 0;margin-left:-1px}
+#track-view button[aria-pressed=true] {background:#213729;color:var(--accent);border-color:#759957}
+
+.graph-field {
+  position:relative;overflow:auto;height:clamp(264px,37dvh,560px);background:var(--field);border:1px solid #334153;border-radius:7px;user-select:none;
+  scrollbar-width:thin;scrollbar-color:#4a5e70 #101721;
+}
+/* The nodes stand anywhere on the body. The moments stay at its left edge, above what is scrolled below them. */
+.graph-stage {position:relative}
+.graph-body {position:relative;min-width:100%;min-height:100%;font-size:12px;isolation:isolate;background-image:radial-gradient(#263344 1px,transparent 1px);background-size:var(--dot,16px) var(--dot,16px);background-position:calc(138px*(1 - var(--zoom,1)) + var(--pad-x,0px)) var(--pad-y,0px)}
+/* What is seen larger or smaller: everything beside the moments, from their right edge on. */
+.graph-world {position:absolute;left:0;top:0;width:calc(138px + (100% - 138px - var(--pad-x,0px))/var(--zoom,1));height:calc((100% - var(--pad-y,0px))/var(--zoom,1));transform-origin:0 0;transform:translate(calc(138px*(1 - var(--zoom,1)) + var(--pad-x,0px)),var(--pad-y,0px)) scale(var(--zoom,1))}
+.graph-beats {--thick:1;position:sticky;left:0;top:0;z-index:4;display:grid;gap:8px;align-content:start;width:130px;min-height:var(--seen,264px);padding:8px 0 8px 8px;box-sizing:border-box;background:var(--field)}
+.graph-moment,.graph-node {background:#192431;border:1px solid #3d4f63;border-radius:8px}
+.graph-moment {position:relative}
+.graph-moment {padding:6px 8px 7px;border-left:4px solid var(--tone)}
+.graph-moment.launch {--tone:var(--launch)}
+.graph-moment.flight {--tone:var(--flight)}
+.graph-moment.hit {--tone:var(--hit)}
+.graph-title {display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:0;border:0;background:none;color:var(--tone);font-size:12px;font-weight:700;white-space:nowrap}
+.graph-title:hover {background:none;text-decoration:underline;text-underline-offset:3px}
+.graph-sample {width:26px;height:8px;flex:none}
+.graph-moment small {display:block;margin-top:5px;color:#a9b9ca;font-size:11px}
+.graph-steps:not([hidden]) {display:flex;align-items:center;gap:3px;margin-top:5px}
+.graph-steps>button {width:20px;height:22px;padding:0;font-size:12px;line-height:1;flex:none}
+.graph-steps .graph-number {flex:1}
+.graph-number {display:inline-flex;align-items:center;gap:3px;min-width:0;color:#b7c6d6;white-space:nowrap}
+.graph-number[hidden] {display:none}
+.graph-number i {font-style:normal}
+.graph-number input {width:30px;min-width:0;flex:1;height:22px;padding:0 3px;font-size:12px;text-align:right;font-variant-numeric:tabular-nums;color:#f2f6fb;background:#101823;border:1px solid #46586c;border-radius:5px}
+.graph-tools {display:flex;flex-wrap:wrap;gap:4px}
+.graph-tools button {flex:1 1 auto;padding:4px 5px;font-size:11px;white-space:nowrap}
+.without-beats .graph-moment {border-style:dashed;border-left-style:solid;background:#141d28}
+.without-beats .graph-tools button {white-space:normal;word-break:keep-all;line-height:1.35}
+
+.graph-node {position:absolute;z-index:2;box-sizing:border-box;width:208px;height:48px;display:grid;grid-template-rows:23px 21px;cursor:grab}
+.graph-node[data-link=""] {border-style:dashed}
+.graph-name {display:block;min-width:0;padding:3px 13px 0 52px;border:0;border-radius:0;background:none;text-align:left;cursor:inherit}
+.graph-name:hover {background:none}
+.graph-art {position:absolute;left:10px;top:5px;width:36px;height:36px;display:grid;place-items:center;overflow:hidden;border-radius:5px;background:#0d141d;color:var(--accent)}
+.graph-art>span {display:grid;place-items:center;width:100%;height:100%;overflow:hidden}
+.graph-art>span>* {width:100%!important;height:100%!important;object-fit:contain;image-rendering:pixelated;margin:0}
+.graph-art>span>.part-thumb {object-fit:initial;width:36px!important;height:22px!important}
+.graph-order {position:absolute;left:0;top:0;min-width:9px;padding:0 2px;border-radius:0 0 4px;background:#0a1018d9;color:#b9c8d8;font-size:10px;line-height:12px;font-style:normal;text-align:center;font-variant-numeric:tabular-nums}
+.graph-words {display:flex;align-items:baseline;gap:6px;min-width:0}
+.graph-words b {flex:1;min-width:0;font-size:12px;line-height:18px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.graph-words small {font-size:11px;font-weight:400;color:#b0c0d0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.graph-row {display:flex;align-items:center;gap:4px;min-width:0;padding:0 12px 1px 52px}
+.graph-time {display:flex;align-items:center;flex:none;white-space:nowrap}
+.graph-time b {color:#aab8c7;font-size:11px;font-weight:600}
+.graph-node[data-link=launch] .graph-time b {color:var(--launch)}
+.graph-node[data-link=flight] .graph-time b {color:var(--flight)}
+.graph-node[data-link=hit] .graph-time b {color:var(--hit)}
+.graph-gaps:not([hidden]) {display:flex;gap:2px}
+.graph-gaps span:empty {display:none}
+.graph-gaps input {height:18px;flex:none;border-color:#33445a;background:#121b27}
+.graph-node[data-link=flight] .graph-gaps i {display:none}
+.graph-node:is(.primary,:hover,:focus-within) .graph-gaps input {border-color:#6a8199;background:#0c131c}
+.graph-free {width:13px;padding:0;border:0;background:none;color:#9fb0c2;font-size:10px;line-height:16px;visibility:hidden}
+.graph-node:is(.primary,:hover,:focus-within) .graph-free {visibility:visible}
+.graph-free:hover {background:none;color:#ffc4a7}
+.graph-place:not([hidden]) {display:flex;align-items:center;justify-content:flex-end;flex:1;min-width:0}
+.graph-target {min-width:0;padding:0;border:0;background:none;text-align:right;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--place)}
+.graph-target:hover {background:none;text-decoration:underline}
+.graph-place .graph-free:not([hidden]) {flex:none;margin-right:-3px}
+.graph-node.grouped {border-color:color-mix(in srgb,var(--group) 50%,#3d4f63)}
+.graph-node.muted :is(.graph-words,.graph-art) {opacity:.5}
+.graph-node.lit {border-color:#8ba2ba}
+.graph-node.chosen {background:#25362c}
+.graph-node.primary {border:1px solid var(--accent);box-shadow:0 0 0 1px var(--accent);z-index:3}
+.graph-node.primary .graph-words b {color:var(--accent)}
+
+/* Nodes on their way. What is around them stays as it is. */
+.graph-field.dragging,.moving .graph-field,.moving .graph-node {cursor:grabbing}
+.graph-node.held {z-index:3;box-shadow:0 8px 18px #000a,0 0 0 1px var(--accent)}
+.graph-node.caught {border-color:var(--accent);background:#25362c}
+.graph-lasso {position:absolute;z-index:3;border:1px solid var(--accent);background:#b5ee7414;pointer-events:none}
+
+/* A group is a frame around its nodes, or one node when it is folded: that one looks like a pile and has one end for each moment. */
+.graph-frame {position:absolute;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--group) 70%,transparent);border-radius:10px;background:color-mix(in srgb,var(--group) 8%,transparent)}
+.graph-head {position:relative;z-index:2;display:flex;align-items:center;gap:2px;height:20px;padding:0 4px;border-radius:9px 9px 0 0;background:color-mix(in srgb,var(--group) 13%,#121b26);cursor:grab}
+.graph-head button {flex:none;width:20px;height:18px;padding:0;border:0;border-radius:4px;background:none;color:color-mix(in srgb,var(--group) 75%,#fff);font-size:11px;line-height:18px}
+.graph-head .graph-group {flex:0 1 auto;width:auto;min-width:0;padding:0 2px;font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.graph-head button:hover {background:#ffffff1c}
+.graph-head small {flex:1;min-width:0;padding-left:3px;font-size:11px;color:#b6c5d4;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.graph-node.graph-fold {border:1px solid var(--group);background:color-mix(in srgb,var(--group) 13%,#16202b);box-shadow:3px 3px 0 -1px var(--field),3px 3px 0 0 color-mix(in srgb,var(--group) 60%,transparent)}
+.graph-fold.primary {box-shadow:0 0 0 1px var(--accent),3px 3px 0 1px var(--field),3px 3px 0 2px color-mix(in srgb,var(--group) 60%,transparent)}
+.graph-fold .graph-name {padding-right:30px}
+.graph-fold .graph-words b {color:color-mix(in srgb,var(--group) 80%,#fff)}
+.graph-fold .graph-art {grid-template-columns:1fr 1fr;grid-auto-rows:17px;gap:2px;background:none;border-radius:0}
+.graph-fold .graph-art>span {border-radius:3px;background:#0d141d}
+.graph-fold .graph-art>span>.part-thumb {width:17px!important;height:11px!important}
+.graph-open {position:absolute;right:9px;top:3px;width:19px;height:18px;padding:0;border-radius:5px;font-size:11px;line-height:1;border-color:var(--group);color:var(--group);background:#16202b}
+.graph-outside {gap:5px;padding-right:9px;font-size:11px;white-space:nowrap;overflow:hidden}
+.graph-outside :is(b,small) {flex:none}
+.graph-outside small {font-size:11px;color:#a9b9ca}
+.graph-outside b {font-size:11px;font-weight:600;color:var(--tone)}
+.graph-outside :is(.launch) {--tone:var(--launch)}
+.graph-outside .flight {--tone:var(--flight)}
+.graph-outside .hit {--tone:var(--hit)}
+.graph-outside .place {--tone:var(--place)}
+.graph-dots i {position:absolute;left:-6px;width:8px;height:8px;margin-top:-5px;border:1px solid var(--field);border-radius:50%;background:var(--tone)}
+.graph-dots .launch {--tone:var(--launch)}
+.graph-dots .flight {--tone:var(--flight)}
+.graph-dots .hit {--tone:var(--hit)}
+.graph-dots .place {--tone:var(--place);left:auto;right:-6px}
+.graph-dots .in {top:12px;border-radius:2px;transform:rotate(45deg)}
+.graph-dots .out {top:34px}
+.graph-naming {position:absolute;z-index:5;left:4px;top:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;width:204px;padding:8px;box-sizing:border-box;border:1px solid var(--group);border-radius:8px;background:#1b2735;box-shadow:0 8px 20px #000a;transform-origin:0 0;transform:scale(max(1,calc(1/var(--zoom,1))))}
+.graph-naming input {min-width:0;height:26px;padding:0 6px;font-size:12px;color:#f2f6fb;background:#101823;border:1px solid #5b7086;border-radius:5px}
+.graph-naming button {padding:4px 8px;font-size:12px;white-space:nowrap}
+.graph-ideas {grid-column:1/-1;display:flex;gap:3px}
+.graph-ideas button {flex:1 1 auto;padding:4px 3px;font-size:11px}
+
+/* Seen from afar a node shows its name, and what can be hit gets larger. The numbers come back when it is near enough to read them. */
+.far .graph-node:not(.graph-fold) {grid-template-rows:46px 0}
+.far .graph-row {display:none}
+.far .graph-name {align-self:center;padding-right:15px}
+.far .graph-words small {display:none}
+.far .graph-words b {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;word-break:break-all;font-size:min(calc(10.5px/var(--zoom)),20px);line-height:1.1}
+.far .graph-fold {grid-template-rows:46px 0}
+.far .graph-fold .graph-words {display:grid;gap:0}
+.far .graph-fold .graph-words b {display:block;white-space:nowrap}
+.far .graph-fold .graph-words small {display:block;font-size:min(calc(9.5px/var(--zoom)),18px);line-height:1.15;overflow:hidden;text-overflow:ellipsis}
+.far .graph-head button:not(.graph-group,.graph-tuck) {display:none}
+.far .graph-head .graph-group {font-size:min(calc(10.5px/var(--zoom)),18px);line-height:20px}
+.far .graph-head small {font-size:min(calc(9.5px/var(--zoom)),17px)}
+.far .graph-span {display:none}
+.far .graph-node .graph-port {scale:var(--thick)}
+.far .graph-node .graph-port::after,.far .graph-node .graph-port:is(.in,.out)::after {inset:-2px}
+.tiny .graph-node .graph-art {display:none}
+.tiny .graph-node .graph-name {padding-left:14px}
+.tiny .graph-node .graph-words b {display:block;white-space:nowrap;font-size:min(calc(10.5px/var(--zoom)),32px)}
+.tiny .graph-fold .graph-name {padding-right:12px}
+.tiny .graph-fold .graph-words small {display:none}
+.tiny .graph-open {opacity:0}
+.tiny .graph-head {overflow:visible}
+.tiny .graph-head small {display:none}
+.tiny .graph-head .graph-group {height:20px;overflow:visible;font-size:min(calc(10.5px/var(--zoom)),26px)}
+
+/* The buttons for it, and the small map in the corner of the field. */
+.graph-zoom {display:flex;align-items:center;gap:4px;margin-left:auto}
+.graph-zoom button {padding:4px 9px;font-size:12px;line-height:16px;white-space:nowrap}
+.graph-zoom #graph-smaller,.graph-zoom #graph-larger {width:28px;padding:4px 0}
+.graph-zoom output {min-width:40px;font-size:12px;text-align:center;color:#dbe5ef;font-variant-numeric:tabular-nums}
+#graph-usual {margin-left:4px}
+#graph-map-toggle {width:92px;padding-inline:0}
+#graph-map-toggle[aria-pressed=true] {background:#213729;color:var(--accent);border-color:#759957}
+.graph-map {position:absolute;z-index:6;right:calc(var(--bar-right,0px) + 8px);bottom:calc(var(--bar-bottom,0px) + 8px);width:clamp(136px,21%,190px);height:clamp(80px,30%,118px);box-sizing:border-box;padding:4px;border:1px solid #5d738a;border-radius:7px;background:#0b1119f2;box-shadow:0 4px 14px #0009}
+.graph-map svg {display:block;width:100%;height:100%;overflow:visible;border-radius:3px;cursor:pointer;touch-action:none;outline-offset:2px}
+.graph-map svg.dragging {cursor:grabbing}
+.graph-map rect,.graph-map path {vector-effect:non-scaling-stroke}
+.graph-map .group {fill:color-mix(in srgb,var(--group) 24%,transparent);stroke:var(--group);stroke-width:1}
+.graph-map .card {fill:#8da2b8}
+.graph-map .card.fold {fill:color-mix(in srgb,var(--group) 72%,#1b2735);stroke:#fff;stroke-width:1}
+.graph-map .card.on {fill:var(--accent)}
+.graph-map .shade {fill:#05080dA6;pointer-events:none}
+.graph-map .seen {fill:transparent;stroke:#fff;stroke-width:1.5}
+.graph-map-hide {position:absolute;right:-1px;top:-1px;width:20px;height:18px;padding:0;border-radius:0 7px 0 6px;font-size:10px;line-height:1;background:#1c2937;color:#c5d2df}
+/* While something is dragged the map is out of the way: it can be seen through, and what lies under it can be hit. */
+:is(.moving,.wiring,.receiving,.catching,.panning) .graph-map {opacity:.3;pointer-events:none}
+.panning .graph-field,.panning .graph-field * {cursor:grabbing!important}
+
+/* A material on its way here from the library. */
+.receiving .graph-field {border-color:var(--accent)}
+.receiving .graph-empty {visibility:hidden}
+/* A group that takes what is dragged says so in its own line, on every one of them, and the one that is meant lights up as a whole. */
+:is(.receiving,.adopting) .graph-head::after,:is(.receiving,.adopting) .graph-fold::after {content:"＋ 넣기";position:absolute;right:3px;top:1px;height:18px;padding:0 7px;border-radius:5px;background:#24361f;color:var(--accent);font-size:11px;font-weight:700;line-height:18px;pointer-events:none}
+:is(.receiving,.adopting) .graph-fold::after {right:7px;top:3px}
+.shut :is(.graph-head,.graph-fold)::after {display:none!important}
+:is(.receiving,.adopting) .graph-head button:not(.graph-group,.graph-tuck) {visibility:hidden}
+:is(.receiving,.adopting) .graph-open {visibility:hidden}
+.graph-frame.over,.moving .graph-fold.over {border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.graph-frame.over {background:#b5ee7424}
+.graph-frame.over .graph-head {background:#3b5a2c}
+:is(.graph-frame,.graph-fold).over .graph-head::after,.graph-fold.over::after {background:var(--accent);color:#142009}
+.graph-frame.no,.moving .graph-fold.no {border-color:#ff8f86;box-shadow:0 0 0 2px #ff8f86}
+.graph-frame.no .graph-head::after,.graph-fold.no::after {content:"✕ 넣을 수 없음"!important;background:#4a2522!important;color:#ffb3a8!important}
+.receiving :is(.graph-node,.graph-moment).over {border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.receiving :is(.graph-node,.graph-moment).no {border-color:#ff8f86;box-shadow:0 0 0 2px #ff8f86}
+.graph-spot {position:absolute;z-index:3;box-sizing:border-box;width:208px;height:48px;border:2px dashed var(--accent);border-radius:8px;background:#b5ee741f;pointer-events:none}
+.graph-tag {position:fixed;z-index:60;left:0;top:0;width:max-content;max-width:300px;padding:7px 11px;box-sizing:border-box;border:1px solid var(--accent);border-radius:9px;background:#1b2735f5;box-shadow:0 10px 26px #000b;font-size:12px;line-height:1.45;color:#dbe5ef;word-break:keep-all;pointer-events:none}
+.graph-tag[hidden] {display:none}
+.graph-tag.no {border-color:#ff8f86;color:#ffb3a8}
+.carried-material {position:fixed;z-index:60;left:0;top:0;display:flex;align-items:center;gap:9px;width:max-content;max-width:330px;padding:7px 11px 7px 7px;box-sizing:border-box;border:1px solid #6c8399;border-radius:9px;background:#1b2735f5;box-shadow:0 10px 26px #000b;font-size:12px;line-height:1.45;color:#dbe5ef;word-break:keep-all;pointer-events:none}
+.carried-material.yes {border-color:var(--accent)}
+.carried-material.no {border-color:#ff8f86}
+.carried-material.no .carried-text span {color:#ffb3a8}
+.carried-art {flex:none;width:44px;height:36px;display:grid;place-items:center;overflow:hidden;border-radius:5px;background:#0d141d}
+.carried-art>* {width:100%!important;height:100%!important;object-fit:contain;image-rendering:pixelated;margin:0}
+.carried-art>.part-thumb {object-fit:initial;width:44px!important;height:27px!important}
+.carried-text {display:grid}
+.carried-text b {font-size:13px;color:#fff}
+#material-results.carrying,#material-results.carrying * {cursor:grabbing}
+.graph-moment.lit {background:#24303d;border-color:var(--tone)}
+.graph-node.flash {animation:graph-flash .9s}
+@keyframes graph-flash {30% {background:#33475d}}
+
+/* An end that a line leaves or reaches. The hollow ones have none yet. */
+.graph-port {position:absolute;z-index:3;box-sizing:border-box;width:14px;height:14px;padding:0;border-radius:50%;background:var(--field);border:2px solid #8296ab;cursor:crosshair;touch-action:none}
+.graph-port::after {content:"";position:absolute;inset:-6px}
+.graph-moment .graph-port {right:-8px;top:50%;margin-top:-7px;border-color:var(--tone)}
+.graph-port.time {left:-8px;top:50%;margin-top:-7px}
+.graph-port:is(.in,.out) {right:-8px}
+.graph-port.in {top:5px;border-radius:3px;transform:rotate(45deg) scale(.82)}
+.graph-node .graph-port.out {bottom:5px}
+.graph-node .graph-port:is(.in,.out)::after {inset:-4px}
+.graph-port.on {background:currentColor}
+.graph-moment .graph-port.on {background:var(--tone)}
+.graph-node[data-link=launch] .graph-port.time {border-color:var(--launch);color:var(--launch)}
+.graph-node[data-link=flight] .graph-port.time {border-color:var(--flight);color:var(--flight)}
+.graph-node[data-link=hit] .graph-port.time {border-color:var(--hit);color:var(--hit)}
+.graph-node .graph-port:is(.in,.out).on {border-color:var(--place);color:var(--place)}
+.graph-port:is(:hover,:focus-visible,.armed) {box-shadow:0 0 0 4px #b5ee7455;border-color:var(--accent)}
+
+.graph-wires {position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
+.graph-wires.over {z-index:3}
+.graph-wire {--tone:#8296ab;opacity:.5}
+.graph-wire.launch {--tone:var(--launch)}
+.graph-wire.flight {--tone:var(--flight)}
+.graph-wire.hit {--tone:var(--hit)}
+.graph-wire.place {--tone:var(--place)}
+:is(.graph-wire,.graph-sample) path {fill:none;stroke:var(--tone);stroke-width:calc(1.6px*var(--thick,1))}
+.graph-wire .reach {stroke:transparent;stroke-width:calc(13px*var(--thick,1));pointer-events:stroke;cursor:pointer}
+.graph-wire .head {fill:var(--tone);stroke:none}
+:is(.graph-wire,.graph-sample).launch .line {stroke-dasharray:7 4}
+:is(.graph-wire,.graph-sample).flight .line {stroke-width:calc(5px*var(--thick,1))}
+:is(.graph-wire,.graph-sample).flight .core {stroke:var(--field);stroke-width:calc(2px*var(--thick,1))}
+.graph-wire.place .line {stroke-dasharray:.1 calc(5px*var(--thick,1));stroke-width:calc(2.6px*var(--thick,1));stroke-linecap:round}
+.graph-wire.lit {opacity:1}
+.graph-wire.lit .line {stroke-width:calc(2.4px*var(--thick,1))}
+.graph-wire.lit.flight .line {stroke-width:calc(6px*var(--thick,1))}
+.graph-wire.lit.place .line {stroke-width:calc(3.4px*var(--thick,1))}
+.graph-wire.muted {opacity:.25}
+.graph-wire.new {--tone:var(--accent)}
+.graph-wire.new.no {--tone:#ff8f86}
+.wiring :is(.graph-field,.graph-node) {cursor:crosshair}
+.wiring :is(.graph-node,.graph-moment).can {border-color:#8fb56a}
+.wiring :is(.graph-node,.graph-moment).over {border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.wiring :is(.graph-node,.graph-moment).no {border-color:#ff8f86;box-shadow:0 0 0 2px #ff8f86}
+.graph-foot {display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:7px;min-height:26px}
+.graph-hint {margin:6px 0 0;min-height:18px;font-size:12px;line-height:1.5;color:#b2c1d3;word-break:keep-all}
+.graph-away:not([hidden]) {display:flex;align-items:center;gap:4px;flex:none;font-size:11px;color:#b2c1d3;white-space:nowrap}
+.graph-away button {padding:2px 7px;font-size:11px;line-height:15px}
+.graph-hint.no {color:#ffb3a8}
+.graph-empty {position:absolute;left:176px;right:20px;top:20px;display:grid;gap:8px;justify-items:start;padding:22px 20px;border:1px dashed #4a5f76;border-radius:9px;background:#141d28;line-height:1.6;word-break:keep-all}
+.graph-empty b {font-size:14px}
+.graph-empty button {font-size:13px;padding:8px 12px}

@@ -1,0 +1,140 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-dust-grounds",
+  "name": "세 배경 위의 구르는 먼지",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-dust-roll-1",
+      "effect": "kit-dust-roll",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.3333,
+      "offsetX": -110,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "dust.press",
+        "tint": "soil",
+        "side": "both",
+        "path": "right",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-dust-roll-2",
+      "effect": "kit-dust-roll",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.3666,
+      "offsetX": 105,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "dust.drive",
+        "tint": "stone",
+        "side": "both",
+        "path": "left",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-dust-roll-3",
+      "effect": "kit-dust-roll",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.2666,
+      "offsetX": -124,
+      "offsetY": 66,
+      "enabled": true,
+      "options": {
+        "motion": "dust.trail",
+        "tint": "loam",
+        "side": "both",
+        "path": "right",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.8,
+        "amount": 1,
+        "life": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-dust-roll-4",
+      "effect": "kit-dust-roll",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.9333,
+      "offsetX": 26,
+      "offsetY": 66,
+      "enabled": true,
+      "options": {
+        "motion": "dust.ring",
+        "tint": "ash",
+        "side": "both",
+        "path": "right",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.8,
+        "amount": 1,
+        "life": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-dust-roll-5",
+      "effect": "kit-dust-roll",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.1,
+      "offsetX": 128,
+      "offsetY": 66,
+      "enabled": true,
+      "options": {
+        "motion": "dust.sink",
+        "tint": "sand",
+        "side": "both",
+        "path": "right",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.8,
+        "amount": 1,
+        "life": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

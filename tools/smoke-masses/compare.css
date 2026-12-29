@@ -1,0 +1,39 @@
+/* The versions beside each other. Both backgrounds of one fit in a row on a
+   wide screen and stand below each other on a narrower one. */
+main{max-width:1590px}
+.versions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.versions.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.versions figure[hidden]{display:none}
+.versions [data-edition]{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--size) + 4px)),1fr))}
+.versions output{display:block;text-align:left;padding:6px 10px;font-size:12px;color:#a9bccd}
+.versions figure:not(:first-child){border-color:#55724f}
+.versions figure:not(:first-child) figcaption{color:#bef789}
+.versions .draft.draft{border:1px dashed #a78a3f}
+.versions .draft.draft figcaption{color:#ffdc83}
+.note button{padding:6px 11px;font-size:13px}
+.scenes a{display:inline-block;margin:2px 10px 2px 0}
+main .transport{grid-template-columns:118px minmax(0,1fr) 134px 92px}
+/* Five versions are taller than the window, so the controls stay in sight. */
+main .five~.transport{position:sticky;bottom:0;z-index:1;background:#0e141d;padding-block:8px}
+.versions .stage,#causes .stage{justify-items:safe center}
+.close .versions [data-edition]{grid-template-columns:minmax(0,1fr)}
+.close .versions.five{grid-template-columns:repeat(2,minmax(0,1fr))}
+.close .versions [data-edition] p{padding-block:4px}
+#causes{margin-top:22px;border-top:1px solid #2b394c;padding-top:14px}
+#causes h2{margin:0;font-size:18px}
+#causes.waiting{opacity:.45}
+#cause-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:10px}
+.close #cause-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+#cause-list .stage{height:auto;overflow:auto;--backdrop:#dde2eb}
+#cause-list canvas{width:var(--size);max-width:none;max-height:none;height:auto}
+#cause-list p{margin:0 0 4px;font-size:13px}
+#cause-list output{display:block;text-align:left;font-size:12px;color:#a9b9cc;margin-top:4px}
+@media(max-width:1400px){.versions.five{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1100px){.versions.five{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.some .versions.five{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:700px){
+  .versions,.versions.five,.close .versions.five,.some .versions.five{grid-template-columns:minmax(0,1fr)}
+  .versions [data-edition]{grid-template-columns:1fr 1fr}
+  main .transport{grid-template-columns:1fr 1fr}
+  #cause-list,.close #cause-list{grid-template-columns:minmax(0,1fr)}
+}

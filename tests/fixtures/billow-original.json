@@ -1,0 +1,130 @@
+{
+ "note": "2026-12-22, before the mixed-sizes version. SHA-256 of colour and light for every frame.",
+ "drawings": {
+  "뭉게연기/5": "0eb5abf682f9c9c972cc58cb877a10d5a672ddd61b215004425b2b4189922a3c",
+  "뭉게연기/9": "2dffc7000a965478725488b1adfda9c60bb5360a57855b64e9eff5a27da3e938",
+  "뭉게연기/17": "fdcf3b8465eb85b4611f5cd61fd13ae5cadeac246cd5fecf0109a7565a88050d",
+  "뭉게연기/53": "465dc3b9e9bc1ab4145b66b68778fba41d69a844871194665a24e75cd5d51924",
+  "뭉게연기/79": "5c294251f5139654b94d49db1cad709123b5052eae43d481421a46c9e0c3e3ce",
+  "뭉게연기/1234": "b5384dd473e41406994724131e6f3f2da8648ee9523ae33c87a0d990e57f5524",
+  "서리 안개/5": "0488a0efef1d032f55aec4bcc99275fd8bacce1cc43736200a99862426bcd13b",
+  "마력 소용돌이/5": "3129bf5cafbb96398663960ea3bac0eaa9247d1453ff92c555227a322f968b5f",
+  "지면 연막/5": "bd2caab775cb9e7c5042503beb5fd34fbe7f659b6ecabfdf24cbb537ae247b96",
+  "프리셋 잿빛 기둥/5": "7dda74a4a9282c944439069f540133c1f2f9fe4ae693d57b925d7b9b93d5fc96",
+  "프리셋 서리 안개/5": "5804b23ec0f6bd7e9478435ac45c0597a213a7700d37ac34ac8c8d18b89ea130",
+  "프리셋 보랏빛 소용돌이/5": "d0ffc2229f8785af674d65fae1871bba8e436f105ef9edfe8569272bbbcb64cb"
+ },
+ "sources": {
+  "뭉게연기": "63d6f4e2c82a811fd8629d248b90b9ba38f76cf601173cf9dbeca1d51f6f11f1",
+  "서리 안개": "63d6f4e2c82a811fd8629d248b90b9ba38f76cf601173cf9dbeca1d51f6f11f1",
+  "마력 소용돌이": "63d6f4e2c82a811fd8629d248b90b9ba38f76cf601173cf9dbeca1d51f6f11f1",
+  "지면 연막": "da1b59d060b26af334080556e32061023a18a9e3cb771f2797a73d2c2b278266"
+ },
+ "document": {
+  "saved": {
+   "schema": "vfx-studio/guided-authoring@1",
+   "id": "billow-stored",
+   "name": "저장한 뭉게연기",
+   "seed": 5,
+   "cues": [
+    {
+     "id": "plain",
+     "effect": "part-smoke",
+     "phase": "impact",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0,
+     "duration": 1.35,
+     "offsetX": 0,
+     "offsetY": 0,
+     "enabled": true,
+     "options": {
+      "style": "뭉게연기",
+      "color": "#af8991",
+      "count": 10,
+      "rise": 40,
+      "lifetime": 100,
+      "drift": 0,
+      "startSize": 5,
+      "spread": 100,
+      "turbulence": 0,
+      "glow": 0,
+      "accentColor": "#ffffff",
+      "ending": "기본",
+      "opacity": 1
+     }
+    },
+    {
+     "id": "ends",
+     "effect": "part-smoke",
+     "phase": "impact",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0,
+     "duration": 2,
+     "offsetX": 0,
+     "offsetY": 0,
+     "enabled": true,
+     "options": {
+      "style": "뭉게연기",
+      "color": "#5aa0e0",
+      "count": 24,
+      "rise": 52,
+      "lifetime": 100,
+      "drift": -32,
+      "startSize": 14,
+      "spread": 0,
+      "turbulence": 14,
+      "glow": 1,
+      "accentColor": "#401020",
+      "ending": "중심으로 수축",
+      "opacity": 0.6,
+      "patternSeed": 53
+     }
+    },
+    {
+     "id": "few",
+     "effect": "part-smoke",
+     "phase": "impact",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0,
+     "duration": 0.8,
+     "offsetX": 0,
+     "offsetY": 0,
+     "enabled": true,
+     "options": {
+      "style": "뭉게연기",
+      "color": "#af8991",
+      "count": 2,
+      "rise": 0,
+      "lifetime": 40,
+      "drift": 32,
+      "startSize": 2,
+      "spread": 100,
+      "turbulence": 0,
+      "glow": 0,
+      "accentColor": "#ffffff",
+      "ending": "기본",
+      "opacity": 1,
+      "patternSeed": 9
+     }
+    }
+   ],
+   "scene": {
+    "type": "layers",
+    "duration": 0
+   }
+  },
+  "digests": [
+   "0eb5abf682f9c9c972cc58cb877a10d5a672ddd61b215004425b2b4189922a3c",
+   "6b2c0fd9acdf1f9006b14471bca2aca8b94f64a9490e13f666671920e300cedc",
+   "99fe37ddbcb7e40fe7d144d6db41beb0e58833a2cf717bcc15d86b592a58175d"
+  ]
+ },
+ "preset": {
+  "key": "pixel-vfx-studio.material-presets.v1.내 뭉게연기",
+  "text": "{\"schema\":\"pixel-studio/material-preset@1\",\"name\":\"내 뭉게연기\",\"effect\":\"part-smoke\",\"entries\":[{\"renderer\":1,\"options\":{\"style\":\"뭉게연기\",\"color\":\"#7088a8\",\"count\":14,\"rise\":40,\"lifetime\":100,\"drift\":0,\"startSize\":5,\"spread\":100,\"turbulence\":0,\"glow\":0,\"accentColor\":\"#ffffff\",\"ending\":\"기본\",\"opacity\":1,\"patternSeed\":53},\"duration\":1.35,\"savedAt\":1766361600000,\"note\":\"\"}]}",
+  "digest": "97c4c0e0c013eb8be3b7d171350395dcadb6735453f700b9ff8878975daa2193"
+ }
+}

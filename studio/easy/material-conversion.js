@@ -60,7 +60,8 @@ export function restorePart(document,cueId){
   cue.effect=partEffectId(part);
   const original=createGuidedCue(cue.effect);
   cue.options=original.options;
-  cue.duration=original.duration;
+  // A layer that fills the flight is as long as that.
+  if(cue.link!=='flight')cue.duration=original.duration;
   delete cue.originalPart;
   return validateGuidedDocument(next);
 }

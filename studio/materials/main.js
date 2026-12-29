@@ -1,15 +1,20 @@
 import {categoryGallery,viewerControls} from './library-view.js';
-import {pickMaterial} from './revisions.js';
+import {pickMaterial,pickWhole} from './revisions.js';
 import {composite} from '../../upstream/src/core/fx.js';
 import {materialSources} from '../../src/effects/material-parts/index.js';
 import {categoryOptions,thumbnail,paginate,groupCount,optionBadge,variantControl} from './browse.js';
 import {baseOf,searchMaterialGroups,switchBundleVariant} from './variants.js';
 import {materialCatalog,roles,getMaterial,searchMaterials} from '../../src/effects/material-parts/catalog.js';
 import {newBundle,normalizeBundle,readBundle,createBundlePlayer,peakOf,maxDelay,fps} from '../../src/effects/material-parts/bundle.js';
-import {loadShelf,saveBundle,removeBundle,saveFavorites,saveDraft} from './storage.js';
+import {loadShelf,saveBundle,removeBundle,setFavorite,followFavorites,saveDraft} from './storage.js';
 import {sendSelection} from './transfer.js';
-import {qualityDescription,qualityLabel,adjustMaterial} from './quality.js';
-import {setQuality} from '../../src/effects/material-parts/quality.js';
+import {holdQuality,qualityDescription,qualityLabel,adjustMaterial} from './quality.js';
+import {heldQuality,setQuality} from '../../src/effects/material-parts/quality.js';
+import {setEdition} from '../../src/effects/material-parts/editions.js';
+import {materialOnly} from '../../src/effects/material-parts/defaults.js';
+import {setMargin} from '../../src/effects/material-parts/margin.js';
+import {editionControl,editionLabel,marginControl} from './editions.js';
+import {josa} from '../josa.js';
 
 const $=id=>document.getElementById(id);
 function node(tag,text,cls){
@@ -53,13 +58,21 @@ function showInspector(on){
   if(mobile.matches&&transitioning)window.scrollTo(0,on?0:browseScroll);
 }
 function changeFavorite(p){
-  if(favorites.has(p.id))favorites.delete(p.id);else favorites.add(p.id);
-  try{saveFavorites(localStorage,favorites);}
+  const on=!favorites.has(p.id);
+  if(on)favorites.add(p.id);else favorites.delete(p.id);
+  try{setFavorite(localStorage,p.id,on);}
   catch{message('브라우저 저장소가 없어 즐겨찾기는 이 화면에서만 유지됩니다.',true);}
   if(onlySaved)filter();else syncCards();
 }
+window.addEventListener('storage',event=>{
+  try{
+    if(!followFavorites(localStorage,event))return;
+    favorites=loadShelf(localStorage).favorites;
+    if(onlySaved)filter();else syncCards();
+  }catch{}
+});
 function syncCards(){
-  $('favCount').textContent=favorites.size;
+  $('favCount').textContent=[...favorites].filter(getMaterial).length;
   const chosen=new Set(draft.layers.map(row=>row.id));
   const shown=cards.get(baseOf(active).id);
   if(!mixing&&shown&&shown.part!==active&&matches.includes(active)){
@@ -103,7 +116,7 @@ function filter(initialId){
   extra.hidden=!count;
   matches=results.matches;
   $('count').textContent=groupCount(results);
-  if(matches.length===materialCatalog.length)$('count').append(node('span',' · '+materialSources.length+'개 원본'));
+  if(matches.length===materialCatalog.length)$('count').append(node('span',' · '+materialSources.length+'개 효과'));
   $('reset').hidden=!(search||role||category||source||mode||onlySaved);
   $('empty').hidden=!!matches.length;
   $('empty').querySelector('p').textContent=onlySaved&&!favorites.size?'카드의 별을 눌러 자주 쓰는 재료를 모아 보세요.':'조건에 맞는 재료가 없습니다.';
@@ -214,11 +227,28 @@ function preview(target){
     choose(next,false);
     $('single-variants').querySelector('select').focus({preventScroll:true});
   });
-  $('single-variants').replaceChildren(...(variant?[variant]:[]));
+  const edition=mixing?null:editionControl(active.id,active.title+' '+active.label,singleLayer.edition,id=>{
+    const i=draft.layers.findIndex(l=>l.id===active.id);
+    if(i>=0)edit(doc=>setEdition(doc.layers[i],id),active.id);
+    else {setEdition(singleLayer,id);preview(frame);}
+    $('single-variants').querySelector('.edition-control select')?.focus({preventScroll:true});
+  });
+  const margin=mixing?null:marginControl(active.id,active.title+' '+active.label,singleLayer.margin,value=>{
+    const i=draft.layers.findIndex(l=>l.id===active.id);
+    if(i>=0)edit(doc=>setMargin(doc.layers[i],value),active.id);
+    else {setMargin(singleLayer,value);preview(frame);}
+    $('single-variants').querySelector('.margin-control input')?.focus({preventScroll:true});
+  });
+  $('single-variants').replaceChildren(...[variant,edition,margin].filter(Boolean));
   $('single-quality').hidden=mixing||!qualityDescription(active.id);
   $('single-quality').textContent=qualityLabel(singleLayer.quality)+' · 조절';
   $('single-quality').classList.toggle('enhanced',!!singleLayer.quality);
-  $('origin').href='../docs/material-audit/split.html?source='+active.source+'&parts='+active.key;
+  document.querySelector('#held-single-quality')?.remove();
+  const held=mixing?null:holdQuality($('single-quality'),active.id,singleLayer);
+  if(held)$('single-quality').after(held);
+  // Ten effects have no single entry in the editor. Their materials together are the effect.
+  $('whole').hidden=mixing||!materialOnly.includes(active.source);
+  $('whole').textContent='효과 전체 담기 · '+materialSources.find(s=>s.id===active.source).parts.length+'개 재료';
   paint(Math.max(0,Math.min(player.frames-1,target??(first?peakOf(doc,first):0))));
   syncCards();
 }
@@ -237,7 +267,8 @@ function rowView(layer,i){
   box.setAttribute('aria-label',label+' 표시');
   box.onchange=()=>edit(doc=>{doc.layers[i].hidden=!box.checked;},layer.hidden?p.id:null);
   const pick=button(p.label,()=>choose(p),'pick',label+' 개별 재생');
-  pick.append(node('small',p.title+(layer.quality?' · '+qualityLabel(layer.quality):'')));
+  pick.append(node('small',p.title+(layer.quality?' · '+qualityLabel(layer.quality)+(heldQuality(layer)?' (이 버전에서는 안 씀)':''):'')+
+    (layer.edition?' · '+editionLabel(p.id,layer.edition):'')));
   const delay=node('input');delay.type='number';delay.min=0;delay.max=maxDelay;delay.value=layer.delay;
   delay.setAttribute('aria-label',label+' 지연 프레임');
   delay.onchange=()=>{
@@ -253,12 +284,24 @@ function rowView(layer,i){
     $('layers').children[i].querySelector('select').focus({preventScroll:true});
   },draft.layers);
   if(variant)row.append(variant);
+  const edition=editionControl(p.id,label,layer.edition,id=>{
+    edit(doc=>setEdition(doc.layers[i],id),p.id);
+    $('layers').children[i].querySelector('.edition-control select')?.focus({preventScroll:true});
+  });
+  if(edition)row.append(edition);
+  const margin=marginControl(p.id,label,layer.margin,value=>{
+    edit(doc=>setMargin(doc.layers[i],value),p.id);
+    $('layers').children[i].querySelector('.margin-control input')?.focus({preventScroll:true});
+  });
+  if(margin)row.append(margin);
   if(qualityDescription(p.id)){
     const adjust=button(qualityLabel(layer.quality)+' · 조절',()=>{
       stop();adjustMaterial(draft,p,q=>edit(doc=>setQuality(doc.layers[i],q),p.id));
     },'adjust-quality',label+' 보정 강도 조절');
     adjust.classList.toggle('enhanced',!!layer.quality);
     row.append(adjust);
+    const held=holdQuality(adjust,p.id,layer);
+    if(held)row.append(held);
   }
   return row;
 }
@@ -342,7 +385,7 @@ $('name').oninput=()=>{draft.name=$('name').value;storeDraft();};
 $('save').onclick=()=>{
   try{
     const saved=saveBundle(localStorage,draft);renderShelf();
-    message('「'+saved.name+'」을 내 묶음에 저장했습니다.');
+    message('「'+saved.name+'」'+josa(saved.name,'을')+' 내 묶음에 저장했습니다.');
   }catch(err){message(err instanceof DOMException?'브라우저 저장 공간을 확인하거나 JSON으로 저장해 주세요.':err.message,true);}
 };
 $('export').onclick=()=>{
@@ -374,6 +417,11 @@ $('background').onclick=()=>{manualBackground=true;setBackground(!$('stage').cla
 $('single').onclick=()=>choose(active);
 $('mix').onclick=()=>{mixing=true;preview();};
 $('add').onclick=()=>toggle(active);
+$('whole').onclick=()=>{
+  const whole=pickWhole(active.source);
+  apply(whole,active.id);
+  message('「'+whole.name+'」 전체를 원래 시점 그대로 담았습니다. 실행 취소로 이전 묶음을 되돌릴 수 있어요.');
+};
 $('clear').onclick=()=>apply(newBundle());
 $('undo').onclick=()=>{if(undo.length)apply(undo.pop(),null,false);};
 $('timing').onchange=()=>edit(doc=>{doc.timing=$('timing').value;},draft.layers.find(l=>!l.hidden)?.id);
@@ -399,7 +447,7 @@ viewerControls(delta=>{
 categoryOptions($('category'));
 function refreshSources(){
   const category=$('category').value;
-  $('source').replaceChildren(new Option('모든 원본',''));
+  $('source').replaceChildren(new Option('모든 효과',''));
   for(const s of [...materialSources].sort((a,b)=>a.title.localeCompare(b.title,'ko')))
     if(!category||s.id.startsWith(category+'/'))$('source').add(new Option(s.title+' · '+s.parts.length,s.id));
 }
@@ -410,6 +458,7 @@ for(const [id,label] of Object.entries({'':'전체',...roles})){
   const b=button(label,()=>{role=id;filter();});
   b.dataset.role=id;$('roles').append(b);
 }
+try{followFavorites(localStorage);}catch{}
 try{
   const stored=loadShelf(localStorage);
   favorites=stored.favorites;draft=stored.draft;

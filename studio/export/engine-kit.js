@@ -2,28 +2,36 @@ import {compileGuidedDocument,serializeGuidedDocument} from '../../src/core/guid
 import {pruneStageSources} from '../../src/core/stage-sources.js';
 import {practiceTargets} from '../../src/core/flight-pattern.js';
 import {buildStageAtlas} from '../../src/core/stage-atlas.js';
-import {cycleFraction,sampleMotion} from '../../src/core/layer-playback.js';
+import {cycleFraction,sampleMotion,trackOf,trackPosition} from '../../src/core/layer-playback.js';
+import {loneCue} from '../../src/core/layer-links.js';
 import {encodeAtlasPng} from '../../src/core/png.js';
+import {sheetReport} from '../../src/core/sheet-size.js';
 import {castSequence} from '../combat/stage-playback.js';
 import {gameNotices} from './game-notices.js';
 import {gameHtml,webGame} from './web-game.js';
 import {godotFiles} from './godot-game.js';
 import {zipBlob} from './download.js';
+import {roomSources,sourceRoom} from '../../src/core/stage-room.js';
+import {roomLoss} from '../particles/room-words.js';
+
+// Both engines compare the same numbers. 1/30 s, 1/60 s and 1 ms are whole numbers of
+// this unit, and main.gd uses it to restore what Godot's JSON reader rounds.
+const wholeTime=seconds=>Math.round(seconds*3e6)/3e6;
 
 function example(stage,x,outcome){
   const origin={x:60,y:139},target={x,y:139};
   const targets=()=>practiceTargets(target,1+(stage.doc.flight?.links??0),false,0);
   const run=castSequence(stage,1,origin,target,target,13,{speed:240,outcome,targets});
   return run.events.map(({at,event:e})=>({
-    at,id:e.entityId,type:e.type,x:e.x,y:e.y,angle:e.angle??0,reason:e.reason??''
+    at:wholeTime(at),id:e.entityId,type:e.type,x:e.x,y:e.y,angle:e.angle??0,reason:e.reason??''
   }));
 }
 
 function layerStage(doc,cue){
   // Bake local transforms only. Screen-space translations are applied after
   // rotation and trail scaling, just as they are in renderEventScene.
-  const local=structuredClone({...doc,scene:{type:'layers',duration:0},cues:[cue]});
-  delete local.flight;
+  const local=structuredClone({...doc,scene:{type:'layers',duration:0},cues:[loneCue(cue)]});
+  delete local.flight;delete local.beats;delete local.board;
   const row=local.cues[0];
   Object.assign(row,{delay:0,offsetX:0,offsetY:0,trigger:'contact',phase:'impact',attachment:'snapshot'});
   for(const key of row.motion??[]){key.x=0;key.y=0;}
@@ -37,7 +45,7 @@ function layerStage(doc,cue){
   return stage;
 }
 
-export async function buildEngineKit(doc,{client,signal,onProgress=()=>{}}={}){
+export async function buildEngineKit(doc,{client,signal,onProgress=()=>{},onLayout=()=>{},onSheet=()=>{}}={}){
   const stage={...compileGuidedDocument(doc),doc};
   const cues=doc.cues.filter(c=>c.enabled);
   if(!cues.length)throw Error('게임에 적용할 효과를 하나 이상 켜 주세요.');
@@ -45,20 +53,22 @@ export async function buildEngineKit(doc,{client,signal,onProgress=()=>{}}={}){
     runs:[example(stage,193,'auto'),example(stage,393,'auto'),example(stage,393,'cancel')]};
   const files={...gameNotices,...godotFiles,'work.guided.json':serializeGuidedDocument(doc)};
   for(const [i,cue] of cues.entries()){
-    const atlas=await buildStageAtlas(layerStage(doc,cue),{client,signal,
+    const atlas=await buildStageAtlas(layerStage(doc,cue),{client,signal,onLayout:sheet=>onLayout(sheet,cue),
       onProgress:(n,count)=>onProgress(i+n/count,cues.length)});
     const file='layer-'+i+'.png';
     files[file]=await encodeAtlasPng(atlas);
     signal?.throwIfAborted();
+    onSheet(sheetReport(atlas.metadata),cue);
+    const body=doc.cues.find(c=>c.id===cue.follow),track=body&&trackOf(body);
     let duration=0;
     const frames=atlas.metadata.frames.map(({frame,duration:ms})=>{
       const phase=cue.cycle?cycleFraction(duration,cue.cycle):duration/cue.duration;
-      const motion=sampleMotion(cue.motion,phase);
+      const motion=sampleMotion(cue.motion,phase),at=track?trackPosition(track,cue.delay+duration-body.delay):{x:0,y:0};
       duration+=ms/1000;
-      return {...frame,end:duration,dx:cue.offsetX+motion.x,dy:cue.offsetY+motion.y};
+      return {...frame,end:wholeTime(duration),dx:cue.offsetX+motion.x+at.x,dy:cue.offsetY+motion.y+at.y};
     });
     const order=cue.trigger==='move'?0:cue.trigger==='shot'&&cue.attachment==='follow'?1:2;
-    data.layers.push({file,frames,pivot:atlas.metadata.meta.vfx.pivot,duration,delay:cue.delay,order,
+    data.layers.push({file,frames,pivot:atlas.metadata.meta.vfx.pivot,duration:wholeTime(duration),delay:wholeTime(cue.delay),order,
       trigger:cue.trigger,reason:cue.reason??'',follow:cue.attachment==='follow',loop:!!cue.untilEnd,add:cue.blend==='add'});
   }
   const json=JSON.stringify(data);
@@ -72,7 +82,8 @@ export async function buildEngineKit(doc,{client,signal,onProgress=()=>{}}={}){
     'events.json의 runs는 시험 사건입니다. 실제 게임에서는 studioGame.reset() 후 dispatch(event, 초)와 draw(초)를 순서대로 호출하세요.',
     'event는 id(발사마다 다른 정수), type(shot, move, contact, end), x, y, angle(도), reason(종료 원인)을 사용합니다.',
     '스킬과 VFX의 각 레이어는 시간과 기준점이 있는 PNG 시트입니다. 블렌딩과 잔상은 엔진별로 조금씩 다를 수 있습니다.',
-    '편집 원본은 work.guided.json입니다. 실행 파일은 직접 내보낸 자료만 사용하세요.'
+    '편집 원본은 work.guided.json입니다. 실행 파일은 직접 내보낸 자료만 사용하세요.',
+    ...roomSources(doc).map(source=>roomLoss(sourceRoom(source),source.name)).filter(Boolean)
   ].join('\n');
   return zipBlob(files);
 }

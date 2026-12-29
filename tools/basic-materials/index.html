@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>기본 재료 12종 전후 비교 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="compare.css">
+  <script type="module" src="compare.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>기본 재료 12종 전후 비교</h1>
+        <p>왼쪽은 이전 그림, 오른쪽은 다시 그린 그림입니다. 두 그림은 시드, 색, 크기, 길이와 보는 순간이 같고, 기본값이 다른 재료는 그림 아래에 적었습니다.</p>
+      </div>
+      <nav>
+        <a href="../../pages/easy.html?layers=1&amp;browse=materials">개별 재료 열기 ↗</a>
+        <a href="../../pages/easy.html?layers=1&amp;browse=effects">완성 효과 열기 ↗</a>
+      </nav>
+    </header>
+    <div class="tabs" id="views" role="group" aria-label="보기">
+      <button data-view="one">하나씩 재생</button>
+      <button data-view="all">연속 그림 한눈에</button>
+      <button data-view="cards">통합 전후 대응표</button>
+    </div>
+
+    <div class="switches" id="switches">
+      <label>시드 <input id="seed" type="number" min="0" max="999999" step="1"></label>
+      <label>색 <select id="tint"></select></label>
+      <label>배경 <select id="ground"><option value="#101722">어두움</option><option value="#7d8794">중간</option><option value="#dde2eb">밝음</option></select></label>
+      <label>보기 <select id="pass"><option value="composite">그림과 빛</option><option value="color">그림만</option><option value="light">빛만</option></select></label>
+      <label><input id="gray" type="checkbox"> 흑백</label>
+    </div>
+
+    <section id="one">
+      <div class="pick" id="materials" role="group" aria-label="재료"></div>
+      <div class="pick" id="shapes" role="group" aria-label="모양"></div>
+      <div class="pair">
+        <figure><figcaption>이전 그림 <span id="old-size"></span></figcaption><div class="stage"><canvas id="old"></canvas></div></figure>
+        <figure class="new"><figcaption>다시 그린 그림 <span id="new-size"></span></figcaption><div class="stage"><canvas id="new"></canvas></div></figure>
+      </div>
+      <div class="transport">
+        <button id="play" class="primary">▶ 재생</button>
+        <input id="time" type="range" min="0" step="1" aria-label="재생 위치">
+        <output id="clock" for="time"></output>
+        <label>크기 <select id="zoom"><option value="1">1배</option><option value="2">2배</option><option value="3">3배</option></select></label>
+        <label>속도 <select id="speed"><option value="0.25">0.25배</option><option value="0.5">0.5배</option><option value="1">1배</option></select></label>
+      </div>
+      <p id="words"></p>
+      <div class="strip" id="strip"></div>
+    </section>
+
+    <section id="all" hidden>
+      <p class="note">한 줄은 한 모양입니다. 위가 이전 그림, 아래가 다시 그린 그림이고 세로로 같은 칸은 같은 순간입니다. 누르면 그 순간으로 열립니다.</p>
+      <div id="rows"></div>
+    </section>
+
+    <section id="cards" hidden>
+      <dl class="counts" id="counts"></dl>
+      <div class="search"><input id="find" type="search" placeholder="옛 이름, 새 이름, ID로 찾기" aria-label="대응표에서 찾기"><output id="found"></output></div>
+      <div class="table"><table><thead><tr><th>이전 카드</th><th>이전 구분</th><th>ID</th><th>통합 목록의 카드</th><th>그 안의 모양</th></tr></thead><tbody id="table"></tbody></table></div>
+      <button id="more">더 보기</button>
+    </section>
+  </main>
+</body>
+</html>

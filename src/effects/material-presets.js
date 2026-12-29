@@ -1,4 +1,5 @@
 import {materialById,materialDefaults,usesPattern} from './material-options.js';
+import {REDRAWN} from './basic-materials/edition.js';
 
 // Each sample uses a normal material style. Documents keep the actual
 // values, so adjusting the samples later cannot change an existing layer.
@@ -52,13 +53,30 @@ export function materialPresets(id){
   });
 }
 
+// Other colours for a preset, still under review. They are not in the list
+// above, so nothing that counts or offers the presets includes them. Everything
+// but the two colours is read from the original preset.
+const drafts={
+  // The smoke mixes orange into its two light tones. This accent takes it back
+  // out, so the top is #c0b7b7 where the original has #f9ce93.
+  'part-smoke':[{id:'ash-column-gray',base:'잿빛 기둥',name:'잿빛 기둥 · 회색 윗면',colors:{color:'#8a8083',accentColor:'#9eaad5'},
+    hint:'‘잿빛 기둥’과 색만 다릅니다. 노란 윗면을 회색으로 바꿨고 모양, 움직임과 길이는 같습니다.'}]
+};
+export const draftPresets=id=>(Object.hasOwn(drafts,id)?drafts[id]:[]).map(({base,colors,...draft})=>{
+  const original=materialPresets(id).find(p=>p.name===base);
+  return {...original,...draft,base,options:{...original.options,...colors}};
+});
+
 export function applyMaterialPreset(cue,preset){
   if(preset.effect!==cue.effect)throw Error('같은 종류의 기본 재료를 선택하세요.');
-  const {patternSeed:seed,style}=cue.options;
+  const {patternSeed:seed,style,edition}=cue.options;
   cue.options={...preset.options};
+  // A preset is a set of values. Only a layer from before the versions keeps the drawing it was saved with.
+  if(edition)cue.options.edition=REDRAWN;
   if(cue.effect==='part-ring')cue.options.style=style;
   if(seed!==undefined)cue.options.patternSeed=seed;
-  cue.duration=preset.duration;
+  // A layer that fills the flight is as long as that.
+  if(cue.link!=='flight')cue.duration=preset.duration;
   return cue;
 }
 

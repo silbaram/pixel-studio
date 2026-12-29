@@ -1,0 +1,127 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-beam-grounds",
+  "name": "세 배경 위의 빛기둥, 오르는 고리와 어두운 테",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-beam-shaft-1",
+      "effect": "kit-beam-shaft",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.5333,
+      "offsetX": -120,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "beam.burst",
+        "tint": "violet",
+        "form": "solid",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "tall": 1,
+        "turn": 0,
+        "plate": 1,
+        "edge": 0.8,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-beam-shaft-2",
+      "effect": "kit-beam-shaft",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.4666,
+      "offsetX": -40,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "beam.strike",
+        "tint": "mint",
+        "form": "clear",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "tall": 1,
+        "turn": 0,
+        "plate": 1,
+        "edge": 0.8,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-beam-shaft-3",
+      "effect": "kit-beam-shaft",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.5333,
+      "offsetX": 40,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "beam.burst",
+        "tint": "gold",
+        "form": "woven",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "tall": 1,
+        "turn": 0,
+        "plate": 1,
+        "edge": 0.8,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-beam-hoop-1",
+      "effect": "kit-beam-hoop",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.4333,
+      "offsetX": 120,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "beam.climb",
+        "tint": "violet",
+        "form": "band",
+        "side": "both",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "tall": 1,
+        "turn": 0,
+        "edge": 0.8,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

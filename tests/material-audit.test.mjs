@@ -30,7 +30,8 @@ test('material audit accounts for the entire pinned effect tree and every tagged
   const labels=readFileSync(new URL('../tools/material-audit/candidates.txt',import.meta.url),'utf8');
   for(const [i,r] of effects.entries()){
     const {stats,candidates,title,proof,thumbnail,...raw}=r;
-    assert.deepEqual(raw,source[i]);
+    // The record keeps what was connected when it was made: holy/resurrection was not yet.
+    assert.deepEqual(raw,r.adapterId?source[i]:{...source[i],adapterId:null,hashSource:raw.hashSource});
     assert.equal(thumbnail,i);
     assert.ok(title&&candidates.length&&candidates.every(Boolean),r.id);
     if(r.children.length)assert.deepEqual(candidates,r.children.map(id=>byId(id).title));

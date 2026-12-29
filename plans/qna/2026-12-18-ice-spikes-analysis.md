@@ -4,7 +4,7 @@
 
 ## 질문
 
-[A 화풍 검증 계획](../1.9.0.md#a-화풍-검증-계획)의 3단계인 [원본 얼음 가시 분석](../../docs/material-research/ICE-SPIKES.md)을 마쳤다. 결과를 검토해 줘.
+[A 화풍 검증 계획](../completed/v1.9.0/README.md#a-화풍-검증-계획)의 3단계인 [원본 얼음 가시 분석](../../docs/material-research/ICE-SPIKES.md)을 마쳤다. 결과를 검토해 줘.
 
 직접 확인할 곳 · [원본 재생](../../tools/material-research/ice.html#original-7) · [일곱 가지 단서별 비교](../../tools/material-research/ice.html#edge-30) · [연막탄·연기·얼음 가시의 경계 비교](../../tools/material-research/ice.html#edges)
 

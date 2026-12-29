@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>전투 동작 5종 A 화풍 — Pixel Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%235de2c2' fill-rule='evenodd' d='M3 2h14v3h4v10h-4v3h-8v4H3zm6 5v6h6V7z'/%3E%3Cpath fill='%2398adff' d='M18 18h4v4h-4z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../remake-15/compare.css">
+  <style>
+    #stage.triple{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .triple .mid{left:calc(33.333% + 16px)}.triple .last{left:calc(66.667% + 16px)}
+    #stage.reduced canvas{image-rendering:auto}.intro>:first-child{flex:1 1 320px;min-width:0}
+    @media(max-width:850px){.triple .tag span{display:none}.triple .mid{left:calc(33.333% + 7px)}.triple .last{left:calc(66.667% + 7px)}}
+    .study{margin-top:14px;padding:15px 18px;border:1px solid #2a364b;border-radius:12px;background:#131b2a;font-size:14px;line-height:1.65}
+    .study p{margin:0;color:#c9d5e8}.study #fix{margin-bottom:6px;color:#dff7f0}.study #lack{margin-top:6px;color:#fdd697}.study .out-row{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px}.study a{color:#8fd8c8;text-decoration:none}.study a:hover{text-decoration:underline}.study .out-row span{color:#93a3bb}
+    @media(max-width:540px){nav button{height:102px;font-size:12px;line-height:1.3;text-align:center;white-space:normal}nav button>span{width:100%;min-width:0;white-space:normal;word-break:keep-all}.triple .tag{padding-inline:5px}.triple .pane{height:clamp(172px,46vw,234px)}}
+  </style>
+</head>
+<body data-list="../remake-67/catalog.js" data-look="new">
+  <header><div class="content row">
+    <div class="brand"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#67efd2" d="M3 2h14v3h4v10h-4v3h-8v4H3zm6 5v6h6V7z" fill-rule="evenodd"/><path fill="#9aaaff" d="M18 18h4v4h-4z"/></svg>Pixel Studio</div>
+    <span class="divider"></span><span class="section">전투 동작 5종 · A 화풍</span>
+    <a class="out" href="stance.html">인물 대기 자세 ↗</a>
+    <a class="out" style="margin-left:14px" href="../approved-compare/index.html?kind=added">확정판 비교실 ↗</a>
+  </div></header>
+  <main class="content">
+    <nav aria-label="효과 선택" id="tabs"></nav>
+    <div class="row intro">
+      <div><h1 id="title">확정판 · A 화풍</h1><p id="blurb">시드와 프레임을 맞춰 그림을 비교합니다.</p></div>
+      <div class="row control">
+        <select id="pair" aria-label="비교할 그림 선택">
+        </select>
+        <div class="pair"><button id="both" aria-pressed="true">나란히</button><button id="split" aria-pressed="false">겹쳐 보기</button></div>
+        <div class="pair">
+          <button id="bg" aria-pressed="false" title="밝은 배경과 어두운 배경 전환">밝은 배경</button>
+          <button id="light" aria-pressed="true">빛 켬</button>
+        </div>
+        <button id="actor" aria-pressed="false" title="기준 인물을 켜거나 끕니다. 효과에 포함된 윤곽과 잔상은 남습니다.">인물 보기</button>
+        <select id="look" aria-label="기준 인물의 모습" title="같은 자세와 같은 프레임에서 인물의 모습만 바꿉니다. 효과와 PNG는 그대로입니다.">
+          <option value="old">기존 인물</option><option value="new">새 인물</option>
+        </select>
+        <select id="zoom" aria-label="화면 배율">
+          <option value="0">화면 맞춤</option><option value=".5">원본 0.5배</option><option value="1">원본 1배</option><option value="2">원본 2배</option><option value="4">원본 4배</option>
+        </select>
+      </div>
+    </div>
+    <article>
+      <div id="stage">
+        <div class="pane original"><div><canvas id="before" width="1" height="1"></canvas></div></div>
+        <div class="pane middle"><div><canvas id="middle" width="1" height="1"></canvas></div></div>
+        <div class="pane final"><div><canvas id="after" width="1" height="1"></canvas></div></div>
+        <div class="tag first"><b></b> <span></span></div>
+        <div class="tag mid"><b></b> <span></span></div>
+        <div class="tag last"><b></b> <span></span></div>
+        <div id="bar" hidden><span>↔</span></div>
+        <input type="range" id="wipe" aria-label="겹쳐 보기 경계" min="0" max="1000" value="500" hidden>
+        <div id="error" role="alert" hidden></div>
+      </div>
+      <div class="row player">
+        <button id="play">▶ 반복 재생</button>
+        <button id="minus" aria-label="이전 프레임" title="이전 프레임">−1</button><button id="plus" aria-label="다음 프레임" title="다음 프레임">+1</button>
+        <input type="range" id="seek" aria-label="프레임" value="0" min="0" max="74">
+        <output id="counter" for="seek">F000 / 074</output>
+        <select id="speed" aria-label="재생 속도">
+          <option value="1">1배속</option><option value=".5">0.5배속</option><option value=".25">0.25배속</option>
+        </select>
+      </div>
+      <div class="row beats"><span>주요 장면</span><div id="keys"></div></div>
+    </article>
+    <div class="row foot">
+      <label>시드 <input type="number" id="seed" min="0" max="999999" step="1" value="1"></label>
+      <button id="shuffle">무작위</button>
+      <button id="reset">처음 설정</button>
+      <span class="space"></span>
+      <select id="plane" aria-label="투명 PNG에 담을 효과 영역" title="인물은 저장하지 않습니다. 뒷면 위에 인물을 놓고 앞면을 올리세요." hidden>
+        <option value="">효과 전체</option><option value="back">뒷면</option><option value="front">앞면</option>
+      </select>
+      <button id="save">PNG ↓</button>
+      <button id="capture">비교 PNG ↓</button>
+      <button id="copy">현재 장면 링크 복사</button>
+    </div>
+    <div id="status" role="status"></div>
+    <section class="study" aria-label="기준작과 차이">
+      <p id="fix" hidden></p><p id="gap"></p><p id="lack" hidden></p>
+      <div class="out-row"><span>참고한 기준작</span><span id="refs" class="out-row" style="margin:0"></span><a id="library" target="_blank" rel="noopener">확정판 비교실에서 보기 ↗</a></div>
+    </section>
+    <div class="row note"><p><span id="state"></span> 인물과 표적은 원본 동작 시간에 맞추며, PNG에는 효과만 담깁니다.</p><p>Space 재생·정지　← → 프레임 이동</p></div>
+  </main>
+  <script type="module" src="../remake-64/compare.js"></script>
+</body>
+</html>

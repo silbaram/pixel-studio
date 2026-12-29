@@ -25,7 +25,7 @@ function placed(out,source,dx,dy){
 
 test('six studies preserve 35 selections, deterministic seeks and complete cleanup',()=>{
   assert.equal(Object.keys(catalog).length,35);
-  const src=new URL('../docs/design-system/COMBAT.md',import.meta.url);
+  const src=new URL('../docs/combat-research/COMBAT.md',import.meta.url);
   const doc=readFileSync(src,'utf8');
   const ids=[...doc.matchAll(/\x60((?:lightning|ice|fire|smoke)\.\w+)\x60/g)].map(m=>m[1]);
   assert.deepEqual(ids.sort(),Object.keys(catalog).sort());

@@ -1,0 +1,119 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-blow-only-strike",
+  "name": "재료만으로 만든 한 방",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-light-gash-1",
+      "effect": "kit-light-gash",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "contact.ground",
+        "tint": "fire",
+        "studioScale": 1,
+        "size": 0.8,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "warm": 0,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "full"
+      }
+    },
+    {
+      "id": "kit-glint-needle-1",
+      "effect": "kit-glint-needle",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.1,
+      "offsetX": 0,
+      "offsetY": -5,
+      "enabled": true,
+      "options": {
+        "motion": "glint.strike",
+        "tint": "gold",
+        "form": "auto",
+        "studioScale": 1,
+        "size": 0.7,
+        "spread": 0.8,
+        "amount": 1,
+        "life": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "full"
+      }
+    },
+    {
+      "id": "kit-blow-spark-1",
+      "effect": "kit-blow-spark",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.4666,
+      "offsetX": 0,
+      "offsetY": -5,
+      "enabled": true,
+      "options": {
+        "motion": "blow.ahead",
+        "tint": "ember",
+        "studioScale": 1,
+        "size": 1.5,
+        "spread": 1.2,
+        "amount": 1,
+        "life": 1,
+        "tail": 1,
+        "turn": -5,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-blow-spark-2",
+      "effect": "kit-blow-spark",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.4333,
+      "offsetX": 6,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "blow.skim",
+        "tint": "ember",
+        "studioScale": 1,
+        "size": 1.5,
+        "spread": 0.8,
+        "amount": 0.6,
+        "life": 1,
+        "tail": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

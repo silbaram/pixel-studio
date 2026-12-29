@@ -1,6 +1,6 @@
 import {compileProject,renderProject} from '../../src/core/runtime.js';
 import {createGuidedCue} from '../../src/core/guided-authoring.js';
-import {materialById} from '../../src/effects/stage-materials.js';
+import {materialById,baseStyles} from '../../src/effects/stage-materials.js';
 import {cameraFor,materialPair} from './compare.js';
 
 const $=selector=>document.querySelector(selector);
@@ -115,7 +115,8 @@ function updateView(){
 function select(role){
   spec=materialById('part-'+role);
   for(const button of $('#materials').children)button.setAttribute('aria-pressed',String(button.value===role));
-  shape.replaceChildren(...spec.options[0].values.map(style=>new Option(style,style)));
+  // Only shapes with an earlier drawing have something to compare with.
+  shape.replaceChildren(...baseStyles(spec).map(style=>new Option(style,style)));
   $('#presets').hidden=role==='wave';
   $('#presets').hash=role;
   show();

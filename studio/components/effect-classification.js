@@ -1,4 +1,7 @@
-// Explicit browsing snapshot for the 175 connected effects.
+// Explicit browsing snapshot for 202 connected effects: the first 175, then the 27 originals at the end.
+// 36 originals connected between those two are not reviewed yet. They stay out of this list and show as unclassified.
+// A move has the kind and parts of the originals it plays. It starts at the caster and brings its own flight and hit,
+// so it is recommended at launch only. Screen transitions cover the view from its corner and belong to no skill stage.
 // Basis: upstream descriptions/tags plus semantic review, NOT frame-by-frame visual certification.
 // Recommendations do not split timelines or isolate components. Empty recommendations remain visible in all-effects.
 export const effectClassification = Object.freeze(Object.fromEntries(Object.entries({
@@ -1537,5 +1540,267 @@ export const effectClassification = Object.freeze(Object.fromEntries(Object.entr
    "particle"
   ],
   "recommendedStages": []
+ },
+ "pixelfx-scifi-scanner": {
+  "primaryKind": "ui",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": [
+   "launch"
+  ]
+ },
+ "pixelfx-scifi-glitch": {
+  "primaryKind": "magic",
+  "components": [
+   "body"
+  ],
+  "recommendedStages": [
+   "residual"
+  ]
+ },
+ "pixelfx-scifi-warp-out": {
+  "primaryKind": "spawn",
+  "components": [
+   "body",
+   "particle",
+   "light"
+  ],
+  "recommendedStages": [
+   "launch",
+   "residual"
+  ]
+ },
+ "pixelfx-impacts-hit-flash": {
+  "primaryKind": "impact",
+  "components": [
+   "body"
+  ],
+  "recommendedStages": [
+   "impact"
+  ]
+ },
+ "pixelfx-shadow-life-steal": {
+  "primaryKind": "magic",
+  "components": [
+   "body",
+   "particle",
+   "trail"
+  ],
+  "recommendedStages": [
+   "launch"
+  ]
+ },
+ "pixelfx-transitions-burn-away": {
+  "primaryKind": "ui",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-transitions-iris": {
+  "primaryKind": "ui",
+  "components": [
+   "body",
+   "particle",
+   "light"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-transitions-star-iris": {
+  "primaryKind": "ui",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-transitions-diamond-wipe": {
+  "primaryKind": "ui",
+  "components": [
+   "body"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-transitions-blinds": {
+  "primaryKind": "ui",
+  "components": [
+   "body",
+   "particle",
+   "light"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-transitions-glitch-wipe": {
+  "primaryKind": "ui",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-transitions-slash-wipe": {
+  "primaryKind": "ui",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-transitions-shatter-wipe": {
+  "primaryKind": "ui",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-transitions-pixel-dissolve": {
+  "primaryKind": "ui",
+  "components": [
+   "body"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-moves-dash-strike": {
+  "primaryKind": "melee",
+  "components": [
+   "body",
+   "particle",
+   "trail"
+  ],
+  "recommendedStages": [
+   "launch"
+  ]
+ },
+ "pixelfx-moves-sword-combo": {
+  "primaryKind": "melee",
+  "components": [
+   "body",
+   "particle",
+   "trail"
+  ],
+  "recommendedStages": [
+   "launch"
+  ]
+ },
+ "pixelfx-moves-ground-pound": {
+  "primaryKind": "impact",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": [
+   "launch"
+  ]
+ },
+ "pixelfx-moves-arrow-shot": {
+  "primaryKind": "projectile",
+  "components": [
+   "body",
+   "particle",
+   "trail"
+  ],
+  "recommendedStages": [
+   "launch"
+  ]
+ },
+ "pixelfx-moves-pistol-shots": {
+  "primaryKind": "projectile",
+  "components": [
+   "body",
+   "particle",
+   "trail"
+  ],
+  "recommendedStages": [
+   "launch"
+  ]
+ },
+ "pixelfx-moves-rocket-launcher": {
+  "primaryKind": "projectile",
+  "components": [
+   "body",
+   "particle",
+   "trail"
+  ],
+  "recommendedStages": [
+   "launch"
+  ]
+ },
+ "pixelfx-moves-earth-stomp": {
+  "primaryKind": "magic",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": [
+   "launch"
+  ]
+ },
+ "pixelfx-moves-fireball-throw": {
+  "primaryKind": "projectile",
+  "components": [
+   "body",
+   "particle",
+   "trail",
+   "light"
+  ],
+  "recommendedStages": [
+   "launch"
+  ]
+ },
+ "pixelfx-moves-lightning-call": {
+  "primaryKind": "impact",
+  "components": [
+   "body"
+  ],
+  "recommendedStages": [
+   "launch"
+  ]
+ },
+ "pixelfx-moves-holy-smite": {
+  "primaryKind": "impact",
+  "components": [
+   "body",
+   "particle",
+   "light"
+  ],
+  "recommendedStages": [
+   "launch"
+  ]
+ },
+ "pixelfx-moves-meteor-call": {
+  "primaryKind": "impact",
+  "components": [
+   "body",
+   "particle",
+   "trail",
+   "light"
+  ],
+  "recommendedStages": [
+   "launch"
+  ]
+ },
+ "pixelfx-transitions-crt-off": {
+  "primaryKind": "ui",
+  "components": [
+   "body",
+   "light"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-moves-ice-lance-throw": {
+  "primaryKind": "projectile",
+  "components": [
+   "body",
+   "particle",
+   "trail",
+   "light"
+  ],
+  "recommendedStages": [
+   "launch"
+  ]
  }
 }).map(([id,m])=>[id,Object.freeze({...m,components:Object.freeze(m.components),recommendedStages:Object.freeze(m.recommendedStages)})])));

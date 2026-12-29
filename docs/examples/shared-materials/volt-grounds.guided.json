@@ -1,0 +1,148 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-volt-grounds",
+  "name": "세 배경 위의 전류와 어두운 테",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-volt-bolt-1",
+      "effect": "kit-volt-bolt",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.9,
+      "offsetX": -48,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "volt.strike",
+        "tint": "volt",
+        "form": "core",
+        "studioScale": 1,
+        "size": 0.8,
+        "spread": 0.5,
+        "amount": 1,
+        "life": 1,
+        "land": 1,
+        "turn": 0,
+        "edge": 0.8,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-volt-arc-1",
+      "effect": "kit-volt-arc",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.1,
+      "duration": 0.4666,
+      "offsetX": -48,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "volt.run",
+        "tint": "volt",
+        "form": "core",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.5,
+        "amount": 1,
+        "life": 1,
+        "land": 1,
+        "turn": 0,
+        "edge": 0.8,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-volt-arc-2",
+      "effect": "kit-volt-arc",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.1,
+      "duration": 0.4333,
+      "offsetX": 12,
+      "offsetY": -26,
+      "enabled": true,
+      "options": {
+        "motion": "volt.burst",
+        "tint": "volt",
+        "form": "core",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.45,
+        "amount": 1,
+        "life": 1,
+        "land": 1,
+        "turn": 0,
+        "edge": 0.8,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-volt-arc-3",
+      "effect": "kit-volt-arc",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.1666,
+      "offsetX": 14,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "volt.linger",
+        "tint": "volt",
+        "form": "core",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.8,
+        "amount": 1,
+        "life": 1,
+        "land": 1,
+        "turn": 0,
+        "edge": 0.8,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-volt-wrap-1",
+      "effect": "kit-volt-wrap",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1,
+      "offsetX": 58,
+      "offsetY": -28,
+      "enabled": true,
+      "options": {
+        "motion": "volt.circle",
+        "tint": "plasma",
+        "form": "core",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "edge": 0.8,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

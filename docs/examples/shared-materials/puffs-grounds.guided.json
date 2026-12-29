@@ -1,0 +1,200 @@
+{
+  "schema": "vfx-studio/guided-authoring@2",
+  "id": "shared-puffs-grounds",
+  "name": "세 배경 위의 먼지 · 김 · 연기",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "cue-1",
+      "effect": "particle-1",
+      "enabled": true,
+      "options": {},
+      "delay": 0,
+      "duration": 1.7,
+      "offsetX": -64,
+      "offsetY": 0,
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot"
+    },
+    {
+      "id": "cue-2",
+      "effect": "particle-2",
+      "enabled": true,
+      "options": {},
+      "delay": 0,
+      "duration": 1.7,
+      "offsetX": 0,
+      "offsetY": 0,
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot"
+    },
+    {
+      "id": "cue-3",
+      "effect": "particle-3",
+      "enabled": true,
+      "options": {},
+      "delay": 0,
+      "duration": 1.7,
+      "offsetX": 64,
+      "offsetY": 0,
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot"
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  },
+  "particleSources": [
+    {
+      "id": "particle-1",
+      "document": {
+        "schema": "vfx-studio/particle-lab@1",
+        "id": "grain-dust",
+        "name": "먼지",
+        "seed": 42,
+        "width": 192,
+        "height": 192,
+        "fps": 30,
+        "emitters": [
+          {
+            "id": "emitter-1",
+            "preset": "native-dust",
+            "enabled": true,
+            "options": {
+              "count": 44,
+              "mode": "burst",
+              "duration": 1,
+              "delay": 0,
+              "life": 1.2,
+              "lifeVariation": 0.4,
+              "speed": 95,
+              "speedVariation": 0.8,
+              "direction": -90,
+              "spread": 60,
+              "motionPlane": "volume",
+              "characterSide": "auto",
+              "size": 3,
+              "endSize": 1,
+              "gravity": -5,
+              "drag": 4,
+              "color": "#8a7a68",
+              "colorMode": "tint",
+              "opacity": 1,
+              "glow": 0,
+              "fadeIn": 0,
+              "fadeOut": 0,
+              "x": 0,
+              "y": 0,
+              "areaX": 0,
+              "areaY": 0,
+              "seed": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "particle-2",
+      "document": {
+        "schema": "vfx-studio/particle-lab@1",
+        "id": "grain-vapour",
+        "name": "증기",
+        "seed": 42,
+        "width": 192,
+        "height": 192,
+        "fps": 30,
+        "emitters": [
+          {
+            "id": "emitter-1",
+            "preset": "native-vapour",
+            "enabled": true,
+            "options": {
+              "count": 44,
+              "mode": "burst",
+              "duration": 1,
+              "delay": 0,
+              "life": 1.2,
+              "lifeVariation": 0.4,
+              "speed": 95,
+              "speedVariation": 0.8,
+              "direction": -90,
+              "spread": 60,
+              "motionPlane": "volume",
+              "characterSide": "auto",
+              "size": 3.5,
+              "endSize": 1,
+              "gravity": -5,
+              "drag": 4,
+              "color": "#cfe6f5",
+              "colorMode": "tint",
+              "opacity": 1,
+              "glow": 0,
+              "fadeIn": 0,
+              "fadeOut": 0,
+              "x": 0,
+              "y": 0,
+              "areaX": 0,
+              "areaY": 0,
+              "seed": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "particle-3",
+      "document": {
+        "schema": "vfx-studio/particle-lab@1",
+        "id": "grain-smoke",
+        "name": "연기",
+        "seed": 42,
+        "width": 192,
+        "height": 192,
+        "fps": 30,
+        "emitters": [
+          {
+            "id": "emitter-1",
+            "preset": "native-smoke",
+            "enabled": true,
+            "options": {
+              "count": 44,
+              "mode": "burst",
+              "duration": 1,
+              "delay": 0,
+              "life": 1.2,
+              "lifeVariation": 0.4,
+              "speed": 95,
+              "speedVariation": 0.8,
+              "direction": -90,
+              "spread": 60,
+              "motionPlane": "volume",
+              "characterSide": "auto",
+              "size": 3,
+              "endSize": 1,
+              "gravity": -5,
+              "drag": 4,
+              "color": "#ffb34f",
+              "colorMode": "native",
+              "opacity": 1,
+              "glow": 0,
+              "fadeIn": 0,
+              "fadeOut": 0,
+              "x": 0,
+              "y": 0,
+              "areaX": 0,
+              "areaY": 0,
+              "seed": 1
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

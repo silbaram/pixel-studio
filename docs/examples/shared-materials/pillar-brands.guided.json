@@ -1,0 +1,126 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-pillar-brands",
+  "name": "불기둥 + 바닥에 타들어 가는 낙인",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-glyph-ring-2",
+      "effect": "kit-glyph-ring",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.6,
+      "duration": 0.7333,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "glyph.flare",
+        "tint": "ember",
+        "form": "double",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.9,
+        "amount": 1,
+        "life": 1,
+        "tilt": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-glyph-rune-1",
+      "effect": "kit-glyph-rune",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.2,
+      "duration": 3.3,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "glyph.draw",
+        "tint": "ember",
+        "form": "brand",
+        "studioScale": 1,
+        "size": 1.5,
+        "spread": 0.95,
+        "amount": 1,
+        "life": 1.5,
+        "tilt": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-glyph-ring-1",
+      "effect": "kit-glyph-ring",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.4666,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "glyph.draw",
+        "tint": "ember",
+        "form": "double",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.9,
+        "amount": 1,
+        "life": 1.6,
+        "tilt": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "pixelfx-fire-flame-pillar-1",
+      "effect": "pixelfx-fire-flame-pillar",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 5,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#4a1712",
+          "#8a1f17",
+          "#c9281f",
+          "#f2561d",
+          "#ff8a2a",
+          "#ffc23d",
+          "#ffe26b",
+          "#fff3a6",
+          "#ffffff"
+        ],
+        "stone": "#4a3f69",
+        "height": 140,
+        "seed": 5,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "slim-core-soot-dust-torn"
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

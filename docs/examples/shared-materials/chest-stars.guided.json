@@ -1,0 +1,78 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-chest-stars",
+  "name": "상자 열기 + 튀어 오르는 별빛",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "pixelfx-pickups-chest-open-1",
+      "effect": "pixelfx-pickups-chest-open",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 4.6,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#1e1206",
+          "#4a2c08",
+          "#86520c",
+          "#c48412",
+          "#f0b424",
+          "#ffe066",
+          "#fff6c4",
+          "#ffffff"
+        ],
+        "wood": [
+          "#110a10",
+          "#24131a",
+          "#3a1f1f",
+          "#552d24",
+          "#73402c",
+          "#925737",
+          "#b07246"
+        ],
+        "coins": 12,
+        "seed": 3,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "tumbling-treasure"
+      }
+    },
+    {
+      "id": "kit-glint-star-1",
+      "effect": "kit-glint-star",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 1,
+      "duration": 1.1333,
+      "offsetX": 0,
+      "offsetY": -20,
+      "enabled": true,
+      "options": {
+        "motion": "glint.burst",
+        "tint": "gold",
+        "studioScale": 1,
+        "size": 1.4,
+        "spread": 1,
+        "amount": 1,
+        "life": 1.5,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

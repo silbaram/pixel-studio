@@ -4,7 +4,7 @@ import {particleCatalog} from '../../src/effects/particle-lab.js';
 export const particleKinds = [...new Set(particleCatalog.map(p => p.kind))];
 export const particleSourceCategories = [...new Set(particleCatalog.map(p => p.category))].sort();
 export const particleKindLabels = {spark:'스파크',mote:'광점',streak:'궤적',flake:'눈가루',vapour:'증기',dust:'먼지',star:'별빛',ember:'잔불',smoke:'연기',fire:'화염',brand:'타는 조각',grit:'모래',shard:'파편',chunk:'덩어리',drip:'물방울'};
-export const particleKindSearchNames = {spark:'스파크 불꽃 불티',mote:'광점',streak:'궤적 선',flake:'눈가루 눈송이',vapour:'증기 안개',dust:'먼지',star:'별 별빛',ember:'불티 잔불',smoke:'연기',fire:'불꽃 화염',brand:'타는 조각',grit:'모래',shard:'파편',chunk:'덩어리 돌',drip:'물방울'};
+export const particleKindSearchNames = {spark:'스파크 불꽃 불티',mote:'광점',streak:'궤적 선',flake:'눈가루 눈송이',vapour:'증기 안개 수증기 스팀 입김',dust:'먼지 흙먼지',star:'별 별빛',ember:'불티 잔불',smoke:'연기',fire:'불꽃 화염',brand:'타는 조각',grit:'모래',shard:'파편',chunk:'덩어리 돌',drip:'물방울'};
 export const particleCategoryLabels = {materials:'기본 입자 15종',explosions:'폭발',ice:'얼음',lightning:'번개',melee:'근접 공격',impacts:'충격',arcane:'비전 마법',holy:'신성',shadow:'그림자',nature:'자연',scifi:'SF',fire:'불꽃',water:'물',projectiles:'투사체',spawn:'등장',ui:'UI'};
 const defaultSparks = ['#fff3a6', '#ffe26b', '#ff8a2a', '#f2561d'];
 const defaultRamp = ['#1c2030', '#3a4a66', '#6e86a8', '#a8c0dc', '#e8f2ff'];

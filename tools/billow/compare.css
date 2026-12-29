@@ -1,0 +1,16 @@
+/* The versions beside each other. Both backgrounds of one fit in a row on a
+   wide screen and stand below each other on a narrower one. */
+main{max-width:1620px}
+main .transport{grid-template-columns:106px minmax(0,1fr) 128px 100px}
+.versions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.versions [data-edition]{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.versions .stage{justify-items:safe center}
+.versions output{display:block;text-align:left;padding:6px 10px;font-size:12px;color:#a9bccd}
+.versions figure:not(:first-child){border-color:#55724f}
+.versions figure:not(:first-child) figcaption{color:#bef789}
+.note button{padding:6px 11px;font-size:13px}
+@media(max-width:700px){
+  main .transport{grid-template-columns:1fr 1fr}
+  .versions{grid-template-columns:minmax(0,1fr)}
+  .versions [data-edition]{grid-template-columns:1fr 1fr}
+}

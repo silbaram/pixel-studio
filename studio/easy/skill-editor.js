@@ -63,7 +63,7 @@ export function setupSkillEditor(openShelf){
   advanced.before(tools);
   tools.append($('create-vfx'),$('open-materials'),$('open-library'));
   $('open-materials').textContent='재료 조합';
-  $('open-library').textContent='재료 라이브러리';
+  $('open-library').textContent='여러 개 선택 · 내 묶음';
   document.querySelector('.stage-heading h2').textContent='스킬 미리보기';
   document.querySelector('.inspector h2').textContent='효과 속성';
   const handoff=document.querySelector('.handoff');

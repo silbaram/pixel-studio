@@ -37,6 +37,8 @@ test('fresh picks use independent full-strength upgrades only for supported IDs'
   for(const row of fresh){
     const expected={id:row.id,delay:0,hidden:false};
     if(qualityDescription(row.id))expected.quality={version:'enhanced-v2',strength:100};
+    // The one material that needs more room than its own frame.
+    if(row.id==='projectiles/cannonball#cloud')expected.margin='full';
     assert.deepEqual(row,expected);
   }
   const first=newMaterialLayer(body),second=newMaterialLayer(body);

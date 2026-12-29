@@ -44,8 +44,8 @@ with studio_server(isolated=True) as base, chromium() as browser:
     skill=base+"/pages/easy.html"
     page.goto(editor)
     page.click("#open-my-materials")
-    assert page.is_visible("#saved-material-results .saved-empty")
-    page.click("#saved-material-results .saved-empty button")
+    assert page.is_visible("#material-results .saved-empty")
+    page.click("#material-results .saved-empty button")
     page.click("#add-ground-ring")
     ready()
     page.click('[data-ring-preset="frost-v1"]')
@@ -102,7 +102,7 @@ with studio_server(isolated=True) as base, chromium() as browser:
     page.click("#undo")
     assert doc()==second
     page.click("#open-my-materials")
-    page.click("#saved-material-results [data-preset-name]")
+    page.click("#material-results [data-preset-name]")
     page.click("#preset-submit")
     ready()
     layers=doc()
@@ -112,7 +112,9 @@ with studio_server(isolated=True) as base, chromium() as browser:
     assert layers["cues"][1]["duration"]==1.25
     page.goto(skill)
     page.get_by_role("button",name="맞았을 때 효과 추가").click()
-    page.click("#picker-my-materials")
+    page.click("#picker-parts")
+    page.click("#open-my-materials")
+    page.click("#material-results [data-preset-name]")
     page.select_option("#preset-version","2")
     page.click("#preset-submit")
     ready()
@@ -133,18 +135,18 @@ with studio_server(isolated=True) as base, chromium() as browser:
         restored.wait_for_selector("#recent-vfx")
         restored.goto(editor)
         restored.click("#open-my-materials")
-        restored.click("#saved-material-results [data-preset-name]")
+        restored.click("#material-results [data-preset-name]")
         assert restored.input_value("#preset-item")==name and restored.input_value("#preset-version")=="3"
         restored.select_option("#preset-version","1")
         assert restored.locator("#preset-preview").evaluate("c=>c.toDataURL()")==first
     page.goto(editor)
     page.click("#open-my-materials")
-    page.click("#saved-material-results [data-preset-name]")
+    page.click("#material-results [data-preset-name]")
     page.click("#preset-delete")
     assert page.is_visible("#preset-empty")
     page.press("#preset-close","Escape")
     assert page.is_hidden("#preset-dialog")
-    page.wait_for_selector("#saved-material-results .saved-empty")
+    page.wait_for_selector("#material-results .saved-empty")
     page.reload()
     ready()
     assert doc()==layers

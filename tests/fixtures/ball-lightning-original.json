@@ -1,0 +1,194 @@
+{
+ "bolt/9": {
+  "size": "136x104",
+  "all": "1362c337242f98104a7b0df4872d2d3d4df6da3bc373a6f3f4ec456e8f0137e3",
+  "frames": {
+   "61": "ecebdb3bb26de645",
+   "62": "0f6068e314dd2578",
+   "63": "db10a390729ca7ed",
+   "64": "5a8d16fbe07fc143",
+   "65": "038f950471d8e9f7",
+   "66": "ecebdb3bb26de645"
+  }
+ },
+ "bolt/5": {
+  "size": "136x104",
+  "all": "3f96e7a3e61bd7c2787614a587dd7b70b1b81b8718cc43ccba6997b4e3f04c21",
+  "frames": {
+   "61": "ecebdb3bb26de645",
+   "62": "078786e78a5984e0",
+   "63": "57d7ffdcda67997e",
+   "64": "1f19186069a6a2cb",
+   "65": "77b51bcb482d931e",
+   "66": "ecebdb3bb26de645"
+  }
+ },
+ "bolt/17": {
+  "size": "136x104",
+  "all": "0eb5318b7ca3c998c10efacbd54899b404500c41d34fea75eedf8047c8cc46c7",
+  "frames": {
+   "61": "ecebdb3bb26de645",
+   "62": "99cd6fc906700ce1",
+   "63": "99ba812713d5e5b0",
+   "64": "bcad76dc886e5a9d",
+   "65": "9833633a6b596cec",
+   "66": "ecebdb3bb26de645"
+  }
+ },
+ "bolt/53": {
+  "size": "136x104",
+  "all": "db1e4c232b139ba939f1b9e909a6b7a07a344f49bd8a8a0ab4b2db826a8e6baa",
+  "frames": {
+   "61": "ecebdb3bb26de645",
+   "62": "193f94a145eada51",
+   "63": "72c6efc3a3670318",
+   "64": "7dea55e51d9ea853",
+   "65": "c67614e1c36ab78f",
+   "66": "ecebdb3bb26de645"
+  }
+ },
+ "bolt/73": {
+  "size": "136x104",
+  "all": "c109c1a381c043fcfca7b52b2a96c7bd49d0f0b4eef08717f66faf9b48badc8b",
+  "frames": {
+   "61": "ecebdb3bb26de645",
+   "62": "94e3278c5a98ef0a",
+   "63": "12e7759f56fadd97",
+   "64": "56573031daeb4e54",
+   "65": "620fba29ad315393",
+   "66": "ecebdb3bb26de645"
+  }
+ },
+ "bolt/79": {
+  "size": "136x104",
+  "all": "cdc4742e79dfdd264e3a824e576f72bfae602935e84738a92f79ca88503074b6",
+  "frames": {
+   "61": "ecebdb3bb26de645",
+   "62": "8a30cbecdc4ac503",
+   "63": "58f820f8970f43be",
+   "64": "5660e43700332e66",
+   "65": "69850e769b41efc7",
+   "66": "ecebdb3bb26de645"
+  }
+ },
+ "bolt/3": {
+  "size": "136x104",
+  "all": "7d2e19daac9a0c12473511716bc592ac115b34fb8bfaaa1e12bdae3dc719065d",
+  "frames": {
+   "61": "ecebdb3bb26de645",
+   "62": "fe196dbdfc7463c0",
+   "63": "70444c595ff3f995",
+   "64": "4add88a663cbc3a9",
+   "65": "13304df092ec9a06",
+   "66": "ecebdb3bb26de645"
+  }
+ },
+ "bolt/1234": {
+  "size": "136x104",
+  "all": "3b0fe1e3b33c11af4db0e74a2328ea81aacf65196de418fbb990233985e0d8fb",
+  "frames": {
+   "61": "ecebdb3bb26de645",
+   "62": "4c291a9f253ab846",
+   "63": "4152261d78a95391",
+   "64": "812c60664ff941e9",
+   "65": "c5f75c405d0ab03c",
+   "66": "ecebdb3bb26de645"
+  }
+ },
+ "whole/9": {
+  "size": "152x184",
+  "all": "3cc45dc281deacec4034a373bf0bda729cb0067bf3b6860cd3dac12ef0abbe7c",
+  "frames": {
+   "61": "9c6d6eeeb370a549",
+   "62": "b74c9b3b2f7ce197",
+   "63": "0b286de2ec9455eb",
+   "64": "3e34e0d5f0553e81",
+   "65": "3d59ddee109a1d82",
+   "66": "086f7039fe964332"
+  }
+ },
+ "whole/5": {
+  "size": "152x184",
+  "all": "cdfd5d4fea3198b5661491f4ad404781d4f4950f687e8c8688d40c1d943bc15c",
+  "frames": {
+   "61": "02334c70d88ce772",
+   "62": "f5af8b0dbf9bb2d5",
+   "63": "620c532f3fea0c96",
+   "64": "edfd7fb8caa84d9c",
+   "65": "2e6f6ee26bb487b3",
+   "66": "8be2d7441a972762"
+  }
+ },
+ "whole/17": {
+  "size": "152x184",
+  "all": "76d4bc87dc7c24a6830a8532462b30d0d546f60894fa01837b713844a1f60865",
+  "frames": {
+   "61": "5cead4bedad2eb89",
+   "62": "a876abd52533aaa6",
+   "63": "fc11ef8c0232167b",
+   "64": "f18ae009c3b91efc",
+   "65": "1258de52dd7d023a",
+   "66": "dba80f8547f400f9"
+  }
+ },
+ "whole/53": {
+  "size": "152x184",
+  "all": "38090313c49214cfc83642bdecde68312b09047d7e83c79cb504767766b20936",
+  "frames": {
+   "61": "6e5577f60f08e56e",
+   "62": "b6d1c00857e80aa6",
+   "63": "5b599bf51d7a5e1e",
+   "64": "30e4c6a485d4c4a8",
+   "65": "053ae656480d1e5a",
+   "66": "3562c769280cef59"
+  }
+ },
+ "whole/73": {
+  "size": "152x184",
+  "all": "7cb88727037b4f58014b1ddb7937d291416d1038af629a22b37b2b2d0aac4139",
+  "frames": {
+   "61": "84dcd7c8c2caea44",
+   "62": "1723ebdc247fc329",
+   "63": "ae2c90fba03d25d5",
+   "64": "f931dd51e086313d",
+   "65": "fa4fca6da4b4af1b",
+   "66": "f8102b9919ca4315"
+  }
+ },
+ "whole/79": {
+  "size": "152x184",
+  "all": "8fc2c8eb4508d9ecdcff45f3d08c3574d2dd221a2b343862dfcdfeed93db03c8",
+  "frames": {
+   "61": "79a753de76cc2414",
+   "62": "bb711d8bbc830f8c",
+   "63": "6546f8bf9c9ec166",
+   "64": "a9dc430435d31a06",
+   "65": "7c7032b1febb67de",
+   "66": "c15c7c17b84ea868"
+  }
+ },
+ "whole/3": {
+  "size": "152x184",
+  "all": "513005d779574e73888bd57641f7a772fff9b2d327b1f6f8523e4d93575d408b",
+  "frames": {
+   "61": "060cf774d6c49aec",
+   "62": "6c226981891ef145",
+   "63": "c06cb22ad659f2b5",
+   "64": "87a8c896dbe5524a",
+   "65": "1cb3327fc969f715",
+   "66": "bf203ca5fb33b907"
+  }
+ },
+ "whole/1234": {
+  "size": "152x184",
+  "all": "ba2aa0edf27354d0a5a5be4449b7d3f0deaea60c1a18e16016599cc25e048b2b",
+  "frames": {
+   "61": "bbf3b6d38c06e1ea",
+   "62": "5bc4781d9beeb0a9",
+   "63": "f436ffb7d6ace1da",
+   "64": "b250b58ea43d5b4b",
+   "65": "2b5c40c024655838",
+   "66": "5876514fb70d6444"
+  }
+ }
+}

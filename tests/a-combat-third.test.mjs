@@ -13,14 +13,28 @@ const seeds=[5,17,53,79];
 const same=(a,b)=>['color','light'].every(k=>Buffer.from(a[k].buffer).equals(Buffer.from(b[k].buffer)));
 const blank=f=>!f.color.some(Boolean)&&!f.light.some(x=>x&0xffffff);
 
-test('combat 3 is a linked experiment, with a separate confirmed composition section',()=>{
-  const doc=name=>readFileSync(new URL('../docs/design-system/'+name,import.meta.url),'utf8');
-  assert.match(doc('catalog.html'),/id="combat"/);
-  assert.match(doc('combat-third.html'),/검토 중/);
-  for(const name of ['COMBAT-3.md','WORKSHEET.md','COMMON.md','COMBAT-2.md']){
-    assert.match(doc(name),/combat-third\.html/);
-    for(const m of doc(name).matchAll(/\]\(([^)#?]+)[^)]*\)/g)){
-      if(!m[1].includes('://'))assert.ok(doc(decodeURIComponent(m[1])).length);
+test('combat rules and trials live separately from reusable drawing principles',()=>{
+  const doc=name=>readFileSync(new URL('../docs/'+name,import.meta.url),'utf8');
+  const home=doc('combat-research/index.html');
+  assert.match(home,/id="combat"/);
+  assert.match(home,/id="review"/);
+  assert.match(doc('combat-research/combat-third.html'),/검토 중/);
+  for(const name of ['catalog.html','COMMON.md','WORKSHEET.md','index.html','README.md']){
+    const content=doc('design-system/'+name);
+    assert.match(content,/\.\.\/combat-research\//);
+    assert.doesNotMatch(content,/combat-(?:lab|pair|third)\.html|id="combat"/);
+  }
+  assert.match(doc('combat-research/legacy.js'),/location\.search.*location\.hash/);
+  for(const step of ['lab','pair','third']){
+    assert.ok(home.includes('href="./combat-'+step+'.html"'));
+    const legacy=doc('design-system/combat-'+step+'.html');
+    assert.ok(legacy.includes('../combat-research/combat-'+step+'.html'));
+    assert.match(legacy,/combat-research\/legacy\.js/);
+  }
+  for(const name of ['README.md','COMBAT-3.md','COMBAT-2.md','COMBAT.md','index.html','combat-lab.html','combat-pair.html','combat-third.html']){
+    const file=doc('combat-research/'+name);
+    for(const [,path] of file.matchAll(/(?:\]\(|(?:href|src)=")([^"?#)]+)/g)){
+      if(!path.includes(':'))assert.ok(doc('combat-research/'+decodeURIComponent(path)).length,path);
     }
   }
 });

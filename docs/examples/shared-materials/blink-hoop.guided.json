@@ -1,0 +1,101 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-blink-hoop",
+  "name": "점멸 등장 + 몸을 훑고 지나가는 고리",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-beam-hoop-1",
+      "effect": "kit-beam-hoop",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.4333,
+      "duration": 0.7666,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "beam.scan",
+        "tint": "indigo",
+        "form": "veil",
+        "side": "far",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.6,
+        "amount": 1,
+        "life": 0.6,
+        "tall": 0.85,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "pixelfx-arcane-blink-in-1",
+      "effect": "pixelfx-arcane-blink-in",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#140a26",
+          "#2b1252",
+          "#481c88",
+          "#6b2cc0",
+          "#9a48ec",
+          "#c684ff",
+          "#ecc8ff",
+          "#ffffff"
+        ],
+        "seed": 12,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "spiral-arrival"
+      }
+    },
+    {
+      "id": "kit-beam-hoop-2",
+      "effect": "kit-beam-hoop",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.4333,
+      "duration": 0.7666,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "beam.scan",
+        "tint": "indigo",
+        "form": "veil",
+        "side": "near",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.6,
+        "amount": 1,
+        "life": 0.6,
+        "tall": 0.85,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

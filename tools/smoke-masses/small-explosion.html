@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>지면 폭발 전후 비교 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../ground-rings/review.css">
+  <link rel="stylesheet" href="../smoke/review.css">
+  <link rel="stylesheet" href="../smoke/ground.css">
+  <link rel="stylesheet" href="../ball-lightning/compare.css">
+  <link rel="stylesheet" href="compare.css">
+  <script type="module" src="compare.js"></script>
+</head>
+<body>
+  <main data-effect="blast">
+    <header>
+      <strong>PIXEL VFX STUDIO</strong>
+      <a href="../../pages/easy.html?layers=1">VFX 제작 열기 ↗</a>
+    </header>
+    <div class="intro">
+      <div>
+        <h1>지면 폭발 전후 비교</h1>
+        <p>폭발 뒤에 오르는 연기만 다릅니다. 섬광, 불꽃, 파편과 그을음은 같습니다. 2차는 1차에서 양쪽의 낮은 먼지와 끝에 남는 연기를, 3차는 2차에서 바닥에 닿는 연기와 한쪽으로 쏠린 연기를, 4차는 3차에서 기둥 밑에 그림자처럼 남던 먼지를 바꿨습니다. 1차와 4차는 편집기에서 고르는 선택판이고 2차와 3차는 검토안입니다. 먼저 1배 크기와 1배속으로 보세요.</p>
+      </div>
+      <div class="switches">
+        <label>보기 <select id="show"><option value="">모두</option><option value="3-4">3차와 4차만</option></select></label>
+        <label>크기 <select id="zoom"><option value="1">1배</option><option value="2">2배 · 전체</option><option value="4">4배 · 연기</option></select></label>
+        <label><input id="light" type="checkbox" checked> 빛</label>
+      </div>
+    </div>
+    <div class="seeds" role="group" aria-label="시드">
+      <label for="seed">시드</label>
+      <input id="seed" type="number" min="0" max="999999" step="1">
+      <span id="presets"></span>
+    </div>
+    <div class="pair three five versions">
+      <figure>
+        <figcaption>원본 <span>버전을 고르지 않았을 때</span></figcaption>
+        <div data-edition=""></div>
+      </figure>
+      <figure>
+        <figcaption>말려 오르는 연기 <span>1차 · 확정된 선택판</span></figcaption>
+        <div data-edition="curling-smoke"></div>
+      </figure>
+      <figure class="draft">
+        <figcaption>2차 <span>검토 중 · 미확정</span></figcaption>
+        <div data-edition="curling-smoke-2"></div>
+      </figure>
+      <figure class="draft">
+        <figcaption>3차 <span>검토 중 · 미확정</span></figcaption>
+        <div data-edition="curling-smoke-3"></div>
+      </figure>
+      <figure>
+        <figcaption>4차 <span>확정된 선택판</span></figcaption>
+        <div data-edition="curling-smoke-4"></div>
+      </figure>
+    </div>
+    <div class="transport">
+      <button id="play" class="primary">▶ 재생</button>
+      <input id="time" aria-label="재생 위치" type="range" min="0" step="1">
+      <output id="clock" for="time"></output>
+      <select id="speed" aria-label="재생 속도">
+        <option value="0.25">0.25배속</option>
+        <option value="0.5">0.5배속</option>
+        <option value="1" selected>1배속</option>
+      </select>
+    </div>
+    <div class="jumps" id="frames" aria-label="프레임으로 이동"></div>
+    <p class="note scenes">기둥 밑의 먼지를 3차와 4차로 볼 장면: <a href="?seed=9&amp;frame=36&amp;show=3-4">시드 9 · 36번</a> <a href="?seed=9&amp;frame=40&amp;show=3-4">시드 9 · 40번</a> <a href="?seed=9&amp;frame=44&amp;show=3-4">시드 9 · 44번</a> <a href="?seed=24&amp;frame=40&amp;show=3-4">시드 24 · 40번</a> <a href="?seed=104&amp;frame=44&amp;show=3-4">시드 104 · 44번</a> <a href="?seed=17&amp;frame=32&amp;show=3-4">시드 17 · 32번</a> <a href="?seed=74&amp;frame=38&amp;show=3-4">시드 74 · 38번</a> <a href="?seed=74&amp;frame=46&amp;show=3-4">시드 74 · 46번</a> <a href="?seed=74&amp;frame=49&amp;show=3-4">시드 74 · 49번</a> <a href="?seed=74&amp;frame=52&amp;show=3-4">시드 74 · 52번</a> <a href="?seed=74&amp;frame=20&amp;speed=0.25&amp;show=3-4&amp;play=1">시드 74 · 0.25배속 재생</a></p>
+    <p class="note scenes">접지와 쏠림을 볼 장면: <a href="?seed=9&amp;frame=32">시드 9 · 32번</a> <a href="?seed=9&amp;frame=36">시드 9 · 36번</a> <a href="?seed=9&amp;frame=40">시드 9 · 40번</a> <a href="?seed=9&amp;frame=44">시드 9 · 44번</a> <a href="?seed=70&amp;frame=38">시드 70 · 38번</a> <a href="?seed=65&amp;frame=44">시드 65 · 44번</a> <a href="?seed=53&amp;frame=34">시드 53 · 34번</a> <a href="?seed=7&amp;frame=32">시드 7 · 32번</a> <a href="?seed=3&amp;frame=62">시드 3 · 62번</a></p>
+    <p class="note"><output id="match"></output>　<a href="../../docs/design-system/SMALL-EXPLOSION.md">비교 기록 ↗</a>　<a href="smoke-bomb.html">연막 비교 ↗</a></p>
+    <section id="causes">
+      <h2>하나씩 뺀 그림</h2>
+      <p>밝은 배경의 전체 효과입니다. 1차에서 한 가지만 뺀 세 그림은 비교용 실험이라 편집기에서 고를 수 없습니다.</p>
+      <div id="cause-list"></div>
+    </section>
+    <p class="note">바닥과 좌우의 수치는 연기만 따로 잰 값입니다. 좌우 면적차는 양쪽 넓이의 합에 대한 차이이고, 무게중심은 연기의 진하기로 가중한 가로 위치입니다. 윤곽의 찢김은 매끈한 원이면 1이고 가장자리가 갈라질수록 커집니다. 기둥과 끊긴 짙은 바닥은 기둥 아래 88열 가운데 바닥의 짙은 연기 위로 빈틈이 있는 열의 수입니다. 좌우 면적비는 기둥 양옆의 연기 넓이가 같으면 1이고 한쪽이 작을수록 0에 가깝습니다. 시드, 프레임, 보기, 크기, 빛, 배속과 재생 중인지는 주소에 남아 새로고침해도 유지됩니다.</p>
+    <p class="note"><button data-review="curling-smoke-3">3차 작업 파일 받기</button> <button data-review="curling-smoke-2">2차 작업 파일 받기</button> 2차와 3차는 편집기 목록에 없습니다. 이 파일을 <a href="../../pages/easy.html?layers=1">VFX 제작</a>의 ‘열기’로 열면 써 보고, 저장하고, 내보낼 수 있습니다. 같은 자리에서 원본이나 확정된 1차, 4차로 바꿀 수 있습니다. 4차는 편집기의 그림 버전 목록에서 고르며, 검토할 때 받은 4차 파일도 그대로 열립니다.</p>
+  </main>
+</body>
+</html>

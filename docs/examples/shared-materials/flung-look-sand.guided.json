@@ -1,0 +1,93 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-flung-look-sand",
+  "name": "같은 작업의 흙 알갱이와 모래 알갱이",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-earth-crumb-1",
+      "effect": "kit-earth-crumb",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.9666,
+      "offsetX": -100,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "crumb.settle",
+        "tint": "fire",
+        "form": "grit",
+        "studioScale": 1,
+        "size": 2,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "full"
+      }
+    },
+    {
+      "id": "kit-earth-crumb-2",
+      "effect": "kit-earth-crumb",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.9666,
+      "offsetX": 20,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "crumb.settle",
+        "tint": "fire",
+        "form": "grit",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "full"
+      }
+    },
+    {
+      "id": "kit-earth-crumb-3",
+      "effect": "kit-earth-crumb",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.0333,
+      "offsetX": 124,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "crumb.ground",
+        "tint": "fire",
+        "form": "grit",
+        "studioScale": 1,
+        "size": 2,
+        "spread": 0.5,
+        "amount": 1,
+        "life": 1,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "full"
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

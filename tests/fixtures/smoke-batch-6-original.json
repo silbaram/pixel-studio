@@ -1,0 +1,806 @@
+{
+ "cues": {
+  "extracted-firework-burst-line": "74529377dc20f1dc32a7107d",
+  "extracted-firework-burst-pixels": "dd0a64e85785497e883075bb",
+  "extracted-firework-burst-glow": "8fee9ff6780f28391821e6de",
+  "extracted-firework-burst-lights-draw": "9385417f83b12166fa5a74bb",
+  "extracted-firework-burst-sim-spark": "b812677c7edc4595090a0b73",
+  "extracted-firework-burst-sim-vapour": "9dc77cc7f8109e12930da482",
+  "extracted-firework-burst-sim-star": "b180852d0e601538ee4955c1",
+  "extracted-firework-burst-flare-rays": "fba60aa4c27f10d1addbed51",
+  "extracted-firework-burst-solid": "934cf3f53a8f981965890fa7",
+  "extracted-firework-burst-sparkle": "8fce235baac91fae4c48deb0",
+  "extracted-frost-nova-ring": "a2b4b3968da63a8dad1180e2",
+  "extracted-frost-nova-snowflake": "98a6920367e46ec1b3af1f94",
+  "extracted-frost-nova-bits-draw": "91a5e81b7442e6b6ed7b7a1f",
+  "extracted-frost-nova-lights-draw": "85607e6126a498904e5534d8",
+  "extracted-frost-nova-sim-streak": "4adeed754962e451d9086fc3",
+  "extracted-frost-nova-sim-vapour": "be218f977ecebfbf7d645999",
+  "extracted-frost-nova-pixels": "30d7fcfbb24a1c9a51e1123d",
+  "extracted-frost-nova-sim-flake": "addae75402d0a2af73be9dbc",
+  "extracted-frost-nova-flare": "d7bc76f87c6ff658829a2000",
+  "extracted-frost-nova-glow": "fe541b2fc7e66a20bd906082",
+  "extracted-frost-nova-sim-star": "505c7fa5095cfd95dbd6cdef",
+  "pixelfx-ice-frost-nova": "625636ac30da51e3c56349f3",
+  "pixelfx-explosions-firework-burst": "7eb78408e3fae3a50bbe6c53",
+  "extracted-warp-in-floor": "be6e2ed085bfde766245e8c8",
+  "extracted-warp-in-ring": "6233f2a3e6fb459d6a502d42",
+  "extracted-warp-in-column": "d428f19359e3fe5d358353f9",
+  "extracted-warp-in-glow": "9a9e84ca110d8c85765d9239",
+  "extracted-warp-in-pixels": "e3fcfefef4223a4daa6b7397",
+  "extracted-warp-in-lights-draw": "54bf1835b0768fc850695948",
+  "extracted-warp-in-sim-streak": "06c0a08f4035d2f6fead481e",
+  "extracted-warp-in-sim-vapour": "30b6da138166638b8718f7f8",
+  "extracted-warp-in-sim-spark": "2a87c6477f7171c0386bee58",
+  "extracted-warp-in-sim-star": "495dd5e659e415546a75e137",
+  "extracted-warp-in-sparkle": "805abe82494480262106859e",
+  "extracted-warp-in-rays": "a40ec1c3bc0d8cadea2567ba",
+  "extracted-warp-in-sim-mote": "6a236367b96b5f899c7121a5",
+  "extracted-warp-in-sprite": "ecb2825f48821fbe0dedf284",
+  "extracted-thorns-pixels": "3ed63d7fe38bd955bb36b8c5",
+  "extracted-thorns-glow": "7ae126f5f286f7350c39140f",
+  "extracted-thorns-lights-draw": "af344e3944969a68e3806247",
+  "extracted-thorns-sim-grit": "559380167f70b8a6043fe742",
+  "extracted-thorns-sim-smoke": "58a0308c4cb59fd8305db77c",
+  "extracted-thorns-sim-star": "c3e20d97749ae125f6316564",
+  "extracted-thorns-sim-mote": "1fabd65f659aa3c4c39dbf3b",
+  "extracted-thorns-draw-rock": "612346d47a206fc4031fce6c",
+  "extracted-thorns-draw-leaf": "9843103131a20fc1af8cdbb1",
+  "extracted-thorns-shape": "8c48122e41de358d0b9dd24a",
+  "extracted-thorns-line": "87ba31d990fb0f6bd292c61a",
+  "extracted-thorns-sim-dust": "76b9eb96444de93c4754b349",
+  "pixelfx-nature-thorns": "88527c5d91a6524defba2583",
+  "extracted-dirt-explosion-crater": "ed3cfbaf86cb735ce05fa27a",
+  "extracted-dirt-explosion-sim-spark": "fbccacb960f4c8de3275db79",
+  "extracted-dirt-explosion-sim-smoke": "12549e904fcbb6e06087f57f",
+  "extracted-dirt-explosion-dome": "80b6f79b30cd4b5eff7c71cd",
+  "extracted-dirt-explosion-rock": "c9310ea6293de054a0878771",
+  "extracted-dirt-explosion-pool": "2579e24c8b392f0d58adfd0b",
+  "extracted-dirt-explosion-lights-draw": "413cce666deb5979dcabad7a",
+  "extracted-dirt-explosion-pixels": "662b78e09668c5e260cc57c9",
+  "extracted-dirt-explosion-line": "88df9ede392e99fcef045e83",
+  "extracted-dirt-explosion-sim-dust": "7d46df52d6599520156e90d4",
+  "extracted-shatter-death-pixels": "8c74f11dc7200fb09c74c9e9",
+  "extracted-shatter-death-glow": "5777e5af938baae40c448103",
+  "extracted-shatter-death-bits-draw": "4737765a17a9ba1870c91e62",
+  "extracted-shatter-death-lights-draw": "01331b582db0920ec36b82a7",
+  "extracted-shatter-death-sim-star": "447a8d1d1e6172333f9ce546",
+  "extracted-shatter-death-sim-vapour": "41f66e1d8cd4aa3309b6e512",
+  "extracted-shatter-death-sparkle": "18550065d2edee4e730925fd",
+  "extracted-shatter-death-solid": "fe293f83177dd1cfda0a53a3",
+  "extracted-shatter-death-sim-dust": "7795a4477414a3ca9de78de0",
+  "pixelfx-explosions-dirt-explosion": "d5af69b98cc5028b752dcab9",
+  "extracted-firework-rocket-sim-spark": "3a48844a7ac23efcba252dd0",
+  "extracted-firework-rocket-sim-vapour": "62e14ad1ac0220928f5c4ffa",
+  "extracted-firework-rocket-line": "da9a10441c59289176494223",
+  "extracted-firework-rocket-shape": "5cbf38f131ddb504ec6f4c7c",
+  "extracted-firework-rocket-pixels": "88ffe162b2757d8d37764c5b",
+  "extracted-firework-rocket-glow": "ca690e43b37f643862e2bbf0",
+  "extracted-firework-rocket-lights-draw": "bbe17729bd3ec156642e2d68",
+  "extracted-firework-rocket-sim-star": "e1728ffcd3da4d2ea58d0db6",
+  "extracted-firework-rocket-solid": "a5dff9723aacd0a78ad2a8d0",
+  "extracted-firework-rocket-sparkle": "5e79894ad66df177543b53a1"
+ },
+ "prints": {
+  "extracted-firework-burst-line 17": "240 248 debed75a4329419e147aad88",
+  "extracted-firework-burst-pixels 17": "240 248 503e40536a040938115456ad",
+  "extracted-firework-burst-glow 17": "240 248 cdd03880c0b537e2148b0bc9",
+  "extracted-firework-burst-lights-draw 17": "240 248 f342482cbccfe204eaf755b5",
+  "extracted-firework-burst-sim-spark 17": "240 248 ff5d02af5ebf4f8fa7c81660",
+  "extracted-firework-burst-sim-vapour 17": "240 248 fa790998007072455d8d3a5a",
+  "extracted-firework-burst-sim-star 17": "240 248 51284abc3a5e1b0285ec1b85",
+  "extracted-firework-burst-flare-rays 17": "240 248 3c3173014e3d480a45f617da",
+  "extracted-firework-burst-solid 17": "240 248 323fbfffbb3196ab00aa0862",
+  "extracted-firework-burst-sparkle 17": "240 248 3c72e507322566a901d54054",
+  "extracted-frost-nova-ring 17": "288 192 e2452c9882af7f0c6a4a1bec",
+  "extracted-frost-nova-snowflake 17": "288 192 615790a4500d97d444564445",
+  "extracted-frost-nova-snowflake 17 narrow-glow": "288 192 31ed05d24a99d7c61b9caebf",
+  "extracted-frost-nova-bits-draw 17": "288 192 db9d0ff209230d1e2b1fb191",
+  "extracted-frost-nova-lights-draw 17": "288 224 47d2cbad9c61be86b28cfe11",
+  "extracted-frost-nova-sim-streak 17": "288 192 493649f2daf79a290f60c391",
+  "extracted-frost-nova-sim-vapour 17": "288 192 7f97091a370f070303a3217d",
+  "extracted-frost-nova-pixels 17": "288 192 082d9d48ce4ef1050a0a93e7",
+  "extracted-frost-nova-sim-flake 17": "288 192 f0af3331e935e87cdd1ef26e",
+  "extracted-frost-nova-flare 17": "288 192 cbe80119b797bfac6b63b850",
+  "extracted-frost-nova-glow 17": "288 192 83cd4c9dc842a324977f168d",
+  "extracted-frost-nova-sim-star 17": "288 192 92c785f53a51c65a59618717",
+  "pixelfx-ice-frost-nova 17": "288 300 740f43623cc73c7a208a904c",
+  "pixelfx-ice-frost-nova 17 narrow-glow": "288 300 4ad87e9d3310c063f8c3b63e",
+  "pixelfx-ice-frost-nova 53": "288 300 399bf3c944c366c3e4a5f955",
+  "pixelfx-ice-frost-nova 53 narrow-glow": "288 300 8cdedba6f669aebad4d73b67",
+  "pixelfx-explosions-firework-burst 17": "240 296 4671c29ff7e3cf0a7f555672",
+  "pixelfx-explosions-firework-burst 53": "240 296 6e9e7ade373f67120cd425c9",
+  "extracted-warp-in-floor 17": "192 168 1eb9e25e7446197ddc6fbfd9",
+  "extracted-warp-in-ring 17": "192 208 50d927e7ee81fb75012a77cd",
+  "extracted-warp-in-column 17": "192 176 dc06df8d56b1dad28a0c1493",
+  "extracted-warp-in-glow 17": "192 168 752590ad316e0f76746ae1dc",
+  "extracted-warp-in-pixels 17": "192 168 d1eae7ac6ad377d54d9c4562",
+  "extracted-warp-in-lights-draw 17": "224 232 7cfb21aa459fe4cae430244d",
+  "extracted-warp-in-sim-streak 17": "192 168 42794fc469915e12a2b2ada9",
+  "extracted-warp-in-sim-vapour 17": "192 168 4e828d1b5a9358e484d51aeb",
+  "extracted-warp-in-sim-spark 17": "192 168 f720bd7dc7a95fbb64a3a30b",
+  "extracted-warp-in-sim-star 17": "192 168 ca7678363cc32f25ffa46464",
+  "extracted-warp-in-sparkle 17": "192 168 6c61c07a6ee9d10f7d0ceb20",
+  "extracted-warp-in-rays 17": "192 168 3fa53071ec991d27479d7b1d",
+  "extracted-warp-in-sim-mote 17": "192 168 f84c1a9d6a2d8b9510ef128d",
+  "extracted-warp-in-sprite 17": "192 168 24c1315f14ba628bf179792d",
+  "extracted-thorns-pixels 17": "232 92 a68adfc50c6703879c71e0df",
+  "extracted-thorns-glow 17": "232 124 33acb6fdf1f1ca568c5952d1",
+  "extracted-thorns-lights-draw 17": "232 124 8ec76f249979c5adbba506ea",
+  "extracted-thorns-sim-grit 17": "232 92 ce9d4c1c54bf3b94f37786dd",
+  "extracted-thorns-sim-smoke 17": "232 92 c852d13f51e6d32a011158dc",
+  "extracted-thorns-sim-smoke 17 trail-dust": "232 92 847fc93876398beee6d26a5f",
+  "extracted-thorns-sim-star 17": "232 92 2dab11b72babc057c5ff6b25",
+  "extracted-thorns-sim-mote 17": "232 92 e8358adf2499f05a80fd1f19",
+  "extracted-thorns-draw-rock 17": "232 92 aca7650c13bd6081e0c732b2",
+  "extracted-thorns-draw-leaf 17": "232 92 86612c90480a305ece3e594b",
+  "extracted-thorns-shape 17": "232 92 7715bc62cc75d0dafcf67fcd",
+  "extracted-thorns-line 17": "232 92 5f4f63f4f78fa6978939ac64",
+  "extracted-thorns-sim-dust 17": "232 92 1ffe96d24c9471da5d98a739",
+  "pixelfx-nature-thorns 17": "368 156 96e26b86f031ecb9a9d6e9c1",
+  "pixelfx-nature-thorns 17 trail-dust": "368 156 b6f2db59310026dc7fcb8842",
+  "pixelfx-nature-thorns 53": "368 156 9a26eae0b643d61e9addcca1",
+  "pixelfx-nature-thorns 53 trail-dust": "368 156 b141dc43cc88bd1c66f90c64",
+  "extracted-dirt-explosion-crater 17": "260 240 33cb0fcc0909cb329baac0c8",
+  "extracted-dirt-explosion-sim-spark 17": "260 240 5c6a8b3b23fccddf25a06319",
+  "extracted-dirt-explosion-sim-smoke 17": "260 240 d47d0ff2bee1dcbffceaa60b",
+  "extracted-dirt-explosion-sim-smoke 17 rising-dirt": "260 240 b0769ec02b60e18203bb21f4",
+  "extracted-dirt-explosion-dome 17": "260 240 0f5cdb96fe73ae04bca5b60c",
+  "extracted-dirt-explosion-rock 17": "260 240 848bbd6c211d12d659495285",
+  "extracted-dirt-explosion-pool 17": "260 240 b4078ddca1c3245556de61a5",
+  "extracted-dirt-explosion-lights-draw 17": "260 264 e02d70d7e81bb03aaef37d2d",
+  "extracted-dirt-explosion-pixels 17": "260 240 014492333de90f4543259e46",
+  "extracted-dirt-explosion-line 17": "260 240 4b2219e5eb5590743623e069",
+  "extracted-dirt-explosion-sim-dust 17": "260 240 315fa23a7123385ce3f9407f",
+  "extracted-shatter-death-pixels 17": "172 96 7f5ab0c15fbe717ff2283ba5",
+  "extracted-shatter-death-glow 17": "172 120 2c6d7fd0593f8e3ea36f1072",
+  "extracted-shatter-death-bits-draw 17": "172 96 063a10a7f05730d77ac06cfc",
+  "extracted-shatter-death-lights-draw 17": "172 160 08acfdc84ca58177e3c2a966",
+  "extracted-shatter-death-sim-star 17": "172 96 99e91ea48ee007e9bd8b1964",
+  "extracted-shatter-death-sim-vapour 17": "172 96 578a96192d2450a7ed8765e0",
+  "extracted-shatter-death-sparkle 17": "172 96 a6af75c280094c9c91ee772b",
+  "extracted-shatter-death-solid 17": "172 96 475992c8729ec86a28eb7bb0",
+  "extracted-shatter-death-sim-dust 17": "172 96 978064f0361e72e7511ae970",
+  "pixelfx-explosions-dirt-explosion 17": "260 412 6e99c7894bdff0a73ffa3850",
+  "pixelfx-explosions-dirt-explosion 17 rising-dirt": "260 412 3ac987e84a761d95b9f3e7df",
+  "pixelfx-explosions-dirt-explosion 53": "260 412 d9bdec0dc785daa3b5b0caec",
+  "pixelfx-explosions-dirt-explosion 53 rising-dirt": "260 412 20d409aca05be319dcbe187c",
+  "extracted-firework-rocket-sim-spark 17": "300 300 70fa9091d050d6461e3a61b8",
+  "extracted-firework-rocket-sim-vapour 17": "300 300 70b4653bdc9223f7868ab07b",
+  "extracted-firework-rocket-line 17": "300 300 dbdf123c5f4cd3ff1b4e7d1f",
+  "extracted-firework-rocket-shape 17": "300 300 c8119684cf5bc6aa1b86f8e8",
+  "extracted-firework-rocket-pixels 17": "300 300 cdb1a283310334619401b43c",
+  "extracted-firework-rocket-glow 17": "300 300 20535ac9537eca3ff467c3d6",
+  "extracted-firework-rocket-lights-draw 17": "300 300 9749bef3de40443bbd37614e",
+  "extracted-firework-rocket-sim-star 17": "300 300 262e02c3a7bb9dd7ac1a83b7",
+  "extracted-firework-rocket-solid 17": "300 300 4fceb5c070d66c3a129aaf03",
+  "extracted-firework-rocket-sparkle 17": "300 300 9270f6ec18976ae28c292cbf"
+ },
+ "texts": {
+  "pixelfx-ball-lightning held-path": "39a7ce97ea9488b859cd7e20",
+  "pixelfx-small-explosion curling-smoke": "8c5a4355dc308409e40c0a45",
+  "pixelfx-small-explosion curling-smoke-4": "8e13b9e422c843d08e1be35f",
+  "pixelfx-small-explosion curling-smoke-2": "f1bc8edb085893498d44ea99",
+  "pixelfx-small-explosion curling-smoke-3": "ec85a924ff06d7a6a6c0cb4a",
+  "pixelfx-small-explosion torn-fire": "5ae0c7bb6fa9022b3eedbecd",
+  "pixelfx-small-explosion torn-fire-curling": "d7d2c2c2a2ac6d9e1cbf981d",
+  "pixelfx-small-explosion torn-fire-curling-4": "cd4c31bd90512871c36c780b",
+  "pixelfx-smoke-bomb rolling-lumps": "93be4ad20b7b415076f21c6a",
+  "pixelfx-smoke-bomb rolling-lumps-2": "e988d0e9650a64245d16310e",
+  "pixelfx-ice-frost-nova narrow-glow": "2592b3e9c21c81ff8bd62af8",
+  "pixelfx-ice-frost-breath clear-strands": "81be8cd8209a24c9bb4961a9",
+  "pixelfx-lightning-zap-hit contact-wisp": "5151dab1d11fd1936dcf91ec",
+  "pixelfx-lightning-lightning-strike scorch-haze": "9f524d29cd2d8649474edffe",
+  "pixelfx-melee-heavy-cleave cleft-dust": "5ace271d3593ed7cbc3f58b3",
+  "pixelfx-impacts-ground-slam rolling-front": "4773aae0693001d2b2ddadc2",
+  "pixelfx-nature-earth-spike breach-dust": "2672e9747397e0b85bb28d94",
+  "pixelfx-nature-quake rift-dust": "3189f0e1636713b29446cf6b",
+  "pixelfx-scifi-emp-blast dying-charge": "c2c4e00199893cc56fef1dee",
+  "pixelfx-fire-fire-breath forked-breath": "930550018f2fabfad2e72cd8",
+  "pixelfx-fire-fire-breath trailing-smoke": "74265042758d618900b74d12",
+  "pixelfx-fire-fire-breath forked-breath-smoke": "ad2ef6e1fba52bbafe15bf18",
+  "pixelfx-fire-fire-tornado whirling-fire": "225883ec5b27cea469ec6ed7",
+  "pixelfx-fire-fire-tornado wound-smoke": "a7c394a41b8ddaaf5ed2ca70",
+  "pixelfx-fire-fire-tornado whirling-fire-smoke": "e7843dd2f819c83f289e39bc",
+  "pixelfx-fire-flame-pillar slim-core": "f67ef83a0f34f290f2c8a465",
+  "pixelfx-fire-flame-pillar skirting-dust": "f0ab1643a0b75cb52028d9ed",
+  "pixelfx-fire-flame-pillar slim-core-dust": "e52ec0dff573c42812cfa9f1",
+  "pixelfx-fire-flame-pillar lifted-soot": "cec0745cecc609718a7805cc",
+  "pixelfx-fire-flame-pillar lifted-soot-dust": "6265b6268b8a54026cba5608",
+  "pixelfx-fire-flame-pillar slim-core-soot": "9152255e05773947aa5addbb",
+  "pixelfx-fire-flame-pillar slim-core-soot-dust": "3c5d1dcb2d963543d00b641f",
+  "pixelfx-fire-flamethrower varied-tongues": "7a2660074c4ee61f7b42b04b",
+  "pixelfx-fire-flamethrower curled-smoke": "1183a116f1c37efca8fa42a6",
+  "pixelfx-fire-flamethrower varied-tongues-smoke": "bad855de31683dc40e6056fa",
+  "pixelfx-fire-meteor falling-smoke": "cc2d50e6c4c730a3536a7d7c",
+  "pixelfx-fire-meteor streaming-fire": "3f51ef229fcfd4adcefb2567",
+  "pixelfx-fire-meteor streaming-fire-smoke": "5d8a2c9574f567dfc032f565",
+  "pixelfx-explosions-barrel-explosion oily-smoke": "80329621d30ff0f9fdd7c4ca",
+  "pixelfx-explosions-barrel-explosion drum-fire": "bee031a85a28c5361ae0fc1f",
+  "pixelfx-explosions-barrel-explosion drum-fire-smoke": "13e5a1a66caa16895a3aeca5",
+  "pixelfx-explosions-dirt-explosion rising-dirt": "308119132c8de1c4754a92a2",
+  "pixelfx-explosions-grenade burst-smoke": "da3b6f5f2d99cd582ff47a14",
+  "pixelfx-explosions-grenade spitting-fire": "4231b4d103b66bceca8a7c48",
+  "pixelfx-explosions-grenade spitting-fire-smoke": "826bb298076bbfef0dd8f0cb",
+  "pixelfx-lightning-chain-lightning link-wisps": "0d440dd6d52567cb77361fe7",
+  "pixelfx-scifi-jetpack driven-smoke": "0ebf66432e9702fb114c569e",
+  "pixelfx-melee-hammer-smash slam-dust": "3db42ebe9525129dd43c56a5",
+  "pixelfx-melee-spear-sweep wake-dust": "e38bcd86da005c0138dd1cde",
+  "pixelfx-impacts-heavy-landing stamped-dust": "3846488eba6f2c3cfac3b35f",
+  "pixelfx-projectiles-cannonball rolling-gunsmoke": "a43de432af25b82b79fc9ed8",
+  "pixelfx-projectiles-homing-missile hanging-trail": "a6ee791d65e5cab31fc573a1",
+  "pixelfx-projectiles-homing-missile flung-fire": "125f5d7ba0f201f257411320",
+  "pixelfx-projectiles-homing-missile flung-fire-trail": "e9ee6973a1b7ef658c7d5b41",
+  "pixelfx-projectiles-muzzle-pistol hooked-wisp": "ad8c166296a05ff410fc683f",
+  "pixelfx-projectiles-muzzle-shotgun rolling-blast": "205731804c57e5bf3dde3d19",
+  "pixelfx-projectiles-muzzle-smg drifting-haze": "b0cc7fba1b0e0e800a557da2",
+  "pixelfx-spawn-spawn-portal portal-breath": "3d77f7c1f1c61b01c6dcf9ec",
+  "pixelfx-spawn-summon-rise ringed-smoke": "116e467238f50b76d0a65434",
+  "pixelfx-spawn-summon-rise ringed-smoke-first": "ff363c98181dc4c109b0dd6e",
+  "pixelfx-holy-smite struck-dust": "a0b9d860075944b76f8ce93a",
+  "pixelfx-shadow-shadow-flames violet-wisps": "f642bdf2aba5dca35c45a39a",
+  "pixelfx-nature-boulder carried-dust": "fbea33c83b732320fd2dc1b8",
+  "pixelfx-nature-root-snare loosened-dust": "6cf7e02023d7c286f595e84f",
+  "pixelfx-nature-thorns trail-dust": "fe50b2aab7c8d69d2acffd05",
+  "pixelfx-projectiles-flare lit-plume": "6cb81501becdcc1c48a4ab46"
+ },
+ "documents": {
+  "pixelfx-ice-frost-nova": {
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-d7cb10c9-64d9-42f3-80a8-8b8b545af736",
+    "name": "저장한 작업",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-ice-frost-nova-1",
+      "effect": "pixelfx-ice-frost-nova",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#151a3d",
+        "#212f6b",
+        "#2c58aa",
+        "#3a8bd8",
+        "#62c8f4",
+        "#a6ecff",
+        "#dcfbff",
+        "#ffffff"
+       ],
+       "reach": 104,
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "288 300 c5c7b37cd720b36f60cf98e6"
+   ]
+  },
+  "pixelfx-ice-frost-nova narrow-glow": {
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-325d3a8b-a9a7-4901-8594-6301072a8b0f",
+    "name": "저장한 작업",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-ice-frost-nova-1",
+      "effect": "pixelfx-ice-frost-nova",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#151a3d",
+        "#212f6b",
+        "#2c58aa",
+        "#3a8bd8",
+        "#62c8f4",
+        "#a6ecff",
+        "#dcfbff",
+        "#ffffff"
+       ],
+       "reach": 104,
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0,
+       "edition": "narrow-glow"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "288 300 b6ba6c06146c04d0dde9bcf2"
+   ]
+  },
+  "pixelfx-explosions-firework-burst": {
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-a287ff08-6276-4115-bcca-8b7bac1afdc1",
+    "name": "저장한 작업",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-explosions-firework-burst-1",
+      "effect": "pixelfx-explosions-firework-burst",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#3d0a33",
+        "#701560",
+        "#b0228f",
+        "#f53cd1",
+        "#ff86e6",
+        "#ffd2f6",
+        "#ffffff"
+       ],
+       "core": [
+        "#4a2c08",
+        "#86520c",
+        "#c48412",
+        "#f0b424",
+        "#ffe066",
+        "#fff6c4",
+        "#ffffff"
+       ],
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "240 296 372a0c388f4d3230d0a48e6d"
+   ]
+  },
+  "pixelfx-nature-thorns": {
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-b767d2a8-9b6b-4c41-86bb-1824ea350216",
+    "name": "저장한 작업",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-nature-thorns-1",
+      "effect": "pixelfx-nature-thorns",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2.4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#160c0e",
+        "#2e1418",
+        "#4e2224",
+        "#743a30",
+        "#9a5a3e",
+        "#c08458",
+        "#e2b484",
+        "#fbe8c8"
+       ],
+       "glow": [
+        "#123818",
+        "#2f7a2a",
+        "#6cb83a",
+        "#c8f070"
+       ],
+       "soil": [
+        "#120c0c",
+        "#251917",
+        "#3b2a24",
+        "#553d31",
+        "#715440",
+        "#8f6e52",
+        "#b8966e",
+        "#e6d0a8"
+       ],
+       "count": 6,
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "368 156 6a1f986d4f00284a5b9ff640"
+   ]
+  },
+  "pixelfx-nature-thorns trail-dust": {
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-b701f545-1ccd-46d5-92f4-2baf7137da30",
+    "name": "저장한 작업",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-nature-thorns-1",
+      "effect": "pixelfx-nature-thorns",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2.4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#160c0e",
+        "#2e1418",
+        "#4e2224",
+        "#743a30",
+        "#9a5a3e",
+        "#c08458",
+        "#e2b484",
+        "#fbe8c8"
+       ],
+       "glow": [
+        "#123818",
+        "#2f7a2a",
+        "#6cb83a",
+        "#c8f070"
+       ],
+       "soil": [
+        "#120c0c",
+        "#251917",
+        "#3b2a24",
+        "#553d31",
+        "#715440",
+        "#8f6e52",
+        "#b8966e",
+        "#e6d0a8"
+       ],
+       "count": 6,
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0,
+       "edition": "trail-dust"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "368 156 3422fdbeca8b08adc6670bca"
+   ]
+  },
+  "pixelfx-explosions-dirt-explosion": {
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-6eb32c95-f506-49f0-8d2c-d1db447ae4c4",
+    "name": "저장한 작업",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-explosions-dirt-explosion-1",
+      "effect": "pixelfx-explosions-dirt-explosion",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ],
+       "fire": [
+        "#4a1712",
+        "#c9281f",
+        "#f2561d",
+        "#ff8a2a",
+        "#ffc23d",
+        "#ffe26b",
+        "#fff3a6",
+        "#ffffff"
+       ],
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "260 412 f62ecc58269989525baeaec4"
+   ]
+  },
+  "pixelfx-explosions-dirt-explosion rising-dirt": {
+   "saved": {
+    "schema": "vfx-studio/guided-authoring@1",
+    "id": "layers-5b97591e-8183-4fca-a921-af548f4f0029",
+    "name": "저장한 작업",
+    "seed": 17,
+    "cues": [
+     {
+      "id": "pixelfx-explosions-dirt-explosion-1",
+      "effect": "pixelfx-explosions-dirt-explosion",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.6,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+       "palette": [
+        "#1c1610",
+        "#33281c",
+        "#4f3f2c",
+        "#6e5a40",
+        "#927a58",
+        "#b89f78",
+        "#dcc8a2"
+       ],
+       "fire": [
+        "#4a1712",
+        "#c9281f",
+        "#f2561d",
+        "#ff8a2a",
+        "#ffc23d",
+        "#ffe26b",
+        "#fff3a6",
+        "#ffffff"
+       ],
+       "seed": 17,
+       "studioOpacity": 1,
+       "studioGlow": 1,
+       "studioScale": 1,
+       "studioAngle": 0,
+       "edition": "rising-dirt"
+      }
+     }
+    ],
+    "scene": {
+     "type": "layers",
+     "duration": 0
+    },
+    "sheet": {
+     "maxSize": 4096
+    }
+   },
+   "drawn": [
+    "260 412 0f15737c496ed8b84e0157a9"
+   ]
+  }
+ },
+ "far": {
+  "frost": [
+   179,
+   187,
+   228
+  ],
+  "shatter": [
+   85,
+   4,
+   12
+  ],
+  "burst": [
+   264,
+   10,
+   283
+  ],
+  "rocket": [
+   10,
+   12,
+   13
+  ],
+  "warp": [
+   18,
+   95,
+   26
+  ],
+  "dirt": [
+   199,
+   288,
+   289
+  ],
+  "sunken": [
+   230,
+   23,
+   81
+  ]
+ },
+ "borders": {
+  "frost": [
+   [
+    18,
+    37
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    13,
+    37
+   ]
+  ],
+  "shatter": [
+   [
+    27,
+    65
+   ],
+   [
+    0,
+    43
+   ],
+   [
+    1,
+    45
+   ],
+   [
+    2,
+    73
+   ]
+  ],
+  "burst": [
+   [
+    37,
+    65
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    8,
+    69
+   ]
+  ],
+  "rocket": [
+   [
+    15,
+    101
+   ],
+   [
+    2,
+    53
+   ],
+   [
+    12,
+    93
+   ],
+   [
+    9,
+    9
+   ]
+  ],
+  "warp": [
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    13
+   ]
+  ],
+  "dirt": [
+   [
+    1,
+    25
+   ],
+   [
+    32,
+    77
+   ],
+   [
+    6,
+    29
+   ],
+   [
+    1,
+    1
+   ]
+  ],
+  "sunken": [
+   [
+    19,
+    37
+   ],
+   [
+    6,
+    17
+   ],
+   [
+    1,
+    29
+   ],
+   [
+    2,
+    13
+   ]
+  ]
+ }
+}

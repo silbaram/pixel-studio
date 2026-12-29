@@ -150,10 +150,10 @@ def capture(version, page, url):
             backup(page)
             page.evaluate("""async ()=>{
               const {newBundle}=await import('/src/effects/material-parts/bundle.js');
-              const {saveFavorites,saveBundle}=await import('/studio/materials/storage.js');
+              const {saveBundle}=await import('/studio/materials/storage.js');
               const bundle=newBundle(),id='fire/campfire#flame-tongue';
               bundle.name='이전 재료 묶음';bundle.layers=[{id,hidden:false,delay:3}];
-              saveBundle(localStorage,bundle);saveFavorites(localStorage,new Set([id]));
+              saveBundle(localStorage,bundle);localStorage.setItem('pixel-vfx-studio.material-library.v1.favorites',JSON.stringify([id]));
             }""")
         for suffix,button in [("guided.json","#save-document"),("zip","#export-package" if version=="1.1.0" else "#export-composite")]:
             with page.expect_download(timeout=90000) as result:
@@ -164,6 +164,13 @@ def capture(version, page, url):
         (fixtures/(version+"-baseline.json")).write_text(json.dumps(record,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
         page.context.unroute(base+"/**",serve)
     return record
+
+def originals(page):
+    """What was stored before. The editor only adds an entry for the favourite of the old list, which keeps it when an older page leaves it out."""
+    now=storage(page)
+    added={key:now.pop(key) for key in list(now) if key.startswith(prefix+"material-library.v2.")}
+    assert added=={prefix+"material-library.v2.favorite.fire/campfire#flame-tongue":'{"on":true,"listed":true}'}
+    return now
 
 def verify_sessions(page, record):
     before=record["storage"].copy()
@@ -176,7 +183,7 @@ def verify_sessions(page, record):
         assert before[key]!=before[key+".previous"]
         expected=expected_work(before[key])
         assert page.evaluate("vfxEasy.document")==expected
-        assert storage(page)==before
+        assert originals(page)==before
         page.click(".more summary")
         page.click("#restore-backup")
         assert page.evaluate("vfxEasy.document")==expected_work(before[key+".previous"])
@@ -185,22 +192,21 @@ def verify_sessions(page, record):
         # Loading is read-only. After an explicit undo only the current
         # document can acquire the repair, never the backup or other keys.
         if expected!=json.loads(before[key]):
-            after=storage(page)
+            after=originals(page)
             assert json.loads(after[key])==expected
             before[key]=after[key]
-        assert storage(page)==before
+        assert originals(page)==before
     page.goto(base+"/pages/shelf.html")
     page.wait_for_selector("#shelf-list button")
     assert "오래된 불꽃" in page.inner_text("#shelf-list")
     page.click("#layer-mode")
-    page.click("#tab-catalog")
     page.click("#material-favorites")
     assert page.locator("#material-results [data-id]").count()==1
     assert page.locator("#material-results [data-id]").first.get_attribute("data-id")=="fire/campfire#flame-tongue"
     page.click("#open-library")
     page.select_option("#part-saved",label="내 묶음 · 이전 재료 묶음 · 1개")
     assert page.locator("#part-list>div").count()==1
-    assert storage(page)==before
+    assert originals(page)==before
 
 with studio_server(isolated=True) as base, chromium() as browser, TemporaryDirectory() as temp:
     for version in hashes:

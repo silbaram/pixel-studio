@@ -1,0 +1,115 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-chip-look-forms",
+  "name": "같은 움직임의 세 모양과 얼음 부스러기의 마름모",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-rock-pebble-1",
+      "effect": "kit-rock-pebble",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2.2666,
+      "offsetX": -120,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "rock.fling",
+        "tint": "ice",
+        "form": "round",
+        "studioScale": 1,
+        "size": 1.5,
+        "spread": 0.45,
+        "amount": 1,
+        "life": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-rock-pebble-2",
+      "effect": "kit-rock-pebble",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2.2666,
+      "offsetX": -40,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "rock.fling",
+        "tint": "ice",
+        "form": "cornered",
+        "studioScale": 1,
+        "size": 1.5,
+        "spread": 0.45,
+        "amount": 1,
+        "life": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-rock-pebble-3",
+      "effect": "kit-rock-pebble",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2.2666,
+      "offsetX": 40,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "rock.fling",
+        "tint": "ice",
+        "form": "chip",
+        "studioScale": 1,
+        "size": 1.5,
+        "spread": 0.45,
+        "amount": 1,
+        "life": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-ice-splinter-1",
+      "effect": "kit-ice-splinter",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2.1666,
+      "offsetX": 120,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "ice.shatter",
+        "tint": "ice",
+        "form": "kite",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.45,
+        "amount": 1,
+        "life": 1,
+        "land": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "full"
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

@@ -73,7 +73,7 @@ export function draw(p, t, o) {
   }
   if (o.show("tail")) {
     fire.sort((a, b) => b[0] - a[0]);
-    for (const [age, x, y, q] of fire) {
+    if (!drawTail(p, fire, o, H, t)) for (const [age, x, y, q] of fire) {
       const u = age / q.fl;
       firePuff(p, x, y, 1 - u, q.s * (1 + 1.3 * u), q.f, H, 0.07, -0.86, -0.5);
     }
@@ -123,6 +123,15 @@ export function draw(p, t, o) {
     p.glow(hx - 2, hy, 42, GLOW, 0.42 * fl);
     p.glow(hx, hy, 13, H[1], 0.3 * fl);
   }
+}
+
+function drawTail(p,fire,o,H,t){
+  if(!o.stylePass)return false;
+  const pass=Object.create(p);
+  o.stylePass(pass,"tail",t);
+  if(!pass.tail)return false;
+  pass.tail(fire,H);
+  return true;
 }
 
 export const source = {"id":"fire/fireball","title":"파이어볼","note":"불꽃 꼬리와 연기는 같은 입자의 수명과 위치를 사용합니다. 본체·외곽 불꽃·표면 불티·발광은 화염구의 중심을 따라갑니다.","commit":"a84159688af3ca37a4be05a0d422b94451b2e24e","sha256":"22b286d2632742216940e775a931a91d3bbe3ef914bc150b70b041dbe5e02bb4"};

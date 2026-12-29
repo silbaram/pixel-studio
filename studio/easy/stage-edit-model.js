@@ -1,6 +1,7 @@
 import {guidedCueWindows} from '../../src/core/stage-routes.js';
 import {cueDurationLimit} from '../../src/core/guided-authoring.js';
 import {defaultPlacement, placementLimits} from '../../src/core/placement.js';
+import {FPS,framesOf,stepFrames} from './frame-time.js';
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const round=(n,digits=2)=>Number(n.toFixed(digits));
@@ -20,13 +21,25 @@ export function timelineLength(cues,scenario){
 }
 
 export function shiftTiming(cue,effect,mode,delta){
-  const min=effect.minDuration??.05,max=cueDurationLimit(effect);
+  const min=effect.minDuration??.05,max=cueDurationLimit(effect,cue);
   if(mode==='delay')return {delay:clamp(round(cue.delay+delta),0,effect.delayLimit??3)};
   if(mode==='duration')return {duration:clamp(round(cue.duration+delta),min,max)};
   // Trimming the leading edge keeps the end fixed, even for fractional source lengths.
   const total=cue.duration+cue.delay;
   const delay=clamp(round(cue.delay+delta), Math.max(0,total-max), Math.min(effect.delayLimit??3,total-min));
   return {delay,duration:clamp(round(total-delay,10),min,max)};
+}
+
+/** The same three moves in whole pictures: the edge that is dragged comes to lie on a picture, and nothing else moves. */
+export function shiftFrames(cue,effect,mode,frames){
+  if(!frames)return {};
+  const min=effect.minDuration??.05,max=cueDurationLimit(effect,cue),limit=effect.delayLimit??3;
+  const up=n=>(Math.ceil(n*FPS-1e-6)||0)/FPS,down=n=>Math.floor(n*FPS+1e-6)/FPS;
+  if(mode==='delay')return {delay:clamp(stepFrames(cue.delay,frames),0,down(limit))};
+  if(mode==='duration')return {duration:clamp(stepFrames(cue.duration,frames),up(min),down(max))};
+  const total=cue.delay+cue.duration,end=framesOf(total);
+  const delay=clamp(stepFrames(cue.delay,frames),up(Math.max(0,total-max)),down(Math.min(limit,total-min)));
+  return {delay,duration:clamp(end.exact?(end.count-Math.round(delay*FPS))/FPS:round(total-delay,10),min,max)};
 }
 
 export function changePlacement(cue,patch){

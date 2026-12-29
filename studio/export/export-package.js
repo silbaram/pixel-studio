@@ -1,4 +1,5 @@
 import {frameSchedule,validateProject,createEventProjects,createFerrumBundle,FERRUM_TARGET,ferrumUsageSource} from '../../src/core/index.js';
+import {clipOf} from '../../src/core/sheet-fit.js';
 import {gameNotices, rendererNotice} from './game-notices.js';
 import {FERRUM_GUIDE,AUTHORING_GUIDE,EVENTS_GUIDE,AI_WORKFLOW_GUIDE} from './export-docs.js';
 import {consumerRuntimeFiles} from './export-runtime.js';
@@ -31,7 +32,7 @@ export async function buildExportPackage(input,{kind='atlas',pass='composite',co
       entries[`${prefix}${atlas.metadata.meta.image}`]=png;
       if(includePreview && showSheet) preview={png,width:atlas.width,rgba:atlas.rgba,metadata:atlas.metadata};
       entries[`${prefix}${effect.id}.${layerPass}.json`]=json(atlas.metadata);reports.push({role,pass:layerPass,width:atlas.width,height:atlas.height,...atlas.stats});
-      if(layerPass==='composite'&&kind!=='atlas'){bundle=createFerrumBundle(atlas,{...(role?{role,textureId:`${role}-${effect.id}.composite`}:{}),...(role==='trail'?{nominalLength:84}:{})});bundle.texture.image=prefix+bundle.texture.image;bundle.qa=atlas.stats;}
+      if(layerPass==='composite'&&kind!=='atlas'){bundle=createFerrumBundle(clipOf(atlas),{...(role?{role,textureId:`${role}-${effect.id}.composite`}:{}),...(role==='trail'?{nominalLength:84}:{})});bundle.texture.image=prefix+bundle.texture.image;bundle.qa=atlas.stats;}
     }
     return bundle;
   }

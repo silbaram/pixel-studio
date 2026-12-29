@@ -5,6 +5,7 @@ import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {posix} from 'node:path';
 import {root,commit,files} from './survey.mjs';
 import {splits} from './split-spec.mjs';
+import {airCalls} from '../../src/effects/material-parts/ice-air.js';
 
 const target=new URL('../../src/effects/material-parts/generated/',import.meta.url);
 const hashes={...files,'src/core/index.js':'ef5966a6365dbbe8a990867b6c7f3fc61922428e5f2e61262a3a430c119bf02d'};
@@ -58,8 +59,38 @@ function soloSetup(id,key,range){
   }
 }
 
-function singleModule(part,setup,range,backEnd){
-  const draw=(back)=>part.ranges.filter(([line])=>(line<=backEnd)===back).map(([a,b])=>range(a,b)).join('\n');
+// A version of the fireball of the big explosion draws it from the same lobes. Both the
+// layer alone and all layers together ask for it at the call of the original.
+// The tail of the fireball asks in the same way before it draws its puffs one by one.
+const plumeCall='plume.draw(p, FR, SM);',tailLoop='for (const [age, x, y, q] of fire) {';
+// The two layers of the air behind the ice lance ask on the lines that ice-air.js names.
+const asked=(key,text,id)=>{
+  if(airCalls[id+'#'+key]){
+    const [layer,name,lines]=airCalls[id+'#'+key];
+    return lines.reduce((text,[from,to])=>{
+      if(text.split(from.trim()).length!==2)throw Error('Missing call: '+id+' '+key);
+      return text.replace(from.trim(),()=>to.trim().replaceAll('OFFER(','offered(p, o, t, "'+layer+'", "'+name+'", '));
+    },text);
+  }
+  if(key!=='plume'&&key!=='tail')return text;
+  if(key==='plume'?text!==plumeCall:text.split(tailLoop).length!==2)throw Error('Missing call: '+key);
+  return key==='plume'?'drawPlume(p, plume, o, FR, SM);':text.replace(tailLoop,'if (!drawTail(p, fire, o, H, t)) '+tailLoop);
+};
+const drawTail='\nfunction drawTail(p,fire,o,H,t){\n'+
+  '  if(!o.stylePass)return false;\n  const pass=Object.create(p);\n  o.stylePass(pass,"tail",t);\n'+
+  '  if(!pass.tail)return false;\n  pass.tail(fire,H);\n  return true;\n}\n';
+const drawOffered='\nfunction offered(p,o,t,key,name,...given){\n'+
+  '  if(!o.stylePass)return false;\n  const pass=Object.create(p);\n  o.stylePass(pass,key,t);\n'+
+  '  if(!pass[name])return false;\n  pass[name](...given);\n  return true;\n}\n';
+const drawFires='\nfunction drawFires(p,view,o,FR){\n'+
+  '  if(o.stylePass){\n    const pass=Object.create(p);\n    o.stylePass(pass,"fire",view.t);\n'+
+  '    if(pass.fires)view.list=pass.fires(view.list,FR);\n  }\n  drawPs(p,view,"front",FR);\n}\n';
+const drawPlume='\nfunction drawPlume(p,plume,o,FR,SM){\n'+
+  '  if(o.stylePass){\n    const pass=Object.create(p);\n    o.stylePass(pass,"plume",plume.t);\n'+
+  '    if(pass.plume)return pass.plume(plume,FR,SM);\n  }\n  plume.draw(p,FR,SM);\n}\n';
+
+function singleModule(part,setup,range,backEnd,id){
+  const draw=(back)=>part.ranges.filter(([line])=>(line<=backEnd)===back).map(([a,b])=>asked(part.key,range(a,b),id)).join('\n');
   if(setup.drawSetup)return 'return {meta, draw(p,t,o){\n'+indent(setup.drawSetup+'\n'+draw(false),2)+'\n}};';
   const method=(name,body,start='')=>name+'(p){\n'+indent([start,body].filter(Boolean).join('\n'),2)+'\n}';
   const methods=['update(dt){\n'+indent('t+=dt;'+(setup.update?'\n'+setup.update:''),2)+'\n}'];
@@ -69,7 +100,7 @@ function singleModule(part,setup,range,backEnd){
   return 'return {meta, create(o){\n'+indent(content.join('\n'),2)+'\n}};';
 }
 
-function generate({id,title,note,hash,parts,streams={},backEnd=0}){
+function generate({id,title,note,hash,parts,streams={},backEnd=0,styled}){
   const path='src/fx/'+id+'.js',sha256=hash??files[path];
   const original=checked(path,sha256).split('\n');
   const lines=original.slice(),occupied=new Set(),singles=[],info=[];
@@ -82,7 +113,7 @@ function generate({id,title,note,hash,parts,streams={},backEnd=0}){
   for(const part of parts){
     const {key,label,ranges,kind}=part;
     const setup=soloSetup(id,key,range);
-    if(setup)singles.push('case "'+key+'":\n'+indent(singleModule(part,setup,range,backEnd),2));
+    if(setup)singles.push('case "'+key+'":\n'+indent(singleModule(part,setup,range,backEnd,id),2));
     const positions=kind?streamLines:ranges.map(([a])=>a);
     const sides=['back','front'].filter(side=>positions.some(n=>(n<=backEnd)===(side==='back')));
     info.push({key,label,solo:!!setup,lines:positions,sides});
@@ -92,7 +123,7 @@ function generate({id,title,note,hash,parts,streams={},backEnd=0}){
         occupied.add(n);
       }
       const pad=lines[from-1].match(/^ */)[0];
-      lines[from-1]=pad+'if (o.show("'+key+'")) {\n'+indent(range(from,to),pad.length+2)+'\n'+pad+'}';
+      lines[from-1]=pad+'if (o.show("'+key+'")) {\n'+indent(asked(key,range(from,to),id),pad.length+2)+'\n'+pad+'}';
       lines.fill('',from,to);
     }
   }
@@ -103,6 +134,8 @@ function generate({id,title,note,hash,parts,streams={},backEnd=0}){
       const replacement=id==='explosions/big-explosion'?'drawPs(p, visibleParticles(ps,o),':' visibleParticles('+name+',o).draw(';
       if(!lines[n-1].includes(find))throw Error('Missing emitter: '+id+' '+n);
       lines[n-1]=lines[n-1].replace(find,replacement);
+      // Its front fire is drawn before the other particles. A version asks for it there.
+      if(id==='explosions/big-explosion')lines[n-1]=lines[n-1].replace('drawPs(p, visibleParticles(ps,o), "front", FR)','drawFires(p, visibleParticles(ps,o), o, FR)');
     }
     // Use a view with its own list. drawPs temporarily partitions its input.
     // Iteration and occlusion order are the same even with many kinds enabled.
@@ -112,8 +145,14 @@ function generate({id,title,note,hash,parts,streams={},backEnd=0}){
     filter='\nconst kinds = {'+mapping+'};\n'+
       'function visibleParticles(ps,o){\n'+
       '  const view=Object.create(ps);\n'+
-      '  view.list=ps.list.filter(q=>o.show('+back+'kinds[q.k]'+(back?', true':'')+'));\n  return view;\n}\n';
+      '  view.list=ps.list.filter(q=>o.show('+back+'kinds[q.k]'+(back?', true':'')+'));\n'+(styled?
+      '  // A version of a layer can draw some particles itself and hand back the others.\n'+
+      '  if(o.stylePass)view.draw=(p,side)=>{\n    const pass=Object.create(p);\n    o.stylePass(pass,"stream",ps.t);\n'+
+      '    if(pass.particles)view.list=pass.particles(view.list,side);\n    ps.draw.call(view,p,side);\n  };\n':'')+
+      '  return view;\n}\n'+(parts.some(part=>part.key==='plume')?drawFires+drawPlume:'');
   }
+  if(parts.some(part=>part.key==='tail'))filter+=drawTail;
+  if(parts.some(part=>airCalls[id+'#'+part.key]))filter+=drawOffered;
   const text=lines.filter((l,i)=>l||!occupied.has(i+1)).join('\n').replace(/from "(\..+?)"/g,(_,rel)=>{
     const dep=posix.join(posix.dirname(path),rel);
     checked(dep);

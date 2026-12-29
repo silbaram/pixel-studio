@@ -1,0 +1,95 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-drift-only-snowstorm",
+  "name": "눈 재료만으로 만든 눈보라",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-drift-snow-1",
+      "effect": "kit-drift-snow",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "drift.fall",
+        "tint": "snow",
+        "form": "clot",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.9,
+        "amount": 1,
+        "life": 1,
+        "land": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-drift-snow-2",
+      "effect": "kit-drift-snow",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "drift.gale",
+        "tint": "snow",
+        "form": "clot",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.8,
+        "amount": 0.8,
+        "life": 1,
+        "land": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-ice-flake-1",
+      "effect": "kit-ice-flake",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "ice.snowing",
+        "tint": "glass",
+        "form": "plate",
+        "studioScale": 1,
+        "size": 0.8,
+        "spread": 1.2,
+        "amount": 0.6,
+        "life": 1,
+        "land": 1,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

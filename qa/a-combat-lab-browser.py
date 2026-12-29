@@ -7,7 +7,7 @@ with studio_server() as base, chromium() as browser:
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: errors.append((r.url, r.status)) if r.status >= 400 else None)
-    root = base + '/docs/design-system/'
+    root = base + '/docs/combat-research/'
     lab = root + 'combat-lab.html?view='
 
     def open_sample(query):
@@ -21,7 +21,9 @@ with studio_server() as base, chromium() as browser:
     def fits():
         return page.evaluate('document.documentElement.scrollWidth<=innerWidth')
 
-    page.goto(root + 'catalog.html')
+    page.goto(base + '/docs/design-system/catalog.html')
+    page.click('#resources summary')
+    page.click('#resources a[href="../combat-research/index.html"]')
     page.click('a[href="./combat-lab.html"]')
     page.wait_for_selector('#marks button')
     assert page.locator('#left').bounding_box()['width'] == 480

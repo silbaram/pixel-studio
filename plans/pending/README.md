@@ -2,16 +2,41 @@
 
 [현재 단계](../TASKS.md) · [완료 폴더](../completed/README.md) · [전체 계획](../README.md)
 
+[1.10.0](../1.10.0.md)에서 진행하는 일은 여기에 넣지 않는다. 버전별로 옮긴 계획과 따로 남은 일을 모았다.
+
+| 묶음 | 상태 |
+| --- | --- |
+| [1.9.0의 외부 판별, 규칙 확정, 통합과 새 재질](1.9.0.md) | 외부 참여자 응답 대기 |
+| [1.8.0의 기본 재료 개선, 화풍 관리와 출력 호환성](1.8.0.md) | 보류 |
+| [1.7.0의 곡선, 전기, 파티클 방출, 도형](1.7.0.md) | 보류 |
+| [전투 통합 3차](#전투-통합-3차-검토) | 제작자 검토 중 |
+| [지면 효과의 발밑 기준](#지면-효과의-발밑-기준) | 별도 작업으로 확정 · 일정 미정 |
+| [사용할 때마다 VFX 변형 선택](#후속-개발--게임에서-사용할-때마다-vfx-변형-선택) | 일정 미정 |
+| [첫 사용자 관찰](FIRST-USE.md) | 관찰 대기 |
+
 ## A 화풍 후속 연구
+
+[공통 작화 원칙](../../docs/design-system/COMMON.md)과 [기준작 35종](../../docs/design-system/catalog.html)은 제작에 사용한다. 새 역할에 적용할 때는 재질 고유의 표현과 여러 재질에서 재사용할 원칙을 구분한다. [전투 통합 연구](#전투-통합-연구)는 독립적으로 검토한다.
+
+### 화풍과 편집기 적용
+
+[A-5에서 두 기준작의 선호](../../docs/design-system/README.md#a-5-새-재료-비교)를 기록하고 A-6에서 공중 폭발의 세 문제를 재현했다. A/B 화풍 차이와 다른 재질에 적용할 수 있는 범위는 검증 전이다.
+
+- [ ] **지면·입체 기준작을 이식할 때** [재료별 시점 적용 방식](../../docs/design-system/README.md#재료별-시점-적용-방식)을 편집기에 구현한다. 대상은 [1.10.0의 4단계](../1.10.0.md#4단계--번개얼음불연기의-취약-사례-개선)에서 정한다. 지면·입체 요소에만 시점 조절을 제공하고 기존 작업의 각도 보존과 선택한 시점 출력을 확인한다.
+- [ ] 보류 · [불 구체 용도별 검토](../../docs/design-system/orb.html?route=cast)는 재질 단독 연구와 분리한다. 두 판의 장면별 쓰임은 아직 확정하지 않았다.
+
+## 전투 통합 연구
+
+[전투 연구 홈](../../docs/combat-research/index.html) · [검증 기록 양식](../../docs/combat-research/README.md#검증-기록-양식)
 
 ### 전투 통합 3차 검토
 
-[1차](../../docs/design-system/combat-lab.html)와 [2차](../../docs/design-system/combat-pair.html)에서 확인한 [가림과 지연](../../docs/design-system/COMBAT.md), [합성 순서와 입력 처리](../../docs/design-system/COMBAT-2.md) 중 [공통 규칙](../../docs/design-system/catalog.html#combat)을 확정했다. [3차 비교](../../docs/design-system/combat-third.html)와 [측정 기록](../../docs/design-system/COMBAT-3.md)으로 아래 항목을 검토한다.
+[1차](../../docs/combat-research/combat-lab.html)와 [2차](../../docs/combat-research/combat-pair.html)에서 확인한 [가림과 지연](../../docs/combat-research/COMBAT.md), [합성 순서와 입력 처리](../../docs/combat-research/COMBAT-2.md) 중 [공통 규칙](../../docs/combat-research/index.html#combat)을 확정했다. [3차 비교](../../docs/combat-research/combat-third.html)와 [측정 기록](../../docs/combat-research/COMBAT-3.md)으로 아래 항목을 검토한다.
 
-- [ ] [이동 표적](../../docs/design-system/combat-third.html?view=signal&material=ice&seed=5&delay=4)에서 지연·유실·정정 때 감속과 복귀, 분리된 연기 위치를 확인한다.
-- [ ] [가시와 장벽](../../docs/design-system/combat-third.html?view=zones&wall=1&angle=90&rank=cross&frame=127)의 앞뒤와 피격광이 유닛·위험 경계를 함께 보여 주는지 판단한다.
-- [ ] [분출구 급이동](../../docs/design-system/combat-third.html?view=jet&seed=79&aim=edge&backdrop=light&frame=130)에서 불줄기 연결과 잘림을 비교한다.
-- [ ] [연사 마지막 여운](../../docs/design-system/combat-third.html?view=volley&rate=3&life=24&seed=17&step=last&frame=74)에서 조건부 감쇠의 득실을 검토한다. 기본은 추가 감쇠 없는 2차다.
+- [ ] [이동 표적](../../docs/combat-research/combat-third.html?view=signal&material=ice&seed=5&delay=4)에서 지연·유실·정정 때 감속과 복귀, 분리된 연기 위치를 확인한다.
+- [ ] [가시와 장벽](../../docs/combat-research/combat-third.html?view=zones&wall=1&angle=90&rank=cross&frame=127)의 앞뒤와 피격광이 유닛·위험 경계를 함께 보여 주는지 판단한다.
+- [ ] [분출구 급이동](../../docs/combat-research/combat-third.html?view=jet&seed=79&aim=edge&backdrop=light&frame=130)에서 불줄기 연결과 잘림을 비교한다.
+- [ ] [연사 마지막 여운](../../docs/combat-research/combat-third.html?view=volley&rate=3&life=24&seed=17&step=last&frame=74)에서 조건부 감쇠의 득실을 검토한다. 기본은 추가 감쇠 없는 2차다.
 - [ ] 지면 파쇄와 연사 명중에서 정속 재생의 표시 지연, 준비 시간과 메모리 사용량을 함께 평가한다.
 
 ### 실제 전투와 제품 이식 전 확인
@@ -24,22 +49,23 @@
 - [ ] [파이어볼 기준 6개](../../docs/design-system/fire-end.html?view=guide&seed=53)의 게임 내 가독성을 실제 발사 간격과 합성 순서에서 확인한다. 연구 화면의 네 발 연사 비교는 완료했다.
 - [ ] [화염방사기 2차](../../docs/design-system/fire-guide.html?view=jet)를 자유 조준 환경으로 옮기기 전에 고정 경로와 화면 좌표를 쓰는 잔열 계산을 분출구 위치와 조준 이력에 맞춰 일반화한다.
 
-### 화풍과 편집기 적용
-
-[A-5에서 두 기준작의 선호](../../docs/design-system/README.md#a-5-새-재료-비교)를 기록하고 A-6에서 공중 폭발의 세 문제를 재현했다. A/B 화풍 차이와 다른 재질에 적용할 수 있는 범위는 검증 전이다.
-
-- [ ] **디자인 시스템 완성 후** [재료별 시점 적용 방식](../../docs/design-system/README.md#재료별-시점-적용-방식)을 편집기에 구현한다. 지면·입체 요소에만 시점 조절을 제공하고 기존 작업의 각도 보존과 선택한 시점 출력을 확인한다.
-- [ ] 보류 · [불 구체 용도별 검토](../../docs/design-system/orb.html?route=cast)는 재질 단독 연구와 분리한다. 두 판의 장면별 쓰임은 아직 확정하지 않았다.
-
 ## 진행 중인 재질 연구
 
-[1.9.0 재질별 연구](../1.9.0.md)의 단계 번호를 따른다. [1~4단계 연구와 5단계 기술 검증](../completed/v1.9.0/TASKS.md), [5-1 외부 레퍼런스 1차 조사](../../docs/material-research/REFERENCES.md)와 [도트 게임 추가 조사](../../docs/material-research/PIXEL-MOTION.md), [5-2 조합별 가설 작성](../../docs/archive/material-research/hypotheses/README.md)과 [5-3 변경판 제작 및 제품 대조](../../docs/archive/material-research/CONTRASTS.md)를 마쳤다. 불 잔상 전체 반전과 12개 제작 결정까지 보완했다. [연구 결과 요약](../../docs/material-research/FINDINGS.md)에서 확인 수준을 구분한다.
+[1.9.0에서 이월한 단계](1.9.0.md)에 진행 방법과 완료 조건을 모았다. 확인 수준은 [연구 결과 요약](../../docs/material-research/FINDINGS.md)에서 구분한다.
 
 - [ ] 5-4 · [제작자 점검 결과](../../docs/archive/material-research/ROUND5.md)와 분리해 [외부 참여자 응답](../../tools/material-research/combinations/blind.html)을 수집한다. 불 구체의 모름과 불 폭발의 연기 오인이 반복되는지 확인한다. 처음 보는 외부 참여자 6명을 권장하며 2~3명은 예비 판별로 남긴다. 불 잔상 C는 첫 식별에서 뺀다. 참여자는 12개 조합의 이름을 가린 1배 흑백·빛 끄기 영상에서 재질을 식별한다. 처음 본 판과 재노출, 제작자 검토를 구분한다. [얼음 변경판](../../docs/archive/material-research/CONTRASTS.md)은 시드를 바꿔도 첫 장 이후의 21장이 같다. 같은 영상과 큰 변화 확인용을 섞은 쌍 비교를 별도로 진행한다.
 - [ ] 5-4 재연구 · [불 폭발 구조 비교](../../tools/material-research/combinations/fire.html#structure)에서 독립 불꽃의 팽창과 분열, 5번과 10번에 시작하는 연기가 어떻게 보이는지 제작자가 검토한다. [기술 측정](../../docs/archive/material-research/FIRE-BURST.md)과 사람의 식별·선호를 구분해 기록한다.
 - [ ] 5-5 · [연구 양식](../../docs/material-research/TEMPLATE.md)에 단서별 근거와 형태별 예외, 제품 적용 또는 보류 결정을 기록한다.
-- [ ] 6단계 · 판별이 늦어지면 원본과 조합 규격의 기술 검증을 먼저 진행할 수 있다. 5단계에서 채택된 조합에 한해 [기본 재료와 파생 표현](../1.9.0.md#기본-재료와-파생-표현)을 두 화풍과 편집기에 연결하고 프리셋·설정 복구·내 VFX 재사용·전투·웹 게임·Godot 출력을 검증한다.
+- [ ] 6단계 · 판별이 늦어지면 원본과 조합 규격의 기술 검증을 먼저 진행할 수 있다. 5단계에서 채택된 조합에 한해 [기본 재료와 파생 표현](1.9.0.md#기본-재료와-파생-표현)을 두 화풍과 편집기에 연결하고 프리셋·설정 복구·내 VFX 재사용·전투·웹 게임·Godot 출력을 검증한다.
 - [ ] 7단계 · 물·흙과 바위로 확장하고 빛·바람·마력은 각각 연구 방식을 정한다.
+
+## 지면 효과의 발밑 기준
+
+**별도 작업 · 일정 미정**　2026년 12월 22일에 따로 만들기로 확정했다. 지면 연막을 명중에 붙이면 [맞은 지점에 떠 있고 날아온 각도만큼 기운다](../../docs/design-system/GROUND-SMOKE.md#전투에서-연막이-떠-보이는-이유). 만들기 전에는 레이어의 세로 위치로 맞춘다. 기존 레이어의 좌표를 한꺼번에 바꾸지 않는다.
+
+- [ ] **저장 형식**　레이어에 발밑 기준을 켜는 선택 항목을 추가한다. 항목이 없는 저장본은 지금처럼 명중점에 놓는다. 자동으로 켜거나 기존 좌표를 옮기지 않는다.
+- [ ] **사건**　게임이 바닥 높이를 선택으로 보낸다. 켠 레이어는 명중한 x와 바닥 높이에 놓고 회전하지 않는다. 높이가 없으면 명중점을 쓴다.
+- [ ] **출력**　전투 테스트, 웹, Godot에서 같은 위치에 놓이는지 확인한다. 세로 위치를 이미 18px 내린 레이어에서 켜면 두 번 내려가지 않는지도 본다.
 
 ## 후속 개발 · 게임에서 사용할 때마다 VFX 변형 선택
 

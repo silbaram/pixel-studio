@@ -2,14 +2,16 @@
 export function bindLoopRange(container, wholeLoop, seek) {
   const [toggle,from,to]=container.querySelectorAll('input');
   let duration=1, fps=30, start=0, end=1, previousId;
+  // A time is told to the millisecond, as in the time line. What is kept stays exact: the end of an effect of 64 frames is not 2.133 seconds.
+  const told=value=>Number(value.toFixed(3));
   function display() {
-    from.value=start;
-    to.value=end;
-    from.max=to.max=duration;
+    from.value=told(start);
+    to.value=told(end);
+    from.max=to.max=told(duration);
     wholeLoop.disabled=toggle.checked;
   }
   function changed(event) {
-    const value=event.target.valueAsNumber;
+    const typed=event.target.valueAsNumber,value=[start,end,duration].find(kept=>told(kept)===typed)??typed;
     const minimum=Math.min(1/fps,duration);
     if (!Number.isFinite(value) || value<0 || value>duration ||
         (event.target===from ? end-value : value-start)<minimum-1e-9) {

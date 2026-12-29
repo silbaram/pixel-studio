@@ -1,6 +1,6 @@
 # 재질 연구에서 지금까지 확인한 것
 
-[개발계획](../../plans/1.9.0.md) · [12개 가설과 제작 결정](../archive/material-research/hypotheses/README.md) · [5-3 측정](../archive/material-research/CONTRASTS.md) · [판별 양식](TEMPLATE.md)
+[개발계획](../../plans/completed/v1.9.0/README.md) · [12개 가설과 제작 결정](../archive/material-research/hypotheses/README.md) · [5-3 측정](../archive/material-research/CONTRASTS.md) · [판별 양식](TEMPLATE.md)
 
 **현재 결정** · 제품 원본을 유지한다. [5-4 제작자 점검](../archive/material-research/ROUND5.md) 한 회차에서 12편 중 10편이 일치했다. 집계한 외부 참여자의 첫 식별 응답은 아직 0건이다. 이전 한 사람의 다섯 회차를 다섯 명으로 세지 않는다. 다음 판단은 재질 식별, 차이 감지, 자연스러움, 진행 방향과 타격 시점을 나눠 내린다.
 

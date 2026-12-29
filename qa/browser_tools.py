@@ -52,6 +52,19 @@ def install():
     print(f"브라우저 테스트 설치 폴더: {root}")
 
 
+def finished_card(page, effect):
+    """The card of a finished effect in the library of VFX 제작: its list open and searched for this one."""
+    page.click("#tab-effects")
+    page.fill("#finished-query", effect)
+    return f'#finished-results [data-id="{effect}"]'
+
+
+def add_finished(page, effect):
+    """Puts a finished effect in as it is, with the ＋ of its card."""
+    finished_card(page, effect)
+    page.click(f'#finished-results [data-add="{effect}"]')
+
+
 @contextmanager
 def chromium(system_default=None):
     if (packages / "playwright").is_dir():

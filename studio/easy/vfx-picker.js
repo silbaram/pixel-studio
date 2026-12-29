@@ -6,6 +6,7 @@ import {STAGE_SOURCE_SCHEMA} from '../../src/core/document-schemas.js';
 import {studioSource} from '../../src/core/studio-source.js';
 import {SCHEMA} from '../../src/core/runtime.js';
 import {isAssemblyVfx,listVfx,removeVfx,vfxKind} from './vfx-library.js';
+import {josa} from '../josa.js';
 
 const $=id=>document.querySelector('#'+id);
 
@@ -71,7 +72,7 @@ export function createVfxPicker({select,clear,redraw}){
   const selected=items.get(selectedId);
   forget.hidden=!selected?.text;
   forget.onclick=()=>{
-   if(!selected?.text||!window.confirm('「'+selected.document.name+'」을 보관함에서 삭제할까요? 이미 배치한 효과는 유지됩니다.'))return;
+   if(!selected?.text||!window.confirm('「'+selected.document.name+'」'+josa(selected.document.name,'을')+' 보관함에서 삭제할까요? 이미 배치한 효과는 유지됩니다.'))return;
    try{removeVfx(localStorage,selected);clear();load();redraw();}
    catch(error){status.textContent=error.message;}
   };

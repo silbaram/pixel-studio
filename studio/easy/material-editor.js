@@ -1,8 +1,9 @@
 import {createDialogPreview,displayFrame} from './dialog-preview.js';
 import {renderProject} from '../../src/core/runtime.js';
-import {catalog,createCatalogCueProject,createGuidedCue,compileGuidedDocument} from '../../src/core/guided-authoring.js';
+import {catalog,createCatalogCueProject,createDefaultCue,createGuidedCue,compileGuidedDocument} from '../../src/core/guided-authoring.js';
 import {createEasyCue,createEasyDocument,stagesFor,cueFocusTime,materialPreviewTime} from './easy-model.js';
 import {composeMaterials,materialRows,materialSets} from './material-model.js';
+import {restyle} from '../../src/effects/material-options.js';
 
 const $=id=>document.querySelector('#'+id);
 function node(tag,cls,text){
@@ -122,8 +123,8 @@ export function createMaterialEditor({accept}){
       const thumb=node('span','material-sample');
       const drawThumb=()=>{
         const duration=current?.duration??createEasyCue(row.id,'sample',row.stage,doc).duration;
-        const options=current?.effect===row.id?current.options:{};
-        thumb.replaceChildren(materialThumb(spec,{...options,style:row.style,color:row.color},duration,seed));
+        const options=current?.effect===row.id?current.options:createDefaultCue(row.id).options;
+        thumb.replaceChildren(materialThumb(spec,{...restyle(spec,options,row.style),color:row.color},duration,seed));
       };
       drawThumb();label.append(check,thumb,node('strong','',spec.label));
       const select=node('select','material-shape');

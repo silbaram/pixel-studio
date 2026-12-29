@@ -1,0 +1,76 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-hatch-halves",
+  "name": "부화 + 껍데기에서 떠오르는 빛",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "pixelfx-spawn-egg-hatch-1",
+      "effect": "pixelfx-spawn-egg-hatch",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#1e1826",
+          "#4a3e52",
+          "#857684",
+          "#c4b4ac",
+          "#ece0d2",
+          "#fffaf0"
+        ],
+        "glow": [
+          "#ff8a2a",
+          "#ffd25a",
+          "#fff3c0"
+        ],
+        "speckle": "#9a6a52",
+        "seed": 31,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "cracking-shell"
+      }
+    },
+    {
+      "id": "kit-glint-mote-1",
+      "effect": "kit-glint-mote",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 1.8667,
+      "duration": 2.2333,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "glint.rise",
+        "tint": "gold",
+        "form": "halves",
+        "studioScale": 1,
+        "size": 1.5,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "tail": 1,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "full"
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

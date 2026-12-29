@@ -162,7 +162,7 @@ export function create(o) {
         column.draw(p, top(), FR, SM, 1 - t / 1.4, plume.hot());
       }
       if (o.show("plume")) {
-        plume.draw(p, FR, SM);
+        drawPlume(p, plume, o, FR, SM);
       }
       if (o.show("blazes")) {
         blazes.drawBack(p);
@@ -188,7 +188,7 @@ export function create(o) {
           rock(p, b, st, FR);
         }
       }
-      drawPs(p, visibleParticles(ps,o), "front", FR);
+      drawFires(p, visibleParticles(ps,o), o, FR);
       if (o.show("flare")) {
         if (t < 0.24) flare(p, 0, -14, 70 * Math.pow(1 - t / 0.24, 1.4), 1 - t / 0.24, F);
       }
@@ -229,7 +229,32 @@ const kinds = {[P.FIRE]: "fire", [P.SMOKE]: "smoke", [P.SPARK]: "sparks", [P.EMB
 function visibleParticles(ps,o){
   const view=Object.create(ps);
   view.list=ps.list.filter(q=>o.show(q.flag & PF.BACK ? "blazes" : kinds[q.k], true));
+  // A version of a layer can draw some particles itself and hand back the others.
+  if(o.stylePass)view.draw=(p,side)=>{
+    const pass=Object.create(p);
+    o.stylePass(pass,"stream",ps.t);
+    if(pass.particles)view.list=pass.particles(view.list,side);
+    ps.draw.call(view,p,side);
+  };
   return view;
+}
+
+function drawFires(p,view,o,FR){
+  if(o.stylePass){
+    const pass=Object.create(p);
+    o.stylePass(pass,"fire",view.t);
+    if(pass.fires)view.list=pass.fires(view.list,FR);
+  }
+  drawPs(p,view,"front",FR);
+}
+
+function drawPlume(p,plume,o,FR,SM){
+  if(o.stylePass){
+    const pass=Object.create(p);
+    o.stylePass(pass,"plume",plume.t);
+    if(pass.plume)return pass.plume(plume,FR,SM);
+  }
+  plume.draw(p,FR,SM);
 }
 
 export const source = {"id":"explosions/big-explosion","title":"대폭발","note":"세 번의 폭발이 화염구와 연기 기둥을 밀어 올립니다. 바위가 떨어지면 먼지가 일고 불이 붙습니다. 남은 불에는 지면 광원과 그 자리에서 나온 화염·잔불이 포함됩니다.","commit":"a84159688af3ca37a4be05a0d422b94451b2e24e","sha256":"3f0eea9e36abfd9d8c1b15430fc13412c4b18abb55545f5f589e882ad50b4b0a"};
@@ -389,7 +414,7 @@ export function single(key){
             if (t > 0.08) plume.update(dt);
           },
           drawBack(p){
-            plume.draw(p, FR, SM);
+            drawPlume(p, plume, o, FR, SM);
           },
           draw(p){
 

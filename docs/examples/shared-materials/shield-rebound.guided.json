@@ -1,0 +1,77 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-shield-rebound",
+  "name": "방어막 충돌 + 되튀는 푸른 불티",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "pixelfx-impacts-shield-block-1",
+      "effect": "pixelfx-impacts-shield-block",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#151a3d",
+          "#212f6b",
+          "#2c58aa",
+          "#3a8bd8",
+          "#62c8f4",
+          "#a6ecff",
+          "#dcfbff",
+          "#ffffff"
+        ],
+        "sparks": [
+          "#fff3a6",
+          "#ffe26b",
+          "#ff8a2a",
+          "#f2561d"
+        ],
+        "seed": 12,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "bent-shell"
+      }
+    },
+    {
+      "id": "kit-blow-spark-1",
+      "effect": "kit-blow-spark",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.3,
+      "offsetX": 29,
+      "offsetY": -21,
+      "enabled": true,
+      "options": {
+        "motion": "blow.rebound",
+        "tint": "blue",
+        "studioScale": 1,
+        "size": 1.5,
+        "spread": 1.1,
+        "amount": 1,
+        "life": 1,
+        "tail": 1,
+        "turn": 180,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

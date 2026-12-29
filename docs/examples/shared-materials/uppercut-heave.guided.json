@@ -1,0 +1,76 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-uppercut-heave",
+  "name": "올려치기 + 솟았다가 흩어지는 먼지",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-dust-roll-1",
+      "effect": "kit-dust-roll",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.5666,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "dust.heave",
+        "tint": "soil",
+        "side": "both",
+        "path": "right",
+        "studioScale": 1,
+        "size": 0.8,
+        "spread": 0.9,
+        "amount": 1,
+        "life": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "pixelfx-melee-uppercut-1",
+      "effect": "pixelfx-melee-uppercut",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 0.85,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#3a1408",
+          "#7a2a10",
+          "#c4501a",
+          "#f08a2a",
+          "#ffc94a",
+          "#fff2a8",
+          "#ffffff"
+        ],
+        "outline": "#2a0a08",
+        "sparks": [
+          "#fff3a6",
+          "#ffe26b",
+          "#ff8a2a",
+          "#f2561d"
+        ],
+        "seed": 11,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "springing-star"
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

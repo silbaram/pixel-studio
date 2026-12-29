@@ -64,7 +64,10 @@ export function composeDefinition(inputs){
 }
 
 // Composite a native color/light pair through the current layer transform.
-export function paintFrame(p,frame){
+// `blank` is for a caller that knows that nothing lies under it yet and that no cell
+// holds a colour without opacity. Says whether the frame was taken over as it is.
+export function paintFrame(p,frame,blank=false){
+  if(blank&&copyFrame(p,frame))return true;
   p.each(-frame.w/2,-frame.h/2,frame.w/2,frame.h/2,(lx,ly,sx,sy)=>{
    const x=Math.floor(lx+frame.w/2),y=Math.floor(ly+frame.h/2);if(x<0||y<0||x>=frame.w||y>=frame.h)return;
    const j=y*frame.w+x,c=frame.color[j],l=frame.light[j],i=(sy-p.oy)*p.w+(sx-p.ox);
@@ -76,4 +79,13 @@ export function paintFrame(p,frame){
    const k=p.fade*p.lightK;
    if(l!==0&&k>0){const d=p.L[i],ch=s=>Math.min(255,((d>>>s)&255)+((l>>>s)&255)*k)|0;p.L[i]=(255<<24)|(ch(16)<<16)|(ch(8)<<8)|ch(0);}
   });
+  return false;
+}
+
+// Cell on cell and at full strength, a layer is a plain copy.
+function copyFrame(p,{w,h,color,light}){
+  if(p.fade!==1||p.lightK!==1||(p.scale??1)!==1||p.fx!==1||p.cs!==1||p.sn!==0||p.ox||p.oy||
+    p.w!==w||p.h!==h||p.tx!==w/2||p.ty!==h/2)return false;
+  p.C.set(color);p.L.set(light);
+  return true;
 }

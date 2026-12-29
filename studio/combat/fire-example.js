@@ -1,4 +1,4 @@
-import {createGuidedCue,validateGuidedDocument} from '../../src/core/guided-authoring.js';
+import {createDefaultCue,validateGuidedDocument} from '../../src/core/guided-authoring.js';
 import {getMaterial} from '../../src/effects/material-parts/catalog.js';
 import {partEffectId} from '../../src/effects/material-parts/stage.js';
 import {applyStage,createEasyDocument,followFireball} from '../easy/easy-model.js';
@@ -12,7 +12,7 @@ export function fireExample(){
   function add(key,phase,delay=0){
     const flight=phase==='travel';
     const p=getMaterial((flight?'fire/fireball#':'explosions/big-explosion#')+key);
-    const cue=createGuidedCue(partEffectId(p),key);
+    const cue=createDefaultCue(partEffectId(p),key);
     applyStage(cue,phase,doc);
     followFireball(cue,doc);
     // Restore the native lead-in removed by active timing. The offset is

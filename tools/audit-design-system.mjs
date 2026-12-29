@@ -5,10 +5,14 @@ import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createCatalogCueProject} from '../src/core/guided-authoring.js';
 import {compileProject,renderProject} from '../src/core/runtime.js';
-import {materialSamples} from './material-samples.mjs';
+import {addedSamples,materialSamples} from './material-samples.mjs';
 import {readSurvey} from './material-conversion/csv.js';
 
-const target=new URL('../docs/archive/design-system/BASELINE.csv',import.meta.url);
+// The 63 approved samples and the shapes added since are separate tables.
+const tables=[
+  {name:'samples',read:materialSamples,file:new URL('../docs/archive/design-system/BASELINE.csv',import.meta.url)},
+  {name:'added samples',read:addedSamples,file:new URL('../docs/design-system/GROUND-SMOKE.csv',import.meta.url)}
+];
 const seed=5;
 const args=process.argv.slice(2);
 if(args.length>1||args.some(arg=>!['--check','--write'].includes(arg)))
@@ -73,28 +77,24 @@ function measure({key,cue,kind}){
     '색상 SHA256':ink.digest('hex'),'발광 SHA256':light.digest('hex')};
 }
 
-const rows=Array.from(materialSamples(),measure);
-const columns=Object.keys(rows[0]);
 const line=fields=>fields.map(f=>'"'+String(f).replaceAll('"','""')+'"').join(',');
-const csv=[line(columns),...rows.map(row=>line(Object.values(row)))].join('\n')+'\n';
-const current=readSurvey(csv);
-if(args.includes('--write')){
-  writeFileSync(target,csv);
-}else{
-  const previous=readSurvey(readFileSync(target,'utf8'));
-  for(const key of new Set([...previous.keys(),...current.keys()])){
-    const a=previous.get(key),b=current.get(key);
-    if(!a||!b){
-      console.error(key,a?'표본 누락':'표본 추가');
-      process.exitCode=1;
-      continue;
-    }
-    const changed=[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>a[k]!==b[k]);
-    if(changed.length){
+for(const {name,read,file} of tables){
+  const rows=Array.from(read(),measure);
+  const csv=[line(Object.keys(rows[0])),...rows.map(row=>line(Object.values(row)))].join('\n')+'\n';
+  let same=true;
+  if(args.includes('--write'))writeFileSync(file,csv);
+  else{
+    const previous=readSurvey(readFileSync(file,'utf8')),current=readSurvey(csv);
+    for(const key of new Set([...previous.keys(),...current.keys()])){
+      const a=previous.get(key),b=current.get(key);
+      const changed=!a?['표본 추가']:!b?['표본 누락']:
+        [...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>a[k]!==b[k]);
+      if(!changed.length)continue;
       console.error(key,changed.join(', '));
-      process.exitCode=1;
+      same=false;
     }
   }
+  if(!same)process.exitCode=1;
+  console.log(rows.length+' '+name+', '+rows.reduce((sum,r)=>sum+r['프레임'],0)+' frames',
+    args.includes('--write')?'written':same?'verified':'changed');
 }
-console.log(rows.length+' samples, '+rows.reduce((sum,r)=>sum+r['프레임'],0)+' frames',
-  args.includes('--write')?'written':process.exitCode?'changed':'verified');

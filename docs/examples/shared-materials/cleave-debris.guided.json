@@ -1,0 +1,146 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-cleave-debris",
+  "name": "강한 베기 + 찢어지는 빛과 튀는 조각",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-smoke-curl-1",
+      "effect": "kit-smoke-curl",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.3333,
+      "duration": 2.2333,
+      "offsetX": 10,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "dust.rocket",
+        "tint": "fire",
+        "studioScale": 1,
+        "size": 0.7,
+        "spread": 0.6,
+        "amount": 1,
+        "life": 1,
+        "warm": 0,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "full"
+      }
+    },
+    {
+      "id": "pixelfx-melee-heavy-cleave-1",
+      "effect": "pixelfx-melee-heavy-cleave",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.9,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#2a0c10",
+          "#5c1414",
+          "#a3241a",
+          "#e0481c",
+          "#ff8a2a",
+          "#ffc23d",
+          "#fff0a0",
+          "#ffffff"
+        ],
+        "stone": "#4a3f69",
+        "seed": 5,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "cleft-dust"
+      }
+    },
+    {
+      "id": "kit-light-gash-1",
+      "effect": "kit-light-gash",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.3333,
+      "duration": 1.2,
+      "offsetX": 14,
+      "offsetY": -4,
+      "enabled": true,
+      "options": {
+        "motion": "contact.ground",
+        "tint": "fire",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "full"
+      }
+    },
+    {
+      "id": "kit-stone-facet-1",
+      "effect": "kit-stone-facet",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.3333,
+      "duration": 4.0333,
+      "offsetX": 14,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "stones.rocket",
+        "tint": "fire",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.7,
+        "amount": 1,
+        "life": 1,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "full"
+      }
+    },
+    {
+      "id": "kit-spark-streak-1",
+      "effect": "kit-spark-streak",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.3333,
+      "duration": 0.7333,
+      "offsetX": 14,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "sparks.rocket",
+        "tint": "fire",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 0.7,
+        "amount": 0.6,
+        "life": 1,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1,
+        "margin": "full"
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>전투 통합 연구 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./index.css">
+  <script type="module" src="./previews.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="../../index.html">Pixel VFX Studio</a>
+  <nav aria-label="관련 자료">
+    <a href="../design-system/catalog.html">디자인 시스템 ↗</a>
+    <a href="../../pages/combat.html">전투 테스트 ↗</a>
+  </nav>
+</header>
+<main>
+  <h1>전투 통합 연구</h1>
+  <p>같은 효과를 유닛과 함께 배치하고 합성 순서, 입력 지연, 화면 가림을 비교합니다.</p>
+  <nav class="local" aria-label="연구 목차">
+    <a href="#studies">단계별 비교</a><a href="#combat">확정한 합성 순서</a>
+    <a href="#review">3차 검토 항목</a><a href="./README.md#검증-기록-양식">검증 양식 ↗</a>
+  </nav>
+  <section id="studies" aria-label="단계별 비교">
+    <article>
+      <a class="preview" href="./combat-lab.html?view=flight&amp;seed=5&amp;frame=13">
+        <canvas hidden width="480" height="256" aria-hidden="true"></canvas>
+        <span>세 재질 동시 발사 · 13번 ↗</span>
+      </a>
+      <h2>1차 · 여섯 장면</h2>
+      <p>개별 효과와 합성 화면을 나란히 보며 어디서 가림이 생기는지 찾습니다.</p>
+      <nav><a href="./combat-lab.html">1차 재생</a><a href="./COMBAT.md">관찰 기록</a></nav>
+    </article>
+    <article>
+      <a class="preview" href="./combat-pair.html?view=volley&amp;seed=17&amp;rate=3&amp;life=24&amp;frame=45">
+        <canvas hidden width="480" height="256" aria-hidden="true"></canvas>
+        <span>후속탄과 폭발 · 45번 ↗</span>
+      </a>
+      <h2>2차 · 부분 채택</h2>
+      <p>앞선 폭발과 다음 탄의 순서, 발밑 접지, 체력바 표시를 비교합니다.</p>
+      <nav><a href="./combat-pair.html">1·2차 비교</a><a href="./COMBAT-2.md">채택 근거</a></nav>
+    </article>
+    <article>
+      <a class="preview" href="./combat-third.html?view=zones&amp;seed=5&amp;wall=1&amp;angle=90&amp;rank=cross&amp;frame=127">
+        <canvas hidden width="480" height="256" aria-hidden="true"></canvas>
+        <span>장벽과 얼음 파쇄 · 127번 ↗</span>
+      </a>
+      <h2>3차 · 검토 중</h2>
+      <p>이동 표적의 신호 지연과 입체 효과가 유닛 앞뒤로 갈라지는 장면을 봅니다.</p>
+      <nav><a href="./combat-third.html">2·3차 비교</a><a href="./COMBAT-3.md">측정과 한계</a></nav>
+    </article>
+  </section>
+  <section id="combat">
+    <h2>확정한 전투 합성 순서</h2>
+    <p>새 전투 장면에 적용합니다. 개별 기준작의 원화와 타이밍은 유지합니다.</p>
+    <ol>
+      <li><h3>좌표와 접촉점</h3><div>투사체의 앞끝에서 진행 방향을 거슬러 반경만큼 이동한 곳이 중심입니다. 예시의 반경은 16px입니다. 타격은 확인된 접촉점에서 시작하고 잔상은 지나온 길을 따릅니다.</div>
+        <a href="./combat-pair.html?view=flight&amp;step=align&amp;frame=18">앞끝 비교 ↗</a></li>
+      <li><h3>지면과 유닛</h3><div><a href="./combat-pair.html?view=zones&amp;step=floor&amp;frame=125">불바닥 같은 평면</a>을 유닛 뒤에 둡니다. 지면 연막은 발밑 높이에 두고 시야를 가리는 농도를 유지합니다. <a href="./combat-pair.html?view=hearth&amp;layer=ambient&amp;frame=118">모닥불과 횃불</a>의 연기는 한 번만 그립니다.</div>
+        <a href="./combat-pair.html?view=volley&amp;step=feet&amp;layer=fog&amp;frame=52">연막 접지 ↗</a></li>
+      <li><h3>후속탄과 여운</h3><div><a href="./combat-pair.html?view=volley&amp;rate=0&amp;life=60&amp;frame=70">단발·강공격 60장</a>과 연사 개선 24장을 구분합니다. 연사는 2차 전체 합성을 씁니다. 추가 감쇠 없이 새 탄이 이전 폭발의 색과 빛을 불투명도만큼 가립니다.</div>
+        <a href="./combat-pair.html?view=volley&amp;rate=3&amp;life=24&amp;step=full&amp;seed=17&amp;frame=45">연사 비교 ↗</a></li>
+      <li><h3>체력바</h3><div>장벽과 파쇄 예고를 포함한 모든 효과의 색과 가산광을 합성한 뒤 체력바를 맨 위에 표시합니다.</div>
+        <a href="./combat-pair.html?view=zones&amp;step=hud&amp;wall=1&amp;angle=90&amp;frame=125">표시 순서 ↗</a></li>
+    </ol>
+  </section>
+  <section id="review">
+    <h2>3차 검토 항목</h2>
+    <p>아래 실험은 채택 전입니다. 화면에서 측정한 대비와 가림은 실제 플레이어의 인식률과 구분합니다.</p>
+    <ul>
+      <li><a href="./combat-third.html?view=signal&amp;material=ice&amp;seed=5&amp;delay=4&amp;frame=33">이동 표적 · 33번</a>　접촉 뒤 4장 늦게 신호가 오면 앞끝과 잔상이 어디에 남는가?</li>
+      <li><a href="./combat-third.html?view=zones&amp;wall=1&amp;angle=90&amp;rank=cross&amp;frame=125">입체 지면 · 125~127번</a>　가시와 장벽 사이에서 유닛의 실루엣과 피격광이 함께 보이는가?</li>
+      <li><a href="./combat-third.html?view=jet&amp;seed=79&amp;aim=edge&amp;backdrop=light&amp;frame=130">자유 조준 · 130번</a>　분출구를 급히 옮겨도 불줄기가 이어지는가?</li>
+      <li><a href="./combat-third.html?view=volley&amp;rate=3&amp;life=24&amp;seed=17&amp;step=last&amp;frame=74">연사 감쇠 · 74번</a>　표적 무늬가 다시 보이고 마지막 폭발의 여운이 남는가?</li>
+      <li><a href="./combat-third.html?view=zones&amp;run=live&amp;repeat=0">정속 재생</a>　즉시 그리기와 미리 그리기에서 놓친 장수, 준비 시간과 메모리는 어떻게 달라지는가?</li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <a href="./README.md">연구 범위와 검증 양식</a>
+  <a href="../design-system/catalog.html#rules">공통 작화 원칙</a>
+  <a href="../design-system/catalog.html#combine">불·연기 결합표</a>
+</footer>
+</body>
+</html>

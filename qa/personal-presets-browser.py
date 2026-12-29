@@ -115,9 +115,10 @@ with studio_server(isolated=True) as base, chromium() as browser:
     page.click("#preset-close")
     assert doc()==edited
     page.click("#open-my-materials")
-    assert page.locator('#saved-material-results [data-preset-name="나의 회전별"]').count()==1
-    assert not page.locator('#saved-material-results [data-preset-name="회전 불씨"]').count()
-    page.click("#tab-basic")
+    assert page.locator('#material-results [data-preset-name="나의 회전별"]').count()==1
+    assert not page.locator('#material-results [data-preset-name="회전 불씨"]').count()
+    page.click("#open-my-materials")
+    assert page.get_attribute("#open-my-materials","aria-pressed")=="false"
     page.reload()
     page.wait_for_function("!!window.vfxEasy")
     page.locator('[data-track="'+expected["id"]+'"] .seq-name').click()
@@ -156,8 +157,9 @@ with studio_server(isolated=True) as base, chromium() as browser:
     page.set_viewport_size({"width":1440,"height":960})
     page.goto(base+"/pages/easy.html")
     page.get_by_role("button",name="맞았을 때 효과 추가").click()
-    page.click("#picker-my-materials")
-    page.select_option("#preset-item","나의 파이어볼")
+    page.click("#picker-parts")
+    page.click("#open-my-materials")
+    page.click('#material-results [data-preset-name="나의 파이어볼"]')
     page.click("#preset-submit")
     hit=doc()["cues"][-1]
     card("별빛"*30).click()

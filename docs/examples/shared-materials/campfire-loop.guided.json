@@ -1,0 +1,103 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-campfire-loop",
+  "name": "모닥불 + 이어지는 불씨와 연기",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-smoke-curl-1",
+      "effect": "kit-smoke-curl",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3,
+      "offsetX": 0,
+      "offsetY": -22,
+      "enabled": true,
+      "options": {
+        "motion": "loop",
+        "tint": "fire",
+        "studioScale": 1,
+        "size": 0.6,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "pixelfx-campfire-1",
+      "effect": "pixelfx-campfire",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#4a1712",
+          "#8a1f17",
+          "#c9281f",
+          "#f2561d",
+          "#ff8a2a",
+          "#ffc23d",
+          "#ffe26b",
+          "#fff3a6",
+          "#ffffff"
+        ],
+        "wood": [
+          "#0e080a",
+          "#24130f",
+          "#3b2216",
+          "#5a3520",
+          "#8a5a34",
+          "#b9884f"
+        ],
+        "height": 22,
+        "seed": 3,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "warm-hearth"
+      }
+    },
+    {
+      "id": "kit-spark-ember-1",
+      "effect": "kit-spark-ember",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3,
+      "offsetX": 0,
+      "offsetY": -4,
+      "enabled": true,
+      "options": {
+        "motion": "loop",
+        "tint": "fire",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "warm": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

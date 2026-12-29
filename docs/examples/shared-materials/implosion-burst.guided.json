@@ -1,0 +1,70 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-implosion-burst",
+  "name": "내파 + 되튀며 솟는 보랏빛 연기",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "kit-fume-cloud-1",
+      "effect": "kit-fume-cloud",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 1,
+      "duration": 2.2333,
+      "offsetX": 0,
+      "offsetY": 8,
+      "enabled": true,
+      "options": {
+        "motion": "fume.burst",
+        "tint": "violet",
+        "form": "cold",
+        "path": "right",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "turn": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "pixelfx-explosions-implosion-1",
+      "effect": "pixelfx-explosions-implosion",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 1.65,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#0a0614",
+          "#1c1236",
+          "#3a2470",
+          "#6a44c0",
+          "#a080f0",
+          "#d8c8ff",
+          "#ffffff"
+        ],
+        "seed": 2,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "spiral-rebound"
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

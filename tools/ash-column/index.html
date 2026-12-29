@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>잿빛 기둥 색 비교 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../ground-rings/review.css">
+  <link rel="stylesheet" href="../smoke/review.css">
+  <link rel="stylesheet" href="../smoke/ground.css">
+  <link rel="stylesheet" href="../ball-lightning/compare.css">
+  <link rel="stylesheet" href="compare.css">
+  <script type="module" src="compare.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <strong>PIXEL VFX STUDIO</strong>
+      <a href="../../pages/easy.html?layers=1">VFX 제작 열기 ↗</a>
+    </header>
+    <div class="intro">
+      <div>
+        <h1>잿빛 기둥 색 비교</h1>
+        <p>뭉게연기 프리셋 ‘잿빛 기둥’의 노란 윗면을 회색으로 바꾼 검토안입니다. 두 색 값만 다르고 모양, 움직임, 옅어지는 때와 길이는 같습니다. 먼저 1배 크기와 1배속으로 보세요.</p>
+      </div>
+      <div class="switches">
+        <label>그림 버전 <select id="edition"></select></label>
+        <label>크기 <select id="zoom"><option value="1">1배 · 전체</option><option value="2">2배 · 연기</option></select></label>
+        <label>발광 <select id="glow"><option value="0">0 · 프리셋</option><option value="1">1</option></select></label>
+        <label><input id="light" type="checkbox" checked> 빛</label>
+        <label><input id="gray" type="checkbox"> 흑백</label>
+      </div>
+    </div>
+    <div class="seeds" role="group" aria-label="시드">
+      <label for="seed">시드</label>
+      <input id="seed" type="number" min="0" max="999999" step="1">
+      <span id="presets"></span>
+    </div>
+    <div class="pair three versions">
+      <figure>
+        <figcaption>잿빛 기둥 <span>원본 프리셋</span></figcaption>
+        <output data-look="original"></output>
+        <div data-preset="original"></div>
+      </figure>
+      <figure class="draft">
+        <figcaption>회색 윗면 <span>검토 중 · 미확정</span></figcaption>
+        <output data-look="candidate"></output>
+        <div data-preset="candidate"></div>
+      </figure>
+    </div>
+    <div class="transport">
+      <button id="play" class="primary">▶ 재생</button>
+      <input id="time" aria-label="재생 위치" type="range" min="0" step="1">
+      <output id="clock" for="time"></output>
+      <select id="speed" aria-label="재생 속도">
+        <option value="0.25">0.25배속</option>
+        <option value="0.5">0.5배속</option>
+        <option value="1" selected>1배속</option>
+      </select>
+    </div>
+    <div class="jumps" id="frames" aria-label="프레임으로 이동"></div>
+    <p class="note scenes">먼저 볼 장면: <a href="?seed=5&amp;frame=18">시드 5 · 18번</a> <a href="?seed=5&amp;frame=22">시드 5 · 22번</a> <a href="?seed=9&amp;frame=18">시드 9 · 18번</a> <a href="?seed=5&amp;frame=18&amp;gray=1">시드 5 · 18번 흑백</a> <a href="?seed=5&amp;frame=0&amp;play=1">시드 5 · 1배속 재생</a></p>
+    <p class="note scenes">약한 장면: <span id="weak"></span></p>
+    <p class="note"><output id="match"></output>　<a href="../../docs/design-system/ASH-COLUMN.md">비교 기록 ↗</a>　<a href="../billow/index.html?seed=5&amp;frame=20&amp;set=column">뭉게연기 1·2차 비교 ↗</a></p>
+    <p class="note">‘명암’은 맞닿은 두 색의 차이, ‘묻힌 윤곽’은 배경과 구분되지 않는 가장자리의 비율입니다. 색의 차이는 사람이 느끼는 밝기와 색상에 가깝게 만든 OKLab 거리의 100배이고, 5보다 작으면 묻힌 것으로 셉니다. 멈췄을 때 빛을 빼고 잽니다. 이 프리셋은 빛을 내지 않으므로 빛을 켜고 끄는 차이는 발광 1에서만 보입니다. 화면에 보이는 조건은 주소에 남아 새로고침해도 유지됩니다.</p>
+    <p class="note"><button id="review">검토안 작업 파일 받기</button> VFX 제작에서는 연기의 <b>기본 프리셋</b> 아래 <b>회색 윗면 · 검토 중</b>에서도 고를 수 있습니다. ‘잿빛 기둥’을 누르면 원본으로 돌아갑니다.</p>
+  </main>
+</body>
+</html>

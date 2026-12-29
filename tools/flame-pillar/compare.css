@@ -1,0 +1,5 @@
+/* Two 184 px drawings fit side by side in each version. */
+main{max-width:860px}
+.versions .stage{justify-items:safe center}
+main .transport{grid-template-columns:106px minmax(0,1fr) 128px 130px 92px}
+@media(max-width:700px){main .transport{grid-template-columns:1fr 1fr}}

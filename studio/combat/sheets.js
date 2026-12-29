@@ -1,10 +1,11 @@
 import {createVfxPlayer} from '../export/particle-player.js';
 import {isZipFile, readCompositeArchive} from '../export/editable-source.js';
+import {ASSEMBLY_FRAMES} from '../../src/core/sheet-size.js';
 
 export async function loadSheet(atlas, png) {
   const {size, vfx} = atlas.meta ?? {};
   if (vfx?.schema !== 'vfx-studio/atlas@1' || vfx.pass !== 'composite' ||
-      !Array.isArray(atlas.frames) || !atlas.frames.length || atlas.frames.length > 256)
+      !Array.isArray(atlas.frames) || !atlas.frames.length || atlas.frames.length > ASSEMBLY_FRAMES)
     throw Error('합성 스프라이트 시트와 프레임 정보를 선택하세요.');
   const {w, h} = size ?? {};
   if (![w,h].every(n=>Number.isInteger(n) && n>0 && n<=8192) || w*h>16777216)

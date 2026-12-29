@@ -16,15 +16,15 @@
     <nav aria-label="디자인 시스템" id="sections">
       <a href="#viewer" aria-current="location">기준작</a>
       <a href="#rules">작화 원칙</a>
+      <a href="#examples">재질별 적용</a>
       <a href="#combine">불·연기 결합</a>
-      <a href="#combat">전투 합성</a>
     </nav>
     <details id="resources">
       <summary>연구 자료 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
       <nav aria-label="연구 자료">
         <a href="./README.md">연구 기록</a><a href="./WORKSHEET.md">제작 양식</a>
         <a href="./materials.html">재질별 연구</a><a href="./contrast.html">명암 보완 연구</a>
-        <a href="#combat">전투 검증 1~3차</a>
+        <a href="../combat-research/index.html">별도 연구 · 전투 통합 ↗</a>
       </nav>
     </details>
     <a class="library" aria-label="재료 라이브러리" href="../../pages/materials.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="1"/><path d="m13 5 5-1 3.5 15-5 1z"/></svg>재료 라이브러리 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
@@ -114,16 +114,28 @@
     <dl><dt>전체 검색</dt><dd>/</dd><dt>재생 · 일시정지</dt><dd>Space</dd><dt>한 프레임씩 이동</dt><dd>← →</dd><dt>넓게 보기</dt><dd>F</dd><dt>넓게 보기 닫기</dt><dd>Esc</dd></dl>
   </dialog>
   <section class="use" id="rules">
-    <div class="row"><h2>공통 작화 원칙</h2><a href="./index.html">원본 낙뢰로 보는 다섯 원칙 ↗</a></div>
+    <div class="row"><h2>공통 작화 원칙</h2><a href="./WORKSHEET.md" download>제작 양식 받기 ↓</a></div>
+    <p>먼저 재질과 역할을 고르고 1배 정속에서 무엇이 어디로 움직이는지 확인합니다. 각 원칙을 누르면 원본 낙뢰에서 해당 장면을 분리해 볼 수 있습니다.</p>
     <ol>
-      <li><b>큰 형태와 움직임</b>1배 정속에서 방향과 실루엣을 먼저 봅니다. 번개는 같은 길을 다시 밝히고 얼음은 면을 고정한 채 반사를 옮깁니다.</li>
-      <li><b>빛의 우선순위</b>같이 보일 때는 전투의 타격점, 환경의 열원, 남은 흔적 순서로 초점을 줍니다. 발광을 끄고 흑백에서도 구분되는지 봅니다.</li>
-      <li><b>부착과 분리</b>밑동은 발생점을 따릅니다. 분리된 불티와 연기는 속도를 이어받고 각자 식습니다. 연막은 시야를 가리고 공격 후 연기는 표적을 드러냅니다.</li>
-      <li><b>시점과 접지</b>얼음 가시·폭발·블록과 모닥불·불바닥·장벽은 상세 화면에서 시점을 봅니다. 90°에서도 범위와 끝을 남깁니다. 지면 연막과 횃불은 고정 시점입니다.</li>
-      <li><b>파이어볼 종료</b>명중은 충돌과 흰 중심을 잇습니다. 만료는 잔열만 감속하고, 취소는 구체와 잔상을 함께 거둡니다.</li>
-      <li><b>번개와 얼음 투사체</b><a href="./projectiles.html?view=guide">두 재질의 비행·만료와 얼음 취소</a>는 1차를 채택했습니다. <a href="./projectiles.html?view=recall">번개 취소</a>와 <a href="./projectiles.html?view=shatter">얼음 명중</a>, <a href="./projectiles.html?view=guide&ref=lightning.hit">번개 명중</a>은 2차를 채택했습니다. <a href="./projectiles.html?view=core">중심광 비교</a>에서 왼쪽이 기준작입니다.</li>
-      <li><b>검증 범위</b>프레임 수와 밝기는 해당 예시의 관찰값입니다. 실전에서 유닛·체력바 가림과 인식률, 신호 지연을 별도로 검증합니다.</li>
+      <li><b><a href="./index.html#form">형태와 세부</a></b>가장 큰 덩어리와 진행 방향부터 잡습니다. 작은 도트와 결을 덜어도 흐름이 보여야 합니다.</li>
+      <li><b><a href="./index.html#light">색과 빛</a></b>겹치는 면과 그늘을 먼저 나누고 광원 주변에만 빛을 더합니다. 밝은 배경과 어두운 배경에서 흑백·빛 끔으로 경계를 확인합니다.</li>
+      <li><b><a href="./index.html#energy">강약과 변화</a></b>예고와 정점, 힘이 풀리는 순간에 속도·폭·밝기가 어떻게 달라지는지 봅니다. 타격점, 환경 열원, 잔여물 순으로 밝은 초점을 좁힙니다.</li>
+      <li><b><a href="./index.html#response">주변 반응</a></b>발생점에 붙는 부분과 떨어지는 부분을 구분합니다. 떨어진 조각은 그 순간의 위치와 속도를 이어받습니다.</li>
+      <li><b><a href="./index.html#decay">소멸과 여운</a></b>본체·빛·잔상 중 무엇이 먼저 꺼지는지 정합니다. 반복 효과는 마지막 장과 첫 장의 밝기와 방향을 이어 봅니다.</li>
     </ol>
+    <p><a href="./COMMON.md">공통 원칙과 확인 방법 ↗</a> · <a href="./rules.html">세 원본에서 비교한 표현 후보 ↗</a>　기준작의 프레임 수와 밝기는 그 용도에서 관찰한 값입니다.</p>
+  </section>
+  <section class="use" id="examples">
+    <div class="row"><h2>A 화풍 · 재질별 적용</h2><a href="./materials.html">재질별 연구 ↗</a></div>
+    <p>같은 역할을 비교할 때는 시드와 배경, 배율을 맞추고 한 요소씩 바꿉니다.</p>
+    <div class="examples">
+      <div><h3><a href="./materials.html?axis=guide#lightning">번개</a></h3>가늘게 꺾인 줄기에 짧은 가지를 냅니다. <a href="./projectiles.html?view=guide&amp;ref=lightning.hit">명중</a> 뒤에는 같은 길을 다시 밝힙니다. <a href="./projectiles.html?view=core">중심광 비교</a>의 왼쪽이 기준작입니다.</div>
+      <div><h3><a href="./ice-guide.html#orb">얼음</a></h3>결정면을 고정하고 능선 위로 반사를 옮깁니다. <a href="./projectiles.html?view=shatter">파쇄</a> 순간에는 갈라진 면과 첫 파편이 이어집니다.</div>
+      <div><h3><a href="./fire-guide.html">불</a></h3>밑동에서 비대칭 불끝으로 결을 흘립니다. <a href="./fire-guide.html?view=cool&amp;layer=wake">잔상</a>은 오래된 끝부터 식히고 취소할 때는 구체와 함께 거둡니다.</div>
+      <div><h3><a href="./smoke-study.html">연기</a></h3>덩어리마다 퍼지는 속도와 농도를 달리합니다. 지면 연막은 시야를 가리고 <a href="./smoke-study.html?view=burst&amp;step=guide">폭발 후 연기</a>는 갈라져 중심을 드러냅니다.</div>
+    </div>
+    <p><strong>시점과 접지</strong>얼음 가시·지면 폭발·블록과 모닥불·불바닥·장벽은 90°에서도 지면 범위와 끝이 남게 합니다. 지면 연막과 횃불은 고정 시점입니다.</p>
+    <p><strong>투사체 종료</strong><a href="./projectiles.html?view=guide">번개·얼음</a>과 <a href="./fire-end.html?view=guide">파이어볼</a>의 명중은 닿은 자리에서 시작합니다. 만료는 흩어지며 약해지고, 취소는 구체와 꼬리를 빠르게 거둡니다.</p>
   </section>
   <section class="use" id="combine">
     <h2>새로 만들 때 · 불과 연기 결합표</h2>
@@ -132,21 +144,10 @@
     <aside id="keep"><strong>현재 합성 유지</strong> <span></span>에는 단발 연기나 대체 연기를 추가하지 않습니다. 명중은 접촉 방식입니다. 강한 한 발은 60장, 연속 명중은 개선 24장을 고릅니다.</aside>
     <p>이 표는 기존 기준작과 저장한 작업을 바꾸지 않습니다. <a href="./smoke-study.html?view=trail&amp;step=second&amp;layer=impact&amp;seed=53">이동 잔상 명중 실험 ↗</a>도 비교 당시의 단발 효과를 사용합니다.</p>
   </section>
-  <section class="use" id="combat">
-    <div class="row"><h2>전투 합성 순서 · 확정</h2><a href="./COMMON.md#전투-합성-순서">공통 제작 규칙 ↗</a></div>
-    <p>35종을 새 전투에 조합할 때 적용합니다. <a href="./combat-lab.html">전투 검증 1차</a>와 <a href="./combat-pair.html">2차 비교</a>를 거쳐 다음 네 가지를 채택했습니다.</p>
-    <ol>
-      <li><b>좌표</b><a href="./combat-pair.html?view=flight&amp;step=align&amp;frame=18">세 투사체의 앞끝</a>에서 진행 방향으로 반경만큼 거슬러 중심을 구합니다. 예시의 16px은 이 세 탄의 반경입니다. 확정 접촉점에서 명중을 그리고, 잔상은 관측한 경로에 남깁니다.</li>
-      <li><b>지면과 열원</b><a href="./combat-pair.html?view=zones&amp;step=floor&amp;frame=125">평면 바닥은 유닛 뒤</a>에 둡니다. <a href="./combat-pair.html?view=volley&amp;step=feet&amp;layer=fog&amp;frame=52">지면 연막</a>은 발밑 높이에 맞춥니다. <a href="./combat-pair.html?view=hearth&amp;layer=ambient&amp;frame=118">모닥불·횃불</a>은 승인 연기를 한 번만 합성합니다.</li>
-      <li><b>투사체와 여운</b><a href="./combat-pair.html?view=volley&amp;rate=0&amp;life=60&amp;frame=70">단발 60장</a>과 <a href="./combat-pair.html?view=volley&amp;rate=3&amp;life=24&amp;step=full&amp;seed=17&amp;frame=45">연사 개선 24장 · 2차 전체</a>를 구분합니다. 연사는 추가 감쇠 없이 새 탄을 이전 폭발 위에 그립니다. 뒤쪽 빛은 새 탄의 불투명도만큼 가립니다.</li>
-      <li><b>체력바</b>모든 효과의 색과 가산광 합성을 마친 뒤 <a href="./combat-pair.html?view=zones&amp;step=hud&amp;wall=1&amp;angle=90&amp;frame=125">체력바를 맨 위에 표시</a>합니다.</li>
-    </ol>
-    <p><strong>검토 중</strong>　입체 효과의 한 점 정렬, 경로 분리, 강제 대기, 자유 조준 연결, 추가 감쇠는 공통 규칙에서 제외합니다. <a href="./combat-third.html">2·3차 비교 ↗</a> · <a href="./COMBAT-3.md">측정과 한계 ↗</a></p>
-  </section>
   <footer>
     <div><b>불 · 선호안</b> <a href="./fire-guide.html?view=orb">두 구체</a> · <a href="./fire-guide.html?view=flame">불길 단독</a> · <a href="./fire-guide.html?view=burst">공중 폭발 조합</a></div>
     <div><b>연기 · 실험</b> <a href="./smoke-study.html?view=trail&amp;step=reactive&amp;seed=53">충돌 신호 뒤 감속</a></div>
-    <a href="./materials.html#lightning">재질별 연구 ↗</a>
+    <a href="../combat-research/index.html">별도 연구 · 전투 통합 ↗</a>
     <a href="./COMMON.md">공통 원칙 ↗</a>
   </footer>
 </main>

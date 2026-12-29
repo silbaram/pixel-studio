@@ -121,9 +121,8 @@ with studio_server(isolated=True) as base, chromium() as browser:
         name = next(n for n in archive.namelist() if n.endswith('.guided.json'))
         assert json.loads(archive.read(name))['seed'] == 73
     page.click('#layer-export')
-    page.click('#tab-catalog')
     page.select_option('#material-family', 'fire')
-    page.fill('#material-query', '연기')
+    page.fill('#material-query', 'fire/campfire#smoke-puff')
     page.click('#material-results [data-id="fire/campfire#smoke-puff"]')
     page.click('#sample-add')
     assert page.inner_text('label[for=vfx-seed]') == '레이어 시드'

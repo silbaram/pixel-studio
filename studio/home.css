@@ -79,6 +79,8 @@ h1 { margin-bottom: 24px; font-size: clamp(32px, 4.5vw, 50px); line-height: 1.16
 .section-title, .studio-home footer { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap }
 .section-title a { font-size:14px; color:#b8c8e0; padding:6px 0 }
 .section-title a span { margin-left:4px }
+
+.library-links { display:flex; gap:16px; flex-wrap:wrap }
 .section-title a:hover { color:var(--accent) }
 .examples-grid, .drafts { display:grid; gap:16px; margin-top:15px }
 .examples-grid { grid-template-columns:repeat(5,minmax(0,1fr)) }

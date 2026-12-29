@@ -36,16 +36,17 @@ header .studio-bar .studio-logo{font-size:18px;letter-spacing:-.045em}
 .studio-bar .studio-nav a{font-family:inherit;color:#bac1d1}
 .studio-bar .studio-nav a:hover{background:var(--hover)}
 #guide{height:34px;color:#d4d9e5;margin-left:auto}
-#guide svg:last-child,.split-link svg,#origin svg{width:15px;height:15px}
+#guide svg:last-child{width:15px;height:15px}
 .intro,.intro nav,.line,.filters,.search,#roles,.results,.display,.transport,.save-actions,footer,.gallery{
   display:flex;align-items:center;gap:8px;
 }
 .intro,.line{justify-content:space-between}
 .intro{margin:24px 0 18px}
+.intro nav a{color:var(--accent);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+.intro nav a:hover{text-decoration:underline}
 h1{font-size:26px;letter-spacing:-.055em;line-height:1.3}
 h1 span{color:#d9deeb;font-weight:500}
 h2{font-size:18px;letter-spacing:-.035em}
-.split-link{color:var(--muted);margin-right:12px;font-size:13px;font-weight:600}
 #shelf{background:#252438;color:#dcd7ff;border-color:#494561}
 #shelf:hover{border-color:var(--accent)}
 #savedCount,#mixCount,#total,#mobileCount{color:var(--accent);font-variant-numeric:tabular-nums}
@@ -186,7 +187,7 @@ kbd{font:13px/20px Consolas,monospace;border:1px solid #3b4150;border-radius:4px
 .sub,.fine,#hint{color:var(--muted);font-size:13px}
 #meta{margin-top:3px}
 #actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:12px}
-#origin{font-size:13px;margin-right:auto}
+#whole{margin-right:auto}
 #actions button,.send-selection button{padding:7px 8px}
 #actions #add.primary{background:var(--hover);color:#d1caff;border-color:#625d8b}
 #actions #add.primary:hover{border-color:var(--accent)}
@@ -268,7 +269,6 @@ dialog>p{margin-top:10px}
   .filters{gap:6px}
   .filters select{padding-inline:5px}
   #actions button{padding:6px}
-  #origin{font-size:12px}
   .studio-bar .studio-nav a{padding-inline:7px;font-size:13px;gap:5px}
   #groups{--slots:4}
 }
@@ -307,14 +307,13 @@ dialog>p{margin-top:10px}
   .mobile button{flex:1;padding:8px 1px}
   .mobile button[aria-pressed=true]{background:#292640;color:#d3ccff;border-color:#8277b9}
   body:not(.inspecting) #inspector,body.inspecting :is(#browser,.gallery){display:none}
-  .split-link{display:none}
   .gallery{margin-top:5px}
   #groups{--slots:3}
   #stage{height:clamp(225px,36dvh,386px)}
   #roles{gap:6px}
   #roles button{font-size:13px;padding-inline:11px}
   #favorites span{display:inline}
-  #actions button,#origin{font-size:13px}
+  #actions button{font-size:13px}
   .about,.basket{padding:13px 14px}
 }
 @media(max-width:620px){
@@ -325,7 +324,7 @@ dialog>p{margin-top:10px}
   #guide svg:first-child{display:none}
   .intro{margin:12px 0 3px}
   h1{font-size:21px}
-  .intro nav{gap:6px}
+  .intro nav{gap:6px;flex-wrap:wrap;justify-content:flex-end}
   .intro button{padding:6px 9px;font-size:12px;gap:5px}
   #import span{display:none}
   .gallery{gap:0}
@@ -366,7 +365,7 @@ dialog>p{margin-top:10px}
   .search{padding-left:8px;gap:5px}
   #roles button{padding-inline:7px}
   .about,.basket{padding:12px 10px}
-  #actions button,#origin,.send-selection button{font-size:12px}
+  #actions button,.send-selection button{font-size:12px}
   #actions button,.send-selection button{padding:7px 5px}
   .display{gap:2px;padding:4px 6px}
   #size{font-size:11px}

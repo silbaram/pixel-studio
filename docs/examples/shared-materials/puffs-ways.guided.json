@@ -1,0 +1,236 @@
+{
+  "schema": "vfx-studio/guided-authoring@2",
+  "id": "shared-puffs-ways",
+  "name": "효과의 먼지 조각과 파티클의 먼지 · 개수와 퍼짐",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "extracted-quake-sim-dust-1",
+      "effect": "extracted-quake-sim-dust",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 2.7333333333333334,
+      "enabled": true,
+      "offsetX": -120,
+      "offsetY": 0,
+      "placement": {
+        "scale": 1,
+        "rotation": 0,
+        "pivotX": 0,
+        "pivotY": 36
+      },
+      "options": {
+        "color": "#ffffff",
+        "speed": 1,
+        "opacity": 1,
+        "repeat": true,
+        "timing": "active",
+        "seed": 12,
+        "palette": [
+          "#0e0c14",
+          "#1a1724",
+          "#211d2d",
+          "#2b2639",
+          "#3a3450",
+          "#4a4263",
+          "#6a6088",
+          "#8e86a8"
+        ]
+      }
+    },
+    {
+      "id": "cue-1",
+      "effect": "particle-1",
+      "enabled": true,
+      "options": {},
+      "delay": 0,
+      "duration": 1.7,
+      "offsetX": -24,
+      "offsetY": 0,
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot"
+    },
+    {
+      "id": "cue-2",
+      "effect": "particle-2",
+      "enabled": true,
+      "options": {},
+      "delay": 0,
+      "duration": 1.7,
+      "offsetX": 48,
+      "offsetY": 0,
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot"
+    },
+    {
+      "id": "cue-3",
+      "effect": "particle-3",
+      "enabled": true,
+      "options": {},
+      "delay": 0,
+      "duration": 1.7,
+      "offsetX": 120,
+      "offsetY": 0,
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot"
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  },
+  "particleSources": [
+    {
+      "id": "particle-1",
+      "document": {
+        "schema": "vfx-studio/particle-lab@1",
+        "id": "grain-dust",
+        "name": "스무 개",
+        "seed": 42,
+        "width": 192,
+        "height": 192,
+        "fps": 30,
+        "emitters": [
+          {
+            "id": "emitter-1",
+            "preset": "native-dust",
+            "enabled": true,
+            "options": {
+              "count": 20,
+              "mode": "burst",
+              "duration": 1,
+              "delay": 0,
+              "life": 1.2,
+              "lifeVariation": 0.4,
+              "speed": 80,
+              "speedVariation": 0.8,
+              "direction": -90,
+              "spread": 60,
+              "motionPlane": "volume",
+              "characterSide": "auto",
+              "size": 2.5,
+              "endSize": 1,
+              "gravity": -5,
+              "drag": 4,
+              "color": "#8a7a68",
+              "colorMode": "tint",
+              "opacity": 1,
+              "glow": 0,
+              "fadeIn": 0,
+              "fadeOut": 0,
+              "x": 0,
+              "y": 0,
+              "areaX": 0,
+              "areaY": 0,
+              "seed": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "particle-2",
+      "document": {
+        "schema": "vfx-studio/particle-lab@1",
+        "id": "grain-dust",
+        "name": "예순 개",
+        "seed": 42,
+        "width": 192,
+        "height": 192,
+        "fps": 30,
+        "emitters": [
+          {
+            "id": "emitter-1",
+            "preset": "native-dust",
+            "enabled": true,
+            "options": {
+              "count": 60,
+              "mode": "burst",
+              "duration": 1,
+              "delay": 0,
+              "life": 1.2,
+              "lifeVariation": 0.4,
+              "speed": 80,
+              "speedVariation": 0.8,
+              "direction": -90,
+              "spread": 60,
+              "motionPlane": "volume",
+              "characterSide": "auto",
+              "size": 2.5,
+              "endSize": 1,
+              "gravity": -5,
+              "drag": 4,
+              "color": "#8a7a68",
+              "colorMode": "tint",
+              "opacity": 1,
+              "glow": 0,
+              "fadeIn": 0,
+              "fadeOut": 0,
+              "x": 0,
+              "y": 0,
+              "areaX": 0,
+              "areaY": 0,
+              "seed": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "particle-3",
+      "document": {
+        "schema": "vfx-studio/particle-lab@1",
+        "id": "grain-dust",
+        "name": "위로만 멀리",
+        "seed": 42,
+        "width": 192,
+        "height": 192,
+        "fps": 30,
+        "emitters": [
+          {
+            "id": "emitter-1",
+            "preset": "native-dust",
+            "enabled": true,
+            "options": {
+              "count": 20,
+              "mode": "burst",
+              "duration": 1,
+              "delay": 0,
+              "life": 1.2,
+              "lifeVariation": 0.4,
+              "speed": 170,
+              "speedVariation": 0.8,
+              "direction": -90,
+              "spread": 140,
+              "motionPlane": "volume",
+              "characterSide": "auto",
+              "size": 2.5,
+              "endSize": 1,
+              "gravity": -5,
+              "drag": 4,
+              "color": "#8a7a68",
+              "colorMode": "tint",
+              "opacity": 1,
+              "glow": 0,
+              "fadeIn": 0,
+              "fadeOut": 0,
+              "x": 0,
+              "y": 0,
+              "areaX": 0,
+              "areaY": 0,
+              "seed": 1
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

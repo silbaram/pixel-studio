@@ -1,0 +1,69 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-pillar-glints",
+  "name": "신성 기둥 + 내려앉는 십자 빛",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "pixelfx-holy-holy-pillar-1",
+      "effect": "pixelfx-holy-holy-pillar",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3.5,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#3b1d2a",
+          "#7a3a2c",
+          "#c4652e",
+          "#f0a040",
+          "#ffd25e",
+          "#fff0a0",
+          "#fffbe0",
+          "#ffffff"
+        ],
+        "shafts": 7,
+        "seed": 3,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "converging-rays"
+      }
+    },
+    {
+      "id": "kit-glint-cross-1",
+      "effect": "kit-glint-cross",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.7333,
+      "duration": 3,
+      "offsetX": 0,
+      "offsetY": -2,
+      "enabled": true,
+      "options": {
+        "motion": "glint.sift",
+        "tint": "gold",
+        "studioScale": 1,
+        "size": 1.3,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

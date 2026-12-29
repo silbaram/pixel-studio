@@ -41,9 +41,10 @@ export function inspectSource(item){
      sourceUrl!==repository+'/blob/'+commit+'/'+sourcePath)throw Error('Unknown source path: '+id);
   const bytes=readFileSync(new URL(sourcePath,root));
   const sha256=createHash('sha256').update(bytes).digest('hex');
-  const bundle=bundles.get(sourcePath);
-  if((bundle?.id??null)!==adapterId || (bundle && (bundle.provenance.commit!==commit ||
-      bundle.provenance.hashes[sourcePath]!==sha256)) || (files[sourcePath]&&files[sourcePath]!==sha256))
+  // The survey keeps which originals were connected when it was made. What was connected since has the same pinned source and no other entry here.
+  const connected=bundles.get(sourcePath),bundle=adapterId?connected:undefined;
+  if((bundle?.id??null)!==adapterId || (connected && (connected.provenance.commit!==commit ||
+      connected.provenance.hashes[sourcePath]!==sha256)) || (files[sourcePath]&&files[sourcePath]!==sha256))
     throw Error('Source/adapter mismatch: '+id);
   const text=bytes.toString('utf8');
   const helpers=[],children=[],core=[],painter={},local=[];

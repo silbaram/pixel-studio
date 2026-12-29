@@ -1,0 +1,100 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-lightning-embers",
+  "name": "낙뢰 + 떨어진 자리에 남는 불과 떠도는 불씨",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "pixelfx-lightning-lightning-strike-1",
+      "effect": "pixelfx-lightning-lightning-strike",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#120a33",
+          "#2a1b78",
+          "#4630c0",
+          "#5a62f0",
+          "#58a6ff",
+          "#9ed8ff",
+          "#e4f6ff",
+          "#ffffff"
+        ],
+        "sparks": [
+          "#ffffff",
+          "#c8f8ff",
+          "#7ff3ff",
+          "#1ab8e6"
+        ],
+        "seed": 5,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "scorch-haze"
+      }
+    },
+    {
+      "id": "kit-burn-puff-1",
+      "effect": "kit-burn-puff",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.7667,
+      "duration": 2.5333,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "burn.linger",
+        "tint": "fire",
+        "path": "right",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "opacity": 1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "kit-burn-ember-1",
+      "effect": "kit-burn-ember",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0.7667,
+      "duration": 2.2666,
+      "offsetX": 0,
+      "offsetY": -8,
+      "enabled": true,
+      "options": {
+        "motion": "burn.waft",
+        "tint": "fire",
+        "form": "cross",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "turn": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

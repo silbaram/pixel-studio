@@ -1,5 +1,7 @@
 import {downloadBlob} from './export/download.js';
 import {projectLimit,projectEntries,parseProject,projectText,restoreProject,checkProjectSnapshot} from './project.js';
+import {followFavorites} from './materials/storage.js';
+import {josa} from './josa.js';
 
 const $=id=>document.getElementById('project-'+id);
 const status=message=>{$('status').textContent=message;};
@@ -8,6 +10,10 @@ const save=(name,entries)=>{
   downloadBlob(new Blob([text],{type:'application/json'}),name.trim().replace(/[^\p{L}\p{N} ._-]/gu,'_')+'.studio.json');
   return text;
 };
+// As in the editor: an older page may be open beside this one, also right after a project was restored here.
+const follow=event=>{try{followFavorites(localStorage,event);}catch{}};
+follow();
+window.addEventListener('storage',follow);
 let pending=null,revision=0;
 function clear(){
   revision++;pending=null;
@@ -59,7 +65,7 @@ $('backup').onclick=()=>{
 $('restore').onclick=()=>{
   if(!pending||$('restore').hidden)return;
   const {name,text,before}=pending;
-  if(!confirm('「'+name+'」으로 현재 VFX와 스킬 작업, 보관함, 재료 설정을 교체할까요? 다른 편집 탭은 먼저 닫아 주세요.'))return;
+  if(!confirm('「'+name+'」'+josa(name,'으로')+' 현재 VFX와 스킬 작업, 보관함, 재료 설정을 교체할까요? 다른 편집 탭은 먼저 닫아 주세요.'))return;
   try{
     restoreProject(localStorage,text,before);
     $('name').value=name;

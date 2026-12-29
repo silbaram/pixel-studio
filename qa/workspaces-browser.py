@@ -11,7 +11,7 @@ routes = {"index":"/", "layers":"/pages/easy.html?layers=1", "guide":"/docs/QUIC
 output = Path(os.environ.get("PIXEL_STUDIO_UI_REPORT", "artifacts/workspace-ui"))
 output.mkdir(parents=True, exist_ok=True)
 checks = []
-workspace_names={"skills":"내 스킬","shelf":"내 VFX","advanced":"고급 효과 편집기","guided":"안내형 조립기","recipe":"스킬 레시피","easy":"스킬 제작","layers":"VFX 제작","particles":"파티클 작업실","skeleton":"뼈대 편집기","components":"구성요소 안내","combat":"전투 테스트","materials":"재료 라이브러리"}
+workspace_names={"skills":"내 스킬","shelf":"내 VFX","advanced":"고급 효과 편집기","guided":"안내형 조립기","recipe":"스킬 레시피","easy":"스킬 제작","layers":"VFX 제작","particles":"파티클 작업실","skeleton":"뼈대 편집기","components":"구성요소 안내","combat":"전투 테스트","materials":"재료 묶음 편집기"}
 
 with studio_server() as base, chromium() as browser:
     for width, height in [(320, 710), (390, 844), (768, 900), (1024, 768), (1440, 900)]:
@@ -94,17 +94,19 @@ with studio_server() as base, chromium() as browser:
                     page.wait_for_function("()=>window.vfxEasy?.document.scene?.type==='layers'")
                     assert page.get_by_role("heading",name="VFX 제작",exact=True).is_visible()
                     page.click("#layer-empty",timeout=5000)
-                    assert page.locator("#tab-basic").evaluate("el=>el===document.activeElement")
-                    page.click("#tab-catalog")
+                    assert page.locator("#tab-materials").evaluate("el=>el===document.activeElement")
+                    page.fill("#material-query","holy/heal#heart")
                     page.locator('#material-results button[data-id="holy/heal#heart"]').click()
                     page.click("#sample-add")
                     assert page.is_visible("#layer-properties")
                     page.locator(".layer-keys summary").click()
                     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), (width,name,"keyframe overflow")
                     for selector in ["#layer-save","#play",".layer-keys input[type=color]","#layer-add","#export-composite"]:
-                        if selector=="#layer-add" and page.is_visible(".layer-tabs"):
-                            page.click('[aria-controls="layer-browser"]')
-                            assert page.is_hidden("#layer-properties")
+                        if selector=="#layer-add":
+                            if page.is_visible(".layer-tabs"):
+                                page.click('[aria-controls="layer-browser"]')
+                                assert page.is_hidden("#layer-properties")
+                            page.click("#tab-effects")
                         if selector=="#export-composite": page.click("#layer-export")
                         button=page.locator(selector)
                         box=button.bounding_box()

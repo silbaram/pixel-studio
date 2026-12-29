@@ -51,7 +51,7 @@
     "test:release:browser": "node qa/run-browser.mjs release",
     "test:recipe:browser": "node qa/run-browser.mjs recipe",
     "test:library:browser": "node qa/run-browser.mjs vfx-library assembly-vfx skill-library studio-flow",
-    "test:layers": "node --test tests/layer-workflow.test.mjs tests/layer-seeds.test.mjs && node qa/run-browser.mjs layer-workflow layer-editor layer-seeds",
+    "test:layers": "node --test tests/layer-workflow.test.mjs tests/layer-seeds.test.mjs tests/frame-groups.test.mjs tests/layer-links.test.mjs tests/link-graph.test.mjs tests/node-board.test.mjs tests/node-view.test.mjs && node qa/run-browser.mjs layer-workflow layer-editor layer-seeds layer-groups layer-links link-graph node-board node-view",
     "render:recipes": "node tools/render-recipes.mjs",
     "render:authoring": "node tools/render-authoring.mjs",
     "test:guided": "node qa/test-verification-status.mjs && node --test tests/guided-authoring.test.mjs && node qa/test-guided-ui.mjs",

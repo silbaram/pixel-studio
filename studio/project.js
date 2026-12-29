@@ -5,8 +5,8 @@ import {isLayerDocument} from '../src/core/stage-scenes.js';
 import {listSkills,skillPrefix} from './easy/skill-library.js';
 import {prepareStage} from './combat/stage-playback.js';
 import {listVfx} from './easy/vfx-library.js';
-import {loadShelf} from './materials/storage.js';
-import {getMaterial} from '../src/effects/material-parts/catalog.js';
+import {followFavorites,isMaterial,loadShelf,starEntries,starPrefix} from './materials/storage.js';
+import {josa} from './josa.js';
 
 const schema='pixel-vfx-studio/project@1';
 const prefix='pixel-vfx-studio.',materials=prefix+'material-library.v1.',vfx=prefix+'vfx-library.v1.';
@@ -17,13 +17,22 @@ function allowed(key){
     [materials+'saved.',vfx,skillPrefix,revisionPrefix,presetPrefix].some(p=>key.startsWith(p)&&key.length>p.length));
 }
 
-export function projectEntries(storage){
+const byKey=([a],[b])=>a<b?-1:a>b?1:0;
+/** Everything of the workspace as this browser keeps it. */
+function stored(storage){
   const entries=[];
   for(let i=0;i<storage.length;i++){
     const key=storage.key(i);
-    if(allowed(key))entries.push([key,storage.getItem(key)]);
+    if(allowed(key)||key?.startsWith(starPrefix))entries.push([key,storage.getItem(key)]);
   }
-  return entries.sort(([a],[b])=>a<b?-1:a>b?1:0);
+  return entries.sort(byKey);
+}
+/** The same as a file holds it: favourites are one list there, which every version reads. */
+export function projectEntries(storage){
+  const entries=stored(storage),rest=entries.filter(([key])=>!key.startsWith(starPrefix));
+  if(rest.length===entries.length)return entries;
+  const list=materials+'favorites',ids=[...loadShelf(storage).favorites];
+  return ids.length||storage.getItem(list)!==null?[...rest.filter(([key])=>key!==list),[list,JSON.stringify(ids)]].sort(byKey):rest;
 }
 
 export function projectText(name,entries){
@@ -52,7 +61,7 @@ export function parseProject(text){
       compileGuidedDocument(doc);
     }else if(key===materials+'favorites'){
       const list=JSON.parse(value);
-      if(!Array.isArray(list)||list.some(id=>typeof id!=='string'||!getMaterial(id)))throw Error('즐겨찾기 재료를 확인하세요.');
+      if(!Array.isArray(list)||list.some(id=>typeof id!=='string'||!isMaterial(id)))throw Error('즐겨찾기 재료를 확인하세요.');
     }else if(key.startsWith(presetPrefix)){
       const item=parsePreset(key.slice(presetPrefix.length),value);
       presets++;
@@ -74,7 +83,7 @@ export function parseProject(text){
   // Apply the same playability check as saveSkill before touching local storage.
   for(const {document} of skills.items){
     try{prepareStage(document);}
-    catch(error){throw Error('내 스킬 「'+document.name+'」을 재생할 수 없습니다. '+error.message);}
+    catch(error){throw Error('내 스킬 「'+document.name+'」'+josa(document.name,'을')+' 재생할 수 없습니다. '+error.message);}
   }
   const drafts=slots.filter(key=>values.has(key)).length;
   return {name:data.name,entries:data.entries,summary:'작업·복구본 '+drafts+'개 · 내 VFX '+effects.items.length+
@@ -91,13 +100,18 @@ export function checkProjectSnapshot(storage,expected){
 }
 
 export function restoreProject(storage,text,expected){
-  const {entries}=parseProject(text),before=checkProjectSnapshot(storage,expected);
-  const changed=new Map(entries),old=new Map(before);
+  const {entries}=parseProject(text);
+  checkProjectSnapshot(storage,expected);
+  const before=stored(storage);
+  // The favourites are set here and not only once an editor opens, because an older page may write over the list before that. They come
+  // first, so that a page that is open and hears of the list finds them.
+  const changed=new Map(entries),stars=new Map(starEntries(storage,JSON.parse(changed.get(materials+'favorites')??'[]'))),old=new Map(before);
   const removed=before.filter(([key,value])=>changed.get(key)!==value);
   const added=entries.filter(([key,value])=>old.get(key)!==value);
   const written=[];
   try{
-    for(const [key] of removed)storage.removeItem(key);
+    for(const [key,value] of stars){storage.setItem(key,value);written.push(key);}
+    for(const [key] of removed)if(!stars.has(key))storage.removeItem(key);
     for(const [key,value] of added){storage.setItem(key,value);written.push(key);}
   }catch{
     try{
@@ -106,4 +120,5 @@ export function restoreProject(storage,text,expected){
     }catch{throw Error('복구를 마치지 못했습니다. 교체 전 백업 파일을 보관하세요.');}
     throw Error('복원에 실패해 기존 작업으로 되돌렸습니다. 브라우저 저장 공간을 확인하세요.');
   }
+  followFavorites(storage);
 }

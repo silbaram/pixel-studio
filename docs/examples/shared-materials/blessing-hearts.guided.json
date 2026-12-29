@@ -1,0 +1,72 @@
+{
+  "schema": "vfx-studio/guided-authoring@1",
+  "id": "shared-blessing-hearts",
+  "name": "축복 + 떠오르다 사라지는 하트",
+  "seed": 5,
+  "cues": [
+    {
+      "id": "pixelfx-holy-blessing-1",
+      "effect": "pixelfx-holy-blessing",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "palette": [
+          "#3b1d2a",
+          "#7a3a2c",
+          "#c4652e",
+          "#f0a040",
+          "#ffd25e",
+          "#fff0a0",
+          "#fffbe0",
+          "#ffffff"
+        ],
+        "seed": 7,
+        "studioOpacity": 1,
+        "studioGlow": 1,
+        "studioScale": 1,
+        "studioAngle": 0,
+        "edition": "falling-gold"
+      }
+    },
+    {
+      "id": "kit-loot-heart-1",
+      "effect": "kit-loot-heart",
+      "phase": "impact",
+      "trigger": "contact",
+      "attachment": "snapshot",
+      "delay": 0,
+      "duration": 3,
+      "offsetX": 0,
+      "offsetY": 0,
+      "enabled": true,
+      "options": {
+        "motion": "loot.rise",
+        "tint": "pink",
+        "form": "plump",
+        "studioScale": 1,
+        "size": 1,
+        "spread": 1,
+        "amount": 1,
+        "life": 1,
+        "land": 1,
+        "turn": 0,
+        "edge": 0,
+        "opacity": 1,
+        "seed": 1
+      }
+    }
+  ],
+  "scene": {
+    "type": "layers",
+    "duration": 0
+  },
+  "sheet": {
+    "maxSize": 4096
+  }
+}

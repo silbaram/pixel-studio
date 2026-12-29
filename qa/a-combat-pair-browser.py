@@ -10,7 +10,7 @@ with studio_server() as base, chromium() as browser:
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.on('response', lambda r: errors.append((r.url,r.status)) if r.status >= 400 else None)
-    root = base+'/docs/design-system/'
+    root = base+'/docs/combat-research/'
     old, new = root+'combat-lab.html?', root+'combat-pair.html?'
     def sample(q, first=False):
         p.goto((old if first else new)+q)
@@ -59,7 +59,7 @@ with studio_server() as base, chromium() as browser:
                           'missed',len(missing),'key misses',sorted(set(hot)-seen),flush=True)
                     check()
         sys.exit(0)
-    p.goto(root+'catalog.html')
+    p.goto(root+'index.html')
     p.click('a[href="./combat-pair.html"]')
     p.wait_for_selector('#marks button')
     assert p.locator('#chapters a').count()==6

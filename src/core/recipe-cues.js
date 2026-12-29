@@ -1,5 +1,5 @@
 import {createVfxEventRuntime} from './event-runtime.js';
-import {playbackFields} from './layer-playback.js';
+import {playbackFields,trackPosition} from './layer-playback.js';
 const ownerKey=e=>`${e.origin}:${e.entityId}:${e.generation}`;
 /** Bounded visual cue scheduler. The legacy runtime alone accepts authoritative events. */
 export function createRecipeCueRuntime(recipe,options={}){
@@ -33,6 +33,7 @@ export function createRecipeCueRuntime(recipe,options={}){
       const cue={id:`cue-${++serial}`,role:type==='move'?'trail':type==='shot'&&attachment==='follow'?'body':'impact',bindingId:b.id,eventType:event.type,attachment,stopOnEnd,lifecycle:stopOnEnd?'owner':'independent',entityId:event.entityId,generation:event.generation,origin:event.origin,seed:event.seed??owner?.seed??event.entityId,createdAt:state.time+(b.delay??0),duration:b.duration,offsetX:b.offsetX??0,offsetY:b.offsetY??0,...(b.placement?{placement:{...b.placement}}:{}),x,y,angle:event.angle??owner?.angle??0,...(type==='end'?{reason,endReason:reason}:{}),...(type==='move'?{x0:previous.x,y0:previous.y,x1:event.x,y1:event.y,trailLength:b.trailLength??84}:{}),...(b.phase?{phase:b.phase}:{})};
       Object.assign(cue,playbackFields(b));
       if(b.seedOverride!==undefined)cue.seed=b.seedOverride;
+      if(b.track)cue.trackedAt=state.time+b.track.delay;
       if(cues.size>=maxCues){cues.delete(cues.keys().next().value);dropped++;}
       cues.set(cue.id,cue);
     }
@@ -41,7 +42,7 @@ export function createRecipeCueRuntime(recipe,options={}){
   function advance(dt){runtime.advance(dt);sweep();}
   function cueSnapshot(base){const bodies=[],trails=[],impacts=[],pending=[];
     const owners=new Map(base.projectiles.map(p=>[ownerKey(p),p]));
-    for(const cue of cues.values()){
+    for(const {track,trackedAt,...cue} of cues.values()){
       if(expired(cue,base.time,owners))continue;
       const motion=cue.motion?{motion:structuredClone(cue.motion)}:{};
       if(cue.createdAt>base.time+1e-9){pending.push({...cue,...motion,...(cue.placement?{placement:{...cue.placement}}:{}),startsIn:cue.createdAt-base.time});continue;}
@@ -49,6 +50,7 @@ export function createRecipeCueRuntime(recipe,options={}){
       const item={...cue,...motion,...(cue.placement?{placement:{...cue.placement}}:{}),age,opacity:cue.role==='body'||cue.untilEnd?1:Math.max(0,1-age/cue.duration)};
       if(cue.attachment==='follow'&&owner){item.x=owner.x;item.y=owner.y;item.angle=owner.angle;}
       item.x+=cue.offsetX;item.y+=cue.offsetY;
+      if(track){const at=trackPosition(track,base.time-trackedAt);item.x+=at.x;item.y+=at.y;}
       if(cue.role==='trail'){item.x0+=cue.offsetX;item.x1+=cue.offsetX;item.y0+=cue.offsetY;item.y1+=cue.offsetY;}
       ({body:bodies,trail:trails,impact:impacts})[cue.role].push(item);
     }

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>지면 연막 이식 비교 · Pixel VFX Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../ground-rings/review.css">
+  <link rel="stylesheet" href="review.css">
+  <link rel="stylesheet" href="ground.css">
+  <script type="module" src="ground.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <strong>PIXEL VFX STUDIO</strong>
+      <a href="../../pages/easy.html?layers=1">VFX 제작 열기 ↗</a>
+    </header>
+    <div class="intro">
+      <div>
+        <h1>지면 연막 이식 비교</h1>
+        <p>세 그림의 발밑과 시작 시각을 맞췄습니다. 먼저 1배 크기와 1배속으로 보세요.</p>
+      </div>
+      <div class="switches">
+        <label>크기 <select id="zoom"><option value="1">1배</option><option value="2">2배</option></select></label>
+        <label><input id="foot" type="checkbox"> 발밑 표시</label>
+      </div>
+    </div>
+    <div class="seeds" role="group" aria-label="시드">
+      <label for="seed">시드</label>
+      <input id="seed" type="number" min="1" max="1000" step="1">
+      <span id="presets"></span>
+    </div>
+    <div class="pair three">
+      <figure>
+        <figcaption>뭉게연기 <span>편집기 기본값</span></figcaption>
+        <div class="stage"><canvas data-view="billow" data-back="dark" aria-label="뭉게연기, 어두운 배경"></canvas></div>
+        <div class="stage bright"><canvas data-view="billow" data-back="bright" aria-label="뭉게연기, 밝은 배경"></canvas></div>
+      </figure>
+      <figure>
+        <figcaption>연구 그림 <span>지면 연막 기준작</span></figcaption>
+        <div class="stage"><canvas data-view="study" data-back="dark" aria-label="연구 그림, 어두운 배경"></canvas></div>
+        <div class="stage bright"><canvas data-view="study" data-back="bright" aria-label="연구 그림, 밝은 배경"></canvas></div>
+      </figure>
+      <figure>
+        <figcaption>옮긴 그림 <span>편집기 지면 연막</span></figcaption>
+        <div class="stage"><canvas data-view="ported" data-back="dark" aria-label="옮긴 그림, 어두운 배경"></canvas></div>
+        <div class="stage bright"><canvas data-view="ported" data-back="bright" aria-label="옮긴 그림, 밝은 배경"></canvas></div>
+      </figure>
+    </div>
+    <div class="transport">
+      <button id="play" class="primary">▶ 재생</button>
+      <input id="time" aria-label="재생 위치" type="range" min="0" max="40" step="1">
+      <output id="clock" for="time"></output>
+      <select id="speed" aria-label="재생 속도">
+        <option value="0.25">0.25배속</option>
+        <option value="0.5">0.5배속</option>
+        <option value="1" selected>1배속</option>
+      </select>
+    </div>
+    <div class="jumps" id="frames" aria-label="장면으로 이동"></div>
+    <p class="note"><output id="match"></output>　<a href="../../docs/design-system/GROUND-SMOKE.md">검증 기록 ↗</a>　<a href="../../docs/design-system/catalog.html?id=smoke.ground">기준작 ↗</a></p>
+  </main>
+</body>
+</html>

@@ -44,6 +44,7 @@ func _ready():
     if data.get("format") != "pixel-studio/atlas-events@1":
         get_tree().quit(1)
         return
+    restore_times()
     for layer in data.layers:
         var pixels := Image.load_from_file("res://" + layer.file)
         if pixels == null or pixels.is_empty():
@@ -52,6 +53,22 @@ func _ready():
         images.append(pixels)
         textures.append(ImageTexture.create_from_image(pixels))
     play(0)
+
+# JSON.parse_string can miss the last binary digit of a decimal, so 43/30 s became a
+# little less and its picture came one refresh before the web's. Every exported time is
+# a whole number of 1/3,000,000 s. Rounding to it gives the very number the web reads.
+func restore_time(seconds: float) -> float:
+    return roundf(seconds * 3000000.0) / 3000000.0
+
+func restore_times():
+    for layer in data.layers:
+        layer.delay = restore_time(layer.delay)
+        layer.duration = restore_time(layer.duration)
+        for rect in layer.frames:
+            rect.end = restore_time(rect.end)
+    for run in data.runs:
+        for event in run:
+            event.at = restore_time(event.at)
 
 func _unhandled_key_input(event):
     if event.pressed and not event.echo and event.keycode in [KEY_1, KEY_2, KEY_3]:
@@ -151,11 +168,9 @@ func _process(delta):
                 return
             if sampled == 0 and pixels.get_region(region).get_used_rect().has_area():
                 sampled += 1
-            var tick := roundi(elapsed * 60)
-            if tick % 10 == 1:
-                print("FRAME ", JSON.stringify([index, tick, layer.file, region.position.x, region.position.y,
-                    region.size.x, region.size.y, sprite.offset.x, sprite.offset.y, sprite.position.x,
-                    sprite.position.y, sprite.transform.x.x, sprite.transform.x.y]))
+            print("FRAME ", JSON.stringify([index, roundi(elapsed * 60), layer.file, region.position.x,
+                region.position.y, region.size.x, region.size.y, sprite.offset.x, sprite.offset.y,
+                sprite.position.x, sprite.position.y, sprite.transform.x.x, sprite.transform.x.y]))
     if cursor == events.size() and playing.is_empty():
         stopped = true
         if checking:

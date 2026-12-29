@@ -52,5 +52,6 @@ Windows, Node.js v24.18.1에서 같은 세 재료를 반복 배치하고 768×56
 ### 검사 재현
 
 - `npm run audit:conversion`으로 CSV와 검색 화면 자료를 갱신한다. `npm run audit:conversion -- --check`로 현재 자료가 검사 결과와 일치하는지 확인한다.
+- 2026년 12월 23일부터 재료의 **위아래 여백**까지 넣어 중심을 맞춘다. 포물선 비행의 구름에 여백 48px이 생긴 뒤로 검사가 중심을 48px 어긋나게 잡아 대응표와 다르다고 나왔다. 검사만 고쳤고, 대응표는 다시 만들지 않은 처음 그대로 통과한다.
 - `node tests/material-conversion.test.mjs`와 `npm run benchmark:conversion`으로 전환과 성능을 확인한다.
 - `node qa/run-browser.mjs material-conversion engine-kit`으로 직접 내보낸 뒤 Godot 4 실행 파일을 `GODOT_BIN`으로 지정해 `node qa/check-godot.mjs`를 실행한다.

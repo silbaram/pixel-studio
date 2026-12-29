@@ -14,6 +14,7 @@
 | 회귀 검사 | `npm test` | [검사 실행기](test-core.mjs) |
 | 기본 효과 검사와 보고서 | `npm run check` | `artifacts/qa-report.json` |
 | 디자인·재질 조사표 대조 | `npm run audit:design` · `npm run audit:research` | [디자인 기준](audit-design-system.mjs) · [재질 분류](audit-material-research.mjs) |
+| 지면 연막의 시드 1~1000 경계 | `node tools/audit-ground-smoke.mjs` · `--controls` | [검증 기록](../docs/design-system/GROUND-SMOKE.md) |
 | 분리 재료 전환표 대조 | `npm run audit:conversion -- --check` | [전환표](material-conversion/index.html) |
 | 화풍별 렌더링 시간과 대표 그림 대조 | `node tools/style-lab/measure.mjs` · `node tools/style-scenes/report.mjs` | [시간 측정](style-lab/measure.mjs) · [대표 장면](style-scenes/report.mjs) |
 
@@ -21,8 +22,12 @@
 
 | 살펴볼 내용 | 화면과 자료 |
 | --- | --- |
-| 현재 A 화풍 | [기준작 35종](../docs/design-system/catalog.html) · [전투 통합 3차](../docs/design-system/combat-third.html) |
-| 제작용 재료 | [기본 재료](material-controls/index.html) · [지면 고리](ground-rings/index.html) · [연기](smoke/index.html) |
+| 현재 A 화풍 | [기준작 35종](../docs/design-system/catalog.html) · [작화 원칙](../docs/design-system/COMMON.md) |
+| 전투 통합 연구 | [연구 홈](../docs/combat-research/index.html) · [2·3차 비교](../docs/combat-research/combat-third.html) |
+| 제작용 재료 | [기본 재료](material-controls/index.html) · [지면 고리](ground-rings/index.html) · [연기](smoke/index.html) · [지면 연막 이식](smoke/ground.html) |
+| 재료 분리와 조립 | [시범판](assembly-kit/index.html) · [쓰는 법](assembly-kit/README.md) · [정식 편집기용 묶기](pack-assembly-kit.mjs) |
+| 기본 재료 12종과 한 목록 | [전후 비교](basic-materials/index.html) · [이전 카드 대응표](basic-materials/index.html?view=cards) · [대응표 저장](basic-materials/report.mjs) · [기준](../docs/BASIC-MATERIALS.md) |
+| 분리 재료와 공용 재료 | [고른 기준과 예시](../docs/SHARED-MATERIALS.md) · [더한 재료](shared-materials/shared.js) · [예시 만들기](shared-materials/examples.mjs) · [크기 재기](measure-kit-materials.mjs) · [카드 그림](build-library-thumbnails.mjs) |
 | 원본과 레이어 | [재료 조사](../docs/material-audit/README.md) · [재질별 원본](material-research/index.html) · [낙뢰](electric-study/strike.html) · [얼음 가시](material-research/ice.html) · [연막](material-research/smoke.html) |
 | 화풍과 움직임 | [화풍·원소](style-lab/index.html) · [대표 효과](style-scenes/index.html) · [낙뢰 움직임](electric-study/index.html) · [불·얼음·연기](material-research/motion.html) |
 | 재질과 형태 | [조합](material-research/combinations/index.html) · [재질 단서](material-research/combinations/compare.html) · [불 구체와 폭발](material-research/combinations/fire.html) |

@@ -5,8 +5,8 @@
 | 홈에서 여는 위치 | 화면 |
 | --- | --- |
 | [기본 메뉴](../studio/navigation.js) | [VFX 제작](easy.html?layers=1) · [내 VFX](shelf.html) · [스킬 제작](easy.html) · [내 스킬](skills.html) · [전투 테스트](combat.html) |
-| 효과 예제 | [재료 라이브러리](materials.html) |
-| 도구 및 도움말 → 고급 도구 | [파티클 작업실](particles.html) · [고급 효과 편집기](advanced.html) · [스킬 레시피](recipe.html) · [뼈대 편집기](skeleton.html) |
+| 효과 예제 | [완성 효과](easy.html?layers=1&browse=effects) · [개별 재료](easy.html?layers=1&browse=materials) |
+| 도구 및 도움말 → 고급 도구 | [파티클 작업실](particles.html) · [고급 효과 편집기](advanced.html) · [재료 묶음 편집기](materials.html) · [스킬 레시피](recipe.html) · [뼈대 편집기](skeleton.html) |
 | 도구 및 도움말 → 도움말과 예제 | [첫 효과 만들기 · 얼음 기둥](advanced.html?lesson=ice) · [구성요소 안내](components.html) |
 | 도구 및 도움말 → 기존 작업 열기 | [안내형 조립기](guided.html) · [이전 작업 복구](../docs/QUICK-START-KO.html#restore) |
 

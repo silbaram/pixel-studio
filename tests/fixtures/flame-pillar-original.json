@@ -1,0 +1,219 @@
+{
+ "drawings": {
+  "column/5": {
+   "size": "184x336",
+   "all": "23ef6262a242fbfe9b853601dfcd8699b997a863a57953b8b89006e5d2084d46"
+  },
+  "column/9": {
+   "size": "184x336",
+   "all": "08168649c0775946329aef54bdeb70c73cd87a9a54c4f6fb717955ce8b2dfc8c"
+  },
+  "column/17": {
+   "size": "184x336",
+   "all": "bf0ba7703b0836e72ba28361f5d15f2dcbe816f053c67abde29c799a44464097"
+  },
+  "column/53": {
+   "size": "184x336",
+   "all": "f8f133da4cdc7588cd6767b93e57869cff0ab5bc771143fd43edd1cad074a556"
+  },
+  "column/79": {
+   "size": "184x336",
+   "all": "91d79261e3a9410bf723e40068ed639d3990c0732236b555aaa8cfb7fab14804"
+  },
+  "column/1234": {
+   "size": "184x336",
+   "all": "4a95c439d9df3458191126da8ac4d7110f87777dd5cf1dcad9bf2e941b418211"
+  },
+  "whole/5": {
+   "size": "184x464",
+   "all": "3e9b2654442888e4512497c6384ac32d0384e5f1469bd28e4917518d9c758762"
+  },
+  "whole/9": {
+   "size": "184x464",
+   "all": "d1ee1daa7f25469468aa0317bb8a98869aa801ecb3213bb98281b5f31a146bcc"
+  },
+  "whole/17": {
+   "size": "184x464",
+   "all": "5737b8377b48d9067ae06baca7ad77bd072498259bdb09db29480d15508f3276"
+  },
+  "whole/53": {
+   "size": "184x464",
+   "all": "0472a5d34a1b4125b327c133765669a9336e5c91ab4f66504d234bb53232fafb"
+  },
+  "whole/79": {
+   "size": "184x464",
+   "all": "c373e4feea2c523fd0155c96fb079949053ed65a9dac86791a07e49d37861527"
+  },
+  "whole/1234": {
+   "size": "184x464",
+   "all": "c03279eed67b8523c8fa55b411f0266972ec4cf96ddc0bebfdd6a9bb1bc2c32a"
+  }
+ },
+ "document": {
+  "saved": {
+   "schema": "vfx-studio/guided-authoring@1",
+   "id": "my-fireball",
+   "name": "나의 파이어볼",
+   "seed": 5,
+   "cues": [
+    {
+     "id": "pillar-1",
+     "effect": "pixelfx-fire-flame-pillar",
+     "phase": "impact",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0,
+     "duration": 5,
+     "offsetX": 0,
+     "offsetY": 0,
+     "enabled": true,
+     "options": {
+      "palette": [
+       "#4a1712",
+       "#8a1f17",
+       "#c9281f",
+       "#f2561d",
+       "#ff8a2a",
+       "#ffc23d",
+       "#ffe26b",
+       "#fff3a6",
+       "#ffffff"
+      ],
+      "stone": "#4a3f69",
+      "height": 140,
+      "seed": 5,
+      "studioOpacity": 1,
+      "studioGlow": 1,
+      "studioScale": 1,
+      "studioAngle": 0
+     }
+    },
+    {
+     "id": "pillar-2",
+     "effect": "extracted-flame-pillar-column",
+     "phase": "impact",
+     "trigger": "contact",
+     "attachment": "snapshot",
+     "delay": 0.2,
+     "duration": 1.8666666666666667,
+     "enabled": true,
+     "offsetX": 0,
+     "offsetY": 0,
+     "placement": {
+      "scale": 1,
+      "rotation": 0,
+      "pivotX": 0,
+      "pivotY": 104
+     },
+     "options": {
+      "color": "#ffffff",
+      "speed": 1,
+      "opacity": 1,
+      "repeat": true,
+      "timing": "active",
+      "seed": 5,
+      "palette": [
+       "#4a1712",
+       "#8a1f17",
+       "#c9281f",
+       "#f2561d",
+       "#ff8a2a",
+       "#ffc23d",
+       "#ffe26b",
+       "#fff3a6",
+       "#ffffff"
+      ]
+     }
+    }
+   ]
+  },
+  "digests": [
+   "3e9b2654442888e4512497c6384ac32d0384e5f1469bd28e4917518d9c758762",
+   "6e59297f305e724003c49bb4c4c4b5f2eb6b12881d96f14d349f47016831000d"
+  ]
+ },
+ "bundle": {
+  "saved": {
+   "schema": "pixel-studio/material-bundle@1",
+   "commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
+   "name": "화염 기둥 전체",
+   "timing": "original",
+   "layers": [
+    {
+     "id": "fire/flame-pillar#column",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "fire/flame-pillar#lights-draw",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "fire/flame-pillar#floor-light",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "fire/flame-pillar#line",
+     "delay": 0,
+     "hidden": false,
+     "quality": {
+      "version": "enhanced-v2",
+      "strength": 100
+     }
+    },
+    {
+     "id": "fire/flame-pillar#glow",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "fire/flame-pillar#sim-ember",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "fire/flame-pillar#pixels",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "fire/flame-pillar#sim-spark",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "fire/flame-pillar#sim-grit",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "fire/flame-pillar#sim-smoke",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "fire/flame-pillar#rock",
+     "delay": 0,
+     "hidden": false,
+     "quality": {
+      "version": "enhanced-v2",
+      "strength": 100
+     }
+    },
+    {
+     "id": "fire/flame-pillar#solid",
+     "delay": 0,
+     "hidden": false
+    },
+    {
+     "id": "fire/flame-pillar#sim-dust",
+     "delay": 0,
+     "hidden": false
+    }
+   ]
+  },
+  "digest": "d69ae2f0be3e1ec9c4ebf881ee0391b78200a83d23796e7b94a2c01e39ec7526"
+ }
+}
