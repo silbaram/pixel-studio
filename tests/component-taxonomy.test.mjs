@@ -5,14 +5,17 @@ test('classification is many-to-many and never mutates catalog or saved data',()
 import {effectClassification} from '../studio/components/effect-classification.js';
 import {effectMetadata,effectSearchText,isStageRecommended,primaryKinds} from '../studio/components/component-taxonomy.js';
 const byId=id=>{const e=catalog.effects.find(e=>e.id===id);assert.ok(e,`missing fixture ${id}`);return e;};
-test('explicit classification covers every connected effect but the 36 that wait for a review, with no stale IDs',()=>{
- assert.equal(Object.keys(effectClassification).length,202);
- const connected=new Set(catalog.effects.map(e=>e.id));
- assert.deepEqual(Object.keys(effectClassification).filter(id=>!connected.has(id)),[]);
- // Not reviewed yet: see the head of effect-classification.js. Whatever is added next has to be classified or counted here.
- const waiting=[...connected].filter(id=>!Object.hasOwn(effectClassification,id));
- assert.equal(waiting.length,36);
- for(const id of waiting)assert.deepEqual([effectMetadata(byId(id)).primaryKind,effectMetadata(byId(id)).components],['other',[]],id);
+test('explicit classification covers every connected effect once, with no stale IDs',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const connected=catalog.effects.map(e=>e.id),listed=Object.keys(effectClassification);
+ assert.equal(listed.length,238);
+ assert.deepEqual(listed.filter(id=>!connected.includes(id)),[]);
+ // Whatever is connected next has to be reviewed and added, or this names it.
+ assert.deepEqual(connected.filter(id=>!Object.hasOwn(effectClassification,id)),[]);
+ // A second entry of the same ID would silently replace the first.
+ const written=[...(await readFile(new URL('../studio/components/effect-classification.js',import.meta.url),'utf8')).matchAll(/^ "([a-z0-9-]+)": \{$/gm)].map(m=>m[1]);
+ assert.deepEqual(written,listed);
+ assert.deepEqual(catalog.effects.filter(e=>effectMetadata(e).primaryKind==='other').map(e=>e.id),[]);
  for(const e of catalog.effects){const m=effectMetadata(e);assert.ok(primaryKinds[m.primaryKind]);assert.equal(m.composition,'whole-effect');assert.equal(m.basis,'catalog-metadata');assert.equal(new Set(m.recommendedStages).size,m.recommendedStages.length);for(const s of m.recommendedStages)assert.ok(['launch','travel','impact','residual'].includes(s));for(const c of m.components)assert.ok(['body','particle','trail','light'].includes(c));}
 });
 test('upstream metadata searchable, including tags absent from top-level',()=>{
@@ -32,8 +35,8 @@ test('animal anatomy and emote words never invent trails or particles',()=>{
  for(const id of ['pixelfx-critters-butterfly','pixelfx-critters-wisp','pixelfx-projectiles-rocket'])assert.ok(matchesComponent(byId(id),'trail'),id);
 });
 test('light means salient light content, not ubiquitous glow options',()=>{
- // 26 of the first 175, then eight of the 27 originals below.
- assert.equal(catalog.effects.filter(e=>matchesComponent(e,'light')).length,34);
+ // 26 of the first 175, then eight of the 27 originals below and fourteen of the 36.
+ assert.equal(catalog.effects.filter(e=>matchesComponent(e,'light')).length,48);
  for(const id of ['transitions-crt-off','moves-ice-lance-throw','scifi-warp-out','transitions-iris','transitions-blinds','moves-fireball-throw','moves-holy-smite','moves-meteor-call'])assert.ok(matchesComponent(byId('pixelfx-'+id),'light'),id);
  for(const id of ['pixelfx-holy-sunburst','pixelfx-pickups-loot-beam','pixelfx-fire-candle'])assert.ok(matchesComponent(byId(id),'light'));
  for(const id of ['pixelfx-critters-bird','pixelfx-explosions-dirt-explosion','pixelfx-ui-exclamation'])assert.equal(matchesComponent(byId(id),'light'),false);
@@ -88,4 +91,40 @@ test('a move has the parts of the originals it plays, and the kind of one of the
   assert.deepEqual([...m.components].sort(),[...new Set(parts.flatMap(p=>p.components))].sort(),id);
   assert.ok(parts.some(p=>p.primaryKind===m.primaryKind),id);
  }
+});
+
+// The 36 that were connected before those 27 and reviewed last. b body, p particle, t trail, l light.
+const reviewed={
+ magic:'status-stunned:bpt status-confused:bp status-sleep:bp status-charmed:bp status-haste:pt status-slowed:bp status-rage:bp status-cursed:bp status-burning:bp status-poisoned:bp status-bleeding:bp status-frozen:bp lightning-electrified:bp holy-halo:bpl holy-divine-shield:bp holy-blessing:bpl holy-heal:bpl holy-resurrection:bpl shadow-curse:bp',
+ spawn:'arcane-blink-in:bpl arcane-blink-out:bpl spawn-respawn-beam:bpl spawn-disintegrate:bpl spawn-soul-rise:bpl',ui:'ui-level-up:bpl',pickup:'pickups-chest-open:bpl',
+ particles:'weather-snow:p weather-falling-leaves:p weather-cherry-blossoms:p',
+ environment:'weather-fireflies:ptl weather-clouds:b weather-fog:b weather-god-rays:bpl weather-shooting-stars:bpt weather-storm:bp weather-aurora:bl'
+};
+const partOf={b:'body',p:'particle',t:'trail',l:'light'};
+const reviewedRows=Object.entries(reviewed).flatMap(([kind,rows])=>rows.split(' ').map(row=>{const [id,parts]=row.split(':');return {id:'pixelfx-'+id,kind,parts:[...parts].map(c=>partOf[c])};}));
+test('the 36 originals that were unclassified have a kind, parts and a stage of their own',()=>{
+ assert.equal(new Set(reviewedRows.map(r=>r.id)).size,36);
+ assert.ok(reviewedRows.every(r=>!addedIds.includes(r.id)));
+ const stages={'pixelfx-shadow-curse':['impact'],'pixelfx-arcane-blink-out':['launch','residual'],'pixelfx-spawn-disintegrate':['residual'],'pixelfx-spawn-soul-rise':['residual']};
+ for(const {id,kind,parts} of reviewedRows){
+  const m=effectMetadata(byId(id));
+  assert.deepEqual([m.primaryKind,m.components,m.recommendedStages],[kind,parts,stages[id]??[]],id);
+ }
+});
+test('they are where the pinned original and its neighbours in the list put them',()=>{
+ const tags=id=>byId(id).upstream.tags,metadata=id=>effectMetadata(byId('pixelfx-'+id));
+ for(const {id,kind,parts} of reviewedRows){
+  const {loop}=byId(id).upstream,t=tags(id);
+  // What the original itself calls light or a glow has it.
+  if(t.includes('light')||t.includes('glow'))assert.ok(parts.includes('light'),id);
+  // What goes on until the game ends it belongs to no moment of a skill.
+  if(loop)assert.deepEqual(effectMetadata(byId(id)).recommendedStages,[],id);
+  // The sky never stands on a character, and a state of one is a loop with the tag of a state.
+  if(kind==='environment'||kind==='particles')assert.ok(id.startsWith('pixelfx-weather-')&&t.includes('ambient'),id);
+  if(id.startsWith('pixelfx-status-'))assert.ok(loop&&t.includes('status')&&(t.includes('buff')||t.includes('debuff')),id);
+  if(kind==='spawn')assert.ok(['appear','vanish','respawn','death'].some(tag=>t.includes(tag)),id);
+ }
+ for(const id of ['scifi-force-field','scifi-glitch','nature-root-snare','nature-leaf-storm','holy-heal-aoe','holy-holy-pillar'])assert.equal(metadata(id).primaryKind,'magic',id);
+ for(const id of ['weather-rain','weather-blizzard'])assert.deepEqual([metadata(id).primaryKind,metadata(id).components],['particles',['particle']],id);
+ assert.deepEqual([metadata('scifi-warp-out').primaryKind,metadata('scifi-warp-out').recommendedStages],['spawn',metadata('arcane-blink-out').recommendedStages]);
 });

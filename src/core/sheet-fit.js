@@ -3,6 +3,7 @@
 // that somebody chose.
 import {defaultPlacement,placementLimits} from './placement.js';
 import {kitEffect,kitPoster,kitRoomy} from '../effects/kit-materials.js';
+import {drawnScale,putOptions} from '../effects/fog-size.js';
 import {momentsOf} from '../effects/assembly/model.js';
 
 /** Whether nothing of a layer may be left out or drawn smaller in a sheet unless somebody chose that: an assembly of modules, and a separate
@@ -47,7 +48,7 @@ export function scaledCue(cue,scale){
   for(const key of next.motion??[]){key.x*=scale;key.y*=scale;}
   if(typeof options.studioScale==='number'){
     // Drawn anew at that size, exactly as with its own setting.
-    options.studioScale=Math.round(options.studioScale*scale*1e4)/1e4;
+    putOptions(next,{studioScale:Math.round(drawnScale(next)*scale*1e4)/1e4});
     if(next.placement){next.placement.pivotX*=scale;next.placement.pivotY*=scale;}
     return options.studioScale<smallest(cue)?null:next;
   }

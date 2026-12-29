@@ -1,7 +1,9 @@
-// Explicit browsing snapshot for 202 connected effects: the first 175, then the 27 originals at the end.
-// 36 originals connected between those two are not reviewed yet. They stay out of this list and show as unclassified.
+// Explicit browsing snapshot for all 238 connected effects: the first 175, then the 27 originals from "scifi-scanner" on, then the 36 from
+// "status-stunned" on, which were connected between those two and reviewed last. tools/remaining-review/SHEETS-AND-KINDS.md says why each is where it is.
 // A move has the kind and parts of the originals it plays. It starts at the caster and brings its own flight and hit,
 // so it is recommended at launch only. Screen transitions cover the view from its corner and belong to no skill stage.
+// A state of a character, a shield or a healing is "magic", as the force field, the root snare and the petrification are. It lasts until the
+// game ends it, so no stage is recommended. Weather that falls in grains is "particles", as rain and blizzard are, any other sky "environment".
 // Basis: upstream descriptions/tags plus semantic review, NOT frame-by-frame visual certification.
 // Recommendations do not split timelines or isolate components. Empty recommendations remain visible in all-effects.
 export const effectClassification = Object.freeze(Object.fromEntries(Object.entries({
@@ -1802,5 +1804,312 @@ export const effectClassification = Object.freeze(Object.fromEntries(Object.entr
   "recommendedStages": [
    "launch"
   ]
+ },
+ "pixelfx-status-stunned": {
+  "primaryKind": "magic",
+  "components": [
+   "body",
+   "particle",
+   "trail"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-status-confused": {
+  "primaryKind": "magic",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-status-sleep": {
+  "primaryKind": "magic",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-status-charmed": {
+  "primaryKind": "magic",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-status-haste": {
+  "primaryKind": "magic",
+  "components": [
+   "particle",
+   "trail"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-status-slowed": {
+  "primaryKind": "magic",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-status-rage": {
+  "primaryKind": "magic",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-status-cursed": {
+  "primaryKind": "magic",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-status-burning": {
+  "primaryKind": "magic",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-status-poisoned": {
+  "primaryKind": "magic",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-status-bleeding": {
+  "primaryKind": "magic",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-status-frozen": {
+  "primaryKind": "magic",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-lightning-electrified": {
+  "primaryKind": "magic",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-holy-halo": {
+  "primaryKind": "magic",
+  "components": [
+   "body",
+   "particle",
+   "light"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-holy-divine-shield": {
+  "primaryKind": "magic",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-holy-blessing": {
+  "primaryKind": "magic",
+  "components": [
+   "body",
+   "particle",
+   "light"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-holy-heal": {
+  "primaryKind": "magic",
+  "components": [
+   "body",
+   "particle",
+   "light"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-holy-resurrection": {
+  "primaryKind": "magic",
+  "components": [
+   "body",
+   "particle",
+   "light"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-shadow-curse": {
+  "primaryKind": "magic",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": [
+   "impact"
+  ]
+ },
+ "pixelfx-arcane-blink-in": {
+  "primaryKind": "spawn",
+  "components": [
+   "body",
+   "particle",
+   "light"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-arcane-blink-out": {
+  "primaryKind": "spawn",
+  "components": [
+   "body",
+   "particle",
+   "light"
+  ],
+  "recommendedStages": [
+   "launch",
+   "residual"
+  ]
+ },
+ "pixelfx-spawn-respawn-beam": {
+  "primaryKind": "spawn",
+  "components": [
+   "body",
+   "particle",
+   "light"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-spawn-disintegrate": {
+  "primaryKind": "spawn",
+  "components": [
+   "body",
+   "particle",
+   "light"
+  ],
+  "recommendedStages": [
+   "residual"
+  ]
+ },
+ "pixelfx-spawn-soul-rise": {
+  "primaryKind": "spawn",
+  "components": [
+   "body",
+   "particle",
+   "light"
+  ],
+  "recommendedStages": [
+   "residual"
+  ]
+ },
+ "pixelfx-ui-level-up": {
+  "primaryKind": "ui",
+  "components": [
+   "body",
+   "particle",
+   "light"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-pickups-chest-open": {
+  "primaryKind": "pickup",
+  "components": [
+   "body",
+   "particle",
+   "light"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-weather-snow": {
+  "primaryKind": "particles",
+  "components": [
+   "particle"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-weather-falling-leaves": {
+  "primaryKind": "particles",
+  "components": [
+   "particle"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-weather-cherry-blossoms": {
+  "primaryKind": "particles",
+  "components": [
+   "particle"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-weather-fireflies": {
+  "primaryKind": "environment",
+  "components": [
+   "particle",
+   "trail",
+   "light"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-weather-clouds": {
+  "primaryKind": "environment",
+  "components": [
+   "body"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-weather-fog": {
+  "primaryKind": "environment",
+  "components": [
+   "body"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-weather-god-rays": {
+  "primaryKind": "environment",
+  "components": [
+   "body",
+   "particle",
+   "light"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-weather-shooting-stars": {
+  "primaryKind": "environment",
+  "components": [
+   "body",
+   "particle",
+   "trail"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-weather-storm": {
+  "primaryKind": "environment",
+  "components": [
+   "body",
+   "particle"
+  ],
+  "recommendedStages": []
+ },
+ "pixelfx-weather-aurora": {
+  "primaryKind": "environment",
+  "components": [
+   "body",
+   "light"
+  ],
+  "recommendedStages": []
  }
 }).map(([id,m])=>[id,Object.freeze({...m,components:Object.freeze(m.components),recommendedStages:Object.freeze(m.recommendedStages)})])));

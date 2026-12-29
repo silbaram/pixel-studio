@@ -71,14 +71,24 @@ def no_old_picture(browser, base, work, plain):
             page.wait_for_timeout(250)
         assert page.evaluate(current) == 0, what
 
-    def during(what, action, at=.8):
+    def during(what, action, at=.8, times=(.45, .8, .45)):
         page.evaluate("()=>{if(!vfxEasy.playing)document.querySelector('#play').click()}")
         page.wait_for_function("at=>vfxEasy.playing&&vfxEasy.time>at", arg=at)
         action()
         same(what)
-        for time in (.45, .8, .45):
+        for time in times:
             page.evaluate(seek, time)
             same(what+" at "+str(time))
+
+    def replaced(before, what):
+        # The canvas has the work of now, see `same`. It would not be that of before.
+        assert page.evaluate(current, before) > 0, what
+
+    def offered():
+        return page.locator(version+" option").evaluate_all("l=>l.map(o=>[o.value,o.textContent])")
+
+    def opened(work):
+        page.evaluate("text=>openWork(text)", json.dumps(work))
 
     def layer(key):
         cue = next(c for c in doc(page)["cues"] if c["effect"].endswith(key))
@@ -96,10 +106,34 @@ def no_old_picture(browser, base, work, plain):
     during("pause", lambda: page.click("#play"))
     during("seek back", lambda: page.evaluate(seek, .3))
     during("seek to and fro", lambda: page.evaluate("s=>{const f=eval(s);for(const at of [1.3,.4,.81,.4,.81])f(at)}", "("+seek+")"))
-    during("original chosen", lambda: page.select_option(version, ""))
-    assert all("edition" not in c["options"] for c in doc(page)["cues"])
+    # The list of a layer with a version has no way back to the original. Only a work saved before there were versions has that drawing.
+    assert [value for value, _ in offered()] == ["winding-haze"] and not any(w in name for _, name in offered() for w in ("원본", "이전 저장본")), offered()
+    during("original opened", lambda: opened(plain))
+    assert doc(page) == plain and all("edition" not in c["options"] for c in plain["cues"])
+    replaced(work, "original opened")
     during("undo", lambda: page.click("#undo"))
+    layer("-sim-smoke")
     assert doc(page) == work and page.input_value(version) == "winding-haze"
+    replaced(plain, "undo")
+    # The bolt is saved without a version and has a confirmed one. Its old drawing is named, and is gone from the list with the first choice.
+    layer("-stroke")
+    names = offered()
+    bolt = names[1][0]
+    assert names[0] == ["", "이전 저장본의 그림"] and page.input_value(version) == "", names
+    flash = {"at": .2, "times": (.17, .8, .17)}
+    during("version chosen", lambda: page.select_option(version, bolt), **flash)
+    chosen = doc(page)
+    assert changed(chosen, work) == ["-stroke"] and offered() == names[1:] and page.input_value(version) == bolt, offered()
+    replaced(work, "version chosen")
+    during("version undone", lambda: page.click("#undo"), **flash)
+    assert doc(page) == work and offered() == names and page.input_value(version) == ""
+    replaced(chosen, "version undone")
+    during("version again", lambda: page.click("#redo"), **flash)
+    assert doc(page) == chosen and page.input_value(version) == bolt
+    replaced(work, "version again")
+    page.click("#undo")
+    layer("-sim-smoke")
+    assert doc(page) == work
     during("bright", lambda: background("#d8dce3"))
     page.click("#vfx-seed-toggle")
     during("seed", lambda: (page.fill("#vfx-seed", "40"), page.click("#vfx-seed-apply")))
@@ -120,9 +154,9 @@ def no_old_picture(browser, base, work, plain):
     same("undone")
     assert doc(page) == earlier
     # Another work in the middle of this one, and this one again.
-    during("replaced", lambda: page.evaluate("text=>openWork(text)", json.dumps(plain)))
+    during("replaced", lambda: opened(plain))
     assert doc(page) == plain
-    during("and back", lambda: page.evaluate("text=>openWork(text)", json.dumps(work)))
+    during("and back", lambda: opened(work))
     assert doc(page) == work
     page.evaluate("localStorage.clear()")
     page.close()
@@ -132,7 +166,7 @@ with studio_server(isolated=True) as base, chromium() as browser, TemporaryDirec
     plain, work = works(browser, base, target)
     assert len(work["cues"]) == len(plain["cues"]) == 15
     no_old_picture(browser, base, work, plain)
-    print("PASS fifteen layers: no old picture after a pause, seeks, a version, undo, background, seed, colour, copy or another work")
+    print("PASS fifteen layers: no old picture after a pause, seeks, an old save, a version, undo and redo, background, seed, colour, copy or another work")
     for name, document in (("original", plain), ("under review", work)):
         every_frame(browser, base, name, document)
     print("PASS fifteen layers: every 1/30 s on the canvas in", rounds, "rounds, opened and with the button, original and version under review")

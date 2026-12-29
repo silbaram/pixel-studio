@@ -58,10 +58,10 @@ watch = """()=>{
     answer=null;
   };
 }"""
-# The canvas against a worker that has drawn nothing else.
-current = """async()=>{
+# The canvas against a worker that has drawn nothing else: the work in the editor, or the one that is given.
+current = """async work=>{
   const {createRenderClient}=await import('/src/core/worker-client.js'),{compileGuidedDocument}=await import('/src/core/guided-authoring.js');
-  const canvas=document.querySelector('#easy-canvas'),{recipe,scenario}=compileGuidedDocument(vfxEasy.document),client=createRenderClient();
+  const canvas=document.querySelector('#easy-canvas'),{recipe,scenario}=compileGuidedDocument(work??vfxEasy.document),client=createRenderClient();
   const {rgba}=await client.renderScenario(recipe,scenario.id,vfxEasy.time,{width:canvas.width,height:canvas.height,pass:'composite',background:document.querySelector('#background').value,pickRegions:true});
   client.dispose();
   const now=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;

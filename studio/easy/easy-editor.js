@@ -10,6 +10,7 @@ import {shapeOf} from '../materials/material-cards.js';
 import {followFavorites} from '../materials/storage.js';
 import {REDRAWN} from '../../src/effects/basic-materials/edition.js';
 import {visibleOptions,setOption,styleRule} from '../../src/effects/material-options.js';
+import {putOptions,shownOption} from '../../src/effects/fog-size.js';
 import {conversionStatus,convertPart,restorePart} from './material-conversion.js';
 import {holdQuality,qualityDescription,qualityLabel,openQuality,adjustmentFrame} from '../materials/quality.js';
 import {heldQuality,setQuality} from '../../src/effects/material-parts/quality.js';
@@ -713,7 +714,11 @@ function drawComposition(){
   root.append(section);
  }
 }
-function slider(root,cue,option,label){const wrap=el('div',undefined,'option'),line=el('label',label),value=el('output',String(cue.options[option.key])+(option.unit?' '+option.unit:'')),input=el('input');input.type='range';input.min=option.min;input.max=option.max;input.step=option.step??1;input.value=cue.options[option.key];input.setAttribute('aria-label',label);input.dataset.optionKey=option.key;line.append(value);input.oninput=()=>{const n=Number(input.value);value.textContent=n+(option.unit?' '+option.unit:'');edit(d=>{if(effectById(cue.effect)?.kit)changeSettings(d,cue.id,{[option.key]:n});else d.cues.find(c=>c.id===cue.id).options[option.key]=n;},{redraw:false,coalesce:cue.id+option.key});};wrap.append(line,input);root.append(wrap);}
+function slider(root,cue,option,label){const wrap=el('div',undefined,'option'),line=el('label',label),shown=shownOption(cue,option.key),value=el('output',String(shown)+(option.unit?' '+option.unit:'')),input=el('input');input.type='range';input.min=option.min;input.max=option.max;input.step=option.step??1;input.value=shown;input.setAttribute('aria-label',label);input.dataset.optionKey=option.key;line.append(value);input.oninput=()=>{const n=Number(input.value);value.textContent=n+(option.unit?' '+option.unit:'');note?.remove();edit(d=>changeSettings(d,cue.id,{[option.key]:n}),{redraw:false,coalesce:cue.id+option.key});};wrap.append(line,input);
+ // An old fog may have a size that was never seen: see src/effects/fog-size.js.
+ const note=shown===cue.options[option.key]?null:el('p','저장된 크기 '+cue.options[option.key]+'배는 이 그림에 적용된 적이 없어 지금도 '+shown+'배로 보입니다. 여기서 크기를 바꾸면 적용됩니다.','subtle');
+ if(note)wrap.append(note);
+ root.append(wrap);}
 const simpleLabels={studioScale:'크기',radius:'본체 크기',size:'입자 크기',studioGlow:'빛 강도',glow:'빛 강도',studioOpacity:'선명도',opacity:'선명도'};
 function paletteControl(root,cue,option){const wrap=el('div',undefined,'option');wrap.append(el('label',option.key==='palette'?'색상':option.label));if(option.type==='select'){const select=el('select');for(const value of option.values)select.add(new Option(({fire:'불꽃색',ice:'얼음색',violet:'보라색'})[value]??value,value));select.value=cue.options[option.key];select.setAttribute('aria-label','색상');select.onchange=()=>edit(d=>d.cues.find(c=>c.id===cue.id).options[option.key]=select.value);wrap.append(select);}else if(option.type==='palette'){const presets=el('div',undefined,'palette-presets');const presetColors={fire:['#4a1712','#ff650d','#fff3a6'],ice:['#121e4a','#18c9f4','#e5ffff'],violet:['#29124a','#d127ed','#ffe8ff']};for(const [key,label]of [['fire','불꽃색'],['ice','얼음색'],['violet','보라색']])presets.append(button(label,()=>edit(d=>{const c=d.cues.find(c=>c.id===cue.id),colors=presetColors[key],length=c.options[option.key].length;c.options[option.key]=Array.from({length},(_,i)=>{const t=i/(length-1)*2,a=Math.min(1,Math.floor(t)),u=t-a;return '#'+[1,3,5].map(p=>Math.round(parseInt(colors[a].slice(p,p+2),16)*(1-u)+parseInt(colors[a+1].slice(p,p+2),16)*u).toString(16).padStart(2,'0')).join('');});})));wrap.append(presets);const chips=el('div',undefined,'color-chips');cue.options[option.key].forEach((color,i)=>{const input=el('input');input.type='color';input.value=color;input.setAttribute('aria-label',option.label+' '+(i+1));input.oninput=()=>edit(d=>d.cues.find(c=>c.id===cue.id).options[option.key][i]=input.value,{redraw:false,coalesce:cue.id+option.key+i});chips.append(input);});wrap.append(chips);}else{const input=el('input');input.type='color';input.value=cue.options[option.key];input.setAttribute('aria-label',option.label);input.oninput=()=>edit(d=>d.cues.find(c=>c.id===cue.id).options[option.key]=input.value,{redraw:false,coalesce:cue.id+option.key});wrap.append(input);}root.append(wrap);}
 function advancedInput(root,label,value,spec,onchange){
@@ -956,7 +961,7 @@ function drawInspector(){
  // A ring with the values of an effect is drawn the same in every version: only the plain ring has something to choose there.
  const preset=effect.material==='ring'&&ringPreset(cue.options.profile),edition=preset?null:editionControl(effect.id,titleOf(effect),cue.options.edition,id=>{
   if(!mayDropAssembly(cue.id,'그림 버전을 바꾸면'))return false;
-  if(!edit(d=>{const c=d.cues.find(c=>c.id===cue.id);dropAssembly(c);setEdition(c.options,id);},{persistFirst:true,
+  if(!edit(d=>{const c=d.cues.find(c=>c.id===cue.id);dropAssembly(c);if(id)putOptions(c,{edition:id});else setEdition(c.options);},{persistFirst:true,
    message:(id?editionLabel(effect.id,id,cue.options.style)+' 버전을 적용했습니다.':'이전 저장본의 그림으로 되돌렸습니다.')+' 실행 취소로 바꿀 수 있어요.'}))return false;
   root.querySelector('.edition-control select')?.focus({preventScroll:true});
  },cue.options.style);

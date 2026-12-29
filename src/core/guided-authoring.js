@@ -5,6 +5,7 @@ import {draftsFor,editionsFor,setEdition,validateEdition} from '../effects/mater
 import {defaultEdition} from '../effects/material-parts/defaults.js';
 import {REDRAWN,startOptions} from '../effects/basic-materials/edition.js';
 import {marginFor,newMargin,setMargin,validateMargin} from '../effects/material-parts/margin.js';
+import {canResize,validateResize} from '../effects/fog-size.js';
 import {assemblyFor,naturalDuration,validateStored} from '../effects/assembly/model.js';
 import {materials,materialById,materialProject,usesPattern,materialDefaults} from '../effects/stage-materials.js';
 import {ringPreset,conversionFor} from '../effects/ground-ring-presets.js';
@@ -159,6 +160,7 @@ function validateCue(c,s){
  if(editionsFor(s.id,c.options?.style).length||draftsFor(s.id).length)keys.push('edition');
  if(marginFor(s.id)||kitMargin(s.id))keys.push('margin');
  if(assemblyFor(s.id))keys.push('assembly');
+ if(canResize(s.id))keys.push('resize');
  object(c.options,keys,'options');
  if(Object.hasOwn(c.options,'assembly'))validateStored(s.id,c.options.assembly,c.options.edition);
  finite(c.duration,s.minDuration??.05,cueDurationLimit(s,c),'cue duration');
@@ -168,6 +170,7 @@ function validateCue(c,s){
  if(s.part&&Object.hasOwn(c.options,'quality'))validateQuality(s.part.id,c.options.quality);
  if(Object.hasOwn(c.options,'edition'))validateEdition(s.id,c.options.edition,c.options.style);
  if(Object.hasOwn(c.options,'margin')&&!(s.kit&&kitMargins(s.id).includes(c.options.margin)))validateMargin(s.id,c.options.margin);
+ if(Object.hasOwn(c.options,'resize'))validateResize(c);
  for(const o of s.options){
   if((s.material||s.kit)&&o.optional&&!Object.hasOwn(c.options,o.key))continue;
   const v=c.options[o.key];if(o.type==='select'){if(!o.values.includes(v))throw new Error(`Unsupported ${o.key}`);}else if(o.type==='color'){if(typeof v!=='string'||!/^#[0-9a-f]{6}$/i.test(v))throw new Error('Invalid color');}else if(o.type==='palette'){if(!Array.isArray(v)||v.length<o.minLength||v.length>o.maxLength)throw new Error('Invalid palette length');for(let i=0;i<v.length;i++){const desc=Object.getOwnPropertyDescriptor(v,String(i));if(!desc||!('value' in desc)||typeof desc.value!=='string'||!/^#[0-9a-f]{6}$/i.test(desc.value))throw new Error('Invalid palette color');}if(Reflect.ownKeys(v).length!==v.length+1)throw new Error('Unsafe palette fields');}else if(o.type==='boolean'){if(typeof v!=='boolean')throw new Error('Boolean required');}else{finite(v,o.min,o.max,o.key);if((o.integer||o.key==='count')&&!Number.isInteger(v))throw new Error('Integer count required');}}

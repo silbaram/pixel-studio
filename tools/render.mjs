@@ -58,6 +58,7 @@ async function renderStage(text,isCuePackage=false){
  if(args.compare)throw Error('--compare accepts a standalone effect. For a stage, compare its original particle or skeleton document.');
  const {parseGuidedDocument,serializeGuidedDocument,validateGuidedDocument,compileGuidedDocument,guidedEffect}=await import('../src/core/guided-authoring.js');
  const {stageSources,stageSource,detachStageSource,stageFormat}=await import('../src/core/stage-sources.js');
+ const {putOptions}=await import('../src/effects/fog-size.js');
  const doc=parseGuidedDocument(text);
  applySeed(doc);
  if(isCuePackage && doc.cues.length!==1)throw Error('선택 효과 ZIP에는 구간이 하나만 있어야 합니다.');
@@ -76,7 +77,7 @@ async function renderStage(text,isCuePackage=false){
    if(args['view-angle']!==undefined)throw Error('--view-angle requires a particle source');
    const edits=await readEdits();
    if(!edits||typeof edits!=='object'||Array.isArray(edits))throw Error('Expected a JSON object of cue options');
-   cue.options={...cue.options,...edits};
+   putOptions(cue,edits);
   }
  }else if(args.shared||(args.cue!==undefined&&!exportCue))throw Error('--cue requires --edits, --view-angle or --export-cue; --shared requires a source edit');
  validateGuidedDocument(doc);

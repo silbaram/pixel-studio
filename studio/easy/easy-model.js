@@ -3,6 +3,7 @@ import {partEffect,representativeTime,nativePlacement} from '../../src/effects/m
 import {materialById} from '../../src/effects/stage-materials.js';
 import {carryKit,kitEffect,kitFocusTime,kitLength,seamless} from '../../src/effects/kit-materials.js';
 import {setOption} from '../../src/effects/material-options.js';
+import {putOptions} from '../../src/effects/fog-size.js';
 import {naturalDuration} from '../../src/effects/assembly/model.js';
 import {setEdition} from '../../src/effects/material-parts/editions.js';
 import {setMargin} from '../../src/effects/material-parts/margin.js';
@@ -54,11 +55,14 @@ export function createStarterSkill(){
  return doc;
 }
 /** A copy of a work for a Studio that does not know the wider pictures of the separate materials: each has the size it would have had there. It
- *  knows no launch, hit or followed layer either: the times stay, and a follower stands still where it begins. */
+ *  knows no launch, hit or followed layer either: the times stay, and a follower stands still where it begins. An old fog has its own size again. */
 export function withoutRoom(doc){
  const next=dropLinks(structuredClone(doc));
  delete next.board;
- for(const cue of next.cues)if(kitEffect(cue.effect))setMargin(cue.options);
+ for(const cue of next.cues){
+  if(kitEffect(cue.effect))setMargin(cue.options);
+  delete cue.options.resize;
+ }
  validateGuidedDocument(next);return next;
 }
 // ---- the time of a separate material: that of its movement until somebody chooses another one, which then stays whatever is changed.
@@ -92,7 +96,7 @@ export const ownDuration=(doc,cue)=>chosenTime(doc,cue).duration??null;
 export function changeSettings(doc,cueId,changes){
  const cue=doc.cues.find(c=>c.id===cueId),spec=guidedEffect(doc,cue.effect),chosen=spec.kit&&chosenTime(doc,cue);
  for(const [key,value] of Object.entries(changes)){
-  if(key==='edition')setEdition(cue.options,value);
+  if(key==='edition')value?putOptions(cue,{edition:value}):setEdition(cue.options);
   else setOption(spec,cue,key,value);
  }
  if(spec.kit)settleTime(doc,cue,chosen);

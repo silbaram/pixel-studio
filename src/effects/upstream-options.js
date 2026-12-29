@@ -5,6 +5,7 @@ import {upstreamBundles} from './upstream-bundles.js';
 import {renderPadding} from './render-padding.js';
 import {editionSource} from './material-parts/editions.js';
 import {marginFor} from './material-parts/margin.js';
+import {resizedSource} from './fog-size.js';
 import {cutStart,storedLength} from './assembly/model.js';
 const legacyRanges={radius:[2,12,.5],speed:[20,240,5],height:[8,48,1],width:[8,40,1],size:[.5,1.5,.05],seed:[0,4294967295,1]};
 const names={hop:'도약 높이',palette:'주 팔레트',wood:'장작 팔레트',height:'높이',width:'너비',radius:'반경',speed:'내부 흐름 속도',seed:'원본 랜덤 시드',size:'폭발 크기',stone:'돌 색상',accent:'보조 팔레트',sparks:'불티 팔레트',canister:'용기 팔레트'};
@@ -184,11 +185,12 @@ export function projectFromBundle(b,options,duration){
   return {schema:'vfx-studio/project@1',id:b.id,name:b.meta.name,width,height,duration,fps,loop:false,seed:params.seed??0,
     params:{upstream:params,intensity:options.studioGlow??1,scale:options.studioScale,angle:options.studioAngle},
     layers:{upstream:{opacity:options.studioOpacity,...offset}},
-    source:assembly?assembledSource(b.meta,built.frames>built.usual?built.frames/30:0):Object.hasOwn(options,'edition')?editionSource(b.id,b.source,options.edition):b.source,
+    source:assembly?assembledSource(b.meta,built.frames>built.usual?built.frames/30:0):Object.hasOwn(options,'edition')?editionSource(b.id,b.source,options.edition):options.resize?resizedSource(b.source):b.source,
     provenance:{...b.provenance,originalDuration:b.meta.duration,originalLoop:b.meta.loop,
       sourceClock:'actual cue age; original loop period fixed independently of cue envelope',
       originalSize:b.meta.size,originalOrigin:b.meta.origin,
       ...(options.edition?{edition:options.edition}:{}),
+      ...(options.resize?{resize:options.resize}:{}),
       ...(assembly?{assembly:{name:assembly.name,frames:built.frames,...(cut?{beforeFirstFrame:cut.slots}:{})}}:{}),
       ...(offset.x||offset.y?{renderOffset:offset}:{})}};
 }

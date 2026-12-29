@@ -1,6 +1,7 @@
 import {groundSmoke} from './pixel-style.js';
 import {REDRAWN,redrawnOf} from './basic-materials/edition.js';
 import {applyRingPreset} from './ground-ring-presets.js';
+import {putOptions} from './fog-size.js';
 
 // These are independent drawing passes. They never load or split a catalog effect.
 const numeric=(key,label,min,max,value,step=1)=>({key,label,type:'number',min,max,step,default:value});
@@ -134,7 +135,7 @@ export function setOption(effect,cue,key,value){
   else if(effect.material&&key==='style')cue.options=restyle(effect,cue.options,value);
   // A ring of an effect is a set of values with a time of its own, not one value.
   else if(effect.material==='ring'&&key==='profile')applyRingPreset(cue,value);
-  else cue.options[key]=value;
+  else putOptions(cue,{[key]:value});
 }
 export const usesPattern=id=>['part-trail','part-shards','part-smoke'].includes(id);
 export function materialDefaults(spec,options){

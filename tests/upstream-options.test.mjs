@@ -7,7 +7,7 @@ import {createFrame,createFx} from '../upstream/src/core/index.js';
 import {effectStatusReport} from '../src/effects/effect-status.js';
 const effects=catalog.effects.filter(e=>e.upstream);
 const doc=c=>({...createDefaultGuidedDocument(),cues:[c]});
-// Two settings do nothing in the pinned drawings, which stay as they are: the rows of the fog know no size, and the wounds lie on the outline whatever the seed is.
+// Two settings do nothing in the pinned drawings, which stay as they are: the rows of the fog know no size until it is set in the editor (fog-size.test.mjs), and the wounds lie on the outline whatever the seed is.
 // The versions that a new layer starts with follow both of them, and there it is tested.
 const still=new Set(['pixelfx-weather-fog.studioScale','pixelfx-status-bleeding.seed']),same=(a,b)=>Buffer.from(a.buffer,a.byteOffset,a.byteLength).equals(Buffer.from(b.buffer,b.byteOffset,b.byteLength));
 function reference(mod,project,t,options){const f=createFrame(project.width,project.height),fx=createFx(mod,{...options,x:project.width/2+(project.layers.upstream.x??0),y:project.height/2+(project.layers.upstream.y??0)});const n=Math.floor(t*30+1e-9);for(let i=0;i<n;i++)fx.update(1/30);const rest=t-fx.t;if(rest>1e-9)fx.update(rest);fx.draw(f);return f;}
