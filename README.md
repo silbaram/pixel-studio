@@ -732,7 +732,7 @@ node tools/render.mjs --project my-effect.vfx.json --trust-source --out artifact
 
 Ferrum의 기존 PNG/atlas import는 duration과 pivot을 모두 보존하지 않으므로 `.ferrum.json`의 components를 사용하세요. 상세 적용법, 실제 검증 범위와 가산광 제약은 [docs/FERRUM.md](docs/FERRUM.md), 원본 작성 API는 [docs/AUTHORING.md](docs/AUTHORING.md), 검증 기록은 [docs/VALIDATION.md](docs/VALIDATION.md)입니다.
 
-선택적으로 Node24+에서 `npm run verify:ferrum -- --repo /path/to/ferrum2d`를 실행하면 해당 체크아웃의 실제 TypeScript validator로 export를 검사합니다. 이 검사는 읽기 전용이며 엔진을 설치/빌드하지 않습니다.
+선택 검사에는 Node 24 이상과 신뢰할 수 있는 Ferrum2D 소스가 필요합니다. `npm run verify:ferrum -- --repo /path/to/ferrum2d`와 `node tools/check-ferrum.mjs --repo /path/to/ferrum2d`는 같은 검사를 실행합니다. 별도 플래그나 엔진 설치·빌드가 필요 없습니다. [공급한 소스의 호환성 결과와 고정 커밋 일치 여부](docs/FERRUM.md#소스-계약-검사)를 따로 확인하세요.
 
 ## v0.2 추가 기능
 

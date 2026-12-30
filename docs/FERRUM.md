@@ -1,6 +1,20 @@
 # Ferrum2D 적용
 
-이 도구는 Ferrum 엔진/뷰어의 일부가 아닙니다. export 계약을 현재 소스 `silbaram/ferrum2d@3f023427208f7a04eacc7dea3d402df7e13dc451`에 맞추고 실제 TypeScript validator로 확인했습니다. 배포된 GitHub Release와 최신 main의 API는 다릅니다. 현재 export를 beta.8에 그대로 적용할 수 없습니다. 아래 버전 경계를 먼저 확인하세요.
+Pixel VFX Studio는 독립 도구입니다. 내보내기 기준은 `src/adapters/ferrum.js`의 `FERRUM_TARGET.commit`에 고정한 `silbaram/ferrum2d@3f023427208f7a04eacc7dea3d402df7e13dc451`입니다. 다른 체크아웃을 검사해도 이 값은 바뀌지 않습니다. 아래의 beta.8 배포판과 소스 계약을 구분하세요.
+
+## 소스 계약 검사
+
+Pixel Studio 루트에서 아래 두 명령 중 하나를 실행하세요. Windows PowerShell에서 스크립트 실행 정책이 npm을 막으면 `npm.cmd`를 쓰세요.
+
+```sh
+npm run verify:ferrum -- --repo /path/to/ferrum2d
+node tools/check-ferrum.mjs --repo /path/to/ferrum2d
+```
+
+- Node 24 이상에서 `module.registerHooks`와 `module.stripTypeScriptTypes`의 `transform` 모드를 사용합니다. 기본 타입 제거만으로 읽을 수 없는 생성자 매개변수 속성도 처리합니다. 대상 SDK의 `.ts`를 메모리에서 변환하므로 별도 실행 플래그, 원격 접속, 엔진 설치·빌드가 필요 없습니다. 실험적 API 경고가 stderr로 나올 수 있습니다. 지정한 소스의 모듈이 실행되므로 신뢰하는 사본만 지정하세요.
+- 성공 시 종료 코드 0과 JSON의 `passed: true`는 **지정한 소스**의 검사 통과를 뜻합니다. 직접 실행하면 stdout에 JSON만 기록합니다. 사용법 오류는 2, 지원 환경·경로·로딩 오류나 계약 위반은 1입니다. 오류의 단계와 원인을 stderr에서 확인하세요. 로딩 실패는 소비자 동작을 확인하지 못한 상태입니다.
+- `expectedCommit`과 `observedCommit`은 고정 대상과 지정한 저장소의 HEAD입니다. `commitStatus`는 `match`(동일), `mismatch`(다른 해시), `unknown`(조회 불가)입니다. `matchesPinnedTarget`은 각각 true, false, null입니다. 조회 불가 사유는 `commitDiagnostic`에 나옵니다. Windows에서 WSL 공유 경로는 해당 배포판의 Git으로 조회합니다. 소유권 보호 설정은 바꾸지 않습니다.
+- 고정판 확인에는 통과와 `match`가 **둘 다** 필요합니다. HEAD만으로는 수정 파일을 구별할 수 없으므로 그 저장소에서 `git status --short --branch`로 변경이 없는지 확인하세요. Git 정보가 없는 소스 압축본이나 상위 저장소 안의 사본은 `unknown`으로 표시됩니다. 다른 해시나 조회 불가는 stderr에도 표시하며, 그 자체로 소스 계약 검사를 건너뛰거나 실패로 바꾸지 않습니다.
 
 ## 출력 선택
 
@@ -68,7 +82,9 @@ Ferrum의 현재 DataScene sprite visual에는 개별 blendMode 필드가 없습
 
 ## 확인한 것 / 아직 확인하지 않은 것
 
-- 실제 Ferrum 소스의 `resolveDataSceneSpriteAnimationSet`, `resolveDataSceneComponentsSpec`, `resolveSceneAuthoringDocument`에 기본 효과·길이 경계·역할 전용 asset 7개 시나리오를 넣어 통과.
+- 현재 검사 대상은 기본 효과 5개, 0.1001초 잔여 시간, 비행 본체와 분리 잔광까지 8개입니다. 각 장면을 `resolveSceneAuthoringDocument`, `resolveDataSceneComponentsSpec`, `resolveDataSceneSpriteAnimationSet`에 전달하고 크기·기준점, UV 순서, 장별 시간과 합계, 반복·이벤트 설정을 대조합니다. 초기 7개 기록은 당시 기본 효과가 4개였을 때의 결과입니다.
+- `previewScene`은 `ferrum2d.consumer.scene-authoring` 버전 1입니다. 엔진에 넘기는 부분은 이 장면이나 `components`입니다. Pixel의 `vfx-studio/atlas@1` 메타데이터 또는 `.ferrum.json` 바깥 구조 전체를 엔진에서 자동으로 읽는 과정은 검사하지 않습니다.
+- 한 클립에는 1~256장의 UV와 같은 길이의 `frameDurationsMs`(각 1~1,000,000ms)를 넣고 `fps`는 함께 지정하지 않습니다. 일반 프로젝트의 끝 잔여가 1ms 미만이면 앞 장에 합칩니다. 긴 조립 시트에서 `clipOf`로 줄인 엔진용 목록은 원래 시트의 일부 UV를 가리키고 생략한 장의 시간은 앞 장에 합칩니다. 256장 초과 시트 전체를 한 클립으로 전달할 수는 없습니다. 이 경계와 긴 조립은 Pixel 자체 검사에서 별도로 다룹니다.
 - 실제 공개 createDataSceneRuntimeTarget·event decoder를 사용하고 native 호출만 mock하여 spawn→kinematic move→hit 본체 제거→generation/clip 완료 처리→잔광 독립 유지→overflow→clear/dispose를 확인. 실제 Wasm/GPU 테스트는 아님.
 - frame UV/타이밍/중심 pivot/256 제한/1ms 최소 duration 보존 검증.
 - 공개 texture loading overload, 완료 이벤트 이름, actor generation, despawn 구현을 소스로 확인.
@@ -82,6 +98,6 @@ Ferrum의 현재 DataScene sprite visual에는 개별 blendMode 필드가 없습
 - 공식 beta.8 source: `ccf627b3901f73a6109528573789af37dffbbc4e`. runtime asset: `ferrum2d-ferrum-web-0.1.0-beta.8.tgz`. SHA-256: `d6e2167ff7ac833dd99de2ce78852436152ee7a4c5169c78e64db846e37e51c2`.
 - beta.8 실제 source validator는 `fps` 필수·clip당32프레임입니다. 현재 export의 frameDurationsMs 기반36프레임 Azure를 전달하면 fps 오류, fps로 바꿔도32프레임 제한으로 거절되는 것을 재현했습니다. variable duration/완료 event 등을 최신 개발소스와 같다고 가정하지 마세요.
 - 이 도구의 현재 target은 `3f023427208f7a04eacc7dea3d402df7e13dc451`의 개발소스 계약입니다. 해당 버전에서 만든 일치하는 JS/Wasm과 실제 game 검증이 필요합니다. beta 전용 다운샘플/기능 저하 fallback을 자동 적용하지 않습니다.
-- 소스 빌드의 공식 경로는 Rust stable + wasm32-unknown-unknown + wasm-pack + Node/pnpm → `pnpm install` → `pnpm build` → `pnpm dev:placement-viewer`입니다. 현재 환경은 Rust 도구/compiled Wasm이 없고 Chromium 실행이 권한 제한으로 막혀 있어 이 실행 단계를 수행하지 않았습니다. 제한을 우회하지 않았습니다.
+- 2026-11-05 기록은 소스 빌드와 실제 브라우저 실행을 포함하지 않습니다. 엔진을 빌드해 확인할 때는 검사하려는 커밋의 README와 패키지 스크립트를 따르세요. 이 소스 계약 검사에는 Wasm과 브라우저가 필요 없습니다.
 
 독립 Studio 자체는 Node20+만으로 실행됩니다. Ferrum 설치는 독립 효과 제작/렌더/검수의 전제 조건이 아닙니다.

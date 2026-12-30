@@ -11,7 +11,7 @@
 - 4개 preset을 CLI로 color/light/composite atlas, metadata, editable source, Ferrum bundle, dark/light contact sheet로 생성.
 - 독립 검수에서 impact/fire PNG 6개를 PIL로 decode하여 현재 buildAtlas raw RGBA와 exact SHA-256 일치, 치수/프레임수 일치 확인.
 - 4개 효과 contact sheet의 실제 픽셀을 확인. dark/light 배경, 초반/정점/감쇠, 빛 대비와 crop 확인. 이를 실제 UI 레이아웃 검수로 대신하지 않음.
-- `node tools/check-ferrum.mjs --repo ../ferrum2d-vfx-core` (선택적 Node24+ 검사): 실제 Ferrum source validators 3개에 기본 export·0.1001s remainder·body/trail 역할을 포함한 7개 시나리오를 전달하여 통과. 실제 public target와 event decoder를 사용한 소비자 생성/이동/종료 흐름도 통과(native/Wasm 호출은 mock). 엔진 source checkout clean 확인.
+- `node tools/check-ferrum.mjs --repo ../ferrum2d-vfx-core` (선택적 Node24+ 검사): 실제 Ferrum source validators 3개에 기본 export·0.1001s remainder·body/trail 역할을 포함한 7개 시나리오를 전달하여 통과. 실제 public target와 event decoder를 사용한 소비자 생성/이동/종료 흐름도 통과(native/Wasm 호출은 mock). 엔진 source checkout clean 확인. [현재 8개 시나리오와 버전 판정 방법](FERRUM.md#소스-계약-검사)
 - Node worker_threads에 브라우저 Worker API shim을 적용한 실제 worker/client 모듈 검증: transferable buffer, 무한 source timeout 종료, 재시도, syntax error 회복, cancel, dispose. 실제 브라우저 검증과 구분.
 - `npm run test:ui`: UI ID/이벤트 연결·ZIP 구조와 실제 main 모듈의 DOM 모사/Node Worker 상호작용 검증. 상세는 `qa/UI-QA.md`.
 - 자체 JS/MJS에 `node --check` 실행.

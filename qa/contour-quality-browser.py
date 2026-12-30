@@ -55,20 +55,39 @@ with studio_server() as base, chromium() as browser:
     # start where the tail has a gap, both before and after inserting it.
     page.goto(base + "/pages/easy.html?layers=1")
     page.wait_for_function("!!window.vfxEasy")
+    part = "melee/sword-slash#draw-slash"
     page.fill("#material-query", "sword-slash")
-    page.locator('#material-results [data-id="melee/sword-slash#draw-slash"]').click()
+    page.locator('#material-results [data-card="slash"]').click()
+    # The search may put a different shape on the card. Pick the native pass
+    # in the chooser and check the actual drawing, not just the card label.
+    page.locator(f'#shape-list .shape-pick[data-shape="{part}"]').click()
+    assert page.locator('#shape-list [aria-pressed="true"]').get_attribute("data-shape") == part
     page.click("#sample-quality")
     page.wait_for_selector('#quality-dialog[aria-busy="false"]')
+    assert page.is_hidden("#quality-error")
     position = page.input_value("#quality-time")
+    assert position == "4", position  # Native F5, active range begins at F1.
+    assert page.evaluate("""async id => {
+      const {reference}=await import('/qa/quality-reference.js');
+      return document.querySelector('#quality-dialog canvas').toDataURL()===reference(id,false,false,4,true).url;
+    }""", part)
     page.click("#quality-close")
+    page.wait_for_selector("#quality-dialog", state="detached")
     page.click("#sample-add")
-    assert page.evaluate("vfxEasy.document.cues[0].options.quality.strength") == 100
+    cues = page.evaluate("vfxEasy.document.cues")
+    assert len(cues) == 1 and cues[0]["effect"] == "extracted-sword-slash-draw-slash", cues
+    assert cues[0]["options"]["quality"]["strength"] == 100
     page.click("#layer-quality")
     page.wait_for_selector('#quality-dialog[aria-busy="false"]')
+    assert page.is_hidden("#quality-error")
     assert page.input_value("#quality-time") == position
     assert page.locator("#quality-dialog canvas").count()==1
     page.locator("#quality-strength").evaluate("el=>{el.value=40;el.dispatchEvent(new Event('input'))}")
+    page.wait_for_selector('#quality-dialog[aria-busy="false"]')
+    assert page.is_hidden("#quality-error")
     page.click("#quality-apply")
-    assert page.evaluate("vfxEasy.document.cues[0].options.quality.strength")==40
+    page.wait_for_selector("#quality-dialog", state="detached")
+    cues[0]["options"]["quality"]["strength"] = 40
+    assert page.evaluate("vfxEasy.document.cues") == cues
     assert not errors, errors
-    print("PASS 127 native comparisons, solo and full, read-only opening and unsupported fallback")
+    print("PASS 127 native comparisons, solo and full, read-only opening, unsupported fallback and", part, "F5 (active F4) 100% -> 40%")
