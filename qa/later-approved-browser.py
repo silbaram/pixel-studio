@@ -1,10 +1,12 @@
-"""Work files that were taken from the comparison pages while the later smoke, the fire and the bolts were still under review, opened in the editor now that they are confirmed: one file for each of the 39 drawings, the 25 versions for several of them at once and the nine from before that they are compared with, and for the bolts the same: five, one and two, and the small current of the thunderclap. The arcs of the plasma explosion are there three times: alone, in the complete effect and among its twelve layers, the pieces of the frozen body alone, among its twelve layers and beside the frost of the nova, and the splinters of the shattered block alone, in the complete effect and beside that frost, and the second drawings of the splinters of the ice spikes and of the snow of the blizzard, each alone and in the complete effect, and the eleven that were picked out of the later bundles, each alone and in the complete effect or among all layers, and the four after them, of which three are chosen in the complete effect alone. For each the same settings, the version in the list, a copy of the layer that goes back to the original alone, undo, the original and the way back, save, open again, and the ZIP of the layer. Where two layers of one effect have a version each is chosen and taken back by itself. `LATER_APPROVED=1/4` runs the first of four parts, `LATER_ZIPS=folder` keeps the ZIPs."""
+"""Work files that were taken from the comparison pages while the later smoke, the fire and the bolts were still under review, opened in the editor now that they are confirmed: one file for each of the 39 drawings, the 25 versions for several of them at once and the nine from before that they are compared with, and for the bolts the same: five, one and two, and the small current of the thunderclap. The arcs of the plasma explosion are there three times: alone, in the complete effect and among its twelve layers, the pieces of the frozen body alone, among its twelve layers and beside the frost of the nova, and the splinters of the shattered block alone, in the complete effect and beside that frost, and the second drawings of the splinters of the ice spikes and of the snow of the blizzard, each alone and in the complete effect, and the eleven that were picked out of the later bundles, each alone and in the complete effect or among all layers, and the four after them, of which three are chosen in the complete effect alone. For each the same settings, the version in the list, a copy of the layer that alone has the original, undo, the original of the layer itself and the way back, save, open again, and the ZIP of the layer. Where two layers of one effect have a version each is taken back and chosen by itself. No list offers the original: it is there in the same work saved before a layer had its version. `LATER_APPROVED=1/4` runs the first of four parts, `LATER_ZIPS=folder` keeps the ZIPs."""
 import json
 import os
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 from browser_tools import chromium, studio_server
+from old_saves import OLD, open_work, versions, without_version
 from smoke_masses_checks import doc, errors, open_page, ready
 
 version = "#inspector .edition-control select"
@@ -62,39 +64,45 @@ def one(page, base, target, name, key):
     opened(page, file, count)
     choose(page, layer)
     assert doc(page) == saved, key
-    label = page.locator(version+" option:checked").inner_text()
-    assert page.input_value(version) == name and "검토" not in label, (key, label)
+    choice = page.locator(version)
+    label, listed = page.locator(version+" option:checked").inner_text(), versions(choice)
+    assert page.input_value(version) == name and "검토" not in label and OLD not in listed, (key, label, listed)
     new = page.evaluate(drawn, layer)
-    # A copy of the layer has the version too, and goes back alone.
+
+    @contextmanager
+    def without(work, held):
+        """Opens the same work from before this one layer had a version, and chooses the version there. Undo leads all the way back."""
+        number = next(i for i, cue in enumerate(work["cues"]) if cue["id"] == held)
+        old = without_version(work, number)
+        open_work(page, old, held)
+        ready(page)
+        assert page.input_value(version) == "" and versions(choice) == [OLD, *listed], key
+        yield page.evaluate(drawn, held)
+        page.select_option(version, name)
+        ready(page)
+        assert doc(page) == work and page.evaluate(drawn, held) == new and versions(choice) == listed, key
+        for before in (old, work):
+            page.click("#undo")
+            choose(page, held)
+            assert doc(page) == before, key
+    # A copy of the layer has the version too, and has the original alone.
     page.get_by_role("button", name="레이어 복제", exact=True).click()
     page.wait_for_function("n=>vfxEasy.document.cues.length===n", arg=count+1)
     ready(page)
     both, copy = doc(page), page.evaluate("vfxEasy.selectedId")
     held = {cue["id"]: cue["options"] for cue in both["cues"]}
     assert copy != layer and held[copy] == held[layer] and page.evaluate(drawn, copy) == new, key
-    page.select_option(version, "")
-    ready(page)
-    held = {cue["id"]: cue["options"].get("edition") for cue in doc(page)["cues"]}
-    plain = page.evaluate(drawn, copy)
-    assert held[copy] is None and held[layer] == name and plain != new and page.evaluate(drawn, layer) == new, key
-    page.click("#undo")
-    page.wait_for_function("d=>JSON.stringify(vfxEasy.document)===d", arg=page.evaluate("d=>JSON.stringify(d)", both))
+    with without(both, copy) as plain:
+        held = {cue["id"]: cue["options"].get("edition") for cue in doc(page)["cues"]}
+        assert held[copy] is None and held[layer] == name and plain != new and page.evaluate(drawn, layer) == new, key
     page.click("#undo")
     page.wait_for_function("n=>vfxEasy.document.cues.length===n", arg=count)
     assert doc(page) == saved, key
-    # The layer itself: the original, and back by undo and by the list.
+    # The layer itself: the original, and back by the list and by undo.
     choose(page, layer)
-    page.select_option(version, "")
-    ready(page)
-    assert "edition" not in next(cue for cue in doc(page)["cues"] if cue["id"] == layer)["options"] and page.evaluate(drawn, layer) == plain, key
-    page.click("#undo")
-    ready(page)
-    assert doc(page) == saved and page.input_value(version) == name, key
-    page.select_option(version, "")
-    ready(page)
-    page.select_option(version, name)
-    ready(page)
-    assert doc(page) == saved and page.evaluate(drawn, layer) == new, key
+    with without(saved, layer) as own:
+        assert "edition" not in next(cue for cue in doc(page)["cues"] if cue["id"] == layer)["options"] and own == plain, key
+    assert page.input_value(version) == name and page.evaluate(drawn, layer) == new, key
     with page.expect_download() as download:
         page.click("#save-document")
     again = Path(target)/"again.guided.json"
@@ -130,7 +138,7 @@ pairs = {"ice-batch-2/lance/layers/candidate": ("torn-wake", "curled-chill"), "i
 
 
 def two(page, base, target, name, held):
-    """Two layers of one file, each with the version it has in its own list: one goes back and comes again, and the other stays as it is."""
+    """Two layers of one file, each with the version it has in its own list: one has its original, from before it had a version, and gets the version again, and the other stays as it is."""
     saved = files["picks/"+name]["saved"]
     layers = {v: next(cue["id"] for cue in saved["cues"] if cue["options"].get("edition") == v) for v in held}
     file = Path(target)/"two.guided.json"
@@ -141,10 +149,11 @@ def two(page, base, target, name, held):
     now = {v: page.evaluate(drawn, layer) for v, layer in layers.items()}
     for own, other in (held, held[::-1]):
         choose(page, layers[own])
-        said = page.locator(version+" option").all_inner_texts()
-        assert page.input_value(version) == own and said[0] == "원본" and len(said) == 2 and "검토" not in said[1], (name, own, said)
-        page.select_option(version, "")
+        said = versions(page.locator(version))
+        assert page.input_value(version) == own and len(said) == 1 and OLD not in said and "검토" not in said[0], (name, own, said)
+        open_work(page, without_version(saved, next(i for i, cue in enumerate(saved["cues"]) if cue["id"] == layers[own])), layers[own])
         ready(page)
+        assert versions(page.locator(version)) == [OLD, *said], (name, own)
         left = {cue["id"]: cue["options"].get("edition") for cue in doc(page)["cues"]}
         assert left[layers[own]] is None and left[layers[other]] == other, (name, own)
         assert page.evaluate(drawn, layers[own]) != now[own] and page.evaluate(drawn, layers[other]) == now[other], (name, own)

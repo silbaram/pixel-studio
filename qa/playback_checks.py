@@ -1,6 +1,7 @@
 """Shared by the playback checks: note every picture that reaches the canvas of the editor, and compare the canvas with a fresh worker."""
 import json
 from pathlib import Path
+from old_saves import OLD, versions
 from smoke_masses_checks import doc, open_page
 
 version = "#inspector .edition-control select"
@@ -145,7 +146,10 @@ def finish(page):
 
 
 def interrupted(waiting, work, other):
-    """`waiting` opens `work` and returns while its clock waits. What is done meanwhile counts, and no picture of before comes back."""
+    """`waiting` opens a work and returns while its clock waits. What is done meanwhile counts, and no picture of before comes back.
+    `other` is `work` as it was saved before there were versions, which is the only way to the original."""
+    edition = work["cues"][0]["options"]["edition"]
+    assert "edition" not in other["cues"][0]["options"]
     seek = "at=>{const s=document.querySelector('#seek');s.value=at;s.dispatchEvent(new Event('input'))}"
 
     def settled(page, what, playing=False, time=None):
@@ -169,37 +173,44 @@ def interrupted(waiting, work, other):
         page.wait_for_timeout(200)
         assert page.evaluate(current) == 0, what
 
-    page = waiting()
+    page = waiting(work)
     held = page.evaluate("()=>{document.querySelector('#play').click();return vfxEasy.time}")
     settled(page, "stopped", time=held)
     again(page, "stopped")
     finish(page)
 
-    page = waiting()
+    page = waiting(work)
     page.evaluate(seek, 1.2)
     settled(page, "seek", time=1.2)
     again(page, "seek")
     finish(page)
 
-    page = waiting()
-    page.select_option(version, "")
-    assert "edition" not in doc(page)["cues"][0]["options"]
-    settled(page, "original chosen")
+    # The old save gets the version, and undo gives it back its drawing.
+    page = waiting(other)
+    page.select_option(version, edition)
+    assert doc(page) == work and OLD not in versions(page.locator(version))
+    settled(page, "version chosen")
+    assert page.evaluate(current, other) > 0
+    page.click("#undo")
+    page.wait_for_timeout(200)
+    assert doc(page) == other and versions(page.locator(version))[0] == OLD and page.evaluate(current) == 0
+    finish(page)
+
+    # With the version there is no way back to the original in the list. It comes with the old save, in the place of this work.
+    page = waiting(work)
+    assert OLD not in versions(page.locator(version))
+    page.evaluate("text=>openWork(text)", json.dumps(other))
+    page.wait_for_function("()=>vfxEasy.document.cues[0]&&!vfxEasy.document.cues[0].options.edition")
+    settled(page, "replaced")
+    assert doc(page) == other and page.evaluate(current, work) > 0
+    again(page, "replaced")
     page.click("#undo")
     page.wait_for_timeout(200)
     assert doc(page) == work and page.evaluate(current) == 0
     finish(page)
 
-    page = waiting()
-    page.evaluate("text=>openWork(text)", json.dumps(other))
-    page.wait_for_function("id=>(vfxEasy.document.cues[0]?.options.edition??null)===id", arg=other["cues"][0]["options"].get("edition"))
-    settled(page, "replaced")
-    assert doc(page) == other
-    again(page, "replaced")
-    finish(page)
-
     # A new seed plays on, from the first picture that has it.
-    page = waiting()
+    page = waiting(work)
     held, before = page.evaluate("""()=>{
       const find=s=>document.querySelector(s),now=[vfxEasy.time,plays.drawn.length];
       find('#vfx-seed-toggle').click();

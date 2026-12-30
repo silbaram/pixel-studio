@@ -10,7 +10,7 @@ import {shapeOf} from '../materials/material-cards.js';
 import {followFavorites} from '../materials/storage.js';
 import {REDRAWN} from '../../src/effects/basic-materials/edition.js';
 import {visibleOptions,setOption,styleRule} from '../../src/effects/material-options.js';
-import {putOptions,shownOption} from '../../src/effects/fog-size.js';
+import {isOldWeather,putEdition,resetOptions,shownOption,sizeState} from '../../src/effects/weather-size.js';
 import {conversionStatus,convertPart,restorePart} from './material-conversion.js';
 import {holdQuality,qualityDescription,qualityLabel,openQuality,adjustmentFrame} from '../materials/quality.js';
 import {heldQuality,setQuality} from '../../src/effects/material-parts/quality.js';
@@ -418,6 +418,7 @@ function commit(candidate,{focusId=selectedId,message='',redraw=true,record=true
   // How much of an assembly is shown depends on the time of its layer.
   $('#inspector .assembly-control')?.replaceWith(assemblyControl(selected(),effect));
   $('#inspector .placement output').textContent=transformReadout(selected());
+  refreshPlacement?.(selected());refreshSize?.(selected());
   if(!layerSlot)$('#stage-list .cue[aria-pressed="true"] small').textContent=cueSummary(selected());
  }
  if(layerSlot){
@@ -558,7 +559,7 @@ function transformReadout(cue){
  return (cue.follow?'본체에서 ':'')+'X '+cue.offsetX+'  Y '+cue.offsetY+' px · '+Number((p.scale*100).toFixed(1))+'% · '+p.rotation+'°';
 }
 function drawPlacement(root,cue,coordinates,showPivot,scaleField){
- const panel=el('div',undefined,'placement');
+ const panel=el('div',undefined,'placement'),shows=new Map();
  const placement=cue.placement??defaultPlacement;
  const status=el('output',transformReadout(cue));
  const heading=el('div',undefined,'placement-heading');
@@ -576,14 +577,16 @@ function drawPlacement(root,cue,coordinates,showPivot,scaleField){
  const pivots=coordinates?el('div',undefined,'placement-fields'):fields;
  for(const [key,label,min,max,step] of [['scale','배치 배율',.1,4,.001],['rotation','회전 (°)',-180,180,.1],['pivotX','중심 X (px)',-512,512,.001],['pivotY','중심 Y (px)',-512,512,.001]]){
   const parent=key==='scale'&&scaleField?scaleField:key.startsWith('pivot')?pivots:fields;
-  advancedInput(parent,label,placement[key],{min,max,step},value=>{
+  shows.set(key,advancedInput(parent,label,placement[key],{min,max,step},value=>{
    const ok=edit(d=>{
     const target=d.cues.find(c=>c.id===cue.id);
     target.placement={...defaultPlacement,...target.placement,[key]:value};
    },{redraw:false,keepTime:time});
    return ok;
-  });
+  }));
  }
+ // The size of the old weather is one of these numbers: see slider.
+ refreshPlacement=now=>{for(const [key,show] of shows)show((now.placement??defaultPlacement)[key]);};
  panel.append(heading,status,fields);
  if(coordinates){
   const more=el('details',undefined,'placement-more');
@@ -714,11 +717,35 @@ function drawComposition(){
   root.append(section);
  }
 }
-function slider(root,cue,option,label){const wrap=el('div',undefined,'option'),line=el('label',label),shown=shownOption(cue,option.key),value=el('output',String(shown)+(option.unit?' '+option.unit:'')),input=el('input');input.type='range';input.min=option.min;input.max=option.max;input.step=option.step??1;input.value=shown;input.setAttribute('aria-label',label);input.dataset.optionKey=option.key;line.append(value);input.oninput=()=>{const n=Number(input.value);value.textContent=n+(option.unit?' '+option.unit:'');note?.remove();edit(d=>changeSettings(d,cue.id,{[option.key]:n}),{redraw:false,coalesce:cue.id+option.key});};wrap.append(line,input);
- // An old fog may have a size that was never seen: see src/effects/fog-size.js.
- const note=shown===cue.options[option.key]?null:el('p','저장된 크기 '+cue.options[option.key]+'배는 이 그림에 적용된 적이 없어 지금도 '+shown+'배로 보입니다. 여기서 크기를 바꾸면 적용됩니다.','subtle');
- if(note)wrap.append(note);
+function slider(root,cue,option,label){const wrap=el('div',undefined,'option'),line=el('label',label),shown=shownOption(cue,option.key),value=el('output',String(shown)+(option.unit?' '+option.unit:'')),input=el('input');input.type='range';input.min=option.min;input.max=option.max;input.step=option.step??1;input.value=shown;input.setAttribute('aria-label',label);input.dataset.optionKey=option.key;line.append(value);input.oninput=()=>{const n=Number(input.value);value.textContent=n+(option.unit?' '+option.unit:'');edit(d=>changeSettings(d,cue.id,{[option.key]:n}),{redraw:false,coalesce:cue.id+option.key});};wrap.append(line,input);
+ if(option.key==='studioScale'&&isOldWeather(cue)){
+  // The same number as the scale of the placement, which may be set there or on the canvas.
+  const note=el('div',undefined,'size-note');wrap.append(note);
+  refreshSize=now=>{const size=shownOption(now,option.key);input.value=size;value.textContent=size;note.replaceChildren(...sizeNote(now));};
+  refreshSize(cue);
+ }
  root.append(wrap);}
+/** What a stored size of the old weather means for its picture, where that is not plain to see. See src/effects/weather-size.js. */
+function sizeNote(cue){
+ const stored=cue.options.studioScale,size=shownOption(cue,'studioScale'),state=sizeState(cue),line=text=>el('p',text,'subtle');
+ if(state==='unseen')return [line('저장된 크기 '+stored+'배는 이 그림에 적용된 적이 없어 지금도 '+size+'배로 보입니다. 여기서 크기를 바꾸면 적용됩니다.')];
+ if(state==='split')return [line('저장된 크기 '+stored+'배는 앞쪽 입자에만 적용되어 배경은 따로 보입니다. 저장할 때의 모습이라 그대로 두었습니다. 크기를 바꾸면 전체가 함께 바뀝니다.'),
+  button('전체를 '+size+'배로 맞추기',()=>edit(d=>changeSettings(d,cue.id,{studioScale:size}),{persistFirst:true,message:'배경과 입자를 '+size+'배로 맞췄습니다. 실행 취소로 되돌릴 수 있습니다.'}),'match-size')];
+ if(state==='marked')return [line('이 크기는 1.7 개발 중 한 버전만 읽는 방식으로 저장되어 있습니다. 그대로 두면 그림이 바뀌지 않지만 그 전 버전에서는 열리지 않습니다. 크기를 다시 정하면 이전 버전도 읽는 방식으로 바뀝니다.'),olderButton()];
+ return cue.placement&&cue.placement.scale!==1?[line('이 크기는 「배치 배율」로 저장되어 이전 버전의 Studio에서도 같은 그림으로 열립니다.')]:[];
+}
+// A copy for the versions before a choice or a mark that they do not know. The work itself stays as it is.
+function olderButton(){
+ const older=button('이전 버전에서 열 파일로 저장',()=>{
+  const strays=doc.cues.some(c=>c.options.margin&&effectById(c.effect)?.kit),marked=doc.cues.some(c=>c.options.resize);
+  downloadBlob(new Blob([serializeGuidedDocument(withoutRoom(doc))],{type:'application/json'}),doc.id+'.older.guided.json');
+  notice((strays?'「'+strayWords.label+'」'+josa(strayWords.label,'을')+' 모두 끈 복사본을':'이전 버전에서 열 복사본을')+' 따로 저장했습니다. '+
+   (marked?'안개는 지금 크기 그대로 「배치 배율」에 옮겨 담았습니다. 줄인 안개는 경계가 조금 더 또렷합니다. 이전 버전에서는 「크기」 대신 「배치 배율」로 조절하세요. ':'')+
+   (doc.beats||doc.cues.some(c=>c.follow)?'기준 연결은 풀고, 다른 레이어를 따라가던 줄은 시작할 때 자리에 고정했습니다. ':'')+'지금 작업은 그대로입니다. 이전 버전에 없는 재료가 들어 있으면 거기서 열리지 않습니다.');
+ });
+ older.id='save-older';older.title='이 선택을 모르는 이전 버전의 Studio에서도 열리도록 고친 복사본을 파일로 저장합니다. 그 버전에 없는 재료가 들어 있으면 열리지 않습니다.';
+ return older;
+}
 const simpleLabels={studioScale:'크기',radius:'본체 크기',size:'입자 크기',studioGlow:'빛 강도',glow:'빛 강도',studioOpacity:'선명도',opacity:'선명도'};
 function paletteControl(root,cue,option){const wrap=el('div',undefined,'option');wrap.append(el('label',option.key==='palette'?'색상':option.label));if(option.type==='select'){const select=el('select');for(const value of option.values)select.add(new Option(({fire:'불꽃색',ice:'얼음색',violet:'보라색'})[value]??value,value));select.value=cue.options[option.key];select.setAttribute('aria-label','색상');select.onchange=()=>edit(d=>d.cues.find(c=>c.id===cue.id).options[option.key]=select.value);wrap.append(select);}else if(option.type==='palette'){const presets=el('div',undefined,'palette-presets');const presetColors={fire:['#4a1712','#ff650d','#fff3a6'],ice:['#121e4a','#18c9f4','#e5ffff'],violet:['#29124a','#d127ed','#ffe8ff']};for(const [key,label]of [['fire','불꽃색'],['ice','얼음색'],['violet','보라색']])presets.append(button(label,()=>edit(d=>{const c=d.cues.find(c=>c.id===cue.id),colors=presetColors[key],length=c.options[option.key].length;c.options[option.key]=Array.from({length},(_,i)=>{const t=i/(length-1)*2,a=Math.min(1,Math.floor(t)),u=t-a;return '#'+[1,3,5].map(p=>Math.round(parseInt(colors[a].slice(p,p+2),16)*(1-u)+parseInt(colors[a+1].slice(p,p+2),16)*u).toString(16).padStart(2,'0')).join('');});})));wrap.append(presets);const chips=el('div',undefined,'color-chips');cue.options[option.key].forEach((color,i)=>{const input=el('input');input.type='color';input.value=color;input.setAttribute('aria-label',option.label+' '+(i+1));input.oninput=()=>edit(d=>d.cues.find(c=>c.id===cue.id).options[option.key][i]=input.value,{redraw:false,coalesce:cue.id+option.key+i});chips.append(input);});wrap.append(chips);}else{const input=el('input');input.type='color';input.value=cue.options[option.key];input.setAttribute('aria-label',option.label);input.oninput=()=>edit(d=>d.cues.find(c=>c.id===cue.id).options[option.key]=input.value,{redraw:false,coalesce:cue.id+option.key});wrap.append(input);}root.append(wrap);}
 function advancedInput(root,label,value,spec,onchange){
@@ -748,7 +775,7 @@ function advancedInput(root,label,value,spec,onchange){
  // A value that another control changed.
  return next=>{if(next!==value){value=next;show();}};
 }
-let refreshLayerTiming=null,refreshLinks=null;
+let refreshLayerTiming=null,refreshLinks=null,refreshPlacement=null,refreshSize=null;
 function adjustLayer(cue,part){
  playing=false;updateTransport();
  const client=createRenderClient();
@@ -927,7 +954,7 @@ function drawInspector(){
  refreshConversion=null;
  refreshLayerTiming=null;
  refreshLinks=null;
- refreshKit=null;
+ refreshKit=refreshPlacement=refreshSize=null;
  $('#export-selected-particle').hidden=!selected();
  $('#selected-export-info').hidden=!selected();
  const root=$('#inspector'),cue=selected();
@@ -961,7 +988,7 @@ function drawInspector(){
  // A ring with the values of an effect is drawn the same in every version: only the plain ring has something to choose there.
  const preset=effect.material==='ring'&&ringPreset(cue.options.profile),edition=preset?null:editionControl(effect.id,titleOf(effect),cue.options.edition,id=>{
   if(!mayDropAssembly(cue.id,'그림 버전을 바꾸면'))return false;
-  if(!edit(d=>{const c=d.cues.find(c=>c.id===cue.id);dropAssembly(c);if(id)putOptions(c,{edition:id});else setEdition(c.options);},{persistFirst:true,
+  if(!edit(d=>{const c=d.cues.find(c=>c.id===cue.id);dropAssembly(c);putEdition(c,id);},{persistFirst:true,
    message:(id?editionLabel(effect.id,id,cue.options.style)+' 버전을 적용했습니다.':'이전 저장본의 그림으로 되돌렸습니다.')+' 실행 취소로 바꿀 수 있어요.'}))return false;
   root.querySelector('.edition-control select')?.focus({preventScroll:true});
  },cue.options.style);
@@ -974,11 +1001,7 @@ function drawInspector(){
    message:(value?(effect.kit?'멀리 가는 조각까지 담게 그림 영역을 넓혔습니다.':'위아래 여백을 넓혔습니다.'):effect.kit?'예전 출력 크기로 되돌렸습니다.':'원래 출력 크기로 되돌렸습니다.')+' 실행 취소로 바꿀 수 있어요.'}))return false;
   root.querySelector('.margin-control input')?.focus({preventScroll:true});
  },effect.kit?kitStrays(cue)&&strayWords:undefined,kitMargin(effect.id));
- const older=effect.kit&&cue.options.margin?button('이전 버전에서 열 파일로 저장',()=>{
-  downloadBlob(new Blob([serializeGuidedDocument(withoutRoom(doc))],{type:'application/json'}),doc.id+'.older.guided.json');
-  notice('「'+strayWords.label+'」'+josa(strayWords.label,'을')+' 모두 끈 복사본을 따로 저장했습니다. '+(doc.beats||doc.cues.some(c=>c.follow)?'기준 연결은 풀고, 다른 레이어를 따라가던 줄은 시작할 때 자리에 고정했습니다. ':'')+'지금 작업은 그대로입니다. 이전 버전에 없는 재료가 들어 있으면 거기서 열리지 않습니다.');
- }):null;
- if(older){older.id='save-older';older.title='이 선택을 모르는 이전 버전의 Studio에서도 열리도록, 모든 레이어에서 끈 복사본을 파일로 저장합니다. 그 버전에 없는 재료가 들어 있으면 열리지 않습니다.';}
+ const older=effect.kit&&cue.options.margin?olderButton():null;
  if(margin&&!effect.kit)(settings??root).append(margin);
  if(qualityDescription(effect.part?.id)){
   const adjust=button('보정 강도 조절',()=>adjustLayer(cue,effect.part),'adjust-quality');
@@ -1095,7 +1118,7 @@ function drawInspector(){
  else advanced.append(el('p','현재 사건: '+cue.trigger+' / 위치: '+cue.attachment+(cue.reason?' / 종료 이유: '+cue.reason:'')+'. 안내형 조립기에서 사건을 세밀하게 편집할 수 있습니다.'));
  advanced.append(el('p','크기·시간의 극단적인 조합은 효과를 자를 수 있습니다. 원본 자체의 여러 동작을 구간별로 분리하는 기능은 아닙니다.'));
  if(effect.unsupportedOptions?.length)advanced.append(el('p','미지원 원본 옵션: '+effect.unsupportedOptions.map(o=>typeof o==='string'?o:o.key+' ('+o.reason+')').join(' · ')));
- const reset=button('이 효과 옵션을 기본값으로',()=>{if(mayDropAssembly(cue.id,'옵션을 기본값으로 되돌리면'))edit(d=>{const c=d.cues.find(c=>c.id===cue.id);if(effect.kit){resetKit(d,cue.id);return;}dropAssembly(c);c.options=clone(createDefaultCue(cue.effect,cue.id).options);});}, '');reset.style.marginTop='14px';if(!effect.sourceKind)advanced.append(reset);root.append(advanced);
+ const reset=button('이 효과 옵션을 기본값으로',()=>{if(mayDropAssembly(cue.id,'옵션을 기본값으로 되돌리면'))edit(d=>{const c=d.cues.find(c=>c.id===cue.id);if(effect.kit){resetKit(d,cue.id);return;}dropAssembly(c);resetOptions(c,clone(createDefaultCue(cue.effect,cue.id).options));});}, '');reset.style.marginTop='14px';if(!effect.sourceKind)advanced.append(reset);root.append(advanced);
  const remove=button(layerSlot?'레이어 삭제':'효과 삭제',()=>edit(d=>{removeLayers(d,[cue.id]);pruneStageSources(d);},{message:'효과를 삭제했어요. 실행 취소로 되돌릴 수 있습니다.'+removeLayers(clone(doc),[cue.id])}),'danger');if(layerSlot)timelineActions.append(remove);
  else{remove.style.marginTop='20px';root.append(remove);}
 }
@@ -1187,7 +1210,11 @@ function openNodes(){
     const target=next.cues.find(c=>c.id===cue.id);
     // The time of a separate material follows its movement, as it does in the panel of the layer.
     if(effect.kit)changeSettings(next,cue.id,draft.options);
-    else target.options=clone(draft.options);
+    else{
+     // The size of the old weather is in its placement.
+     target.options=clone(draft.options);
+     if(draft.placement)target.placement=clone(draft.placement);else delete target.placement;
+    }
     target.enabled=draft.enabled;
    }
    commit(next,{focusId:cue.id,keepTime:layerSlot?time:null,message:copied?'이 구간용 복제본에 적용했습니다.':'노드 변경을 적용했습니다.'});

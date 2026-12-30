@@ -3,7 +3,7 @@
 // that somebody chose.
 import {defaultPlacement,placementLimits} from './placement.js';
 import {kitEffect,kitPoster,kitRoomy} from '../effects/kit-materials.js';
-import {drawnScale,putOptions} from '../effects/fog-size.js';
+import {isOldWeather} from '../effects/weather-size.js';
 import {momentsOf} from '../effects/assembly/model.js';
 
 /** Whether nothing of a layer may be left out or drawn smaller in a sheet unless somebody chose that: an assembly of modules, and a separate
@@ -46,9 +46,9 @@ export function scaledCue(cue,scale){
   const next=structuredClone(cue),{options}=next;
   next.offsetX=whole(cue.offsetX*scale);next.offsetY=whole(cue.offsetY*scale);
   for(const key of next.motion??[]){key.x*=scale;key.y*=scale;}
-  if(typeof options.studioScale==='number'){
+  if(typeof options.studioScale==='number'&&!isOldWeather(cue)){
     // Drawn anew at that size, exactly as with its own setting.
-    putOptions(next,{studioScale:Math.round(drawnScale(next)*scale*1e4)/1e4});
+    options.studioScale=Math.round(options.studioScale*scale*1e4)/1e4;
     if(next.placement){next.placement.pivotX*=scale;next.placement.pivotY*=scale;}
     return options.studioScale<smallest(cue)?null:next;
   }

@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from browser_tools import chromium, studio_server
+from old_saves import OLD, open_work, versions
 from playback_checks import current, missing, version, watch, works
 from smoke_masses_checks import doc, errors, open_page, ready
 
@@ -39,7 +40,7 @@ def every_frame(page, name):
     assert whole == rounds, name
 
 
-def no_old_picture(page, name, candidate):
+def no_old_picture(page, name, plain, candidate):
     """Stop or change something in the middle of a round. The last picture belongs to what is set now."""
     def settled(what):
         # A new seed plays on from where it was.
@@ -59,13 +60,29 @@ def no_old_picture(page, name, candidate):
     seek = "at=>{const s=document.querySelector('#seek');s.value=at;s.dispatchEvent(new Event('input'))}"
     during(lambda: page.evaluate(seek, .9), "seek back")
     during(lambda: page.evaluate("s=>{const f=eval(s);for(const at of [1.3,.4,1.21,.4,1.21])f(at)}", "("+seek+")"), "seek to and fro")
-    sent = doc(page)
-    during(lambda: page.select_option(version, ""), "original chosen")
-    assert "edition" not in doc(page)["cues"][0]["options"]
-    page.evaluate(seek, 1.21)
-    settled("original at the same time")
-    during(lambda: page.click("#undo"), "undo")
-    assert doc(page) == sent and page.input_value(version) == candidate
+    sent, choice = doc(page), page.locator(version)
+
+    def swapped(what, action, now, before):
+        """The other drawing comes in the middle of a round, and at one and the same time it is not the picture of before."""
+        during(action, what)
+        assert doc(page) == now and page.input_value(version) == now["cues"][0]["options"].get("edition", ""), (name, what)
+        page.evaluate(seek, 1.21)
+        settled(what+" at the same time")
+        assert page.evaluate(current, before) > 0, (name, what)
+
+    # The list of a layer with a version has no way back to the original. Only a work saved before there were versions has that drawing,
+    # and its list names it until a version is chosen.
+    confirmed = versions(choice)
+    assert OLD not in confirmed
+    swapped("original opened", lambda: open_work(page, plain), plain, sent)
+    assert versions(choice) == [OLD, *confirmed]
+    swapped("version chosen", lambda: page.select_option(version, candidate), sent, plain)
+    assert versions(choice) == confirmed
+    swapped("version undone", lambda: page.click("#undo"), plain, sent)
+    assert versions(choice) == [OLD, *confirmed]
+    swapped("version again", lambda: page.click("#redo"), sent, plain)
+    swapped("undone again", lambda: page.click("#undo"), plain, sent)
+    swapped("undo", lambda: page.click("#undo"), sent, plain)
     page.click("#vfx-seed-toggle")
     during(lambda: (page.fill("#vfx-seed", "40"), page.click("#vfx-seed-apply")), "seed")
     page.evaluate(seek, 1.21)
@@ -97,8 +114,8 @@ with studio_server(isolated=True) as base, chromium() as browser, TemporaryDirec
             assert doc(page) == document
             every_frame(page, f"{kind} {form}")
             if form == "candidate":
-                no_old_picture(page, kind, edition)
+                no_old_picture(page, kind, plain, edition)
             page.evaluate("localStorage.clear()")
             page.close()
-        print("PASS", kind, "original and candidate: every 1/30 s on the canvas in", rounds, "rounds, no old picture after a pause, seek, version, undo, seed or colour")
+        print("PASS", kind, "original and candidate: every 1/30 s on the canvas in", rounds, "rounds, no old picture after a pause, seek, an old save, a version, undo and redo, seed or colour")
     assert not errors, errors

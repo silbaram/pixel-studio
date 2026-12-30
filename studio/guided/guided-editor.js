@@ -5,8 +5,7 @@ import {effectStatusReport} from '../../src/effects/effect-status.js';
 import {createVerificationModel,verificationFilters,verificationStageLabels,verificationStatusLabel,verificationStageDetail,matchesVerification,verificationSummary} from './verification-status.js';
 import {catalog,guidedEffect,cueDurationLimit,createDefaultGuidedDocument,createDefaultCue,validateGuidedDocument,parseGuidedDocument,serializeGuidedDocument,compileGuidedDocument} from '../../src/core/guided-authoring.js';
 import {visibleOptions} from '../../src/effects/material-options.js';
-import {putOptions,shownOption} from '../../src/effects/fog-size.js';
-import {setEdition} from '../../src/effects/material-parts/editions.js';
+import {putEdition,resetOptions,shownOption} from '../../src/effects/weather-size.js';
 import {editionControl} from '../materials/editions.js';
 import {setAssembly} from '../../src/effects/assembly/model.js';
 import {changeSettings,resetKit} from '../easy/easy-model.js';
@@ -52,10 +51,10 @@ function drawEffectOptions(row,cue,effect){
  const header=document.createElement('div');header.className='option-heading';const title=document.createElement('h4');title.textContent='효과 옵션';const reset=document.createElement('button');reset.textContent='옵션 기본값 복원';reset.setAttribute('aria-label',cue.id+' reset options');reset.onclick=()=>{
   const {assembly}=cue.options;
   if(assembly&&!window.confirm('옵션을 기본값으로 되돌리면 이 효과에 조립한 「'+assembly.name+'」'+josa(assembly.name,'이')+' 지워집니다. 계속할까요?'))return;
-  edit(next=>{const c=next.cues.find(c=>c.id===cue.id);if(assembly)setAssembly(c,null,effect.upstream.duration);if(effect.kit)resetKit(next,cue.id);else c.options=clone(createDefaultCue(cue.effect,cue.id).options);});
+  edit(next=>{const c=next.cues.find(c=>c.id===cue.id);if(assembly)setAssembly(c,null,effect.upstream.duration);if(effect.kit)resetKit(next,cue.id);else resetOptions(c,clone(createDefaultCue(cue.effect,cue.id).options));});
  };header.append(title,reset);row.append(header);
  if(cue.options.assembly){const note=document.createElement('p');note.className='hint';note.textContent='「'+cue.options.assembly.name+'」 조립입니다. 재료와 모듈은 VFX 제작이나 스킬 제작의 「재료 · 모듈 편집」에서 바꿉니다.';row.append(note);}
- const edition=ring?null:editionControl(effect.id,effect.label,cue.options.edition,id=>edit(next=>{const c=next.cues.find(c=>c.id===cue.id);if(id)putOptions(c,{edition:id});else setEdition(c.options);}),cue.options.style);if(edition)row.append(edition);
+ const edition=ring?null:editionControl(effect.id,effect.label,cue.options.edition,id=>edit(next=>putEdition(next.cues.find(c=>c.id===cue.id),id)),cue.options.style);if(edition)row.append(edition);
  const groups=[['upstream-declared','효과 옵션'],['studio-transform','Studio 공통 변환'],['studio-existing','기존 Studio 옵션']];
  for(const [provenance,label]of groups){const options=visibleOptions(effect,cue).filter(o=>(o.provenance??'studio-existing')===provenance);if(!options.length)continue;const section=document.createElement('section');section.className='option-section';section.dataset.provenance=provenance;const heading=document.createElement('h4');heading.textContent=label;const grid=document.createElement('div');grid.className='option-grid';for(const option of options)grid.append(field(cue.id+' '+option.label+(option.unit?' ('+option.unit+')':''),shownOption(cue,option.key),option,v=>edit(next=>changeSettings(next,cue.id,{[option.key]:v}))));section.append(heading,grid);row.append(section);}
  if(effect.upstream){const details=document.createElement('details'),summary=document.createElement('summary'),content=document.createElement('pre');summary.textContent='원본 선언 · 출처 확인';content.textContent=JSON.stringify(effect.upstream,null,2);details.append(summary,content);row.append(details);}

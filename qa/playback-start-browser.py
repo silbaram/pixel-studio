@@ -64,7 +64,7 @@ with studio_server(isolated=True) as base, chromium() as browser, TemporaryDirec
         assert first[0] == 0 and len(waited) > 10 and not any(waited), (address, first, waited)
         finish(page)
     print("PASS a late worker costs no time, in the VFX and in the skill editor")
-    interrupted(lambda: late_worker(browser, base, found["dust"][1]), found["dust"][1], found["dust"][0])
+    interrupted(lambda work: late_worker(browser, base, work), found["dust"][1], found["dust"][0])
     print("PASS stop, seek, version, undo, another file and seed while the clock waits")
     for kind, pair in found.items():
         for form, work in zip(("original", "new drawing"), pair):

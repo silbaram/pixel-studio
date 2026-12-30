@@ -118,6 +118,6 @@ with studio_server(isolated=True) as base, TemporaryDirectory() as target:
                 seen(page)
                 finish(page)
         print("PASS a pause of the screen anywhere in the opening")
-        interrupted(lambda: in_the_pause(browser, base, found["dust"][1]), found["dust"][1], found["dust"][0])
+        interrupted(lambda work: in_the_pause(browser, base, work), found["dust"][1], found["dust"][0])
         print("PASS stop, seek, version, undo, another file and seed during the pause")
     assert not errors, errors

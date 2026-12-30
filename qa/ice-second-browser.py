@@ -1,9 +1,10 @@
-"""The second drawings of the splinters of the ice spikes and of the snow of the blizzard, beside the originals and the first drawings. Three pictures on the page in the clock of the original, still and playing links, what the page counts, the same picture in the editor before both backgrounds for the files of all three, the way back, reload, save and the sheet. The second ones are confirmed and chosen by hand in every place, and the first ones are in no list. While a file holds a version that takes the place of the correction of the splinters, the button of its strength is off, says why and keeps the number, in the editor, in the material library and in the dialog that adds a bundle. With the original it works as before, and so do those of other layers with a version."""
+"""The second drawings of the splinters of the ice spikes and of the snow of the blizzard, beside the originals and the first drawings. Three pictures on the page in the clock of the original, still and playing links, what the page counts, the same picture in the editor before both backgrounds for the files of all three, the way back, reload, save and the sheet. The second ones are confirmed and chosen by hand in every place, and the first ones are in no list. While a file holds a version that takes the place of the correction of the splinters, the button of its strength is off, says why and keeps the number, in the editor, in the material library and in the dialog that adds a bundle. With the original, which only a work or a bundle saved without a version has, it works as before, and so do those of other layers with a version."""
 import json
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from browser_tools import chromium, studio_server
+from old_saves import OLD, open_work, versions, without_version
 from smoke_compare_checks import SETTLED, chosen_everywhere, compare_page, version, work_file
 from smoke_masses_checks import capture, doc, errors, open_page, ready
 
@@ -26,7 +27,7 @@ effects = {
 }
 names = [e["name"] for e in effects.values()]
 part, plain_part = "ice/ice-spikes#bits-draw", "explosions/big-explosion#fire"
-note, choice = "보정 강도는 원본 그림에만 적용됩니다.", ".edition-control select"
+note, choice, unused = "이 그림 버전은 윤곽까지 새로 그려서 보정 강도를 쓰지 않습니다.", ".edition-control select", "(이 버전에서는 안 씀)"
 
 
 def counted(browser, base):
@@ -61,13 +62,13 @@ def switched_off(button, held, strength=None):
         return
     said = page.locator("#"+button.get_attribute("aria-describedby"))
     text = said.inner_text()
-    assert button.is_disabled() and said.is_visible() and text.startswith(note) and (f"저장된 {strength}%는 그대로 두며" in text) == bool(strength), text
+    assert button.is_disabled() and said.is_visible() and text.startswith(note) and (f"저장된 {strength}%는 지우지 않고 그대로 둡니다." in text) == bool(strength), text
     box, room = said.bounding_box(), page.viewport_size["width"]
     assert box["width"] > 60 and box["x"] >= 0 and box["x"]+box["width"] <= room, (box, room)
 
 
 def strength_in_the_editor(browser, base, target):
-    """The file of each of the two versions with 40 %. The button is off, the way back is the original with 40 %, there it can be set, and undo brings all of it back."""
+    """The file of each of the two versions with 40 %. The button is off. In the same work from before there were versions the original has the 40 %, there it can be set, and undo brings all of it back."""
     prints = """async quality=>{
       const {compileGuidedDocument}=await import('/src/core/guided-authoring.js'),{renderProject}=await import('/src/core/runtime.js'),doc=structuredClone(vfxEasy.document);
       if(quality)doc.cues[0].options.quality.strength=quality;
@@ -101,8 +102,11 @@ def strength_in_the_editor(browser, base, target):
         button.click(force=True)
         button.evaluate("el=>{el.focus();el.click();}")
         assert not page.locator("#quality-dialog").count() and doc(page) == sent
-        page.select_option(version, "")
+        confirmed = [effects["spikes"]["label"]]
+        assert versions(page.locator(version)) == [*confirmed, *([effects["spikes"]["earlier"]["label"]] if form == "first" else [])]
+        open_work(page, without_version(sent))
         ready(page)
+        assert versions(page.locator(version)) == [OLD, *confirmed]
         switched_off(button, False)
         assert "보정 40%" in title.inner_text() and "원본에서만" not in page.inner_text("#inspector") and not page.locator(".quality-held").count()
         old = page.evaluate(prints, None)
@@ -128,7 +132,7 @@ def strength_in_the_editor(browser, base, target):
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         page.evaluate("localStorage.clear()")
         page.close()
-    print("PASS the strength in the editor: off with both versions, kept, back with the original, undo, reload")
+    print("PASS the strength in the editor: off with both versions, kept, in use with the original of an old save, undo, reload")
 
 
 def strength_in_the_library(browser, base):
@@ -139,7 +143,9 @@ def strength_in_the_library(browser, base):
     page.evaluate("""async ([own,other])=>{
       const {newBundle}=await import('/src/effects/material-parts/bundle.js'),{saveBundle}=await import('/studio/materials/storage.js');
       const quality=strength=>({version:'enhanced-v2',strength});
-      saveBundle(localStorage,{...newBundle(),name:'보정 시험',timing:'original',layers:[{id:own,hidden:false,delay:0,edition:'heaped-splinters',quality:quality(40)},{id:other,hidden:false,delay:0,edition:'fanned-fire',quality:quality(60)}]});
+      // The second is the same from before the layer had a version, which is the only way to its original.
+      for(const [name,edition] of [['보정 시험',{edition:'heaped-splinters'}],['버전 이전 묶음',{}]])
+        saveBundle(localStorage,{...newBundle(),name,timing:'original',layers:[{id:own,hidden:false,delay:0,...edition,quality:quality(40)},{id:other,hidden:false,delay:0,edition:'fanned-fire',quality:quality(60)}]});
     }""", [part, plain_part])
     page.reload()
     page.click("#shelf")
@@ -150,13 +156,18 @@ def strength_in_the_library(browser, base):
     assert rows.count() == 2
     switched_off(own.locator(".adjust-quality"), True, 40)
     switched_off(other.locator(".adjust-quality"), False)
-    assert "보정 40% (원본에서만)" in own.locator(".pick").inner_text() and "원본에서만" not in other.inner_text()
+    assert "보정 40% "+unused in own.locator(".pick").inner_text() and unused not in other.inner_text()
+    label = effects["spikes"]["label"]
+    assert versions(own.locator(choice)) == [label]
     own.locator(".pick").click()
     switched_off(page.locator("#single-quality"), True, 40)
     capture(page, f"{tool}-strength-library")
-    own.locator(choice).select_option("")
+    page.click("#shelf")
+    page.locator("#items .line", has_text="버전 이전 묶음").locator("button.primary").click()
+    page.wait_for_function("p=>document.querySelector(`#layers .layer[data-id=\"${p}\"] .edition-control select`)?.value===''", arg=part)
+    assert versions(own.locator(choice)) == [OLD, label]
     switched_off(own.locator(".adjust-quality"), False)
-    # A change to a row shows the whole bundle. The layer alone is one press away.
+    # Another bundle shows all of itself. The layer alone is one press away.
     own.locator(".pick").click()
     switched_off(page.locator("#single-quality"), False)
     assert not page.locator(".quality-held").count() and "보정 40%" in page.inner_text("#single-quality")
@@ -164,6 +175,13 @@ def strength_in_the_library(browser, base):
     page.wait_for_selector('#quality-dialog[aria-busy="false"]')
     assert page.input_value("#quality-strength") == "40"
     page.click("#quality-close")
+    # The version takes the strength out of use here too, and undo gives it back.
+    own.locator(choice).select_option("heaped-splinters")
+    assert versions(own.locator(choice)) == [label]
+    switched_off(own.locator(".adjust-quality"), True, 40)
+    page.click("#undo")
+    assert versions(own.locator(choice)) == [OLD, label]
+    switched_off(own.locator(".adjust-quality"), False)
     page.click("#undo")
     switched_off(own.locator(".adjust-quality"), True, 40)
     other.locator(".pick").click()
@@ -185,7 +203,9 @@ def strength_in_the_library(browser, base):
     button, said = (lines.nth(0).locator(s).bounding_box() for s in (".adjust-quality", ".quality-held"))
     assert 0 <= said["y"]-button["y"]-button["height"] < 14, (button, said)
     capture(page, f"{tool}-strength-dialog")
-    lines.nth(0).locator(choice).select_option("")
+    assert versions(lines.nth(0).locator(choice)) == [label]
+    page.select_option("#part-saved", label="내 묶음 · 버전 이전 묶음 · 2개")
+    assert lines.count() == 2 and versions(lines.nth(0).locator(choice)) == [OLD, label]
     switched_off(lines.nth(0).locator(".adjust-quality"), False)
     assert not page.locator("#part-list .quality-held").count() and lines.nth(0).locator(".adjust-quality").inner_text() == "보정 40%"
     page.select_option("#part-saved", label="내 묶음 · 보정 시험 · 2개")

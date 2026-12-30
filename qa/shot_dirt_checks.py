@@ -4,6 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 from browser_tools import chromium, studio_server
+from old_saves import OLD, open_work, versions, without_version
 from second_draft_checks import drawn, playing_link
 from smoke_masses_checks import capture, complete_effect, doc, errors, layer_editor, material_page, open_page, ready
 
@@ -91,7 +92,8 @@ def compare_page(browser, base, case):
 
 
 def review_file(browser, base, target, case, kind, form):
-    """A work file of the comparison page: the same picture in the editor, the original and back, undo, reload, save, sheet."""
+    """A work file of the comparison page: the same picture in the editor, the other drawing and back, undo, reload, save, sheet. The original
+    is in no list. It is there in the file of the original, and for the others in the same work without a version, saved before there were any."""
     # The ball has left the picture before frame 15.
     seed, frames = case["seeds"][1], [4, 6, 11] if kind == "ball" else case["frames"][1:4]
     page = open_page(browser)
@@ -112,18 +114,33 @@ def review_file(browser, base, target, case, kind, form):
     page.wait_for_function("vfxEasy.document.cues.length===1")
     ready(page)
     assert doc(page) == sent and page.input_value(version) == options.get("edition", "")
-    assert page.locator(version+" option").all_inner_texts() == ["원본", *(case.get("offered", [case["label"]]) if kind == "whole" else [case["label"]])]
+    choice, listed = page.locator(version), case.get("offered", [case["label"]]) if kind == "whole" else [case["label"]]
+    assert versions(choice) == [*([] if form == "candidate" else [OLD]), *listed]
     now = page.evaluate(drawn, frames)
     assert now == page.evaluate(compared, [case["name"], kind, seed, form, frames])
     capture(page, f"{case['page']}-editor-{kind}-{form}")
     if form == "candidate":
-        page.select_option(version, "")
+        old = without_version(sent)
+        open_work(page, old)
         ready(page)
         plain = page.evaluate(drawn, frames)
-        assert "edition" not in doc(page)["cues"][0]["options"] and plain != now
+        assert versions(choice) == [OLD, *listed] and page.input_value(version) == "" and plain != now
+        page.select_option(version, case["edition"])
+        ready(page)
+        assert doc(page) == sent and versions(choice) == listed and page.evaluate(drawn, frames) == now
         page.click("#undo")
         ready(page)
-        assert doc(page) == sent
+        assert doc(page) == old and versions(choice) == [OLD, *listed] and page.evaluate(drawn, frames) == plain
+        page.click("#undo")
+        ready(page)
+        assert doc(page) == sent and page.input_value(version) == case["edition"]
+    else:
+        page.select_option(version, case["edition"])
+        ready(page)
+        assert doc(page)["cues"][0]["options"]["edition"] == case["edition"] and versions(choice) == listed and page.evaluate(drawn, frames) != now
+        page.click("#undo")
+        ready(page)
+        assert doc(page) == sent and versions(choice) == [OLD, *listed]
     page.wait_for_timeout(900)
     page.reload()
     ready(page)

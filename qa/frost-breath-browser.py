@@ -4,6 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 from browser_tools import chromium, studio_server
+from old_saves import OLD, open_work, versions, without_version
 from second_draft_checks import drawn, playing_link
 from smoke_masses_checks import capture, complete_effect, doc, errors, layer_editor, material_page, open_page, ready
 
@@ -124,19 +125,27 @@ def review_file(browser, base, target, kind):
     page.set_input_files("#document-file", file)
     page.wait_for_function("vfxEasy.document.cues.length===1")
     ready(page)
-    names = lambda: page.locator(version+" option").all_inner_texts()
+    names = lambda: versions(page.locator(version))
     assert doc(page) == sent and page.input_value(version) == "clear-strands"
-    assert names() == ["원본", title] and title in page.inner_text("#inspector .selected-title")
+    assert names() == [title] and title in page.inner_text("#inspector .selected-title")
     later = page.evaluate(drawn, frames)
     assert later == page.evaluate(compared, [kind, seed, "clear-strands", frames])
     capture(page, "frost-breath-editor-"+kind)
     said = page.inner_text("#inspector .edition-control small")
     assert all(word in said for word in advice), said
-    page.select_option(version, "")
+    # The original is in no list. The same work from before there were versions has it, until the version is chosen there.
+    old = without_version(sent)
+    open_work(page, old)
     ready(page)
-    assert "edition" not in doc(page)["cues"][0]["options"] and page.input_value(version) == "" and names() == ["원본", title]
+    assert page.input_value(version) == "" and names() == [OLD, title]
     plain = page.evaluate(drawn, frames)
     assert plain == page.evaluate(compared, [kind, seed, None, frames]) and plain != later
+    page.select_option(version, "clear-strands")
+    ready(page)
+    assert doc(page) == sent and names() == [title] and page.evaluate(drawn, frames) == later
+    page.click("#undo")
+    ready(page)
+    assert doc(page) == old and names() == [OLD, title] and page.evaluate(drawn, frames) == plain
     page.click("#undo")
     ready(page)
     assert doc(page) == sent and page.input_value(version) == "clear-strands"
@@ -165,7 +174,7 @@ with studio_server(isolated=True) as base, chromium() as browser, TemporaryDirec
     compare_page(browser, base)
     for kind in kinds:
         review_file(browser, base, target, kind)
-    print("PASS the four files of the review: same picture as the comparison, original again, undo, reload, save, sheet")
+    print("PASS the four files of the review: same picture as the comparison, the original of an old save, the version chosen there, undo, reload, save, sheet")
     material_page(browser, base, case)
     layer_editor(browser, base, case, target)
     complete_effect(browser, base, case)

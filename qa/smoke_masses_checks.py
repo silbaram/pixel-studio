@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import quote
 from zipfile import ZipFile
 from browser_tools import chromium, studio_server
+from old_saves import OLD, open_old_bundle, open_work, versions, without_version
 from second_draft_checks import playing_link, review_file
 
 version = ".edition-control select"
@@ -187,40 +188,52 @@ def compare_page(browser, base, case):
 
 
 def material_page(browser, base, case):
+    """A material starts with a confirmed version. The original is in no list: only a bundle that was saved without a version has it, until one is chosen."""
+    listed = [label for _, label in case["editions"]]
     for part in case["parts"]:
         page = open_page(browser)
         page.goto(base+"/pages/materials.html?part="+quote(part, safe=""))
         choice = page.locator("#single-variants "+version)
         choice.wait_for()
         picture = "()=>document.querySelector('#canvas').toDataURL()"
-        assert choice.input_value() == "" and choice.locator("option").all_inner_texts() == ["원본", *(label for _, label in case["editions"])]
-        before = page.evaluate(picture)
+        assert choice.input_value() and versions(choice) == listed
         choice.select_option(case["edition"])
         after = page.evaluate(picture)
-        assert after != before, part
-        choice.select_option("")
-        assert page.evaluate(picture) == before
-        choice.select_option(case["edition"])
-        assert page.evaluate(picture) == after
         capture(page, case["name"]+"-materials-"+part.split("#")[1]+"-"+case["edition"])
         page.click("#add")
-        assert page.locator(".layer "+version).input_value() == case["edition"]
+        row = page.locator(".layer "+version)
+        assert row.input_value() == case["edition"] and versions(row) == listed
         assert case["label"] in page.locator(".layer .pick small").inner_text()
         page.fill("#name", "연기 버전 시험")
         page.click("#save")
         page.reload()
-        page.locator(".layer "+version).wait_for()
-        assert page.locator(".layer "+version).input_value() == case["edition"]
-        page.locator(".layer "+version).select_option("")
-        assert page.locator(".layer "+version).input_value() == ""
+        row.wait_for()
+        assert row.input_value() == case["edition"]
+        # A bundle from before there were versions, in the place of this one, and one of its layers alone.
+        open_old_bundle(page, part)
+        alone, before = page.locator(".layer .pick"), page.evaluate(picture)
+        assert choice.input_value() == "" and versions(choice) == versions(row) == [OLD, *listed] and before != after, part
+        # A choice shows the whole bundle again. The layer alone is one press away.
+        choice.select_option(case["edition"])
+        assert row.input_value() == case["edition"]
+        alone.click()
+        assert page.evaluate(picture) == after and versions(choice) == versions(row) == listed, part
         page.click("#undo")
-        assert page.locator(".layer "+version).input_value() == case["edition"]
+        alone.click()
+        assert page.evaluate(picture) == before and versions(choice) == versions(row) == [OLD, *listed], part
+        # The row of the bundle has the same list.
+        row.select_option(case["edition"])
+        assert versions(row) == listed and row.input_value() == case["edition"]
+        page.click("#undo")
+        assert versions(row) == [OLD, *listed] and row.input_value() == ""
         page.evaluate("localStorage.clear()")
         page.close()
-    print("PASS", case["edition"], "material page, original again, saved bundle, undo")
+    print("PASS", case["edition"], "material page, saved bundle, a bundle from before with the original, undo")
 
 
 def layer_editor(browser, base, case, target):
+    """The same as a layer of the editor, with the work that was saved without a version for the original."""
+    listed = [label for _, label in case["editions"]]
     for part in case["parts"]:
         key = part.split("#")[1]
         page = open_page(browser)
@@ -228,20 +241,26 @@ def layer_editor(browser, base, case, target):
         page.wait_for_function("!!window.vfxEasy")
         page.click(f'#material-results button[data-id="{part}"]')
         page.wait_for_selector("#sample-variants "+version)
-        assert page.input_value("#sample-variants "+version) == ""
+        sample, choice = page.locator("#sample-variants "+version), page.locator("#inspector "+version)
+        first = sample.input_value()
+        assert first and versions(sample) == listed
         page.click("#sample-add")
         ready(page)
-        plain = doc(page)
-        assert "edition" not in plain["cues"][0]["options"] and page.input_value("#inspector "+version) == ""
+        new = doc(page)
+        assert new["cues"][0]["options"]["edition"] == choice.input_value() == first and versions(choice) == listed
+        plain = without_version(new)
+        open_work(page, plain)
+        ready(page)
+        assert choice.input_value() == "" and versions(choice) == [OLD, *listed]
         page.select_option("#inspector "+version, case["edition"])
         ready(page)
         chosen = doc(page)
         bare = json.loads(json.dumps(chosen))
-        assert bare["cues"][0]["options"].pop("edition") == case["edition"] and bare == plain
+        assert bare["cues"][0]["options"].pop("edition") == case["edition"] and bare == plain and versions(choice) == listed
         assert case["label"] in page.inner_text("#inspector .selected-title")
         capture(page, case["name"]+"-editor-"+key+"-"+case["edition"])
         page.click("#undo")
-        assert doc(page) == plain
+        assert doc(page) == plain and versions(choice) == [OLD, *listed]
         page.select_option("#inspector "+version, case["edition"])
         page.wait_for_timeout(900)
         page.reload()
@@ -253,8 +272,10 @@ def layer_editor(browser, base, case, target):
         download.value.save_as(saved)
         sheets = {}
         for name in [case["edition"], ""]:
-            page.select_option("#inspector "+version, name)
+            if not name:
+                open_work(page, plain)
             ready(page)
+            assert choice.input_value() == name
             if not page.is_visible("#export-selected-particle"):
                 page.click("#layer-export")
             with page.expect_download(timeout=60000) as download:
@@ -276,7 +297,7 @@ def layer_editor(browser, base, case, target):
         fresh.close()
         page.evaluate("localStorage.clear()")
         page.close()
-    print("PASS", case["edition"], "layer choice, undo, reload, file, sheet, original again")
+    print("PASS", case["edition"], "layer choice in an old save, undo, reload, file, sheet, and the sheet of the original")
 
 
 def complete_effect(browser, base, case):
@@ -289,21 +310,26 @@ def complete_effect(browser, base, case):
     page.click(f'#effect-grid [data-effect="{case["effect"]}"]')
     page.click("#confirm-pick")
     page.wait_for_selector("#inspector "+version)
-    plain = doc(page)
-    assert plain["cues"][-1]["effect"] == case["effect"] and "edition" not in plain["cues"][-1]["options"]
+    new, choice = doc(page), page.locator("#inspector "+version)
+    added, listed = new["cues"][-1], versions(choice)
+    assert added["effect"] == case["effect"] and added["options"]["edition"] == choice.input_value() and case["label"] in listed and OLD not in listed
+    # The original: this work, saved before the effect had versions.
+    plain = without_version(new, len(new["cues"])-1)
+    open_work(page, plain, added["id"])
+    assert choice.input_value() == "" and versions(choice) == [OLD, *listed]
     page.select_option("#inspector "+version, case["edition"])
     chosen = doc(page)
     assert chosen["cues"][-1]["options"]["edition"] == case["edition"] and chosen["cues"][:-1] == plain["cues"][:-1]
     capture(page, case["name"]+"-complete-effect-"+case["edition"])
-    page.select_option("#inspector "+version, "")
-    assert doc(page) == plain
+    page.click("#undo")
+    assert doc(page) == plain and choice.input_value() == "" and versions(choice) == [OLD, *listed]
     page.select_option("#inspector "+version, case["edition"])
     page.wait_for_timeout(900)
     page.reload()
     page.wait_for_function("!!window.vfxEasy")
     assert doc(page) == chosen
     page.close()
-    print("PASS", case["edition"], "complete effect choice, original again and reload")
+    print("PASS", case["edition"], "complete effect, choice in an old save, undo and reload")
 
 
 def run(case):

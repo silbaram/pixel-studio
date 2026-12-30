@@ -1,6 +1,7 @@
 import {particleCatalog,particleOptionSpecs,createParticleLabEmitter,createParticleLabPreview} from '../../src/effects/particle-lab.js';
 import {uniqueEmitterId,removeEmitterFromDocument,layerStack,swapParticleLayers} from '../particles/particles-model.js';
 import {createRenderClient} from '../../src/core/worker-client.js';
+import {putOptions,shownOption} from '../../src/effects/weather-size.js';
 import {STAGES} from '../../src/core/stage-routes.js';
 import {particleKindLabels} from '../particles/particles-catalog.js';
 import {bindViewAngle} from '../particles/view-angle.js';
@@ -149,20 +150,20 @@ export function createNodeEditor(){
     input.type='number';input.min=spec.min;input.max=spec.max;
     input.step=spec.integer||spec.key==='count'?'1':'any';
    }else input.type=spec.type==='boolean'?'checkbox':spec.type==='color'?'color':'text';
-   const value=item.options[spec.key];
+   const value=shownOption(item,spec.key);
    if(spec.type==='boolean')input.checked=value;else input.value=Array.isArray(value)?value.join(', '):value;
    input.onchange=()=>{
-    const previous=item.options;
+    const {options:previous,placement}=item;
     try{
      if(spec.type==='number'&&(!input.value.trim()||!input.checkValidity())){
       throw Error(spec.label+'에 '+spec.min+'~'+spec.max+' 사이의 '+(input.step==='1'?'정수':'숫자')+'를 입력하세요.');
      }
      const next=spec.type==='number'?Number(input.value):spec.type==='boolean'?input.checked:spec.type==='palette'?input.value.split(',').map(x=>x.trim()):input.value;
-     item.options={...previous,[spec.key]:next};
+     item.options={...previous};putOptions(item,{[spec.key]:next});
      if(session.particle&&spec.key==='color')item.options.colorMode='tint';
      refresh();
     }catch(error){
-     item.options=previous;
+     item.options=previous;if(placement)item.placement=placement;else delete item.placement;
      input.setAttribute('aria-invalid','true');input.dataset.error=error.message;
      status(error.message);return;
     }

@@ -18,6 +18,7 @@ import json
 from math import ceil
 from pathlib import Path
 from zipfile import ZipFile
+from old_saves import OLD, open_work, select_layer, versions, without_version
 from playback_checks import watch
 from second_draft_checks import playing_link
 from smoke_masses_checks import capture, complete_effect, doc, layer_editor, material_page, open_page, ready
@@ -416,7 +417,8 @@ def editor_playback(page, case, original=None):
 
 
 def work_file(browser, base, target, tool, key, case, kind, form):
-    """A file of the comparison page in the editor: the same picture, the original and back, reload, save, reopen, sheet."""
+    """A file of the comparison page in the editor: the same picture, the one it is compared with and back, reload, save, reopen, sheet.
+    No list offers the original. It comes with the same work from before the layer had a version."""
     if form in ("first", "second"):
         case = dict(case, **case["earlier" if form == "first" else "second"])
     seed, frames = case["seeds"][1], case["frames"]
@@ -460,29 +462,49 @@ def work_file(browser, base, target, tool, key, case, kind, form):
     listed = case[known] if known in case else [case["label"]] if "part" in case else []
     assert now == page.evaluate(compared, [tool, key, seen, seed, form, frames]), (key, kind, form)
     capture(page, f"{tool}-{key}-editor-{kind}-{form}")
+    choice, layer, old_work = page.locator(version), sent["cues"][index]["id"], without_version(sent, index)
+
+    def leave():
+        """To the drawing this one is compared with."""
+        if way:
+            page.select_option(version, way)
+        else:
+            open_work(page, old_work, layer)
+        ready(page)
+
+    def back(work):
+        page.click("#undo")
+        select_layer(page, layer)
+        ready(page)
+        assert doc(page) == work
     # A version under review that this one is compared with is not in the list either.
     way, there = (old, [key, seen, seed, "original"]) if "plain" not in case or kind == "smoke" and "unlisted" not in case else ("", [case["plain"], seen, seed, "original"])
     if form != "original":
         assert page.input_value(version) == new
-        assert page.locator(version+" option").all_inner_texts() == ["원본", *listed, *([] if label in listed else [label])]
-        page.select_option(version, way)
-        ready(page)
+        assert versions(choice) == [*listed, *([] if label in listed else [label])]
+        leave()
         plain = page.evaluate(drawn, [frames, index])
         assert doc(page)["cues"][index]["options"].get("edition", "") == way and plain == page.evaluate(compared, [tool, *there, frames]) != now
-        page.click("#undo")
-        ready(page)
-        assert doc(page) == sent and page.input_value(version) == new
+        if not way:
+            # Where the only version is under review the original has nothing beside it, and there is no list.
+            assert doc(page) == old_work and (versions(choice) == [OLD, *listed] if listed else choice.count() == 0)
+            if label in listed:
+                # The old save gets the version, and undo gives it back its drawing.
+                page.select_option(version, new)
+                ready(page)
+                assert doc(page) == sent and versions(choice) == listed and page.evaluate(drawn, [frames, index]) == now
+                back(old_work)
+                assert versions(choice) == [OLD, *listed] and page.evaluate(drawn, [frames, index]) == plain
+        back(sent)
+        assert page.input_value(version) == new
         if kind == "whole":
-            def original():
-                page.select_option(version, way)
-                ready(page)
-            editor_playback(page, case, original)
+            editor_playback(page, case, leave)
             if "heavy" in case:
-                page.click("#undo")
-                ready(page)
+                back(sent)
     else:
         kept_too = [case["old_label"]] if kind == "whole" and "old_label" in case else []
-        assert page.locator(version+" option").all_inner_texts() == (["원본", *listed, *kept_too] if listed or kept_too else [])
+        # Without any other drawing there is nothing to choose.
+        assert versions(choice) == [*([] if old else [OLD]), *listed, *kept_too] if listed or kept_too else choice.count() == 0
     page.wait_for_timeout(900)
     page.reload()
     page.wait_for_function(f"window.vfxEasy?.document.cues.length==={count}")
@@ -542,8 +564,14 @@ def pair_file(browser, base, target, tool, key, case, form):
             continue
         page.locator(f'.seq-row[data-track="{sent["cues"][i]["id"]}"] .seq-name').click()
         page.wait_for_function("id=>vfxEasy.selectedId===id", arg=sent["cues"][i]["id"])
-        assert page.input_value(version) == chosen[part] and names[part] in page.locator(version+" option").all_inner_texts()
-        page.select_option(version, before[part])
+        choice = page.locator(version)
+        assert page.input_value(version) == chosen[part] and names[part] in versions(choice) and OLD not in versions(choice)
+        if before[part]:
+            page.select_option(version, before[part])
+        else:
+            # The original of this layer alone: the same work from before it had a version. It has a list if a version is confirmed.
+            open_work(page, without_version(sent, i), sent["cues"][i]["id"])
+            assert choice.count() == 0 or versions(choice)[0] == OLD
         ready(page)
         plain = look()
         assert plain[part] != now[part], (key, form, part)

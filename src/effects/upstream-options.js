@@ -5,7 +5,7 @@ import {upstreamBundles} from './upstream-bundles.js';
 import {renderPadding} from './render-padding.js';
 import {editionSource} from './material-parts/editions.js';
 import {marginFor} from './material-parts/margin.js';
-import {resizedSource} from './fog-size.js';
+import {resizedSource} from './weather-size.js';
 import {cutStart,storedLength} from './assembly/model.js';
 const legacyRanges={radius:[2,12,.5],speed:[20,240,5],height:[8,48,1],width:[8,40,1],size:[.5,1.5,.05],seed:[0,4294967295,1]};
 const names={hop:'도약 높이',palette:'주 팔레트',wood:'장작 팔레트',height:'높이',width:'너비',radius:'반경',speed:'내부 흐름 속도',seed:'원본 랜덤 시드',size:'폭발 크기',stone:'돌 색상',accent:'보조 팔레트',sparks:'불티 팔레트',canister:'용기 팔레트'};

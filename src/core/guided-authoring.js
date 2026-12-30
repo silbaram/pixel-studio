@@ -5,7 +5,7 @@ import {draftsFor,editionsFor,setEdition,validateEdition} from '../effects/mater
 import {defaultEdition} from '../effects/material-parts/defaults.js';
 import {REDRAWN,startOptions} from '../effects/basic-materials/edition.js';
 import {marginFor,newMargin,setMargin,validateMargin} from '../effects/material-parts/margin.js';
-import {canResize,validateResize} from '../effects/fog-size.js';
+import {canResize,isOldWeather,validateResize} from '../effects/weather-size.js';
 import {assemblyFor,naturalDuration,validateStored} from '../effects/assembly/model.js';
 import {materials,materialById,materialProject,usesPattern,materialDefaults} from '../effects/stage-materials.js';
 import {ringPreset,conversionFor} from '../effects/ground-ring-presets.js';
@@ -14,6 +14,7 @@ import {createOriginalFireballProject} from '../examples/guided-fireball.js';
 import {flash,emberBurst,smokePuff,createParticleProject} from '../effects/particle-modules.js';
 import {createSkillScenario} from '../effects/skill-recipes.js';
 import {LIMITS,SCHEMA,validateProject} from './runtime.js';
+import {composeProjects} from './composition.js';
 import {PIECES} from '../effects/basic-materials/pieces.js';
 import {validateSheet} from './sheet-size.js';
 import {validateBoard} from './layer-board.js';
@@ -221,7 +222,17 @@ export function createCatalogCueProject(cue,seed){
  dataOnly(cue);
  validateCue(cue,spec(cue?.effect));
  validateSeed(seed);
- return validateProject(projectFor(cue,seed));
+ const project=projectFor(cue,seed);
+ return validateProject(isOldWeather(cue)&&(cue.placement?.scale??1)!==1?sizedWeather(cue,project):project);
+}
+// The size of the old weather is that of its placement: see effects/weather-size.js. A stage lays the layer down with it. By itself the layer
+// has the same cells, in a frame with the room that this size needs.
+function sizedWeather(cue,project){
+ const {scale}=cue.placement,{options}=cue,native=project.layers.upstream;
+ const room=createUpstreamProject(cue.effect,{...options,studioScale:scale*Math.max(1,options.studioScale)},cue.duration),{x=0,y=0}=room.layers.upstream;
+ // A project goes up to 3 and a layer of it as far again.
+ const most=Math.min(3,scale),input={id:'upstream',name:project.name,project,scale:scale/most,x:x-(native.x??0)*scale,y:y-(native.y??0)*scale};
+ return {...composeProjects([input],{...project,width:room.width,height:room.height,params:{...project.params,intensity:1,scale:most,angle:0}}),provenance:room.provenance};
 }
 /** Only trusted bundled source and numeric/enumerated settings reach the executable recipe. */
 export function compileGuidedDocument(input){const d=structuredClone(validateGuidedDocument(input));const active=d.cues.filter(c=>c.enabled);const expandedPreview=!!d.scene||active.some(c=>stageSource(d,c.effect)||spec(c.effect)?.upstream||materialById(c.effect)||partEffect(c.effect)||kitEffect(c.effect));

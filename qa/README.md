@@ -75,6 +75,7 @@
 | 다섯 보완판의 칸, 흰 덩이, 두 배경에서 구분되는 칸, 원본보다 약한 장의 비율과 가장 약한 장면 | `node tools/second-batch-1/report.mjs dust,surge 1-60` · 시드는 `40,18`처럼 적어도 된다 |
 | [연기와 불의 확정](../plans/TASKS.md#연기와-불의-확정) 과 [번개 다섯 가지의 확정](../docs/design-system/LIGHTNING-BATCH-1-LIT.md#등록-전후의-검사), [천둥 파동 잔전류의 확정](../docs/design-system/LIGHTNING-BATCH-2.md#천둥-파동의-등록-전후), [플라스마 폭발 방전의 확정](../docs/design-system/PLASMA-ARCS.md#등록-전후), [빙결과 얼음 파열의 확정](../docs/design-system/ICE-BATCH-1.md#등록-전후), [얼음 가시와 눈보라 보완판의 확정](../docs/design-system/ICE-SECOND.md#등록-전후), [열한 가지의 확정](../plans/TASKS.md#선택-버전-열한-가지의-확정), [네 가지의 추가 확정](../plans/TASKS.md#선택-버전-네-가지의-추가-확정) 뒤에 전에 받은 작업 파일 123개를 편집기에서 열어 그림, 이름, 원본 복귀와 취소, 복제, 저장, ZIP을 본다. 두 층의 버전이 모두 목록에 있는 파일 다섯 개는 층을 하나씩 되돌리고 다시 고른다. `LATER_APPROVED=1/4`처럼 나눠 돌리고, `LATER_ZIPS=폴더`로 ZIP을 남겨 견줄 수 있다. | `node qa/run-browser.mjs later-approved` |
 | 다섯 묶음의 같은 수치, 비교 창에 필요한 크기와 전후 시트 | `node tools/impact-smoke/report.mjs smite,cleave` · `--edges smite 1 250` · `--reach quake 1 100` |
+| 버전 없이 저장한 [예전 날씨 11종의 크기](../docs/DEFAULT-VERSIONS.md#예전-날씨의-크기). 연 모습, 배경과 입자가 함께 바뀌는지, 취소와 다시 실행, 저장과 다시 열기, 두 시트, 이전 버전에서 열 복사본, 노드 창과 안내형 조립기를 본다. `WEATHER=rain,snow`나 `WEATHER=marked,guided`처럼 나눠 돌릴 수 있다. | `node qa/run-browser.mjs weather-size` |
 | 솟는 흙먼지의 편집기 1배속 재생에서 빠지는 구간, 바꾼 뒤 이전 그림이 남는지. 다른 프로그램을 닫고 실행한다. | `node qa/run-browser.mjs dirt-playback` |
 | 같은 효과의 레이어 열다섯 개를 편집기에서 1배속으로 재생할 때 빠지는 장, 도중에 멈추기·탐색·버전·시드·색·복제·교체를 한 뒤 이전 그림이 남는지. 다른 프로그램을 닫고 실행한다. | `node qa/run-browser.mjs layers-playback` |
 | 편집기가 뜨는 즉시 열거나 재생할 때 첫 장부터 나오는지, 기다리는 동안의 정지·탐색·교체·시드 변경과 반복. 다른 프로그램을 닫고 실행한다. | `node qa/run-browser.mjs playback-start` |
@@ -91,6 +92,8 @@
 | 전투 통합 1·2·3차 | `node qa/run-browser.mjs a-combat-lab a-combat-pair a-combat-third` |
 | 배포 전 브라우저 검사만 | `npm run test:release:browser` |
 | 코어 → UI 모델 → 배포 전 브라우저 검사 | `npm run test:release` |
+
+편집기의 목록에는 원본이 없습니다. 위 검사에서 원본으로 되돌리는 단계는 버전 없이 저장한 작업이나 묶음을 열어 확인합니다. 공통 단계는 [`old_saves.py`](old_saves.py)에 있습니다.
 
 `--list`는 브라우저 설치 없이 실행할 수 있습니다. `*-browser.py`에서 접미사를 뺀 이름을 하나 이상 지정하면 입력한 순서대로 실행합니다. 예를 들어 `node qa/run-browser.mjs a-catalog studio-upgrade`로 두 검사를 묶을 수 있습니다. 배포 검사는 [실행기](run-browser.mjs)의 `release` 목록만 사용합니다.
 

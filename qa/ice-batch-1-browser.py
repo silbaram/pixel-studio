@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from browser_tools import chromium, studio_server
+from old_saves import open_work, without_version
 from smoke_compare_checks import chosen_everywhere, compare_page, pair_file, version, work_file
 from smoke_masses_checks import doc, errors, open_page, ready
 
@@ -32,12 +33,12 @@ effects = {
     # A clump is a sixth to a third of the disc it stands for, and can be seen.
     "blizzard": case("눈보라 소용돌이", "-solid", "snow-clumps", "휩쓸려 부서지는 눈덩이", [17, 3, 53], 24, [9, 24, 46], 60, (108, [55, 102], 416), [0, 6, 15, 24, 33, 45, 57], [(5, 10), (11, 20), (53, 34)], 300, 28, keeps=.15, **later("바람에 감겨 흐르는 눈안개", "끊기지 않고 감기는 바람 띠")),
     "shatter": case("얼음 파열", "-bits-draw", "cube-chips", "모서리가 남은 얼음 부스러기", [6, 17, 53], 26, [23, 32, 52], 84, (219, [62, 96], 440), [0, 9, 21, 24, 30, 45, 60, 78], [(6, 21), (5, 49)], 200, 25, source="ice/ice-shatter", search="ice shatter"),
-    "icicle": case("고드름 낙하", "-bits-draw", "icicle-stubs", "토막 난 고드름 부스러기", [4, 17, 53], 33, [30, 36, 50], 78, (150, [75, 106], 416), [0, 18, 30, 33, 42, 54, 69], [(11, 43), (4, 18), (4, 29)], 90, 26),
+    "icicle": case("고드름 낙하", "-bits-draw", "icicle-stubs", "토막 난 고드름 부스러기", [4, 17, 53], 33, [30, 36, 50], 78, (150, [75, 106], 416), [0, 18, 30, 33, 42, 54, 69], [(11, 43), (4, 18), (4, 29)], 90, 26, offered=["재제작 · 결을 따라 부서지는 고드름"]),
 }
 
 
 def style_kept(browser, base, target):
-    """The strength of the style is turned down in the file of the new drawing. The picture is the same, the number is saved, and without the version the original has that strength."""
+    """The strength of the style is turned down in the file of the new drawing. The picture is the same, the number is saved, and in the same work without the version, from before there were any, the original has that strength."""
     page = open_page(browser)
     page.goto(f"{base}/tools/{tool}/compare.html?effect=spikes&seed=17&frame=48")
     page.wait_for_selector("main[data-counted]")
@@ -59,17 +60,20 @@ def style_kept(browser, base, target):
     page.wait_for_function("vfxEasy.document.cues.length===1")
     ready(page)
     assert doc(page)["cues"][0]["options"]["quality"]["strength"] == 40 and page.input_value(version) == "blade-splinters"
-    page.select_option(version, "")
+    open_work(page, without_version(weaker))
     ready(page)
     plain = doc(page)
-    assert plain["cues"][0]["options"]["quality"]["strength"] == 40 and "edition" not in plain["cues"][0]["options"]
+    assert plain["cues"][0]["options"]["quality"]["strength"] == 40 and page.input_value(version) == "" and page.is_enabled("#layer-quality")
+    page.click("#undo")
+    ready(page)
+    assert doc(page) == weaker and page.input_value(version) == "blade-splinters" and page.is_disabled("#layer-quality")
     full = json.loads(json.dumps(plain))
     full["cues"][0]["options"]["quality"] = was
     new, new_weaker, old_weaker, old = page.evaluate(prints, [sent, weaker, plain, full])
     assert new == new_weaker and len({new, old_weaker, old}) == 3
     page.evaluate("localStorage.clear()")
     page.close()
-    print("PASS 얼음 가시 the strength of the style stays in the file and is back with the original")
+    print("PASS 얼음 가시 the strength of the style stays in the file and works in an old save with the original")
 
 
 with studio_server(isolated=True) as base, chromium() as browser, TemporaryDirectory() as target:

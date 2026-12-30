@@ -1,7 +1,7 @@
 import {groundSmoke} from './pixel-style.js';
 import {REDRAWN,redrawnOf} from './basic-materials/edition.js';
 import {applyRingPreset} from './ground-ring-presets.js';
-import {putOptions} from './fog-size.js';
+import {putOptions} from './weather-size.js';
 
 // These are independent drawing passes. They never load or split a catalog effect.
 const numeric=(key,label,min,max,value,step=1)=>({key,label,type:'number',min,max,step,default:value});

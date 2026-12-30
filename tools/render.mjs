@@ -58,7 +58,7 @@ async function renderStage(text,isCuePackage=false){
  if(args.compare)throw Error('--compare accepts a standalone effect. For a stage, compare its original particle or skeleton document.');
  const {parseGuidedDocument,serializeGuidedDocument,validateGuidedDocument,compileGuidedDocument,guidedEffect}=await import('../src/core/guided-authoring.js');
  const {stageSources,stageSource,detachStageSource,stageFormat}=await import('../src/core/stage-sources.js');
- const {putOptions}=await import('../src/effects/fog-size.js');
+ const {putOptions}=await import('../src/effects/weather-size.js');
  const doc=parseGuidedDocument(text);
  applySeed(doc);
  if(isCuePackage && doc.cues.length!==1)throw Error('선택 효과 ZIP에는 구간이 하나만 있어야 합니다.');

@@ -1,4 +1,5 @@
 """Cannon shot: the original, the original in a taller frame and the rolling gun smoke side by side, and the new drawing chosen in every place."""
+from old_saves import OLD, open_old_bundle, versions
 from shot_dirt_checks import errors, open_page, run
 
 label = "말리는 포연"
@@ -15,11 +16,15 @@ def still(page, seed, frame, now, numbers):
 
 
 def ball(browser, base, case):
-    """The still of this material is the muzzle flash of frame 0, which stays. The ball differs once it flies."""
-    page = open_page(browser)
+    """The still of this material is the muzzle flash of frame 0, which stays. The ball differs once it flies. The original comes from a bundle without a version."""
+    page, part = open_page(browser), "projectiles/cannonball#solid"
     page.goto(base+"/pages/materials.html?part=projectiles%2Fcannonball%23solid")
-    choice = page.locator("#single-variants .edition-control select")
+    choice, alone = page.locator("#single-variants .edition-control select"), page.locator(".layer .pick")
     choice.wait_for()
+    listed = versions(choice)
+    assert OLD not in listed
+    open_old_bundle(page, part)
+    assert versions(choice) == [OLD, *listed]
     # The candidate is shown in a window one cell wider and taller, at the right and above. The pictures are compared inside the window of the original.
     size = lambda: page.evaluate("()=>[document.querySelector('#canvas').width,document.querySelector('#canvas').height]")
     window = size()
@@ -32,14 +37,18 @@ def ball(browser, base, case):
         page.locator("#time").evaluate("(e,n)=>{e.value=n;e.dispatchEvent(new Event('input',{bubbles:true}));}", frame)
         return picture()
     plain = [at(0), at(6), at(12)]
+    # A choice shows the whole bundle again. The layer alone is one press away.
     choice.select_option(case["edition"])
+    alone.click()
     now = [at(0), at(6), at(12)]
     assert size() == [window[0]+1, window[1]+1]
     assert now[0] == plain[0] and now[1] != plain[1] and now[2] != plain[2]
-    choice.select_option("")
-    assert [at(0), at(6), at(12)] == plain and size() == window and not errors
+    page.click("#undo")
+    alone.click()
+    assert versions(choice) == [OLD, *listed] and [at(0), at(6), at(12)] == plain and size() == window and not errors
+    page.evaluate("localStorage.clear()")
     page.close()
-    print("PASS the ball in the material page, original again")
+    print("PASS the ball in the material page, the original of an old bundle again by undo")
 
 
 run(dict(page="cannonball", name="shot", lone="cloud", forms=["original", "margin", "candidate"], length=114, first=64,
