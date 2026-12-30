@@ -6,9 +6,9 @@
 
 | 하려는 일 | 안내와 예제 |
 | --- | --- |
-| 시작하고 편집하기 | [프로젝트 시작하기](../README.md) · [자유 레이어](../README.md#자유-레이어에서-vfx-만들기) · [안내형 조립기](GUIDED-AUTHORING-KO.md) |
+| 시작하고 편집하기 | [첫 타격 재생과 저장](QUICK-START-KO.html#first-hit) · [제작자 가이드](STUDIO-GUIDE.md) · [프로젝트 시작하기](../README.md) · [자유 레이어](../README.md#자유-레이어에서-vfx-만들기) · [안내형 조립기](GUIDED-AUTHORING-KO.md) |
 | 설명으로 VFX 초안 만들기 | [AI로 만들기와 모델 연결](AI-DRAFTS.md) · [조립안 형식](AI-DRAFTS.md#조립안-형식) |
-| 대화에서 VFX를 만들고 열린 탭에 수정안 보내기 | [로컬 MCP 연결과 도구 사용법](MCP.md) |
+| 대화에서 VFX를 만들고 열린 탭에 수정안 보내기 | [클라이언트별 설정과 사용법](MCP-SETUP.md) · [AI용 지침](MCP-AGENT.md) · [MCP 규격과 검사](MCP.md) |
 | 스킬을 조립하고 확인하기 | [효과 조립 · 레시피 @2](CUE-ASSEMBLY.md) · [이전 레시피 @1](SKILL-RECIPES.md) · [전투 테스트](QUICK-START-KO.html#practice) |
 | 코드로 효과 만들기 | [효과 작성](AUTHORING.md) · [파티클 모듈](PARTICLE-MODULES.md) · [AI 작업 흐름](AI-WORKFLOW.md) |
 | 재료를 하나씩 쓰기 | [기본 재료 12종과 한 목록](BASIC-MATERIALS.md) · [분리 재료와 공용 재료](SHARED-MATERIALS.md) · [재사용 예시](SHARED-MATERIALS.md#재사용-예시) · [241종 대조표](SHARED-SURVEY.md) |
