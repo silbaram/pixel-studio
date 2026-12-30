@@ -70,9 +70,11 @@ import {components,matchesComponent,componentLabels,capabilityMessage,effectMeta
 import {catalog,guidedEffect,cueDurationLimit,createDefaultCue,createGuidedCue,createCatalogCueProject,parseGuidedDocument,serializeGuidedDocument,compileGuidedDocument} from '../../src/core/guided-authoring.js';
 import {bindGuidedFileOpen} from '../guided/open-guided-file.js';
 import {createScenePicker} from './scene-picker.js';
+import {appliedText,createAiMaker} from '../ai/ai-maker.js';
 import {STAGES,stagesFor,withoutRoom,placeSource,applySource,applyStage,stageOf,createEasyDocument,createStarterSkill,addEffect,placeChoice,changeSettings,resetKit,ownDuration,usualTime,cueStart,cueFocusTime,easyOptions,paletteOptions,previewEndTime} from './easy-model.js';
 import {createPreviewClock} from './preview-clock.js';
 import {createRenderClient} from '../../src/core/worker-client.js';
+import {mountStudioLink} from '../mcp/panel.js';
 import {downloadBlob} from '../export/download.js';
 import {josa} from '../josa.js';
 const query=new URLSearchParams(globalThis.location?.search??'');
@@ -147,6 +149,24 @@ const types=createScenePicker({
  seek(times){api.seek(times.find(at=>at>time+.001)??times[0]);}
 });
 $('#open-scene').onclick=()=>{playing=false;updateTransport();types.open(doc);};
+// A draft becomes part of the work in one step, whether it stands alone or beside what is there. Until then the window only reads the work.
+const aiMaker=layerSlot?createAiMaker({
+ accept({original,document:draft,ids,mode,...rest}){
+  if(original!==doc)throw Error('그사이 작업이 바뀌었습니다. 창을 닫고 AI로 만들기를 다시 열어 주세요.');
+  const had=doc.cues.length>0,empty=!had&&mode==='new';
+  // An empty work that was given a name or a sheet size keeps them.
+  const next=empty?{...draft,sheet:doc.sheet??draft.sheet,name:doc.name==='나의 VFX'?draft.name:doc.name}:draft;
+  // The layer that everything hangs on is the one to begin with: what flies, or else the one at the back.
+  const body=draft.cues.find(c=>ids.includes(c.id)&&draft.cues.some(other=>other.follow===c.id));
+  commit(next,{focusId:body?.id??ids[0],replace:had&&mode==='new',persistFirst:true,message:appliedText({mode,...rest})});
+  if(!playing)$('#play').onclick();
+  return true;
+ }
+}):null;
+if(aiMaker)$('#ai-open').onclick=()=>{
+ if(layerSeeds&&!layerSeeds.settle())return;
+ playing=false;updateTransport();aiMaker.open(doc);
+};
 const swapped=({document,cueId})=>swapNote(document,...[doc,document].map(d=>d.cues.find(c=>c.id===cueId)));
 function acceptMaterials(original,mode,result){
  if(original!==doc)throw Error('편집 중인 작업이 바뀌었습니다. 재료 창을 다시 열어 주세요.');
@@ -1590,7 +1610,7 @@ async function render(){
 }
 async function renderCandidate(now){if(!pickerMode||!candidateProject||candidatePending)return;if(lastCandidate&&now-lastCandidate<65)return;lastCandidate=now;candidatePending=true;const epoch=candidateRevision;try{const r=await candidateRenderer.render(candidateProject,candidateTime,{pass:'composite',background:'#101722'});if(epoch!==candidateRevision)return;const c=$('#candidate-canvas'),cx=c.getContext('2d'),tmp=document.createElement('canvas');tmp.width=r.width;tmp.height=r.height;tmp.getContext('2d').putImageData(new ImageData(r.rgba,r.width,r.height),0,0);cx.fillStyle='#101722';cx.fillRect(0,0,256,256);cx.imageSmoothingEnabled=false;const scale=Math.min(256/r.width,256/r.height);cx.drawImage(tmp,(256-r.width*scale)/2,(256-r.height*scale)/2,r.width*scale,r.height*scale);candidateTime=(candidateTime+.07)%(candidateProject.duration+.35);candidateReady=true;$('#confirm-pick').disabled=!canInsert();$('#candidate-status').textContent=candidateStatus();}catch(e){if(epoch===candidateRevision){candidateReady=false;candidateProject=null;$('#confirm-pick').disabled=true;$('#candidate-status').textContent='이 효과 미리보기 실패: '+e.message;}}finally{candidatePending=false;}}
 function tick(now){
- graph.render();mixer.render(now);myMaterials.render(now);types.render(now);
+ graph.render();mixer.render(now);myMaterials.render(now);types.render(now);aiMaker?.render(now);
  // A frame can start just before the picture that restarted the clock.
  const dt=last?Math.max(0,Math.min((now-last)/1000,.08)):0;last=now;
  if(playing&&!pickerMode){
@@ -1649,8 +1669,19 @@ function travel(from,to,message){
  syncHistory();
 }
 $('#undo').onclick=()=>travel(history,undone,'바로 전 변경을 되돌렸어요.');
+if(layerSlot)mountStudioLink({
+ read:()=>doc,
+ apply(candidate,frame){
+  if(draft||seedView||exportWorker||pickerMode||graph.openNow||mixer.active||myMaterials.active||parts.active||
+    libraryBrowser?.active||types.active||aiMaker?.active||assembler.active||document.querySelector('dialog[open]'))
+    throw Error('열린 편집이나 미리보기를 마친 뒤 다시 제안해 주세요.');
+  if(restoreFailed||unsaved)throw Error('저장 상태를 먼저 확인하세요.');
+  assertCurrent();
+  commit(candidate,{persistFirst:true,keepTime:frame/30,message:'MCP 수정안을 적용했습니다.'});
+ }
+});
 $('#redo').onclick=()=>travel(undone,history,'되돌린 변경을 다시 적용했어요.');
-document.addEventListener('keydown',e=>{const key=e.key.toLowerCase(),redo=key==='y'||key==='z'&&e.shiftKey;if((e.ctrlKey||e.metaKey)&&(key==='z'||redo)&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&!pickerMode&&!graph.openNow&&!mixer.active&&!myMaterials.active&&!parts.active&&!libraryBrowser?.active&&!types.active&&!assembler.active){e.preventDefault();$(redo?'#redo':'#undo').click();}});
+document.addEventListener('keydown',e=>{const key=e.key.toLowerCase(),redo=key==='y'||key==='z'&&e.shiftKey;if((e.ctrlKey||e.metaKey)&&(key==='z'||redo)&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&!pickerMode&&!graph.openNow&&!mixer.active&&!myMaterials.active&&!parts.active&&!libraryBrowser?.active&&!types.active&&!aiMaker?.active&&!assembler.active){e.preventDefault();$(redo?'#redo':'#undo').click();}});
 $('#document-name').onchange=()=>edit(d=>d.name=$('#document-name').value,{keepTime:layerSlot?time:null,redraw:!layerSlot});
 $('#save-document').onclick=()=>{
  if(layerSeeds&&!layerSeeds.settle())return;
@@ -1661,7 +1692,7 @@ $('#open-document').onclick=()=>$('#document-file').click();
 bindGuidedFileOpen({
  input:$('#document-file'), getRevision:()=>doc,
  onOpen(candidate){
-  if(pickerMode||graph.openNow||mixer.active||myMaterials.active||parts.active||libraryBrowser?.active||types.active||assembler.active)throw Error('유형 선택, 효과 선택, 내 재료, 재료 조합, 재료·모듈, 노드 편집 창을 닫은 뒤 작업 파일을 열어 주세요.');
+  if(pickerMode||graph.openNow||mixer.active||myMaterials.active||parts.active||libraryBrowser?.active||types.active||aiMaker?.active||assembler.active)throw Error('유형 선택, AI로 만들기, 효과 선택, 내 재료, 재료 조합, 재료·모듈, 노드 편집 창을 닫은 뒤 작업 파일을 열어 주세요.');
   compileGuidedDocument(candidate);
   if(transferWorkspace(candidate))return;
   if(!window.confirm('현재 작업을 가져온 파일로 바꿀까요? 현재 내용은 실행 취소와 이전 작업 복구에 보관합니다.'))return;
@@ -1861,7 +1892,7 @@ $('#export-package').onclick=async()=>{
   notice('게임 적용 준비 ZIP을 저장했습니다.',button);
  }catch(error){notice('내보내기 실패: '+error.message,button);}
 };
-window.addEventListener('pagehide',event=>{timeline.cancel();linkGraph?.cancel();cancelLibraryDrag?.();scene.cancel();exportWorker?.cancel();graph.dispose();if(mixer.active)mixer.close();if(myMaterials.active)myMaterials.close();if(parts.active)parts.close();if(libraryBrowser?.active)libraryBrowser.close();if(types.active)types.close();assembler.close();if(event.persisted){renderer.cancel();candidateRenderer.cancel();}else{renderer.dispose();candidateRenderer.dispose();}});
+window.addEventListener('pagehide',event=>{timeline.cancel();linkGraph?.cancel();cancelLibraryDrag?.();scene.cancel();exportWorker?.cancel();graph.dispose();if(mixer.active)mixer.close();if(myMaterials.active)myMaterials.close();if(parts.active)parts.close();if(libraryBrowser?.active)libraryBrowser.close();if(types.active)types.close();aiMaker?.close();assembler.close();if(event.persisted){renderer.cancel();candidateRenderer.cancel();}else{renderer.dispose();candidateRenderer.dispose();}});
 // `settled`: the picture on the canvas is that of the work as it is, at the time shown.
 Object.defineProperty(window,'vfxEasy',{value:Object.freeze({get settled(){return !dirty&&!pending&&painted===revision&&drawn===time},get document(){return clone(doc)},get recipe(){return clone(compiled.recipe)},get handoff(){return clone(compiled.handoff)},get state(){return clone(lastState)},get stats(){return clone(lastStats)},get time(){return time},get playing(){return playing},get selectedId(){return selectedId},get picker(){return pickerMode?{...pickerMode,candidateId,ready:candidateReady}:null},get historyLength(){return history.length},get assembly(){return assembler.active?{document:assembler.document,...assembler.numbers}:null}})});
 try{

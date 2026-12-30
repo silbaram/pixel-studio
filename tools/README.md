@@ -8,7 +8,7 @@
 
 | 목적 | 명령 | 확인할 곳 |
 | --- | --- | --- |
-| 로컬 서버 시작 | `npm run dev` | [시작 설정](start.cjs) · [서버](serve.mjs) |
+| 로컬 서버 시작 | `npm run dev` | [시작 설정](start.cjs) · [서버](serve.mjs) · [AI 모델 연결](ai/route.mjs) |
 | 효과 검색 | `node tools/render.mjs --search "얼음 기둥"` | [검색 조건](effect-search.mjs) |
 | 프리셋 설정 확인 | `node tools/render.mjs --preset ice-pillar-burst --describe` | [렌더링 CLI](render.mjs) |
 | 회귀 검사 | `npm test` | [검사 실행기](test-core.mjs) |

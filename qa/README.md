@@ -90,6 +90,8 @@
 | [연막 크고 작은 덩이 1차와 2차](../docs/design-system/SMOKE-BOMB.md), [지면 폭발 말려 오르는 연기 1차와 4차, 검토 중인 2차·3차](../docs/design-system/SMALL-EXPLOSION.md)의 비교 화면, 선택, 검토 파일, 저장, 출력 | `node qa/run-browser.mjs smoke-bomb small-explosion` |
 | 두 연기의 말림·찢김과 좌우 차이, 하나씩 뺀 비교, 전후 시트 | `node tools/smoke-masses/report.mjs bomb` · `blast` · `bomb --sheet 파일.png 3` |
 | 전투 통합 1·2·3차 | `node qa/run-browser.mjs a-combat-lab a-combat-pair a-combat-third` |
+| [AI로 만들기](../docs/AI-DRAFTS.md). 조립안의 재료·범위·시간·연결 검사, 서버의 키 보호와 실패 처리, 만들기·중단·다시 만들기·적용·실행 취소·저장·시트까지의 화면. [모의 서버](mock-model.mjs)가 답하므로 실제 모델의 품질은 알 수 없다. | `npm run test:ai` |
+| [로컬 MCP](../docs/MCP.md#로컬-인수-검사) 도구 목록·렌더·편집·임시 홈 저장과 탭 연결 | `node qa/mcp-client.mjs` · `python -B -X utf8 qa/mcp-revisions.py --live` |
 | 배포 전 브라우저 검사만 | `npm run test:release:browser` |
 | 코어 → UI 모델 → 배포 전 브라우저 검사 | `npm run test:release` |
 

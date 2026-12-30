@@ -8,7 +8,7 @@ const release=[
   'game-ready','recipe','guided','workspaces','navigation','vfx-library','skill-library',
   'stage-edit','materials','stage-scenes','stage-combat','fireball-bounds',
   'material-audit','material-split','material-library','stage-library','material-expansion',
-  'stage-atlas','assembly-vfx','layer-workflow','layer-editor','layer-seeds','layer-groups','layer-links','link-graph','node-board','node-view',
+  'stage-atlas','assembly-vfx','layer-workflow','layer-editor','layer-seeds','layer-groups','layer-links','link-graph','node-board','node-view','ai-maker',
   'material-variants','ground-ring','ground-ring-presets','preset-library','personal-presets',
   'material-tabs','material-controls','smoke-comparison','material-conversion',
   'material-enhancement','fire-quality','element-quality',

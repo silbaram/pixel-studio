@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="ko">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixel Studio · 스킬 제작</title><link rel="stylesheet" href="../studio/easy/easy.css"><link rel="stylesheet" href="../studio/components/sheet-preview.css"><link rel="stylesheet" href="../studio/workspace.css"><link rel="stylesheet" href="../studio/easy/stage-edit.css"><link rel="stylesheet" href="../studio/easy/materials.css"><link rel="stylesheet" href="../studio/easy/library-picker.css"><link rel="stylesheet" href="../studio/navigation.css"><link rel="stylesheet" href="../studio/easy/layer-editor.css"><link rel="stylesheet" href="../studio/easy/link-graph.css"><link rel="stylesheet" href="../studio/easy/skill-editor.css"><link rel="stylesheet" href="../studio/easy/assembly-editor.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixel Studio · 스킬 제작</title><link rel="stylesheet" href="../studio/easy/easy.css"><link rel="stylesheet" href="../studio/components/sheet-preview.css"><link rel="stylesheet" href="../studio/workspace.css"><link rel="stylesheet" href="../studio/easy/stage-edit.css"><link rel="stylesheet" href="../studio/easy/materials.css"><link rel="stylesheet" href="../studio/easy/library-picker.css"><link rel="stylesheet" href="../studio/navigation.css"><link rel="stylesheet" href="../studio/easy/layer-editor.css"><link rel="stylesheet" href="../studio/easy/link-graph.css"><link rel="stylesheet" href="../studio/easy/skill-editor.css"><link rel="stylesheet" href="../studio/easy/assembly-editor.css"><link rel="stylesheet" href="../studio/ai/ai-maker.css"></head>
 <body class="ws-easy">
+<link rel="stylesheet" href="../studio/mcp/panel.css">
 <header class="studio-bar"><a class="studio-logo" href="../index.html" aria-label="Pixel Studio 홈"><span aria-hidden="true"></span>Pixel Studio</a><script src="../studio/navigation.js"></script><div class="file-actions"><span id="save-status" role="status"></span><button id="undo" title="Ctrl+Z" disabled>↶ 실행 취소</button><button id="redo" aria-label="다시 실행" title="다시 실행 · Ctrl+Y" disabled>↷</button><button id="save-document">작업 파일 저장</button><button id="open-document" title="구간 작업 JSON 또는 ZIP을 선택하거나 화면에 끌어놓으세요.">열기</button><input id="document-file" type="file" accept=".json,.zip,application/json,application/zip" hidden><details class="more"><summary>더 보기</summary><div><button id="empty-document">빈 조립으로 시작</button><button id="new-document">새 파이어볼</button><button id="restore-backup" hidden>이전 작업 복구</button><button id="load-legacy" hidden>기존 v0.9 작업 가져오기</button><p class="footnote">안내형 조립기에서 이어서 편집하려면 저장한 .guided.json이나 전체 구간 ZIP을 그 화면에 끌어놓으세요.</p><a href="particles.html">파티클 작업실</a><a href="skeleton.html">뼈대 편집기</a><a href="guided.html" target="_blank" rel="noopener">안내형 조립기 ↗</a><a href="recipe.html" target="_blank" rel="noopener">스킬 레시피 ↗</a><a href="advanced.html" target="_blank" rel="noopener">고급 효과 편집기 ↗</a><a href="components.html">구성요소 안내</a></div></details></div></header>
 <main id="editor-main" inert>
 <div class="intro"><div>
@@ -104,6 +105,9 @@
         <button id="zoom-fit" title="화면에 맞추기" aria-label="화면에 맞추기">맞춤</button>
         <button id="zoom-more" aria-label="미리보기 확대">＋</button>
       </div>
+    </div>
+    <div class="layers-only canvas-actions" role="group" aria-label="AI 초안과 대화 연결">
+      <button id="ai-open" type="button" aria-haspopup="dialog" aria-label="AI로 만들기" title="설명을 적어 편집할 수 있는 초안 만들기"><span aria-hidden="true">✦</span><span class="ai-word">AI로 만들기</span></button>
     </div>
   </div>
   <form id="vfx-seeds" class="layers-only" hidden>
@@ -418,6 +422,84 @@
   <footer class="preset-bar">
     <button type="button" id="preset-delete">재료 삭제</button>
     <button type="button" class="primary" id="preset-submit">레이어로 추가</button>
+  </footer>
+</dialog>
+<dialog id="ai-maker" aria-labelledby="ai-title">
+  <header class="ai-head">
+    <h2 id="ai-title">AI로 만들기</h2>
+    <p>설명에 맞는 재료를 골라 편집할 수 있는 레이어로 조립합니다. 적용하기 전에는 지금 작업이 바뀌지 않습니다.</p>
+    <span id="ai-connection" role="status" data-state="wait">연결 확인 중</span>
+    <button id="ai-close" type="button">닫기</button>
+  </header>
+  <div class="ai-body">
+    <section class="ai-ask" aria-label="요청">
+      <form id="ai-form">
+        <label for="ai-prompt">어떤 효과를 만들까요?</label>
+        <textarea id="ai-prompt" maxlength="500" rows="4" spellcheck="false" placeholder="예) 푸른 불덩이가 1초 동안 날아가 터지고, 2프레임 뒤에 파편이 튀게 해 줘"></textarea>
+        <span id="ai-ideas-title">예시 요청을 입력 칸에 넣기</span>
+        <div id="ai-ideas" role="group" aria-labelledby="ai-ideas-title"></div>
+        <div class="ai-line">
+          <button id="ai-make" class="primary" type="submit" title="Ctrl+Enter" disabled>✦ 초안 만들기</button>
+          <button id="ai-stop" type="button" hidden>중단</button>
+          <small id="ai-count" aria-label="적은 글자 수"></small>
+        </div>
+        <p id="ai-progress"></p>
+      </form>
+      <div id="ai-trouble" role="alert" hidden></div>
+      <div id="ai-connect" class="ai-box" hidden>
+        <div class="ai-row"><h3>모델 연결하기</h3><button id="ai-retry" type="button">다시 확인</button></div>
+        <p id="ai-connect-why"></p>
+        <details class="ai-guide"><summary>연결 방법 보기</summary>
+          <ol>
+            <li>OpenAI 호환 주소가 있는 모델을 준비합니다. 이 컴퓨터의 Ollama나 LM Studio, 또는 원격 API를 쓸 수 있습니다.</li>
+            <li>Studio 실행 창을 닫고 PowerShell에서 주소와 모델을 정한 뒤 다시 시작합니다.</li>
+          </ol>
+          <pre id="ai-commands">$env:PIXEL_STUDIO_AI_URL = "http://localhost:11434/v1"
+$env:PIXEL_STUDIO_AI_MODEL = "모델 이름"
+node tools/start.cjs --open</pre>
+          <p>자동 저장한 작업은 주소마다 따로 있으므로 지금과 같은 주소로 다시 엽니다. API 키는 이 화면에 적지 않고 저장소 밖의 설정 파일이나 서버 환경변수로만 전달합니다.</p>
+          <a href="../docs/AI-DRAFTS.md" target="_blank" rel="noopener">자세한 연결 안내 ↗</a>
+        </details>
+      </div>
+      <div id="ai-examples" class="ai-box">
+        <h3>예시 초안을 바로 열기</h3>
+        <p>미리 만들어 둔 초안이며 AI 결과가 아닙니다. 적용과 편집도 똑같이 됩니다.</p>
+        <div id="ai-samples" role="group" aria-label="예시 초안"></div>
+      </div>
+      <p id="ai-privacy"></p>
+    </section>
+    <section class="ai-view" aria-label="초안 미리보기">
+      <div class="ai-stage">
+        <canvas id="ai-canvas" width="640" height="340" data-empty="true" aria-label="초안 재생 화면"></canvas>
+        <div id="ai-blank"><strong>초안이 여기에서 재생됩니다</strong><span>왼쪽에 설명을 적거나 예시 초안을 열어 보세요.</span></div>
+      </div>
+      <div id="ai-draft" hidden>
+        <div class="ai-transport">
+          <button id="ai-play" type="button">▶ 재생</button>
+          <input id="ai-seek" type="range" min="0" step="0.01" value="0" aria-label="초안 미리보기 시간">
+          <output id="ai-clock"></output>
+          <label id="ai-together-row" hidden><input id="ai-together" type="checkbox">지금 작업과 함께 보기</label>
+        </div>
+        <div class="ai-title">
+          <span id="ai-badge"></span><strong id="ai-name"></strong>
+          <div id="ai-steps" role="group" aria-label="만든 초안 오가기" hidden><button id="ai-older" type="button" aria-label="이전 초안">◀</button><output id="ai-place"></output><button id="ai-newer" type="button" aria-label="다음 초안">▶</button></div>
+        </div>
+        <p id="ai-summary"></p>
+        <p id="ai-facts"></p>
+        <ol id="ai-layers" aria-label="시작 순서로 본 레이어"></ol>
+        <details id="ai-adjusted" hidden><summary>자동으로 맞춘 값</summary><ul id="ai-adjusted-list"></ul></details>
+      </div>
+    </section>
+  </div>
+  <footer class="ai-foot">
+    <div id="ai-mode" role="radiogroup" aria-labelledby="ai-mode-ask" tabindex="-1" hidden>
+      <span id="ai-mode-ask">적용 방법을 고르세요</span>
+      <label><input id="ai-mode-add" name="ai-mode" type="radio" value="add" aria-describedby="ai-mode-add-text"><span><b>지금 작업에 추가</b><small id="ai-mode-add-text"></small></span></label>
+      <label><input id="ai-mode-new" name="ai-mode" type="radio" value="new" aria-describedby="ai-mode-new-text"><span><b>새 작업으로 열기</b><small id="ai-mode-new-text"></small></span></label>
+    </div>
+    <div class="ai-say"><span id="ai-status" role="status"></span><span id="ai-note"></span></div>
+    <button id="ai-cancel" type="button">취소</button>
+    <button id="ai-apply" class="primary" type="button" disabled>적용</button>
   </footer>
 </dialog>
 <script type="module" src="../studio/easy/easy-editor.js"></script>

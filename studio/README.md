@@ -9,7 +9,7 @@
 | 화면 | 진입 파일과 관련 코드 |
 | --- | --- |
 | [홈](../index.html) | [시작과 최근 작업](home-start.js) · [미리보기](home-scene.js) · [프로젝트 패널](project-ui.js) |
-| [VFX 제작](../pages/easy.html?layers=1) · [스킬 제작](../pages/easy.html) | [공통 편집기](easy/easy-editor.js) · [레이어 작업실](easy/layer-workspace.js) · [스킬 편집](easy/skill-editor.js) · [완성 효과와 개별 재료 목록](easy/library-browser.js) · [모양 검색 창](easy/shape-chooser.js) · [목록에 나오는 것](materials/library-items.js) · [재료 카드와 그 안의 모양](materials/material-cards.js) · [다른 이름](materials/search-words.js) · [재료·모듈 편집 창](easy/assembly-editor.js) · [시트 저장 방법 묻기](easy/sheet-choice.js) |
+| [VFX 제작](../pages/easy.html?layers=1) · [스킬 제작](../pages/easy.html) | [공통 편집기](easy/easy-editor.js) · [레이어 작업실](easy/layer-workspace.js) · [AI로 만들기](ai/ai-maker.js) · [스킬 편집](easy/skill-editor.js) · [완성 효과와 개별 재료 목록](easy/library-browser.js) · [모양 검색 창](easy/shape-chooser.js) · [목록에 나오는 것](materials/library-items.js) · [재료 카드와 그 안의 모양](materials/material-cards.js) · [다른 이름](materials/search-words.js) · [재료·모듈 편집 창](easy/assembly-editor.js) · [시트 저장 방법 묻기](easy/sheet-choice.js) |
 | [내 VFX](../pages/shelf.html) · [내 스킬](../pages/skills.html) | [공통 보관함](easy/shelf.js) · [VFX 목록](easy/vfx-library.js) · [스킬 목록](easy/skill-library.js) |
 | [재료 묶음 편집기](../pages/materials.html) | [화면 초기화](materials/main.js) · [탐색](materials/browse.js) · [저장](materials/storage.js) · [편집기 전달](materials/transfer.js) |
 | [파티클 작업실](../pages/particles.html) | [편집기](particles/particles-editor.js) · [파티클 모델](particles/particles-model.js) |

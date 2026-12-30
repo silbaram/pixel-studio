@@ -99,6 +99,7 @@ export function bindLayerLinks({read,effect,title,commit,notice}){
     $('beat-toggle').disabled=!doc.cues.length;
     $('beat-toggle').setAttribute('aria-pressed',String(visible));
     $('beat-tools').hidden=!visible;
+    $('beat-tools').classList.toggle('in-seconds',unit!=='frame');
     for(const node of document.querySelectorAll('#beat-tools [data-with-beats]'))node.hidden=!beats;
     $('beat-hint').hidden=!!beats;
     $('beat-fit').textContent=beats?'줄에 맞춤':'선택한 줄로 기준 만들기';

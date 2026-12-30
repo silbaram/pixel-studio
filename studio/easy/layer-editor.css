@@ -23,6 +23,24 @@ body:not(.is-layers) .layers-only, .layer-tabs,
 }
 .is-layers #layer-player:not(:has(#notice:not([hidden])))::after {content:"";display:block;height:18px}
 .is-layers #layer-player #notice:not([hidden]) {display:block;font-size:12px}
+/* Keep the creation actions at the right edge even on an empty canvas.
+   The usable width changes independently of the window when the library expands. */
+.is-layers .stage-heading {container:canvas-bar / inline-size}
+.is-layers .stage-heading h2 {flex:none}
+.is-layers .stage-heading .scene-tools {flex:1 1 0;min-width:min-content;justify-content:flex-end}
+.is-layers .canvas-actions {display:flex;flex:none;align-items:center;gap:7px;margin-left:auto}
+.is-layers .stage-heading button {
+  padding:6px 8px;font-size:12px;line-height:18px;white-space:nowrap
+}
+@container canvas-bar (max-width:600px){
+  .is-layers .stage-heading :is(.scene-tools,.canvas-actions) {gap:4px}
+  .is-layers .stage-heading button {padding-inline:5px}
+}
+@container canvas-bar (max-width:530px){
+  .is-layers .stage-heading h2 {font-size:14px}
+  .is-layers #ai-open span[aria-hidden] {display:none}
+  .is-layers .stage-heading button {padding-inline:4px}
+}
 .empty-layers .scene-tools > :not(#vfx-seed-toggle),
 .empty-layers :is(.transport,#seek,#track-zoom,#clip-readout,#time-unit,#timeline-bar,.sequence-hint,.preview-bottom,#preview-message,#scene-origin,.seq-header,.seq-markers) {display:none}
 .empty-layers .seq-empty {padding:16px;word-break:keep-all}
@@ -218,6 +236,13 @@ body:not(.is-layers) .layers-only, .layer-tabs,
 #beat-tools .beat-set+button+.beat-set {border-left:1px solid #3b4c60;padding-left:10px}
 #beat-tools :is(input,select,button) {padding:5px 6px;font-size:12px;width:auto}
 #beat-tools input {width:42px;padding-inline:4px;margin-left:2px;font-variant-numeric:tabular-nums}
+/* Three decimals beside the arrows of a field take more room than a count of frames, and a gap may have a sign. The space between gives some of it, so
+   that the row stays one line. */
+.is-layers:not(.empty-layers) #beat-tools.in-seconds:not([hidden]) {column-gap:5px}
+#beat-tools.in-seconds .beat-set:not([hidden]) {gap:4px}
+#beat-tools.in-seconds .beat-set+button+.beat-set {padding-left:6px}
+#beat-tools.in-seconds input {width:51px;padding-inline:3px;margin-left:0}
+#beat-tools.in-seconds :is(#link-start,#link-end) {width:57px}
 #beat-clear {margin-left:auto}
 #beat-hint {word-break:keep-all}
 .link-panel {display:grid;gap:7px;margin:10px 0;padding:10px 0;border-block:1px solid var(--line)}
@@ -313,7 +338,6 @@ body:not(.is-layers) .layers-only, .layer-tabs,
   .is-layers .layout .panel {padding:10px}
   .is-layers .library-actions button {padding:7px 3px}
   .is-layers .stage-heading {gap:4px}
-  .is-layers .scene-tools button {padding-inline:6px}
   .is-layers #timeline-actions button {padding-inline:6px}
 }
 /* Three narrow columns: the fields under the title say the same as the line beside it. */
