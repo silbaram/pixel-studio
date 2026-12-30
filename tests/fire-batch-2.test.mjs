@@ -22,6 +22,7 @@ import {ballsOf,blastRuns} from '../src/effects/material-parts/blast-runs.js';
 import {builtInRuns,discsOf} from '../src/effects/material-parts/built-in-smoke.js';
 import {createBundlePlayer,newBundle,newMaterialLayer} from '../src/effects/material-parts/bundle.js';
 import {materialCatalog} from '../src/effects/material-parts/catalog.js';
+import {defaultEdition} from '../src/effects/material-parts/defaults.js';
 import {draftsFor,editionRoom,editionSource,editionStyle,editionsFor,setEdition} from '../src/effects/material-parts/editions.js';
 import {createPart,materialFrame,materialSources} from '../src/effects/material-parts/index.js';
 import {partEffectId} from '../src/effects/material-parts/stage.js';
@@ -31,6 +32,7 @@ import {fireDocument} from '../tools/fire-batch-2/review.js';
 import {views} from '../tools/fire-batch-2/views.js';
 import {effects as explosions,impactDrawing} from '../tools/smoke-batch-3/drawings.js';
 import {impactDocument} from '../tools/smoke-batch-3/review.js';
+import {laterTexts} from './fire-drafts.mjs';
 
 const before=JSON.parse(readFileSync(new URL('fixtures/fire-batch-2-original.json',import.meta.url)));
 const names=Object.keys(effects),five=names.filter(name=>!effects[name].smoke),over=names.filter(name=>effects[name].whole);
@@ -94,14 +96,19 @@ test('the originals, saved work and every version there was draw what they drew'
   const then=key=>key==='pixelfx-spawn-summon-rise ringed-smoke-first'?'pixelfx-spawn-summon-rise ringed-smoke':key;
   const same=known.filter(([key])=>key!=='pixelfx-spawn-summon-rise ringed-smoke').map(([key,text])=>[then(key),text]);
   assert.deepEqual(Object.fromEntries(same.filter(([key])=>Object.hasOwn(before.texts,key))),before.texts);
-  // Seven of this bundle, seven of the sixth bundle of smoke after it, the second haze
-  // of the firework, the fourteen of the third bundle of fire, the four of the jet's end and
-  // the four of the first bolts, four of the second drawing of these bolts, the three of
-  // the small currents after them, the second drawing of one of those, four of the ice, the
-  // second drawing of two of these, the five of the second bundle of the ice, the six of
-  // the water, of the wind and of the earth, the five of the magic and the four of the energy,
-  // and the six of the second drawings of the wind, the earth and the magic.
-  assert.equal(known.length,Object.keys(before.texts).length+7+7+1+14+4+4+4+3+1+4+2+5+6+6+6+5+4+6);
+  // What came since, by name: those of this bundle, of which the big explosion has no complete effect, the
+  // first drawing of the summoning, the sixth bundle of smoke with both hazes of the firework, the third
+  // bundle of fire, the jet's end and the first bolts with their second drawing. `laterTexts` has all after
+  // them, the redraws of whole effects among it. None is missing, and none is there twice.
+  const since=(id,versions)=>versions.split(' ').map(version=>id+' '+version);
+  assert.deepEqual(known.map(([key])=>key).sort(),[...Object.keys(before.texts),...laterTexts,
+    ...since('pixelfx-explosions-grenade','spitting-fire spitting-fire-smoke'),...since('pixelfx-explosions-barrel-explosion','drum-fire drum-fire-smoke'),...since('pixelfx-scifi-jetpack','driven-smoke'),...since('pixelfx-shadow-shadow-flames','violet-wisps'),
+    ...since('pixelfx-spawn-summon-rise','ringed-smoke-first'),
+    ...since('pixelfx-ice-frost-nova','creeping-frost narrow-glow-frost'),...since('pixelfx-explosions-dirt-explosion','landing-dust rising-dirt-landing'),...since('pixelfx-nature-thorns','sunken-dust trail-dust-sunken'),...since('pixelfx-explosions-firework-burst','petal-haze petal-haze-2'),
+    ...since('pixelfx-fire-fire-ring','waving-ring'),...since('pixelfx-fireball','streaming-tail'),...since('pixelfx-fire-fire-breath','licking-breath forked-licking-breath licking-breath-smoke forked-licking-breath-smoke'),
+    ...since('pixelfx-fire-flame-pillar','torn-column slim-core-torn skirting-dust-torn slim-core-dust-torn lifted-soot-torn lifted-soot-dust-torn slim-core-soot-torn slim-core-soot-dust-torn'),
+    ...since('pixelfx-fire-flamethrower','curling-tip varied-tongues-curling-tip curled-smoke-curling-tip varied-tongues-smoke-curling-tip'),
+    ...since('pixelfx-lightning-zap-hit','gripping-arc gripping-arc-contact-wisp gripping-arc-lit gripping-arc-lit-contact-wisp'),...since('pixelfx-lightning-tesla-coil','rooted-bolt rooted-bolt-lit'),...since('pixelfx-lightning-spark-arc','climbing-arc climbing-arc-lit')].sort());
 });
 
 test('the list of its own effect offers each and no other list does, and none is chosen by itself',()=>{
@@ -124,6 +131,9 @@ test('the list of its own effect offers each and no other list does, and none is
   }
   // The big explosion has no complete effect that could be drawn in one of them.
   assert.deepEqual(names.filter(name=>!effects[name].kinds.whole),['big','big-smoke']);
+  // A new layer starts with its own drawing, and a new blast with its fire and its smoke together.
+  for(const name of five)assert.deepEqual([layerId(name),effects[name].kinds.smoke].map(defaultEdition),[effects[name].edition,effects[name].edition],name);
+  assert.deepEqual(five.map(name=>defaultEdition(effects[name].kinds.whole)),five.map(name=>({grenade:'spitting-fire-smoke',barrel:'drum-fire-smoke',jetpack:'driven-smoke',shadow:'violet-wisps'})[name]));
   for(const name of five)for(const other of five)if(other!==name){
     const doc=fireDocument(other,'smoke',17,'original');
     doc.cues[0].options.edition=effects[name].edition;

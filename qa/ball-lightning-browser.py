@@ -1,37 +1,13 @@
-"""Ball lightning: compare both versions, choose one, save, reopen, export and go back."""
-import json
-import os
-from pathlib import Path
+"""Ball lightning: compare both versions, choose it in every place, save, reopen and export, with the original of an old save beside it."""
 from tempfile import TemporaryDirectory
 from urllib.parse import quote
-from zipfile import ZipFile
 from browser_tools import chromium, studio_server
+from old_saves import OLD, open_old_bundle, open_work, versions, without_version
+from smoke_masses_checks import capture, complete_effect, doc, errors, layer_editor, open_page, ready, version
 
-bolt = "lightning/ball-lightning#stroke"
-version = ".edition-control select"
-errors = []
-
-
-def capture(page, name):
-    if folder := os.getenv("PIXEL_STUDIO_UI_REPORT"):
-        Path(folder).mkdir(parents=True, exist_ok=True)
-        page.screenshot(path=Path(folder)/(name+".png"))
-
-
-def open_page(browser, width=1440, height=960):
-    page = browser.new_page(viewport={"width": width, "height": height}, accept_downloads=True)
-    page.set_default_timeout(10000)
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.on("dialog", lambda dialog: dialog.accept())
-    return page
-
-
-def doc(page):
-    return page.evaluate("vfxEasy.document")
-
-
-def ready(page):
-    page.wait_for_function("()=>window.vfxEasy?.stats?.regions.some(r=>r.id===vfxEasy.selectedId&&!r.empty)")
+bolt, edition, label = "lightning/ball-lightning#stroke", "held-path", "경로 유지"
+case = dict(name="ball-lightning", edition=edition, label=label, editions=[(edition, label)], defaults=(edition, edition),
+            parts=[bolt], search="ball lightning", effect="pixelfx-ball-lightning")
 
 
 def compare_page(browser, base):
@@ -86,138 +62,83 @@ def compare_page(browser, base):
 
 
 def material_page(browser, base):
+    """The preview opens on the first frame of the strike, which both versions share, so they are held against each other on the next one too. The original comes from a bundle that was saved without a version."""
     page = open_page(browser)
     page.goto(base+"/pages/materials.html?part="+quote(bolt, safe=""))
-    page.wait_for_selector("#single-variants "+version)
-    choice = page.locator("#single-variants "+version)
-    picture = "()=>document.querySelector('#canvas').toDataURL()"
-    assert choice.input_value() == "" and choice.locator("option").all_inner_texts() == ["원본", "경로 유지"]
-    # The preview opens on the first frame of the strike, which both share.
-    first = page.evaluate(picture)
-    page.click("#next")
-    before = page.evaluate(picture)
-    choice.select_option("held-path")
-    after = page.evaluate(picture)
-    assert before != after
-    page.click("#prev")
-    assert page.evaluate(picture) == first
+    choice, row, alone = (page.locator(s) for s in ("#single-variants "+version, ".layer "+version, ".layer .pick"))
+    choice.wait_for()
+
+    def strike():
+        """The first two frames of the strike. The preview is back on the first one afterwards."""
+        shots = []
+        for button in ["#next", "#prev"]:
+            shots.append(page.evaluate("document.querySelector('#canvas').toDataURL()"))
+            page.click(button)
+        assert page.evaluate("document.querySelector('#canvas').toDataURL()") == shots[0]
+        return shots
+
+    assert choice.input_value() == edition and versions(choice) == [label]
+    held = strike()
     page.click("#next")
     capture(page, "ball-materials")
     page.click("#add")
-    row = page.locator(".layer")
-    assert row.locator(version).input_value() == "held-path" and "경로 유지" in row.locator(".pick small").inner_text()
+    assert row.input_value() == edition and versions(row) == [label] and label in alone.locator("small").inner_text()
     page.fill("#name", "번개 버전 시험")
     page.click("#save")
     page.reload()
-    page.wait_for_selector(".layer "+version)
-    row = page.locator(".layer")
-    assert row.locator(version).input_value() == "held-path"
-    row.locator(version).select_option("")
-    assert row.locator(version).input_value() == ""
+    row.wait_for()
+    assert row.input_value() == edition
+    open_old_bundle(page, bolt)
+    plain = strike()
+    assert versions(choice) == versions(row) == [OLD, label] and plain[0] == held[0] and plain[1] != held[1]
+    # A choice shows the whole bundle again. The layer alone is one press away.
+    choice.select_option(edition)
+    alone.click()
+    assert versions(choice) == versions(row) == [label] and strike() == held
     page.click("#undo")
-    assert page.locator(".layer "+version).input_value() == "held-path"
+    alone.click()
+    assert versions(choice) == versions(row) == [OLD, label] and strike() == plain
+    row.select_option(edition)
+    assert row.input_value() == edition and versions(row) == [label]
+    page.click("#undo")
+    assert row.input_value() == "" and versions(row) == [OLD, label]
     # Any other material has no version to choose.
     page.goto(base+"/pages/materials.html?part="+quote("lightning/ball-lightning#crackle", safe=""))
     page.wait_for_selector("#grid .card")
     assert page.locator("#single-variants "+version).count() == 0
+    page.evaluate("localStorage.clear()")
     page.close()
-    print("PASS material page, saved bundle, undo")
+    print("PASS material page, saved bundle, a bundle from before with the original, undo")
 
 
-def layer_editor(browser, base, target):
+def replaced(browser, base):
+    """The material of the library, with its version, takes the place of a layer that was saved without one."""
     page = open_page(browser)
     page.goto(base+"/pages/easy.html?layers=1&material="+quote(bolt, safe=""))
     page.wait_for_function("!!window.vfxEasy")
     page.click(f'#material-results button[data-id="{bolt}"]')
-    page.wait_for_selector("#sample-variants "+version)
-    assert page.input_value("#sample-variants "+version) == ""
     page.click("#sample-add")
     ready(page)
-    plain = doc(page)
-    assert "edition" not in plain["cues"][0]["options"]
-    assert page.input_value("#inspector "+version) == ""
-    page.select_option("#inspector "+version, "held-path")
+    old, choice = without_version(doc(page)), page.locator("#inspector "+version)
+    open_work(page, old)
     ready(page)
-    chosen = doc(page)
-    assert chosen["cues"][0]["options"].pop("edition") == "held-path"
-    assert chosen == plain
-    assert "경로 유지" in page.inner_text("#inspector .selected-title")
-    capture(page, "ball-editor")
-    page.click("#undo")
-    assert doc(page) == plain
-    page.select_option("#inspector "+version, "held-path")
-    chosen = doc(page)
-    page.wait_for_timeout(900)
-    page.reload()
-    ready(page)
-    assert doc(page) == chosen and page.input_value("#inspector "+version) == "held-path"
-
+    assert versions(choice) == [OLD, label]
     page.click(f'#material-results button[data-id="{bolt}"]')
-    page.select_option("#sample-variants "+version, "held-path")
+    page.select_option("#sample-variants "+version, edition)
     page.click("#sample-replace")
     ready(page)
-    assert doc(page)["cues"][0]["options"]["edition"] == "held-path"
+    assert doc(page)["cues"][0]["options"]["edition"] == choice.input_value() == edition and versions(choice) == [label]
     page.click("#undo")
-    with page.expect_download() as download:
-        page.click("#save-document")
-    saved = Path(target)/"bolt.guided.json"
-    download.value.save_as(saved)
-    sheets = {}
-    for name in ["held-path", ""]:
-        page.select_option("#inspector "+version, name)
-        ready(page)
-        if not page.is_visible("#export-selected-particle"):
-            page.click("#layer-export")
-        with page.expect_download(timeout=60000) as download:
-            page.click("#export-selected-particle")
-        path = Path(target)/("sheet"+name+".zip")
-        download.value.save_as(path)
-        with ZipFile(path) as archive:
-            sheets[name] = {n: archive.read(n) for n in archive.namelist() if n.endswith(".png")}
-            assert sheets[name]
-    assert any(sheets["held-path"][n] != sheets[""].get(n) for n in sheets["held-path"])
-    assert doc(page) == plain
-
-    fresh = open_page(browser)
-    fresh.goto(base+"/pages/easy.html?layers=1")
-    fresh.wait_for_function("!!window.vfxEasy")
-    fresh.set_input_files("#document-file", saved)
-    fresh.wait_for_function("vfxEasy.document.cues.length===1")
-    assert fresh.evaluate("vfxEasy.document") == chosen == json.loads(saved.read_text(encoding="utf-8"))
-    fresh.close()
+    assert doc(page) == old and versions(choice) == [OLD, label]
+    page.evaluate("localStorage.clear()")
     page.close()
-    print("PASS layer choice, undo, reload, file, sheet, original again")
-
-
-def complete_effect(browser, base):
-    page = open_page(browser)
-    page.goto(base+"/pages/easy.html")
-    page.wait_for_function("!!window.vfxEasy")
-    page.get_by_role("button", name="맞았을 때 효과 추가").click()
-    page.select_option("#effect-scope", "all")
-    page.fill("#effect-search", "ball lightning")
-    page.click('#effect-grid [data-effect="pixelfx-ball-lightning"]')
-    page.click("#confirm-pick")
-    page.wait_for_selector("#inspector "+version)
-    plain = doc(page)
-    cue = plain["cues"][-1]
-    assert cue["effect"] == "pixelfx-ball-lightning" and "edition" not in cue["options"]
-    page.select_option("#inspector "+version, "held-path")
-    chosen = doc(page)
-    assert chosen["cues"][-1]["options"]["edition"] == "held-path"
-    assert chosen["cues"][:-1] == plain["cues"][:-1]
-    capture(page, "ball-complete-effect")
-    page.wait_for_timeout(900)
-    page.reload()
-    page.wait_for_function("!!window.vfxEasy")
-    assert doc(page) == chosen
-    page.close()
-    print("PASS complete effect choice and reload")
+    print("PASS replacing a layer of an old save, undo")
 
 
 with studio_server(isolated=True) as base, chromium() as browser, TemporaryDirectory() as target:
     compare_page(browser, base)
     material_page(browser, base)
-    layer_editor(browser, base, target)
-    complete_effect(browser, base)
+    layer_editor(browser, base, case, target)
+    replaced(browser, base)
+    complete_effect(browser, base, case)
     assert not errors, errors

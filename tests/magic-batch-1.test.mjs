@@ -3,7 +3,8 @@
 // which tests/picks-approved.test.mjs holds, and what winds into the hand and the complete effect with
 // the pulse, which tests/four-approved.test.mjs holds. The others are under review and in no list. Nothing
 // that was there before changes, each new drawing changes its own layer and no light, and each can be
-// put in and taken out by itself. tests/magic-batch-1-look.test.mjs measures the drawings.
+// put in and taken out by itself. tests/magic-batch-1-look.test.mjs measures the drawings. The bolts and
+// the magic circle were redrawn as a whole since, which tests/remakes-approved.test.mjs holds.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -16,6 +17,7 @@ import {prepareRecipePreview} from '../src/core/skill-recipe.js';
 import {buildAtlas} from '../src/core/export.js';
 import {createBundlePlayer,newBundle,newMaterialLayer} from '../src/effects/material-parts/bundle.js';
 import {materialCatalog} from '../src/effects/material-parts/catalog.js';
+import {defaultEdition} from '../src/effects/material-parts/defaults.js';
 import {draftsFor,editionRoom,editionSource,editionsFor,setEdition} from '../src/effects/material-parts/editions.js';
 import {besideVersion,heldQuality,setQuality} from '../src/effects/material-parts/quality.js';
 import {createFloorSurge,createGatheredStrands,createOrbitTrails,createPointedBolt,createTornPulse,magicCalls} from '../src/effects/material-parts/magic-forms.js';
@@ -24,7 +26,7 @@ import {upstreamBundles} from '../src/effects/upstream-bundles.js';
 import {around,backs,called,effects,forms,layerId,magicBundle,magicDrawing,picture,reach,seen,told} from '../tools/magic-batch-1/drawings.js';
 import {magicDocument,magicFile} from '../tools/magic-batch-1/review.js';
 import {views} from '../tools/magic-batch-1/views.js';
-import {four,energyTexts,magicTexts,picks,secondAndLaterTexts} from './fire-drafts.mjs';
+import {four,energyTexts,magicTexts,picks,remakeTexts,secondAndLaterTexts} from './fire-drafts.mjs';
 
 const before=JSON.parse(readFileSync(new URL('fixtures/magic-batch-1-before.json',import.meta.url)));
 const names=Object.keys(effects);
@@ -73,11 +75,18 @@ test('the lists offer those that were approved and no other, each belongs to its
       assert.ok(!('edition' in (id.includes('#')?newMaterialLayer(id):createGuidedCue(id).options)),id);
     }
   }
-  // Two second drawings remain drafts. Only the whole cast also offers the approved straight pillar.
-  const mine=names.map(name=>effects[name].edition),again={bolt:['pointed-bolt-2'],surge:['floor-surge-2']};
+  // Two second drawings remain drafts. The complete effects of the same two were redrawn and approved since,
+  // that of the bolts twice, and a new one starts with the last. Nothing else of the five has a version,
+  // confirmed or not, and none stands in a list twice.
+  const mine=names.map(name=>effects[name].edition),again={bolt:['pointed-bolt-2'],surge:['floor-surge-2']},redrawn={bolt:['homing-darts','splintering-darts'],surge:['runic-pillar']};
   for(const name of names){
-    const {source,edition,kinds}=effects[name],parts=[kinds.whole,...materialCatalog.filter(p=>p.source===source).flatMap(p=>[p.id,partEffectId(p)])];
-    assert.deepEqual([editionsFor,draftsFor].map(find=>[...new Set(parts.flatMap(id=>find(id).map(e=>e.id)))]),[standing(edition)?[edition]:name==='surge'?['runic-pillar']:[],[...standing(edition)===true?[]:[edition],...again[name]??[]]],name);
+    const {source,edition,kinds}=effects[name],state=standing(edition),later=redrawn[name]??[],places=[layerId(name),...Object.values(kinds)];
+    assert.deepEqual(remakeTexts.filter(row=>row.startsWith(kinds.whole+' ')),later.map(version=>kinds.whole+' '+version),name);
+    for(const id of [kinds.whole,...materialCatalog.filter(p=>p.source===source).flatMap(p=>[p.id,partEffectId(p)])]){
+      const whole=id===kinds.whole,own=places.includes(id)?[edition,...again[name]??[]]:[],open=state===true||whole&&state==='whole',listed=[...open?own:[],...whole?later:[]];
+      assert.deepEqual([editionsFor,draftsFor].map(find=>find(id).map(e=>e.id)),[listed,open?[]:own],id);
+      assert.equal(defaultEdition(id),listed.at(-1),id);
+    }
   }
   let refused=0;
   const doc=magicDocument('strands','smoke',17,'original');

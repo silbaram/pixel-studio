@@ -1,7 +1,8 @@
 // The first of the fields of energy: the dark ball that is pressed together, the guard that takes a blow,
 // the flying disc and what rises off the pad. All have a new drawing. The guard was approved since,
 // which tests/picks-approved.test.mjs holds, and the complete effect with what rises, which
-// tests/four-approved.test.mjs holds. The others are under review and in no list.
+// tests/four-approved.test.mjs holds. The others are under review and in no list. The implosion and the
+// disc were redrawn as a whole since, which tests/remakes-approved.test.mjs holds.
 // Nothing that was there before changes, each new drawing changes its own layer and no light, and each
 // can be put in and taken out by itself. tests/energy-batch-1-look.test.mjs measures the drawings.
 import test from 'node:test';
@@ -16,6 +17,7 @@ import {prepareRecipePreview} from '../src/core/skill-recipe.js';
 import {buildAtlas} from '../src/core/export.js';
 import {createBundlePlayer,newBundle,newMaterialLayer} from '../src/effects/material-parts/bundle.js';
 import {materialCatalog} from '../src/effects/material-parts/catalog.js';
+import {defaultEdition} from '../src/effects/material-parts/defaults.js';
 import {draftsFor,editionRoom,editionSource,editionsFor,setEdition} from '../src/effects/material-parts/editions.js';
 import {createBentShell,createFoldedVoid,createRisenVeil,createWoundDisc,energyCalls} from '../src/effects/material-parts/energy-forms.js';
 import {partEffectId} from '../src/effects/material-parts/stage.js';
@@ -23,7 +25,7 @@ import {upstreamBundles} from '../src/effects/upstream-bundles.js';
 import {around,backs,called,effects,forms,layerId,energyBundle,energyDrawing,picture,reach,seen,told} from '../tools/energy-batch-1/drawings.js';
 import {energyDocument,energyFile} from '../tools/energy-batch-1/review.js';
 import {views} from '../tools/energy-batch-1/views.js';
-import {four,energyTexts,picks,secondAndLaterTexts} from './fire-drafts.mjs';
+import {four,energyTexts,picks,remakeTexts,secondAndLaterTexts} from './fire-drafts.mjs';
 
 const before=JSON.parse(readFileSync(new URL('fixtures/energy-batch-1-before.json',import.meta.url)));
 const names=Object.keys(effects);
@@ -72,11 +74,17 @@ test('the lists offer those that were approved and no other, each belongs to its
       assert.ok(!('edition' in (id.includes('#')?newMaterialLayer(id):createGuidedCue(id).options)),id);
     }
   }
-  // Nothing else of the four effects has a version, confirmed or not.
-  const mine=names.map(name=>effects[name].edition);
+  // Two complete effects were redrawn and approved since, and a new one starts with that. Nothing else of
+  // the four has a version, confirmed or not, and none stands in a list twice.
+  const mine=names.map(name=>effects[name].edition),redrawn={fold:['spiral-rebound'],disc:['hooked-saw']};
   for(const name of names){
-    const {source,edition,kinds}=effects[name],parts=[kinds.whole,...materialCatalog.filter(p=>p.source===source).flatMap(p=>[p.id,partEffectId(p)])];
-    assert.deepEqual([editionsFor,draftsFor].map(find=>[...new Set(parts.flatMap(id=>find(id).map(e=>e.id)))]),[standing(edition)?[edition]:[],standing(edition)===true?[]:[edition]],name);
+    const {source,edition,kinds}=effects[name],state=standing(edition),later=redrawn[name]??[],places=[layerId(name),...Object.values(kinds)];
+    assert.deepEqual(remakeTexts.filter(row=>row.startsWith(kinds.whole+' ')),later.map(version=>kinds.whole+' '+version),name);
+    for(const id of [kinds.whole,...materialCatalog.filter(p=>p.source===source).flatMap(p=>[p.id,partEffectId(p)])]){
+      const whole=id===kinds.whole,own=places.includes(id)?[edition]:[],open=state===true||whole&&state==='whole',listed=[...open?own:[],...whole?later:[]];
+      assert.deepEqual([editionsFor,draftsFor].map(find=>find(id).map(e=>e.id)),[listed,open?[]:own],id);
+      assert.equal(defaultEdition(id),listed.at(-1),id);
+    }
   }
   let refused=0;
   const doc=energyDocument('fold','smoke',17,'original');

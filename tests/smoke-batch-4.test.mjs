@@ -1,7 +1,8 @@
 // The fourth bundle of the smoke family: the smoke of five shots and flights, all
 // but the gun that fires on and on confirmed as versions. The fixture holds what the originals and saved work drew before these
 // were written, what the first three bundles draw, and the packaged text of every
-// version there was.
+// version there was. That gun was redrawn as a whole since, which
+// tests/remakes-approved.test.mjs holds.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -15,6 +16,7 @@ import {resolveOptions} from '../upstream/src/core/fx.js';
 import {Smoke,cloud} from '../upstream/src/fx/projectiles/_lib.js';
 import {createBundlePlayer,newBundle,newMaterialLayer} from '../src/effects/material-parts/bundle.js';
 import {getMaterial,materialCatalog} from '../src/effects/material-parts/catalog.js';
+import {defaultEdition} from '../src/effects/material-parts/defaults.js';
 import {draftsFor,editionRoom,editionSource,editionsFor,setEdition} from '../src/effects/material-parts/editions.js';
 import {shotRun} from '../src/effects/material-parts/shot-runs.js';
 import {shotLooks} from '../src/effects/material-parts/shot-smoke.js';
@@ -29,7 +31,7 @@ import {effects as nextSeven} from '../tools/smoke-batch-2/drawings.js';
 import {impactDocument as nextDocument} from '../tools/smoke-batch-2/review.js';
 import {effects as nextFive} from '../tools/smoke-batch-3/drawings.js';
 import {impactDocument as lastDocument} from '../tools/smoke-batch-3/review.js';
-import {withoutFire} from './fire-drafts.mjs';
+import {remakeTexts,withoutFire} from './fire-drafts.mjs';
 
 const before=JSON.parse(readFileSync(new URL('fixtures/smoke-batch-4-original.json',import.meta.url)));
 const modules=Object.fromEntries(await Promise.all(Object.keys(effects).map(async name=>[name,await import('../upstream/src/fx/'+effects[name].source+'.js')])));
@@ -83,6 +85,9 @@ test('the list of its own effect offers each and no other list does, and none is
     assert.deepEqual(ids.filter(id=>list(id).some(e=>editions.includes(e.id))).sort(),names.filter(name=>effects[name].confirmed===confirmed).flatMap(own).sort());
   // Only that of the gun that fires on and on was not confirmed.
   assert.deepEqual(names.filter(name=>!effects[name].confirmed),['smg']);
+  // Its complete effect has the redraw that was approved since, and so starts with that. No other list has it.
+  const redrawn={smg:['shoved-smoke']},starts={missile:'flung-fire-trail',smg:'shoved-smoke'};
+  assert.deepEqual(ids.filter(id=>[...editionsFor(id),...draftsFor(id)].some(e=>e.id==='shoved-smoke')),[effects.smg.kinds.whole]);
   for(const name of names){
     const {source,kinds,edition,title,confirmed}=effects[name],[listed,other]=confirmed?[editionsFor,draftsFor]:[draftsFor,editionsFor];
     // It is in one of the two lists, and no other layer has a drawing.
@@ -90,7 +95,9 @@ test('the list of its own effect offers each and no other list does, and none is
       assert.deepEqual(withoutFire(other(id)),[],id);
       if(p.id!==layerId(name))assert.deepEqual(withoutFire(listed(id)),[],id);
     }
-    assert.deepEqual(withoutFire(other(kinds.whole)),[]);
+    assert.deepEqual(withoutFire(other(kinds.whole)).map(e=>e.id),redrawn[name]??[],name);
+    assert.deepEqual(remakeTexts.filter(row=>row.startsWith(kinds.whole+' ')),(redrawn[name]??[]).map(version=>kinds.whole+' '+version),name);
+    assert.deepEqual([layerId(name),kinds.smoke,kinds.whole].map(defaultEdition),[...Array(2).fill(confirmed?edition:undefined),starts[name]??edition],name);
     for(const id of own(name)){
       const list=withoutFire(listed(id));
       assert.deepEqual(list.map(e=>[e.id,e.label]),[[edition,title+(confirmed?'':' · 검토 중')]],id);

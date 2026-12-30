@@ -1,7 +1,8 @@
 // The second five of the ice: the wake and the vapour of the ice lance, the large flakes of the
 // snowflake burst, the edges of the shattered block and the vapour around the frozen body. Four
 // have a new drawing. Three of them were approved since, which tests/picks-approved.test.mjs holds,
-// the edges are still under review and in no list, and the flakes keep their original.
+// the edges are still under review and in no list, and the flakes keep their original. The whole burst
+// was redrawn since, which tests/remakes-approved.test.mjs holds, and that has no layer of its own.
 // Nothing that was there before changes, each new drawing changes its own layer and no light, and
 // each can be put in and taken out by itself, beside what is confirmed too.
 // tests/ice-batch-2-look.test.mjs measures the drawings.
@@ -17,11 +18,12 @@ import {prepareRecipePreview} from '../src/core/skill-recipe.js';
 import {buildAtlas} from '../src/core/export.js';
 import {createBundlePlayer,newBundle,newMaterialLayer} from '../src/effects/material-parts/bundle.js';
 import {materialCatalog} from '../src/effects/material-parts/catalog.js';
+import {defaultEdition} from '../src/effects/material-parts/defaults.js';
 import {draftsFor,editionRoom,editionSource,editionsFor,setEdition} from '../src/effects/material-parts/editions.js';
 import {airCalls,createBlockPieces,createLanceMist,createLanceWake} from '../src/effects/material-parts/ice-air.js';
 import {partEffectId} from '../src/effects/material-parts/stage.js';
 import {upstreamBundles} from '../src/effects/upstream-bundles.js';
-import {picks,waterTexts,windTexts,earthTexts,energyTexts,magicTexts,secondAndLaterTexts} from './fire-drafts.mjs';
+import {picks,waterTexts,windTexts,earthTexts,energyTexts,magicTexts,remakeTexts,secondAndLaterTexts} from './fire-drafts.mjs';
 import {around,backs,called,effects,forms,iceBundle,iceDrawing,layerId,layersDocument,picture,reach,seen,told} from '../tools/ice-batch-2/drawings.js';
 import {hiddenAsShown,hiddenFile,iceDocument,iceFile} from '../tools/ice-batch-2/review.js';
 import {views} from '../tools/ice-batch-2/views.js';
@@ -59,7 +61,7 @@ test('the four originals, the confirmed drawings beside them and every packaged 
   assert.deepEqual(texts.map(([name])=>name).filter(name=>!Object.hasOwn(before.texts,name)&&![...waterTexts,...windTexts,...earthTexts,...magicTexts,...energyTexts,...secondAndLaterTexts].includes(name)).sort(),['pixelfx-ice-ice-lance curled-chill','pixelfx-ice-ice-lance torn-wake','pixelfx-ice-ice-lance torn-wake-curled-chill','pixelfx-ice-ice-shatter cube-chips-slab-edges','pixelfx-ice-ice-shatter slab-edges']);
 });
 
-test('the lists offer the three that were approved and no other, each belongs to its own layer alone, nothing has it unasked, and the flakes have no other drawing',()=>{
+test('the lists offer the three that were approved and no other, each belongs to its own layer alone, nothing has it unasked, and the layer of the flakes has no other drawing',()=>{
   const holders=(find,version)=>ids.filter(id=>find(id).some(e=>e.id===version)).sort();
   for(const name of drafts){
     const {edition,title,kinds,confirmed}=effects[name],places=[layerId(name),...Object.values(kinds)].sort(),picked=picks.includes(edition);
@@ -75,11 +77,19 @@ test('the lists offer the three that were approved and no other, each belongs to
   // Both of the lance and the edges with the confirmed chips are for the complete effects, which hold one version.
   for(const [version,id] of [['torn-wake-curled-chill','pixelfx-ice-ice-lance'],['cube-chips-slab-edges','pixelfx-ice-ice-shatter']])assert.deepEqual([holders(editionsFor,version),holders(draftsFor,version)],[[],[id]],version);
   assert.ok(!ids.includes('pixelfx-ice-freeze'));
-  // What is confirmed is still offered, as the only one.
-  assert.deepEqual(['ice/ice-shatter#bits-draw','pixelfx-ice-ice-shatter','ice/freeze#line'].map(id=>editionsFor(id).map(e=>e.id)),[['cube-chips'],['cube-chips'],['cut-edges']]);
-  for(const id of [layerId('flake'),...Object.values(effects.flake.kinds)])assert.deepEqual([...editionsFor(id),...draftsFor(id)],[],id);
+  // What is confirmed is still offered, as the only one, or as the only two of the lance. A new layer or effect starts with it.
+  for(const [id,listed] of [['ice/ice-shatter#bits-draw',['cube-chips']],['pixelfx-ice-ice-shatter',['cube-chips']],['ice/freeze#line',['cut-edges']],['pixelfx-ice-ice-lance',['torn-wake','curled-chill']],
+    ...drafts.map(name=>[layerId(name),picks.includes(effects[name].edition)?[effects[name].edition]:[]])]){
+    assert.deepEqual(editionsFor(id).map(e=>e.id),listed,id);
+    assert.equal(defaultEdition(id),listed[0],id);
+  }
+  // The flakes have nothing to choose. The complete burst has the redraw that was approved since, alone, and that is in no other list.
+  const {smoke,whole:burst}=effects.flake.kinds,redrawn='drifting-crystals';
+  for(const id of [layerId('flake'),smoke])assert.deepEqual([...editionsFor(id),...draftsFor(id)],[],id);
+  assert.deepEqual(remakeTexts.filter(row=>row.startsWith(burst+' ')),[burst+' '+redrawn]);
+  assert.deepEqual([editionsFor(burst).map(e=>e.id),draftsFor(burst),holders(editionsFor,redrawn),holders(draftsFor,redrawn),defaultEdition(burst)],[[redrawn],[],[burst],[],redrawn]);
   let refused=0;
-  const doc=iceDocument('wake','smoke',17,'original'),mine=[...drafts.map(name=>effects[name].edition),'torn-wake-curled-chill','cube-chips-slab-edges'];
+  const doc=iceDocument('wake','smoke',17,'original'),mine=[...drafts.map(name=>effects[name].edition),'torn-wake-curled-chill','cube-chips-slab-edges',redrawn];
   for(const id of ids)if(!id.includes('#')){
     const own=[...editionsFor(id),...draftsFor(id)].map(e=>e.id);
     doc.cues[0]=createGuidedCue(id);

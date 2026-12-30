@@ -16,6 +16,7 @@ import {prepareRecipePreview} from '../src/core/skill-recipe.js';
 import {buildAtlas} from '../src/core/export.js';
 import {createBundlePlayer,newBundle,newMaterialLayer} from '../src/effects/material-parts/bundle.js';
 import {materialCatalog} from '../src/effects/material-parts/catalog.js';
+import {defaultEdition} from '../src/effects/material-parts/defaults.js';
 import {draftsFor,editionRoom,editionSource,editionsFor,setEdition} from '../src/effects/material-parts/editions.js';
 import {createClosedCloud,createHeapedClods,createLowSurge,createNarrowBolt,createSkimmedDust,skimmedLook} from '../src/effects/material-parts/second-forms.js';
 import {createThrownClods,earthCalls} from '../src/effects/material-parts/earth-forms.js';
@@ -61,7 +62,14 @@ test('the originals and the first drawings are what they were: saved files with 
   assert.deepEqual([before.files,before.texts,before.lists].map(o=>Object.keys(o).length),[28,142,55]);
   assert.deepEqual(Object.fromEntries(texts.filter(([name])=>Object.hasOwn(before.texts,name))),before.texts);
   assert.deepEqual(texts.map(([name])=>name).filter(name=>!Object.hasOwn(before.texts,name)).sort(),[...secondAndLaterTexts].sort());
-  assert.deepEqual(Object.fromEntries(catalog.effects.map(({id})=>[id,editionsFor(id).map(e=>e.id).filter(v=>!remakeTexts.includes(id+' '+v))]).filter(([,list])=>list.length)),before.lists);
+  // Every list is the one of then, with what was approved since behind it: the redraws of whole effects, and
+  // the four basic materials that are effects as well. None is missing, and none stands there twice.
+  const lists=structuredClone(before.lists);
+  for(const row of [...remakeTexts,...['fireball','flash','embers','smoke'].map(id=>id+' a-form')]){
+    const [id,version]=row.split(' ');
+    (lists[id]??=[]).push(version);
+  }
+  assert.deepEqual(Object.fromEntries(catalog.effects.map(({id})=>[id,editionsFor(id).map(e=>e.id)]).filter(([,list])=>list.length)),lists);
 });
 
 test('no list offers any of them, each belongs to its own layer alone, and nothing has it unasked',()=>{
@@ -79,6 +87,9 @@ test('no list offers any of them, each belongs to its own layer alone, and nothi
     }
   }
   assert.deepEqual([holders(editionsFor,pair),holders(draftsFor,pair)],[[],['pixelfx-nature-tornado']]);
+  // A new layer of the five starts with the original, and a new effect with what was approved for the whole of it.
+  assert.deepEqual(five.map(name=>defaultEdition(layerId(name))),five.map(()=>undefined));
+  assert.deepEqual(Object.fromEntries(five.map(name=>[effects[name].kinds.whole,defaultEdition(effects[name].kinds.whole)])),{'pixelfx-nature-tornado':'wind-and-stone','pixelfx-explosions-dirt-explosion':'rising-dirt-landing','pixelfx-arcane-arcane-missiles':'splintering-darts','pixelfx-arcane-magic-circle-cast':'runic-pillar'});
   let refused=0;
   const doc=secondDocument('dust','smoke',17,'original'),mine=[...five.map(name=>effects[name].edition),pair];
   for(const id of ids)if(!id.includes('#')){

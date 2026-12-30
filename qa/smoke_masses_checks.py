@@ -187,6 +187,11 @@ def compare_page(browser, base, case):
     print("PASS", name, "comparison page and still links, one round", round(lap[0], 3), "s with", lap[1], "frames seen")
 
 
+def starts(case, whole, edition):
+    """A new layer or a new complete effect has a confirmed version, and the one that is recorded for it where the case says its `defaults`: of the layer, then of the whole."""
+    assert edition and edition == case.get("defaults", (edition, edition))[whole], (case["name"], whole, edition)
+
+
 def material_page(browser, base, case):
     """A material starts with a confirmed version. The original is in no list: only a bundle that was saved without a version has it, until one is chosen."""
     listed = [label for _, label in case["editions"]]
@@ -196,7 +201,8 @@ def material_page(browser, base, case):
         choice = page.locator("#single-variants "+version)
         choice.wait_for()
         picture = "()=>document.querySelector('#canvas').toDataURL()"
-        assert choice.input_value() and versions(choice) == listed
+        starts(case, False, choice.input_value())
+        assert versions(choice) == listed
         choice.select_option(case["edition"])
         after = page.evaluate(picture)
         capture(page, case["name"]+"-materials-"+part.split("#")[1]+"-"+case["edition"])
@@ -243,7 +249,8 @@ def layer_editor(browser, base, case, target):
         page.wait_for_selector("#sample-variants "+version)
         sample, choice = page.locator("#sample-variants "+version), page.locator("#inspector "+version)
         first = sample.input_value()
-        assert first and versions(sample) == listed
+        starts(case, False, first)
+        assert versions(sample) == listed
         page.click("#sample-add")
         ready(page)
         new = doc(page)
@@ -312,6 +319,7 @@ def complete_effect(browser, base, case):
     page.wait_for_selector("#inspector "+version)
     new, choice = doc(page), page.locator("#inspector "+version)
     added, listed = new["cues"][-1], versions(choice)
+    starts(case, True, choice.input_value())
     assert added["effect"] == case["effect"] and added["options"]["edition"] == choice.input_value() and case["label"] in listed and OLD not in listed
     # The original: this work, saved before the effect had versions.
     plain = without_version(new, len(new["cues"])-1)

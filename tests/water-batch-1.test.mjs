@@ -3,7 +3,8 @@
 // wave and the stream were approved since, which tests/picks-approved.test.mjs holds, and the others
 // are under review and in no list. Nothing that was there before changes, each new drawing changes its
 // own layer and no light, and each can be put in and taken out by itself.
-// tests/water-batch-1-look.test.mjs measures the drawings.
+// tests/water-batch-1-look.test.mjs measures the drawings. The geyser, the splash and the water effects
+// that are not of this bundle were redrawn as a whole since, which tests/remakes-approved.test.mjs holds.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -16,10 +17,11 @@ import {prepareRecipePreview} from '../src/core/skill-recipe.js';
 import {buildAtlas} from '../src/core/export.js';
 import {createBundlePlayer,newBundle,newMaterialLayer} from '../src/effects/material-parts/bundle.js';
 import {materialCatalog} from '../src/effects/material-parts/catalog.js';
+import {defaultEdition} from '../src/effects/material-parts/defaults.js';
 import {draftsFor,editionRoom,editionSource,editionsFor,setEdition} from '../src/effects/material-parts/editions.js';
 import {tileNoise} from '../upstream/src/core/index.js';
 import {createFrayedStream,createHollowWave,createNeckedJet,createSurgingColumn,createTornFoam,waterCalls} from '../src/effects/material-parts/water-forms.js';
-import {four,earthTexts,energyTexts,magicTexts,picks,windTexts,secondAndLaterTexts} from './fire-drafts.mjs';
+import {four,earthTexts,energyTexts,magicTexts,picks,remakeTexts,windTexts,secondAndLaterTexts} from './fire-drafts.mjs';
 import {partEffectId} from '../src/effects/material-parts/stage.js';
 import {upstreamBundles} from '../src/effects/upstream-bundles.js';
 import {backs,called,effects,forms,layerId,layersDocument,picture,reach,seen,waterBundle,waterDrawing} from '../tools/water-batch-1/drawings.js';
@@ -77,10 +79,19 @@ test('the lists offer those that were approved and no other, each belongs to its
   // the foam by itself was not.
   assert.deepEqual([holders(editionsFor,'hollow-wave-torn-foam'),holders(draftsFor,'hollow-wave-torn-foam')],[['pixelfx-water-wave-crash'],[]]);
   assert.deepEqual([standing('hollow-wave-torn-foam'),effects.both.confirmed,standing('torn-foam')],['whole','whole',false]);
-  // The later geyser redraw is available only on the complete effect.
-  const mine=[...five.map(name=>effects[name].edition),'hollow-wave-torn-foam','mist-crown'];
-  assert.deepEqual(holders(editionsFor,'mist-crown'),['pixelfx-water-geyser']);
-  assert.deepEqual([...new Set(ids.filter(id=>/^(water\/|pixelfx-water-)/.test(id)).flatMap(id=>[...editionsFor(id),...draftsFor(id)].map(e=>e.id)))].sort(),[...mine].sort());
+  // The redraws that were approved since are for one complete effect each, and a new one starts with it.
+  const redrawn={geyser:'mist-crown',splash:'ripple-crown',waterfall:'cascading-foam',whirlpool:'inward-spiral',fountain:'falling-beads','water-orb':'clear-current',bubbles:'surfacing-bubbles',drip:'crowned-drop','rain-splash':'rain-crowns',ripples:'second-ripple'};
+  const later=Object.entries(redrawn).map(([key,version])=>['pixelfx-water-'+key,version]),mine=[...five.map(name=>effects[name].edition),'hollow-wave-torn-foam',...later.map(([,version])=>version)];
+  assert.deepEqual(remakeTexts.filter(row=>row.startsWith('pixelfx-water-')).sort(),later.map(row=>row.join(' ')).sort());
+  for(const [id,version] of later)assert.deepEqual([holders(editionsFor,version),holders(draftsFor,version)],[[id],[]],version);
+  // Every water effect and every layer of one has these and no other, and none stands in a list twice.
+  const starts={'pixelfx-water-wave-crash':'hollow-wave-torn-foam'};
+  for(const id of new Set([...ids.filter(id=>/^(water\/|pixelfx-water-)/.test(id)),...materialCatalog.filter(p=>p.source.startsWith('water/')).map(partEffectId)])){
+    const own=five.filter(name=>[layerId(name),...Object.values(effects[name].kinds)].includes(id)).map(name=>effects[name].edition),open=own.filter(version=>standing(version)===true);
+    const listed=[...open,...id==='pixelfx-water-wave-crash'?['hollow-wave-torn-foam']:[],...later.filter(([whole])=>whole===id).map(([,version])=>version)];
+    assert.deepEqual([editionsFor,draftsFor].map(find=>find(id).map(e=>e.id)),[listed,own.filter(version=>!open.includes(version))],id);
+    assert.equal(defaultEdition(id),starts[id]??listed[0],id);
+  }
   let refused=0;
   const doc=waterDocument('wave','smoke',17,'original');
   for(const id of ids)if(!id.includes('#')){

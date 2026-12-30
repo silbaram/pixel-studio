@@ -20,6 +20,7 @@ import {BACK_LAYERS,flameTongue,LAYERS} from '../upstream/src/fx/fire/_lib.js';
 import * as pillar from '../upstream/src/fx/fire/flame-pillar.js';
 import {createBundlePlayer,newBundle,newMaterialLayer} from '../src/effects/material-parts/bundle.js';
 import {materialCatalog} from '../src/effects/material-parts/catalog.js';
+import {defaultEdition} from '../src/effects/material-parts/defaults.js';
 import {draftsFor,editionRoom,editionSource,editionStyle,editionsFor,setEdition} from '../src/effects/material-parts/editions.js';
 import {createPart,materialFrame} from '../src/effects/material-parts/index.js';
 import {partEffectId} from '../src/effects/material-parts/stage.js';
@@ -28,6 +29,7 @@ import {upstreamBundles} from '../src/effects/upstream-bundles.js';
 import {area,backs,edges,effects,fireBundle,fireDrawing,forms,layerId,pairDocument,pairs,picture,reach,round,thin} from '../tools/fire-batch-3/drawings.js';
 import {fireDocument,fireFile} from '../tools/fire-batch-3/review.js';
 import {views} from '../tools/fire-batch-3/views.js';
+import {laterTexts} from './fire-drafts.mjs';
 
 const before=JSON.parse(readFileSync(new URL('fixtures/fire-batch-3-original.json',import.meta.url)));
 const names=Object.keys(effects),five=names.filter(name=>!effects[name].beside),beside=names.filter(name=>effects[name].beside),base=name=>name.split('-')[0];
@@ -74,23 +76,16 @@ test('the originals, saved work and every version there was draw what they drew'
   }
   const known=upstreamBundles.flatMap(({id,source})=>[...editionsFor(id),...draftsFor(id)].map(({id:edition})=>[id+' '+edition,sha(editionSource(id,source,edition))]));
   assert.deepEqual(Object.fromEntries(known.filter(([key])=>Object.hasOwn(before.texts,key))),before.texts);
-  // The ring and the fireball have one each, the breath one for each of its four states and
-  // the pillar one for each of its eight. The four of the jet came later with its end, and four of
-  // lightning with the first bolts, and four more with their second drawing. The plasma has
-  // two and the electric pulse two of the small currents after them, and four effects of ice one each.
-  // The blizzard and the spikes have one more after that, then the shattered block two and the
-  // lance three. Then came the water: the breaking wave three, and three effects one each.
-  // The wind came after it: the blizzard two more, the tornado three and the leaf storm one. Then
-  // came the earth: the ground slam two, and four effects one each. Then came the magic, five one each,
-  // then the energy, four one each, and last the second drawings: the tornado three, the dirt
-  // explosion, the bolts and the magic circle one each.
-  assert.deepEqual(known.map(([key])=>key).filter(key=>!Object.hasOwn(before.texts,key)).map(key=>key.split(' ')[0]).sort(),
-    [...Array(2).fill('pixelfx-arcane-arcane-missiles'),...Array(2).fill('pixelfx-arcane-magic-circle-cast'),'pixelfx-arcane-mana-burst','pixelfx-arcane-orb','pixelfx-arcane-spell-charge',
-      ...Array(2).fill('pixelfx-explosions-dirt-explosion'),'pixelfx-explosions-implosion',...Array(4).fill('pixelfx-fire-fire-breath'),'pixelfx-fire-fire-ring',...Array(8).fill('pixelfx-fire-flame-pillar'),...Array(4).fill('pixelfx-fire-flamethrower'),'pixelfx-fireball',
-      ...Array(4).fill('pixelfx-ice-blizzard-vortex'),...Array(3).fill('pixelfx-ice-ice-lance'),...Array(3).fill('pixelfx-ice-ice-shatter'),...Array(2).fill('pixelfx-ice-ice-spikes'),'pixelfx-ice-icicle-fall',
-      ...Array(2).fill('pixelfx-impacts-ground-slam'),'pixelfx-impacts-heavy-landing','pixelfx-impacts-shield-block',
-      ...Array(2).fill('pixelfx-lightning-spark-arc'),...Array(2).fill('pixelfx-lightning-tesla-coil'),...Array(4).fill('pixelfx-lightning-zap-hit'),'pixelfx-nature-earth-spike','pixelfx-nature-leaf-storm','pixelfx-nature-quake',...Array(6).fill('pixelfx-nature-tornado'),...Array(2).fill('pixelfx-plasma-explosion'),'pixelfx-projectiles-energy-disc',...Array(2).fill('pixelfx-scifi-emp-blast'),'pixelfx-scifi-teleporter-pad',
-      'pixelfx-water-geyser','pixelfx-water-splash','pixelfx-water-water-jet',...Array(3).fill('pixelfx-water-wave-crash')]);
+  // What came since, by name. The ring and the fireball have one each, the breath one for each of its four
+  // states and the pillar one for each of its eight. The four of the jet came later with its end, and the
+  // first bolts with their second drawing. `laterTexts` has all after them, the redraws of whole effects
+  // among it. None is missing, and none is there twice.
+  const since=(id,versions)=>versions.split(' ').map(version=>id+' '+version);
+  assert.deepEqual(known.map(([key])=>key).sort(),[...Object.keys(before.texts),...laterTexts,
+    ...since('pixelfx-fire-fire-ring','waving-ring'),...since('pixelfx-fireball','streaming-tail'),...since('pixelfx-fire-fire-breath','licking-breath forked-licking-breath licking-breath-smoke forked-licking-breath-smoke'),
+    ...since('pixelfx-fire-flame-pillar','torn-column slim-core-torn skirting-dust-torn slim-core-dust-torn lifted-soot-torn lifted-soot-dust-torn slim-core-soot-torn slim-core-soot-dust-torn'),
+    ...since('pixelfx-fire-flamethrower','curling-tip varied-tongues-curling-tip curled-smoke-curling-tip varied-tongues-smoke-curling-tip'),
+    ...since('pixelfx-lightning-zap-hit','gripping-arc gripping-arc-contact-wisp gripping-arc-lit gripping-arc-lit-contact-wisp'),...since('pixelfx-lightning-tesla-coil','rooted-bolt rooted-bolt-lit'),...since('pixelfx-lightning-spark-arc','climbing-arc climbing-arc-lit')].sort());
 });
 
 test('the list of its own effect offers each and no other list does, and none is chosen by itself',()=>{
@@ -113,6 +108,9 @@ test('the list of its own effect offers each and no other list does, and none is
   }
   // The big explosion has no complete effect that could be drawn in one of them.
   assert.deepEqual(names.filter(name=>!effects[name].kinds.whole),['big','big-plume','big-smoke','big-plume-smoke']);
+  // A new layer starts with its own drawing, and a new pillar and a new breath with all of theirs together.
+  for(const name of five)assert.deepEqual([layerId(name),effects[name].kinds.smoke].map(defaultEdition),[effects[name].edition,effects[name].edition],name);
+  assert.deepEqual(five.map(name=>defaultEdition(effects[name].kinds.whole)),five.map(name=>({ring:'waving-ring',pillar:'slim-core-soot-dust-torn',breath:'forked-licking-breath-smoke',fireball:'streaming-tail'})[name]));
   for(const name of five)for(const other of five)if(other!==name){
     const doc=fireDocument(other,'smoke',17,'original');
     doc.cues[0].options.edition=effects[name].edition;

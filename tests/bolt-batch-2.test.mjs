@@ -4,7 +4,8 @@
 // What there was before stays as it was, the confirmed bolts and smokes that
 // stand beside them among it, and each of them is chosen and taken back by itself.
 // tests/bolt-batch-2-look.test.mjs measures the currents and their light. For the plasma there is
-// one more drawing, the confirmed one, which tests/plasma-arcs.test.mjs looks at.
+// one more drawing, the confirmed one, which tests/plasma-arcs.test.mjs looks at. The body was redrawn
+// as a whole since, which tests/remakes-approved.test.mjs holds.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -17,6 +18,7 @@ import {prepareRecipePreview} from '../src/core/skill-recipe.js';
 import {buildAtlas} from '../src/core/export.js';
 import {createBundlePlayer,newBundle,newMaterialLayer} from '../src/effects/material-parts/bundle.js';
 import {materialCatalog} from '../src/effects/material-parts/catalog.js';
+import {defaultEdition} from '../src/effects/material-parts/defaults.js';
 import {draftsFor,editionRoom,editionSource,editionStyle,editionsFor,setEdition} from '../src/effects/material-parts/editions.js';
 import {restCalls,restLine} from '../src/effects/material-parts/short-arcs.js';
 import {partEffectId} from '../src/effects/material-parts/stage.js';
@@ -24,7 +26,7 @@ import {upstreamBundles} from '../src/effects/upstream-bundles.js';
 import {backs,boltBundle,boltDrawing,edges,effects,forms,layerId,pairDocument,pairs,picture,reach} from '../tools/bolt-batch-2/drawings.js';
 import {boltDocument,boltFile} from '../tools/bolt-batch-2/review.js';
 import {views} from '../tools/bolt-batch-2/views.js';
-import {airTexts,iceTexts,waterTexts,windTexts,earthTexts,energyTexts,magicTexts,secondAndLaterTexts} from './fire-drafts.mjs';
+import {airTexts,iceTexts,waterTexts,windTexts,earthTexts,energyTexts,magicTexts,remakeTexts,secondAndLaterTexts} from './fire-drafts.mjs';
 
 const before=JSON.parse(readFileSync(new URL('fixtures/bolt-batch-2-before.json',import.meta.url)));
 const names=Object.keys(effects),five=names.filter(name=>!effects[name].beside),both='crawling-arcs-dying-charge';
@@ -69,17 +71,26 @@ test('the lists offer that of the thunderclap alone, each belongs to the current
   assert.equal(new Set(mine).size,6);
   assert.deepEqual([...new Set(ids.flatMap(id=>editionsFor(id)).map(e=>e.id).filter(id=>mine.includes(id)))],['fading-sparks']);
   assert.deepEqual(names.filter(name=>effects[name].confirmed),['thunder','thunder-bolt']);
+  // The complete effect of the body came with its approved redraw. It has that version and no other.
+  const body='pixelfx-lightning-electrified';
   for(const name of five){
     const {edition,title,kinds,source,confirmed}=effects[name],[there,other]=confirmed?[editionsFor,draftsFor]:[draftsFor,editionsFor];
     assert.deepEqual(ids.filter(id=>there(id).some(e=>e.id===edition)).sort(),[layerId(name),...Object.values(kinds)].sort(),name);
     assert.deepEqual(there(layerId(name)).map(e=>[e.id,e.label]),[[edition,confirmed?title:title+' · 검토 중']]);
     assert.deepEqual(other(layerId(name)).map(e=>[e.id,e.label]),name==='plasma'?[['parted-plasma','서로 갈라져 뻗는 방전']]:[]);
     assert.ok(!('edition' in createGuidedCue(kinds.smoke).options)&&!('edition' in newMaterialLayer(layerId(name))));
-    // Only the pulse and the plasma explosion have a complete effect, and none was made for the others.
-    assert.equal(!!kinds.whole,upstreamBundles.some(b=>b.id===kinds.whole),name);
-    assert.equal(!!kinds.whole,catalog.effects.some(e=>new RegExp('^pixelfx.*'+source.split('/')[1]+'$').test(e.id)),name);
+    // Of these only the pulse and the plasma explosion have a complete effect, and there is none at all of the charge and of the thunderclap.
+    for(const list of [upstreamBundles,catalog.effects])
+      assert.deepEqual(list.map(e=>e.id).filter(id=>new RegExp('^pixelfx.*'+source.split('/')[1]+'$').test(id)),kinds.whole?[kinds.whole]:name==='body'?[body]:[],name);
   }
   assert.deepEqual(five.filter(name=>effects[name].kinds.whole),['pulse','plasma']);
+  // The lists of the three complete effects, and what a new one and a new layer start with.
+  assert.deepEqual(remakeTexts.filter(row=>row.startsWith(body+' ')),[body+' grounded-arcs']);
+  for(const [id,confirmed,drafts] of [['pixelfx-scifi-emp-blast',['dying-charge'],['crawling-arcs',both]],['pixelfx-plasma-explosion',['parted-plasma'],['relit-plasma']],[body,['grounded-arcs'],[]]]){
+    assert.deepEqual([editionsFor,draftsFor].map(find=>find(id).map(e=>e.id)),[confirmed,drafts],id);
+    assert.equal(defaultEdition(id),confirmed[0],id);
+  }
+  assert.deepEqual(five.map(name=>defaultEdition(layerId(name))),five.map(name=>({thunder:'fading-sparks',plasma:'parted-plasma'})[name]));
   assert.deepEqual(ids.filter(id=>draftsFor(id).some(e=>e.id===both)),['pixelfx-scifi-emp-blast']);
   for(const id of ids)for(const e of draftsFor(id).filter(e=>mine.includes(e.id)))assert.ok(e.label.endsWith(' · 검토 중')&&e.hint&&!/선택판|추천/.test(e.hint),e.id);
   // Every other effect and every other layer of the same ones refuses it, and a name that is none.

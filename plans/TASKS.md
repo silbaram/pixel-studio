@@ -439,7 +439,7 @@
 - **날씨 10종의 배경**　안개와 원인이 같다. 원본의 `pass()`와 `rows()`가 회전하지 않은 그림에서 화면의 줄을 직접 채워 크기를 읽지 않는다. 앞쪽 입자는 크기를 따르므로 0.5배에서 배경만 원래 크기로 남았다. 이제 크기를 정하면 1배로 그린 그림 전체를 레이어의 배치로 한 번만 옮긴다. 열기만 한 저장본은 그림과 값이 그대로다. [동작](../docs/DEFAULT-VERSIONS.md#예전-날씨의-크기)
 - **이전 버전에서 열기**　안개만 쓰던 `resize`는 그 전 버전이 읽지 못했다. 크기를 `placement.scale`에 저장하는 것으로 바꿔, 기본 저장 그대로 이전 버전에서 같은 그림으로 열린다. 이미 `resize`로 저장한 안개는 그대로 읽고, 필요하면 복사본으로 옮긴다. [지원 버전과 절차](../docs/DEFAULT-VERSIONS.md#이전-버전에서-열기)
 - **원본을 고르던 화면 검사**　다섯 검사와 도우미가 목록에서 원본을 고르려다 멈췄다. 제품의 결함은 아니다. 이제 목록에 원본이 없는지 확인하고, 원본은 버전 없이 저장한 작업이나 묶음을 열어 본다. 거기서 버전을 고르고 되돌리는 것도 확인한다. 도우미를 거치는 `cannonball` 검사의 같은 단계도 고쳤다. 공통 단계는 `qa/old_saves.py`에 모았다.
-- **남은 것**　같은 낡은 단계가 다른 화면 검사 여섯 개에도 있다. `ball-lightning`, `flame-pillar`, `flamethrower`, `frost-nova`는 검사 파일에, `small-explosion`과 `smoke-bomb`은 `qa/second_draft_checks.py`의 `review_file`에 있다. 코드에서만 확인했고 이번에 돌리거나 고치지 않았다.
+- **나머지 낡은 검사**　같은 단계가 있던 화면 검사 여섯 개(`ball-lightning`, `flame-pillar`, `flamethrower`, `frost-nova`, `small-explosion`, `smoke-bomb`)도 이어서 같은 방식으로 고쳤다. 새 레이어와 완성 효과가 어떤 기본 버전으로 시작하는지도 확인한다. 뒤에 승인한 다시 그리기를 모르던 단위 검사 아홉 개(`bolt-batch-2`, `energy-batch-1`, `fire-batch-2`, `fire-batch-3`, `ice-batch-2`, `magic-batch-1`, `second-batch-1`, `smoke-batch-4`, `water-batch-1`)는 승인한 버전의 이름, 순서와 기본값을 정확히 비교한다. 제품의 결함은 없었다.
 - **검사**　`tests/weather-size.test.mjs`, `qa/weather-size-browser.py`와 위 다섯 검사, 도우미를 쓰는 검사를 돌렸다. 공통 전수 회귀와 독립 기술 검증은 하지 않았다.
 
 ### 검토에서 남은 세 가지 — 2026년 12월 30일
