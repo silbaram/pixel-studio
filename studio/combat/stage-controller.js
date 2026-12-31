@@ -1,3 +1,4 @@
+import {composite,scaleStage} from './field.js';
 import {parseGuidedDocument,guidedEffect} from '../../src/core/guided-authoring.js';
 import {guidedCueWindows} from '../../src/core/stage-routes.js';
 import {createRenderClient} from '../../src/core/worker-client.js';
@@ -46,27 +47,6 @@ function forecast(doc,run,caption='표적에 사용 시'){
   const short=doc.cues.some(c=>c.enabled&&c.trigger==='shot'&&c.attachment==='follow'&&!c.untilEnd&&c.delay+c.duration<end.at-1e-9);
   $('flight-time').textContent=caption+' '+labels[end.event.reason]+' 예상 '+end.at.toFixed(2)+'초'+
     (short?' · 일부 레이어가 먼저 끝납니다. 스킬 제작에서 종료까지 반복을 선택하세요.':'');
-}
-
-// Apply both passes to the actual game background. The stage uses a larger
-// virtual canvas at half scale, keeping the target and all offsets aligned.
-function composite(ctx,frame){
-  const {width,height}=ctx.canvas;
-  const surface=ctx.getImageData(0,0,width,height),dst=surface.data;
-  const scale=frame.w/width;
-  for(let y=0;y<height;y++){
-    const row=Math.floor((y+.5)*scale)*frame.w;
-    for(let x=0;x<width;x++){
-      const j=row+Math.floor((x+.5)*scale);
-      const c=frame.color[j],l=frame.light[j];
-      if(!(c>>>24)&&!(l&0xffffff))continue;
-      const a=(c>>>24)/255,i=4*(y*width+x);
-      for(let k=0;k<3;k++){
-        dst[i+k]=dst[i+k]*(1-a)+((c>>>(k*8))&255)*a+((l>>>(k*8))&255);
-      }
-    }
-  }
-  ctx.putImageData(surface,0,0);
 }
 
 export function bindStageController({ctx,origin,target,radius,onHit,wake,onReset}){
@@ -277,15 +257,7 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake,onReset
       const version=epoch;
       pending=true;
       const {bodies,trails,impacts}=state;
-      if(scale!==1){
-        for(const item of [...bodies,...trails,...impacts]){
-          for(const k of ['x','y','x0','y0','x1','y1']){
-            if(k in item)item[k]=(item[k]-(k.startsWith('x')?item.offsetX:item.offsetY))/scale+
-              (k.startsWith('x')?item.offsetX:item.offsetY);
-          }
-          if(item.role==='trail')item.trailLength/=scale;
-        }
-      }
+      scaleStage(state,scale);
       renderer.renderLive({bodies,trails,impacts},stage.recipe,{width:field.width/scale,height:field.height/scale})
         .then(result=>{if(epoch===version)frame=result.frame;})
         .catch(error=>{if(epoch===version){reset();status.textContent='조립 재생 실패 · '+error.message;}})

@@ -6,7 +6,7 @@
 
 ## 호출 순서
 
-클라이언트의 MCP 도구 목록에서 `pixel-studio`를 찾는다. 아래는 1.1.0의 인수 이름이며 `?`는 생략 가능 표시다. 호출할 때는 `?`를 빼고 JSON 객체로 보낸다. 결과는 `structuredContent` 또는 첫 텍스트의 JSON, 그림은 두 번째 콘텐츠다.
+클라이언트의 MCP 도구 목록에서 `pixel-studio`를 찾는다. 아래는 1.2.0의 인수 이름이며 `?`는 생략 가능 표시다. 호출할 때는 `?`를 빼고 JSON 객체로 보낸다. 결과는 `structuredContent` 또는 첫 텍스트의 JSON, 그림은 두 번째 콘텐츠다. 도구가 없으면 [독립 진단](MCP-SETUP.md#막힐-때)을 안내한다. 독립 성공과 대화 호출 성공을 구분한다.
 
 | 도구 | 인수 | 용도 |
 | --- | --- | --- |
@@ -20,8 +20,11 @@
 | `refine_vfx` | `review, reason, useCandidate?, changes` | 같은 구간의 전후 비교 |
 | `connect_studio` | `code` | 사용자가 선택한 탭의 일회용 코드 |
 | `studio_status` | `{}` | `connected, pending, last` 확인 |
+| `diagnose_mcp` | `{}` | 서버 버전·목록·연결 상태와 `next` |
+| `combat_vfx` | `entries:[{work,hit?}], start?, count?, background?, scale?` | 1~2안, 충돌 기준 상대 시작, 연속 PNG와 동기 APNG |
+| `compare_studio` | `base, choices:[{work,mode,label?,hit?}], background?, scale?` | 2~3안 선택 제안. 현재 탭 기준, 적용은 사용자만 |
 | `propose_studio` | `base, work, mode, frame?` | `patch` 수정 또는 `append` 추가 제안 |
-| `disconnect_studio` | `{}` | 검토를 마친 탭 연결 해제 |
+| `disconnect_studio` | `{}` | `confirmed:false`면 중계 해제 미확인, `applyInFlight:true`면 적용 결과 미확인이다. `next`를 전달하고 재전송하지 않는다. |
 | `save_guided` | `plan, confirmSave` | 검증한 조립안을 새 파일로 |
 | `save_version` | `work, confirmSave` | 선택한 수정본·보완본을 새 파일로 |
 
@@ -52,6 +55,10 @@
 예를 들어 `beats.hit`가 40이고 파편이 `link:"hit", gap:2`이면 읽은 `work`와 `changes:[{"beat":"hit","frame":45}]`만 보낸다. `direct`와 `linked`를 구분하고 새 `work`를 읽어 F47 시작을 확인한다. `start:43, count:6`으로 검토한다. 기준이 없으면 실제 레이어 `id`와 바꿀 필드만 준다. `start`와 `gap`을 동시에 쓰지 않는다. 스킬과 외부 원본은 수정하지 않는다.
 
 ### 검토와 전달
+
+전투 요청은 `combat_vfx`에 예컨대 `entries:[{work:A},{work:B}],start:-2,count:8`을 준다. F0 실제 명중과 각 안의 작화 기준, `opening`, 표적 주변 빛, `margins`와 `cut`을 구별한다. 같은 배경과 배율로 비교하고 원화 밖이나 미측정 구간은 단정하지 않는다. [빙결 파쇄 강타 3안 예시](MCP.md#전투와-시안-선택)를 참고한다.
+
+복수 제안을 요청하면 탭을 새로 읽어 `base`를 잡고 `compare_studio`에 `patch`(같은 편집 시점) 또는 `append`(각 초안 추가)를 쓴다. `version`은 사용자가 전체 교체 비교를 원할 때만 쓴다. `studio_status.last`의 제안 ID와 적용 여부, 0부터 세는 `choice`를 확인한다. 조절했거나 추가한 결과는 원래 후보와 다르므로 적용 후 항상 `read_vfx({source:"studio"})`로 다시 읽어 이후 편집과 명시적 저장에 쓴다. 끊겼다면 결과를 확인하기 전 재전송하지 않는다.
 
 연속 검토는 켜진 레이어가 모두 조립용 재료일 때만 지원한다. 완성 효과가 섞여 거절되면 Studio에서 확인할 범위를 알린다. 검사를 통과하려고 사용자 레이어를 끄거나 삭제하지 않는다.
 

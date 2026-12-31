@@ -62,7 +62,12 @@ async function run(){
   send({method:'notifications/initialized'});
   const names=(await rpc('tools/list')).tools.map(t=>t.name);
   assert.deepEqual(names.slice(0,5),['search_materials','describe_materials','validate_plan','preview_plan','save_guided']);
-  assert.deepEqual(names.slice(5),['read_vfx','edit_vfx','review_vfx','refine_vfx','save_version','connect_studio','studio_status','propose_studio','disconnect_studio']);
+  assert.deepEqual(names.slice(5,14),['read_vfx','edit_vfx','review_vfx','refine_vfx','save_version','connect_studio','studio_status','propose_studio','disconnect_studio']);
+  assert.deepEqual(names.slice(14),['diagnose_mcp','combat_vfx','compare_studio']);
+  const status=await call('diagnose_mcp',{});
+  assert.equal(status.serverInfo.version,'1.2.0');
+  assert.deepEqual(status.tools,names);
+  assert.equal(status.studio.state,'unpaired');
   console.error('MCP',init.protocolVersion,names.join(', '));
   const found=await call('search_materials',{query:'part-body'});
   assert.equal(found.materials[0].id,'part-body');

@@ -44,3 +44,24 @@
 #mcp-decision {display:flex;gap:4px}
 #mcp-panel output {font-variant-numeric:tabular-nums;min-width:42px}
 #mcp-scrub input {flex:1}
+#mcp-proposal:has(#mcp-adjust:not([hidden])) {grid-template-rows:auto minmax(80px,2fr) auto auto minmax(54px,1fr)}
+#mcp-adjust {display:flex;gap:4px;align-items:center}
+#mcp-adjust select:first-child {flex:1;min-width:0}
+#mcp-adjust select:last-of-type {width:auto}
+#mcp-adjust span {min-width:30px;text-align:right}
+#mcp-panel #mcp-adjust button {margin:0;padding-inline:8px}
+#mcp-panel:has(#mcp-choices:not([hidden])) {
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;
+  width:min(1420px,calc(100vw - 36px));height:min(520px,var(--panel-space));padding-block:12px;
+}
+#mcp-choices {overflow:auto;display:grid;grid-template-rows:minmax(144px,1fr) auto;gap:10px}
+#mcp-grid {display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;grid-template-rows:minmax(0,1fr);gap:10px}
+#mcp-grid>div {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;min-width:0;text-align:center}
+#mcp-grid strong {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#mcp-grid p {margin:3px 0;font-variant-numeric:tabular-nums}
+#mcp-playback,#mcp-choices:not([hidden]) ~ #mcp-actions {display:flex;gap:8px;align-items:center}
+#mcp-playback input {flex:1}
+#mcp-playback output {min-width:96px}
+#mcp-choices:not([hidden]) ~ #mcp-actions {margin-top:8px;justify-content:space-between;border-top:1px solid #33465c;padding-top:8px}
+#mcp-panel:has(#mcp-choices:not([hidden])) button {padding-block:6px}
+#mcp-panel:has(#mcp-choices:not([hidden])) #mcp-message {margin:3px 0}

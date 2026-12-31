@@ -78,7 +78,17 @@ export const tools=[
   tool('propose_studio','사용자가 연결한 탭에 수정안 또는 새 레이어를 전송합니다. 미리보기만 표시하고 실제 적용은 사용자가 Studio에서 결정합니다.',
     object({base:string(36,'read_vfx로 studio를 읽은 기준 work'),work:handle,
       mode:choice(['patch','append'],'같은 탭의 수정은 patch, 검증한 새 조립안 추가는 append'),frame:at},['base','work','mode']),false),
-  tool('disconnect_studio','현재 탭 연결을 해제하고 추가 요청을 막습니다.',object({}),false)
+  tool('disconnect_studio','현재 프로세스의 탭 권한을 해제합니다. confirmed:false는 중계 해제 미확인, applyInFlight:true는 직전 적용 결과 미확인입니다. next 안내를 전달하세요.',object({}),false),
+  tool('diagnose_mcp','이 stdio 서버 버전·도구 목록·현재 Studio 연결 상태와 복구 방법을 확인합니다. 작업과 연결 코드는 읽지 않습니다.',object({})),
+  tool('combat_vfx','전투 테스트에서 한두 안을 표적에 사용합니다. 입력 순서대로 열을 배치한 연속 PNG와 동기 APNG, 명중·초기 섬광·전장 밖 픽셀을 반환합니다.',
+    object({entries:list(object({work:handle,hit:at},['work']),2,'비교할 작업. hit 생략 시 충돌 기준, 기준이 없으면 실제 발동 F0'),
+      start:integer(-90,90,'각 hit 기준 첫 장. 기본 -2'),count:integer(2,12,'연속 장 수. 기본 8'),
+      background:choice(['dark','bright'],'전투 배경. 기본 dark'),scale:{type:'number',enum:[1,0.5],description:'공통 스킬 배율. 기본 1'}},['entries'])),
+  tool('compare_studio','연결 탭에서 2~3안을 나란히 재생합니다. 사용자만 하나를 골라 적용할 수 있습니다. version은 작업 전체 교체이므로 사용자 의도를 먼저 확인하세요.',
+    object({base:handle,choices:{...list(object({work:handle,label:string(28,'짧은 구분 이름'),hit:at,
+      mode:choice(['patch','append','version'],'같은 기준 수정 또는 원안 patch, 새 초안 추가 append, 독립 작업 전체 교체 version')},
+      ['work','mode']),3,'저장 전 또는 파일에서 읽은 work. hit 생략 시 각 결과의 충돌 기준 또는 F0'),minItems:2},
+      background:choice(['dark','bright'],'전투 배경. 기본 dark'),scale:{type:'number',enum:[1,0.5]}},['base','choices']),false)
 ];
 
 // Check the small subset of JSON Schema above even for clients that send

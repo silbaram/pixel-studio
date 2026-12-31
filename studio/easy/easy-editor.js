@@ -387,13 +387,23 @@ function saveLocal(){
 function selected(){return doc.cues.find(c=>c.id===selectedId);}
 // Fifty steps back for the work, and as many for where its nodes were: moving nodes about does not push a change of the work out.
 const STEPS=50,boardSteps=new WeakSet();
+// File copies can share a document ID. Keep the sharing boundary in
+// memory only, including across undo/redo. Never serialize it into a VFX.
+const historyCopies=new WeakMap();
+let copyScope=Symbol(),studioLink;
+function enterCopy(scope){
+ if(scope===copyScope)return;
+ copyScope=scope;
+ studioLink?.endSharing();
+}
 function remember(board=false){
  const step=clone(doc),kind=s=>boardSteps.has(s)===board;
+ historyCopies.set(step,copyScope);
  if(board)boardSteps.add(step);
  history.push(step);
  if(history.filter(kind).length>STEPS)history.splice(history.findIndex(kind),1);
 }
-function commit(candidate,{focusId=selectedId,message='',redraw=true,record=true,coalesce='',replace=false,recover=false,persistFirst=replace||recover,keepTime=null}={}){
+function commit(candidate,{focusId=selectedId,message='',redraw=true,record=true,coalesce='',replace=false,recover=false,persistFirst=replace||recover,keepTime=null,resetSolo=false,otherCopy=recover}={}){
  assertSlot(candidate);
  if(layerSlot)candidate=settleBoard(candidate);
  const next=compileGuidedDocument(candidate);
@@ -409,9 +419,10 @@ function commit(candidate,{focusId=selectedId,message='',redraw=true,record=true
  const changedSelection=selectedId!==focusId;
  if(layerSlot){
   soloView=null;
-  if(changedSelection||!candidate.cues.some(c=>c.id===focusId&&c.enabled))solo=false;
+  if(resetSolo||changedSelection||!candidate.cues.some(c=>c.id===focusId&&c.enabled))solo=false;
  }
  draft=null;doc=clone(candidate);compiled=next;
+ if(otherCopy)enterCopy(Symbol());
  if(renamed)resetAssemblyForm();
  else clearSaveResult();
  selectedId=doc.cues.some(c=>c.id===focusId)?focusId:doc.cues[0]?.id;
@@ -1496,7 +1507,7 @@ $('#open-vfx-assembly').onclick=()=>{
  const input=library.get(candidateId);
  try{
   if(!isAssemblyVfx(input)||transferWorkspace(input)||!window.confirm('현재 작업을 백업하고 「'+input.name+'」의 편집용 복사본을 열까요? 실행 취소로 돌아올 수 있어요.'))return;
-  commit(input,{focusId:input.cues.find(c=>c.enabled)?.id,replace:true,message:'조립 복사본을 열었어요. 보관본은 유지됩니다.'});
+  commit(input,{focusId:input.cues.find(c=>c.enabled)?.id,replace:true,otherCopy:true,message:'조립 복사본을 열었어요. 보관본은 유지됩니다.'});
   closePicker();
  }catch(error){showPickerError(error);}
 };
@@ -1660,24 +1671,27 @@ function setBoard(next,{message='',coalesce='',record=true}={}){
 function travel(from,to,message){
  if(!from.length)return;
  const left=clone(doc),step=from.at(-1);
+ historyCopies.set(left,copyScope);
  if(boardSteps.has(step))boardSteps.add(left);
  if(layerSlot&&bareWork(step)===bareWork(doc)){
   setBoard(step,{record:false,message:'노드의 자리와 접은 묶음만 '+(from===history?'되돌렸어요.':'다시 적용했어요.')+' 효과는 그대로입니다.'});
   lastEdit='';lastEditAt=0;
  }else commit(step,{record:false,message});
+ enterCopy(historyCopies.get(step));
  from.pop();to.push(left);
  syncHistory();
 }
 $('#undo').onclick=()=>travel(history,undone,'바로 전 변경을 되돌렸어요.');
-if(layerSlot)mountStudioLink({
+if(layerSlot)studioLink=mountStudioLink({
  read:()=>doc,
- apply(candidate,frame){
+ apply(candidate,frame,replace=false){
   if(draft||seedView||exportWorker||pickerMode||graph.openNow||mixer.active||myMaterials.active||parts.active||
     libraryBrowser?.active||types.active||aiMaker?.active||assembler.active||document.querySelector('dialog[open]'))
     throw Error('열린 편집이나 미리보기를 마친 뒤 다시 제안해 주세요.');
   if(restoreFailed||unsaved)throw Error('저장 상태를 먼저 확인하세요.');
   assertCurrent();
-  commit(candidate,{persistFirst:true,keepTime:frame/30,message:'MCP 수정안을 적용했습니다.'});
+  commit(candidate,{replace,persistFirst:true,keepTime:frame/30,
+   ...(replace?{resetSolo:true,focusId:candidate.cues.find(c=>c.enabled)?.id}:{}),message:'MCP 수정안을 적용했습니다.'});
  }
 });
 $('#redo').onclick=()=>travel(undone,history,'되돌린 변경을 다시 적용했어요.');
@@ -1695,8 +1709,9 @@ bindGuidedFileOpen({
   if(pickerMode||graph.openNow||mixer.active||myMaterials.active||parts.active||libraryBrowser?.active||types.active||aiMaker?.active||assembler.active)throw Error('유형 선택, AI로 만들기, 효과 선택, 내 재료, 재료 조합, 재료·모듈, 노드 편집 창을 닫은 뒤 작업 파일을 열어 주세요.');
   compileGuidedDocument(candidate);
   if(transferWorkspace(candidate))return;
-  if(!window.confirm('현재 작업을 가져온 파일로 바꿀까요? 현재 내용은 실행 취소와 이전 작업 복구에 보관합니다.'))return;
-  commit(candidate,{focusId:candidate.cues[0]?.id,replace:true,message:'작업을 열었어요. 기존 사건·옵션 값은 그대로 보존했습니다.'});
+  const warning=studioLink?.sharing?' 열면 현재 MCP 공유가 종료됩니다.':'';
+  if(!window.confirm('현재 작업을 가져온 파일로 바꿀까요? 현재 내용은 실행 취소와 이전 작업 복구에 보관합니다.'+warning))return;
+  commit(candidate,{focusId:candidate.cues[0]?.id,replace:true,otherCopy:true,message:'작업을 열었어요. 기존 사건·옵션 값은 그대로 보존했습니다.'});
  },
  onError:message=>notice('파일을 열지 않았습니다: '+message)
 });
@@ -1710,7 +1725,7 @@ $('#empty-document').onclick=()=>{
  replaceWorkingCopy(empty,layerSlot?'첫 재료를 선택하세요.':'효과를 추가할 구간을 선택하세요.');
 };
 function replaceWorkingCopy(next,message){
- try{commit(next,{focusId:next.cues[0]?.id,replace:true,message});}
+ try{commit(next,{focusId:next.cues[0]?.id,replace:true,otherCopy:true,message});}
  catch(error){notice('작업을 교체하지 못했습니다. '+error.message);}
 }
 $('#new-document').onclick=()=>{
@@ -1930,7 +1945,7 @@ if(!restoreFailed&&query.has('open')){
   const candidate=parseGuidedDocument(sessionStorage.getItem(key));
   if(isLayerDocument(candidate)!==layerSlot)throw Error('작업 유형이 다릅니다.');
   compileGuidedDocument(candidate);
-  commit(candidate,{focusId:candidate.cues.find(c=>c.enabled)?.id,replace:true,message:'복사본을 열었습니다. 실행 취소로 이전 작업으로 돌아갈 수 있어요.'});
+  commit(candidate,{focusId:candidate.cues.find(c=>c.enabled)?.id,replace:true,otherCopy:true,message:'복사본을 열었습니다. 실행 취소로 이전 작업으로 돌아갈 수 있어요.'});
  }catch(error){notice('작업을 열지 못했습니다. '+error.message);}
  finally{
   sessionStorage.removeItem(key);
@@ -1994,7 +2009,7 @@ if(skillWorkspace&&!restoreFailed&&!transferToken&&query.has('editSkill')){
    const snapshot=isAssemblyVfx(source)?source:placeSource({...createLayerDocument(),name},source,'impact').document;
    if(isLayerDocument(snapshot)!==layerSlot)throw Error('이 효과는 다른 편집기에서 열어야 합니다.');
    if(window.confirm('「'+name+'」 복사본을 열까요? 현재 작업 「'+doc.name+'」'+josa(doc.name,'은')+' 이전 작업 복구에 보관됩니다.')){
-    commit(snapshot,{focusId:snapshot.cues.find(c=>c.enabled)?.id,replace:true,message:'편집할 복사본을 열었습니다. 내 VFX의 보관본은 유지됩니다.'});
+    commit(snapshot,{focusId:snapshot.cues.find(c=>c.enabled)?.id,replace:true,otherCopy:true,message:'편집할 복사본을 열었습니다. 내 VFX의 보관본은 유지됩니다.'});
    }
   }else{
    openShelf('impact');

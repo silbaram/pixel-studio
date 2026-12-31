@@ -1,3 +1,4 @@
+import {origin,target,radius,floor,drawCaster,drawTarget} from './field.js';
 import {loadSheet, importedSheet} from './sheets.js';
 import {bindStageController} from './stage-controller.js';
 
@@ -5,7 +6,6 @@ const field = document.querySelector('#field'), ctx = field.getContext('2d');
 const cast = document.querySelector('#cast'), upload = document.querySelector('#sheet');
 const status = document.querySelector('#status'), score = document.querySelector('#score');
 const light = document.querySelector('#light'), skill = document.querySelector('#skill');
-const origin = {x:65,y:139}, target = {x:338,y:139}, radius = 13;
 const ids = {ice:'ice-pillar-burst',body:'azure-flight-body',trail:'azure-detached-trail',
   impact:'electric-impact',sword:'sword-swing'};
 const sheets = {};
@@ -27,28 +27,6 @@ function wake() {
 
 function updateScore() { score.textContent = '명중 '+hits+' / 사용 '+uses; }
 function hit(at,index=0) { hits++; flashUntil=at+160;flashes.set(index,flashUntil);updateScore(); }
-function floor() {
-  const bright=light.checked;
-  ctx.fillStyle=bright?'#ddd9c5':'#182336';ctx.fillRect(0,0,field.width,field.height);
-  ctx.fillStyle=bright?'#bbc0aa':'#223443';ctx.fillRect(0,103,480,113);
-  ctx.strokeStyle=bright?'#a9af99':'#304450';ctx.beginPath();
-  for(let y=112;y<216;y+=20){
-    ctx.moveTo(0,y+.5);ctx.lineTo(480,y+.5);
-    for(let x=(y%40===12?0:24);x<480;x+=48){ctx.moveTo(x,y);ctx.lineTo(x,y+20);}
-  }
-  ctx.stroke();
-}
-function drawTarget(point,lit) {
-  const x=Math.round(point.x),y=Math.round(point.y);
-  ctx.fillStyle='#664c43';ctx.fillRect(x-3,y,6,17);ctx.fillRect(x-11,y+15,22,3);
-  for(const [r,color] of [[13,'#44343a'],[11,'#f1cf97'],[8,'#ad5845'],[5,'#f1cf97'],[2,lit?'#fff9b0':'#863f35']]){
-    ctx.fillStyle=color;
-    for(let dy=-r;dy<=r;dy++){
-      const span=Math.floor(Math.sqrt(r*r-dy*dy));
-      ctx.fillRect(x-span,y+dy,2*span+1,1);
-    }
-  }
-}
 function use(x,y) {
   if (cast.disabled) return;
   const start=performance.now(), kind=skill.value;
@@ -97,17 +75,10 @@ function step(now) {
 }
 function draw(now) {
   pendingFrame=false;
-  step(now);floor();ctx.imageSmoothingEnabled=false;
+  step(now);floor(ctx,light.checked);ctx.imageSmoothingEnabled=false;
   const age=now-castAt;
-  const phase=age<75?'windup':age<180?'cast':age<360?'recover':'idle';
-  field.dataset.pose=phase;
-  const lean=phase==='windup'?-2:phase==='cast'?4:phase==='recover'?Math.round((360-age)/60):0;
-  ctx.drawImage(caster,origin.x-15+lean,origin.y-25+(phase==='windup'?2:0));
-  if(phase==='cast'){
-    ctx.fillStyle='#b8edff';ctx.fillRect(origin.x+7,origin.y-17,8,3);
-    ctx.fillStyle='#fbf7bc';ctx.fillRect(origin.x+15,origin.y-18,4,5);
-  }
-  stage.targets(now).forEach((point,i)=>drawTarget(point,now<flashes.get(i)));
+  field.dataset.pose=drawCaster(ctx,caster,age);
+  stage.targets(now).forEach((point,i)=>drawTarget(ctx,point,now<flashes.get(i)));
   for(const t of trails){
     ctx.save();ctx.translate(t.x,t.y);ctx.rotate(t.angle);ctx.scale(t.length/84,1);
     sheets.trail.player.drawFrame(ctx,0,0,now-t.start);ctx.restore();
