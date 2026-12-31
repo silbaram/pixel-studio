@@ -2,7 +2,7 @@ import {compileGuidedDocument} from '../../src/core/guided-authoring.js';
 import {createRenderClient} from '../../src/core/worker-client.js';
 import {checkedWork,diffWork,endOf,frame} from './work.js';
 import {mountChoices} from './choices.js';
-import {moveFrames} from '../easy/frame-time.js';
+import {FPS,frameTime,moveFrames} from '../easy/frame-time.js';
 import {closeRelay,relayResponse} from './relay-response.js';
 
 async function post(action,data,leaving=false){
@@ -146,7 +146,8 @@ export function mountStudioLink({read,apply}){
     p.drawing=true;accept.disabled=true;
     const n=Number(slider.value),before=p.before,{recipe,scenario}=before?p.current:p.compiled;
     try{
-      const result=n/30>scenario.duration?null:await p.worker.renderScenario(recipe,scenario.id,n/30,{...recipe.preview,background:'#101722',pass:'composite'});
+      const time=frameTime(n);
+      const result=time>scenario.duration?null:await p.worker.renderScenario(recipe,scenario.id,time,{...recipe.preview,background:'#101722',pass:'composite'});
       if(proposal!==p||p.busy)return;
       p.drawing=false;
       if(n!==Number(slider.value)||before!==p.before)return draw(p);
@@ -187,7 +188,7 @@ export function mountStudioLink({read,apply}){
           const initial=source.doc.cues.find(c=>c.id===id).delay;
           // Derive each step from the source so a round trip restores its
           // exact seconds, including values between two sampled frames.
-          const steps=Math.round((cue.delay-initial)*30)+step;
+          const steps=Math.round((cue.delay-initial)*FPS)+step;
           cue.delay=moveFrames(initial,steps);
           cursor=Math.ceil(frame(cue.delay));
         }else cue[field.value==='x'?'offsetX':'offsetY']+=step;
@@ -198,6 +199,12 @@ export function mountStudioLink({read,apply}){
       control.focus();
     }catch(e){message('조절하지 않았습니다. '+e.message);}
   };
+  function showProposal(section,open=true){
+    cancel.disabled=false;
+    $(section).hidden=$('#mcp-decision').hidden=false;
+    button.classList.add('has-proposal');button.textContent='MCP 제안';
+    setOpen(open);
+  }
   function show(s,item,choice,edit){
     if(item.base!==s.revision||s.original!==read())return;
     if(item.choices&&choice===undefined){
@@ -208,10 +215,9 @@ export function mountStudioLink({read,apply}){
         show(s,item,index);
         $('#mcp-back').focus();
       },message);
-      cancel.disabled=false;accept.disabled=accept.hidden=true;
-      $('#mcp-choices').hidden=$('#mcp-decision').hidden=false;
-      button.classList.add('has-proposal');button.textContent='MCP 제안';
-      setOpen(true);message('충돌 기준을 맞춘 전투 테스트 · '+(item.scale*100)+'% · 한 안을 선택해 변경 내역을 확인하세요. 아직 적용되지 않았습니다.');
+      accept.disabled=accept.hidden=true;
+      showProposal('#mcp-choices');
+      message('충돌 기준을 맞춘 전투 테스트 · '+(item.scale*100)+'% · 한 안을 선택해 변경 내역을 확인하세요. 아직 적용되지 않았습니다.');
       return;
     }
     const option=item.choices?.[choice],doc=checkedWork(edit?.doc??option?.doc??item.candidate);
@@ -251,9 +257,8 @@ export function mountStudioLink({read,apply}){
     }
     $('#mcp-back').hidden=!option;accept.hidden=false;
     accept.textContent=replace?'이 안으로 전체 교체':'이 수정안 적용';
-    cancel.disabled=false;$('#mcp-proposal').hidden=$('#mcp-decision').hidden=false;
-    button.classList.add('has-proposal');button.textContent='MCP 제안';
-    setOpen(edit?.open??true);message((edit?.open!==undefined?'같은 제안의 선택과 조절을 복원했습니다. ':'')+
+    showProposal('#mcp-proposal',edit?.open??true);
+    message((edit?.open!==undefined?'같은 제안의 선택과 조절을 복원했습니다. ':'')+
       (replace?'현재 레이어와 설정 전체 교체 · 적용 전 작업을 보관하세요.':'현재 작업 유지 중 · 변경 '+rows.length+'개')+
       (proposal.adjusted?' · 다시 비교하면 조절이 초기화됩니다.':''));
     draw(proposal);

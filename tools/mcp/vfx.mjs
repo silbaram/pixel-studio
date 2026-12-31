@@ -8,6 +8,7 @@ import {planMaterials,planMaterial,candidatesFor} from '../../studio/ai/plan-mat
 import {buildPlan} from '../../studio/ai/plan-document.js';
 import {FPS,frameTime} from '../../studio/easy/frame-time.js';
 import {encodePNG} from '../png.mjs';
+import {putRgbaCell} from './frames.mjs';
 import {checkArguments,tools} from './schema.mjs';
 
 const rules={
@@ -28,13 +29,12 @@ function search({query='',offset=0,limit=10}){
   // unfiltered catalog is also pageable, even for materials without keywords.
   const score=m=>{
     const names=[m.id,m.name,...m.motions.flatMap(x=>[x.id,x.name]),...m.settings.flatMap(s=>s.values??[])].map(normalize);
-    if(!q)return 1;
     if(names.includes(q))return 4;
     if(names.some(s=>s.includes(q)))return 3;
     const haystack=[...names,normalize(m.about)].join(' ');
     return words.every(w=>haystack.includes(w))?2:0;
   };
-  const matches=planMaterials.map(m=>[m,score(m)]).filter(([,n])=>n).sort((a,b)=>b[1]-a[1]).map(([m])=>m);
+  const matches=q?planMaterials.map(m=>[m,score(m)]).filter(([,n])=>n).sort((a,b)=>b[1]-a[1]).map(([m])=>m):planMaterials;
   const end=offset+limit;
   return {catalogSize:planMaterials.length,total:matches.length,offset,nextOffset:end<matches.length?end:null,
     materials:matches.slice(offset,end).map(compact),
@@ -50,9 +50,11 @@ function material(id){
 function assemble(input){
   const raw={summary:'',...input,layers:input.layers.map((l,i)=>{
     const m=material(l.material);
-    const motion=l.motion??(m.motions.find(v=>v.id==='loop')??m.motions[0]).id;
-    const movement=m.motions.find(v=>v.id===motion);
+    const movement=l.motion===undefined
+      ?m.motions.find(v=>v.id==='loop')??m.motions[0]
+      :m.motions.find(v=>v.id===l.motion);
     if(!movement)throw Error('layers['+i+'] '+m.id+'의 motion은 '+JSON.stringify(m.motions.map(x=>x.id))+' 중 하나입니다.');
+    const motion=movement.id;
     for(const s of l.settings??[]){
       if(!movement.settings.includes(s.key))throw Error('layers['+i+'] '+m.id+'의 '+motion+'에서 '+s.key+' 사용 불가. 가능: '+movement.settings.join(', '));
     }
@@ -68,7 +70,8 @@ function assemble(input){
   for(const l of layers){
     if(l.when==='flight'&&l.start+l.frames<plan.hit.frame)notes.push(l.id+' 비행 레이어가 충돌 전에 끝납니다.');
   }
-  return {document,raw,info:{ok:true,fps:FPS,frames:planEnd(plan),seconds:frameTime(planEnd(plan)),timeline,notes}};
+  const frames=planEnd(plan);
+  return {document,raw,info:{ok:true,fps:FPS,frames,seconds:frameTime(frames),timeline,notes}};
 }
 
 function preview(document,info,{frames=[Math.min(document.beats?Math.round(document.beats.hit*FPS):0,info.frames-1)],background='#182032'}){
@@ -81,7 +84,7 @@ function preview(document,info,{frames=[Math.min(document.beats?Math.round(docum
   const cells=frames.map((n,i)=>{
     const x=i%cols*w,y=Math.floor(i/cols)*h;
     const {rgba,stats}=draw(scenario.id,frameTime(n),{...recipe.preview,pass:'composite',background:background==='transparent'?null:background});
-    for(let row=0;row<h;row++)image.set(rgba.subarray(row*w*4,(row+1)*w*4),((row+y)*width+x)*4);
+    putRgbaCell(image,width,x,y,rgba,w,h);
     return {frame:n,x,y,bounds:stats.bounds??null,touchesEdge:stats.clipped};
   });
   const png=encodePNG(width,height,image);

@@ -1,12 +1,15 @@
 export const origin = {x:65,y:139}, target = {x:338,y:139}, radius = 13;
+export const FIELD_WIDTH=480, FIELD_HEIGHT=216, FLASH_MS=160;
+export const casterURL=new URL('../particles/character-guide.png',import.meta.url);
+
 export function floor(ctx,bright) {
   const field=ctx.canvas;
   ctx.fillStyle=bright?'#ddd9c5':'#182336';ctx.fillRect(0,0,field.width,field.height);
-  ctx.fillStyle=bright?'#bbc0aa':'#223443';ctx.fillRect(0,103,480,113);
+  ctx.fillStyle=bright?'#bbc0aa':'#223443';ctx.fillRect(0,103,FIELD_WIDTH,FIELD_HEIGHT-103);
   ctx.strokeStyle=bright?'#a9af99':'#304450';ctx.beginPath();
-  for(let y=112;y<216;y+=20){
-    ctx.moveTo(0,y+.5);ctx.lineTo(480,y+.5);
-    for(let x=(y%40===12?0:24);x<480;x+=48){ctx.moveTo(x,y);ctx.lineTo(x,y+20);}
+  for(let y=112;y<FIELD_HEIGHT;y+=20){
+    ctx.moveTo(0,y+.5);ctx.lineTo(FIELD_WIDTH,y+.5);
+    for(let x=(y%40===12?0:24);x<FIELD_WIDTH;x+=48){ctx.moveTo(x,y);ctx.lineTo(x,y+20);}
   }
   ctx.stroke();
 }

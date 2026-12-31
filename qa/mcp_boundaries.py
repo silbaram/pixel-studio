@@ -2,6 +2,7 @@
 import json
 import subprocess
 import uuid
+from mcp_studio import fail_next_draft_write, invite_code
 
 
 def rejected(peer, tool, expected, **args):
@@ -56,9 +57,7 @@ def browser_cases(browser, origin, peer, fixture, root, ready, state):
     def connect():
         if not page.is_visible("#mcp-panel"):
             page.click("#mcp-open")
-        page.click("#mcp-invite:enabled")
-        page.wait_for_selector("#mcp-code:visible")
-        peer.call("connect_studio", code=page.input_value("#mcp-code"))
+        peer.call("connect_studio", code=invite_code(page))
         return peer.call("read_vfx", source="studio")["work"]
 
     # Substitute just the historical module in this private tab. Never
@@ -109,16 +108,7 @@ def browser_cases(browser, origin, peer, fixture, root, ready, state):
     assert page.evaluate(state) == current
     assert peer.call("read_vfx", source="studio")["name"] == "Boundary A"
     # Failure after confirmation, before the working copy can be changed.
-    page.evaluate("""()=>{
-        const real=Storage.prototype.setItem;
-        Storage.prototype.setItem=function(k,v){
-          if(k==='pixel-vfx-studio.layers.v1'){
-            Storage.prototype.setItem=real;
-            throw new DOMException('QA','QuotaExceededError');
-          }
-          return real.call(this,k,v);
-        };
-    }""")
+    fail_next_draft_write(page)
     load(other)
     assert peer.call("read_vfx", source="studio")["name"] == "Boundary A"
     assert page.evaluate(state) == current

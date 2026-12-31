@@ -1,6 +1,8 @@
 import {compileGuidedDocument} from '../../src/core/guided-authoring.js';
 import {prepareRecipePreview} from '../../src/core/skill-recipe.js';
-import {inspectFrame,frameToRGBA} from '../../src/core/runtime.js';
+import {frameToRGBA} from '../../src/core/runtime.js';
+import {frameTime} from '../../studio/easy/frame-time.js';
+import {inspectCrop} from './frames.mjs';
 import {endOf,frame} from '../../studio/mcp/work.js';
 import {planMaterial} from '../../studio/ai/plan-materials.js';
 import {editWork} from './edits.mjs';
@@ -37,15 +39,10 @@ function sample(doc,{start,count=5,background='#182032',allowBlank=[]}){
   const draw=prepareRecipePreview({...recipe,preview,scenarios:[{...scenario,events}]});
   const frames=[],cut=[],blank=[],intended=[],pictures=[],suspects=[];
   for(let n=start;n<start+count;n++){
-    const {frame:wide,stats,state}=draw(scenario.id,n/30,{...preview,includeFrame:true,pickRegions:true,pass:'composite'});
-    const small={w:W,h:H,color:new Uint32Array(W*H),light:new Uint32Array(W*H)};
-    for(let y=0;y<H;y++){
-      const i=S*(y+Y)+X;
-      small.color.set(wide.color.subarray(i,i+W),y*W);
-      small.light.set(wide.light.subarray(i,i+W),y*W);
-    }
-    const {bounds,colorPixels,lightPixels,edgePixels}=inspectFrame(small);
-    const lostColor=stats.colorPixels-colorPixels,lostLight=stats.lightPixels-lightPixels;
+    // Convert only the cropped frame to RGBA, not the discarded padding.
+    const rendered=draw(scenario.id,frameTime(n),{...preview,includeFrame:true,planesOnly:true,pickRegions:true,pass:'composite'});
+    const {stats,state}=rendered;
+    const {frame:small,bounds,colorPixels,lightPixels,edgePixels,lostColor,lostLight}=inspectCrop(rendered,W,H,X,Y);
     const risk=stats.regions.filter(outside);
     if(lostColor||lostLight){cut.push(n);suspects.push(risk);}
     if(!bounds)(allowBlank.includes(n)?intended:blank).push(n);

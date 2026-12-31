@@ -1,5 +1,6 @@
 import {createRenderClient} from '../../src/core/worker-client.js';
-import {drawCaster,drawTarget,floor,composite,target} from '../combat/field.js';
+import {drawCaster,drawTarget,floor,composite,target,casterURL,FIELD_WIDTH,FIELD_HEIGHT} from '../combat/field.js';
+import {FPS} from '../easy/frame-time.js';
 import {battle} from './battle.js';
 import {checkedWork,diffWork} from './work.js';
 
@@ -10,15 +11,16 @@ export function mountChoices(root,original,item,select,message){
   if(![2,3].includes(choices.length)||![1,.5].includes(scale)||!['bright','dark'].includes(background))
     throw Error('비교 조건을 확인하세요.');
   const caster=new Image();
-  caster.src=new URL('../particles/character-guide.png',import.meta.url).href;
+  caster.src=casterURL.href;
   const entries=choices.map(({doc,mode,hit,label,current},index)=>{
     if(checkedWork(doc).id!==original.id||!['patch','append','version'].includes(mode))throw Error('다른 작업의 제안입니다.');
     if(mode!=='version')diffWork(original,doc);
     const run=battle(doc,hit,scale);
     const card=document.createElement('div');
-    card.innerHTML='<strong></strong><canvas width="480" height="216"></canvas><p></p><button type="button" disabled></button>';
+    card.innerHTML='<strong></strong><canvas></canvas><p></p><button type="button" disabled></button>';
     card.querySelector('strong').textContent=(index+1)+' · '+label;
     const canvas=card.querySelector('canvas'),button=card.querySelector('button');
+    canvas.width=FIELD_WIDTH;canvas.height=FIELD_HEIGHT;
     const action=current?'현재 작업':({patch:'일부 수정',append:'레이어 추가',version:'전체 교체'})[mode];
     canvas.setAttribute('aria-label',(index+1)+'안 전투 테스트');
     button.textContent=current?'현재 작업 · 비교용':(index+1)+'안 선택 · '+action;
@@ -72,7 +74,7 @@ export function mountChoices(root,original,item,select,message){
       if(playing)timer=setTimeout(()=>{
         seek.value=String(delta>=Number(seek.max)?Number(seek.min):delta+1);
         paint();
-      },Math.max(0,1000/30-(performance.now()-started)));
+      },Math.max(0,1000/FPS-(performance.now()-started)));
     }catch{
       if(disposed)return;
       drawing=false;pause();

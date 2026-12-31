@@ -1,4 +1,4 @@
-import {origin,target,radius,floor,drawCaster,drawTarget} from './field.js';
+import {origin,target,radius,floor,drawCaster,drawTarget,casterURL,FLASH_MS} from './field.js';
 import {loadSheet, importedSheet} from './sheets.js';
 import {bindStageController} from './stage-controller.js';
 
@@ -26,7 +26,7 @@ function wake() {
 }
 
 function updateScore() { score.textContent = '명중 '+hits+' / 사용 '+uses; }
-function hit(at,index=0) { hits++; flashUntil=at+160;flashes.set(index,flashUntil);updateScore(); }
+function hit(at,index=0) { hits++; flashUntil=at+FLASH_MS;flashes.set(index,flashUntil);updateScore(); }
 function use(x,y) {
   if (cast.disabled) return;
   const start=performance.now(), kind=skill.value;
@@ -127,7 +127,7 @@ async function start() {
     if(!png.ok)throw Error(id+' PNG를 읽을 수 없습니다.');
     sheets[role]=await loadSheet(atlas,await png.blob());
   }));
-  caster.src=new URL('../particles/character-guide.png',import.meta.url).href;
+  caster.src=casterURL.href;
   await caster.decode();
   light.onchange=wake;
   cast.disabled=false;upload.disabled=false;describeGround();stage.start();wake();

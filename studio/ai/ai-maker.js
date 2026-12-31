@@ -13,8 +13,7 @@ const $=id=>document.querySelector('#'+id);
 const DRAFTS=8;
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 
-/** What went wrong, for the person who asked. `retry` is whether the same request could go well the next time. */
-class DraftError extends Error{constructor(message,{problems=[],code='',retry=true}={}){super(message);Object.assign(this,{problems,code,retry});}}
+class DraftError extends Error{constructor(message,{problems=[],code=''}={}){super(message);Object.assign(this,{problems,code});}}
 
 // ---- the server of the Studio
 const NO_ROUTE='이 Studio 서버에는 AI 연결 기능이 없습니다. 서버를 새 버전으로 다시 시작하세요.';
@@ -25,7 +24,7 @@ async function call(path,options){
     if(error.name==='AbortError')throw error;
     throw new DraftError('Studio 서버에 연결하지 못했습니다. 실행 창이 열려 있는지 확인한 뒤 다시 시도하세요.',{code:'studio'});
   }
-  if(!/^application\/json\b/.test(response.headers.get('content-type')??''))throw new DraftError(NO_ROUTE,{code:'route',retry:false});
+  if(!/^application\/json\b/.test(response.headers.get('content-type')??''))throw new DraftError(NO_ROUTE,{code:'route'});
   let body;
   try{body=await response.json();}
   catch(error){
@@ -33,7 +32,7 @@ async function call(path,options){
     throw new DraftError('Studio 서버의 답이 끊겼습니다. 다시 시도하세요.',{code:'studio'});
   }
   if(body?.ok!==true)throw new DraftError(typeof body?.message==='string'?body.message:'초안을 받지 못했습니다. 다시 시도하세요.',
-    {code:String(body?.code??''),problems:Array.isArray(body?.problems)?body.problems.filter(p=>typeof p==='string').slice(0,12):[],retry:body?.code!=='unset'});
+    {code:String(body?.code??''),problems:Array.isArray(body?.problems)?body.problems.filter(p=>typeof p==='string').slice(0,12):[]});
   return body;
 }
 /** A draft out of a plan, whoever wrote it. */
@@ -155,8 +154,10 @@ export function createAiMaker({accept}){
     try{
       const next=mode==='add'?mergeDraft(old,draft.document):{document:draft.document,ids:draft.document.cues.map(c=>c.id),note:''},compiled=compileGuidedDocument(next.document);
       session.next={...next,mode,draft,name:draft.plan.title};
-      const both=mode==='add'&&together.checked;
-      preview.load(both?next.document:draft.document,both?compiled:compileGuidedDocument(draft.document),0);
+      // The new-work preview already has the compiled draft. Only a solo
+      // preview of an addition differs from the validated work to apply.
+      const solo=mode==='add'&&!together.checked;
+      preview.load(solo?draft.document:next.document,solo?compileGuidedDocument(draft.document):compiled,0);
       preview.start();
       $('ai-note').textContent=(next.note??'').trim();
     }catch(error){preview.reset();status.textContent=error.message;}

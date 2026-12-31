@@ -12,6 +12,7 @@ import uuid
 from contextlib import contextmanager
 from pathlib import Path
 from browser_tools import chromium
+from mcp_studio import fail_next_draft_write, invite_code
 
 ROOT = Path(__file__).resolve().parents[1]
 NODE = shutil.which("node")
@@ -341,9 +342,7 @@ def comparison_run(browser, origin, c, plans):
         page.wait_for_function("s=>document.querySelector('#mcp-message').textContent.includes(s)", arg=expected)
     page.click("#mcp-check")
     page.wait_for_function("()=>document.querySelector('#mcp-message').textContent.includes('1.2.0')")
-    page.click("#mcp-invite")
-    page.wait_for_selector("#mcp-code:visible")
-    c.call("connect_studio", code=page.input_value("#mcp-code"))
+    c.call("connect_studio", code=invite_code(page))
     base = c.call("read_vfx", source="studio")["work"]
     assert c.call("diagnose_mcp")["studio"]["compare"]
     old = page.evaluate(STATE)
@@ -430,9 +429,7 @@ def comparison_run(browser, origin, c, plans):
     if page.is_visible("details.more[open] > summary"):
         page.click("details.more[open] > summary")
     page.click("#mcp-open")
-    page.click("#mcp-invite")
-    page.wait_for_selector("#mcp-code:visible")
-    c.call("connect_studio", code=page.input_value("#mcp-code"))
+    c.call("connect_studio", code=invite_code(page))
     base = c.call("read_vfx", source="studio")["work"]
     c.call("compare_studio", base=base, choices=[dict(work=base, mode="patch"),
            dict(work=plans[2], mode="version")])
@@ -442,24 +439,14 @@ def comparison_run(browser, origin, c, plans):
     page.evaluate("doc=>localStorage.setItem('pixel-vfx-studio.layers.v1.previous',JSON.stringify(doc))", replaced)
     unchanged = page.evaluate(STATE), page.evaluate(BACKUP)
     assert unchanged[0][0] != unchanged[1]
-    page.evaluate("""()=>{
-      const real=Storage.prototype.setItem;
-      Storage.prototype.setItem=function(key,value){
-        if(key==='pixel-vfx-studio.layers.v1'){
-          Storage.prototype.setItem=real;
-          throw new DOMException('QA','QuotaExceededError');
-        }
-        return real.call(this,key,value);
-      };
-    }""")
+    fail_next_draft_write(page)
     page.once("dialog", lambda d: d.accept())
     page.click("#mcp-apply")
     page.wait_for_function("()=>document.querySelector('#mcp-message').textContent.includes('저장 공간')")
     assert (page.evaluate(STATE), page.evaluate(BACKUP)) == unchanged
-    page.click("#mcp-invite:enabled")
-    page.wait_for_selector("#mcp-code:visible")
+    code = invite_code(page)
     assert not c.call("studio_status")["connected"]
-    c.call("connect_studio", code=page.input_value("#mcp-code"))
+    c.call("connect_studio", code=code)
     detached = c.call("read_vfx", source="studio")["work"]
     dropped = []
 
@@ -503,9 +490,7 @@ def browser_run(browser, origin, c, fixture, version, generated):
 
     def connect(page):
         page.click("#mcp-open")
-        page.click("#mcp-invite")
-        page.wait_for_selector("#mcp-code:visible")
-        code = page.input_value("#mcp-code")
+        code = invite_code(page)
         c.call("connect_studio", code=code)
         page.wait_for_selector("#mcp-open.connected")
         page.click("#mcp-hide")

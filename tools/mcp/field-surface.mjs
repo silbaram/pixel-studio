@@ -1,10 +1,10 @@
 // Only the bundled, non-interlaced RGBA sprite. No user-supplied path or PNG.
 import {readFileSync} from 'node:fs';
 import {inflateSync} from 'node:zlib';
-import {drawCaster,drawTarget,floor,target} from '../../studio/combat/field.js';
+import {drawCaster,drawTarget,floor,target,casterURL,FIELD_WIDTH,FIELD_HEIGHT} from '../../studio/combat/field.js';
 
 function readCaster(){
-  const image=readFileSync(new URL('../../studio/particles/character-guide.png',import.meta.url));
+  const image=readFileSync(casterURL);
   const w=image.readUInt32BE(16),h=image.readUInt32BE(20),stride=w*4;
   if(w!==31||h!==43||image[24]!==8||image[25]!==6||image[28])throw Error('전투 캐릭터 PNG 형식을 확인하세요.');
   const parts=[];
@@ -33,7 +33,7 @@ function readCaster(){
 let caster;
 export function fieldSurface(bright,age,lit){
   caster??=readCaster();
-  const width=480,height=216,pixels=new Uint8ClampedArray(width*height*4);
+  const width=FIELD_WIDTH,height=FIELD_HEIGHT,pixels=new Uint8ClampedArray(width*height*4);
   function rect(x,y,w,h,hex,alpha=1){
     const rgb=parseInt(hex.slice(1),16);
     for(let j=Math.max(y,0);j<Math.min(height,y+h);j++)for(let i=Math.max(x,0);i<Math.min(width,x+w);i++){

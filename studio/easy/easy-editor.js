@@ -60,7 +60,7 @@ import {FULL,LAYER_LIMIT} from './node-drop.js';
 import {bareWork,settleBoard} from './node-board.js';
 import {bindParticleRoom,layersOf} from '../particles/particle-room.js';
 import {cutNote,touchNote} from '../particles/room-words.js';
-import {stageFormat,stageSources,stageSource,detachStageSource,pruneStageSources,stageProject} from '../../src/core/stage-sources.js';
+import {stageSources,stageSource,detachStageSource,pruneStageSources,stageProject} from '../../src/core/stage-sources.js';
 import {createMaterialEditor,materialThumb} from './material-editor.js';
 import {createPresetDialog} from './preset-dialog.js';
 import {createPersonalPresets} from './personal-presets.js';
@@ -1690,7 +1690,7 @@ if(layerSlot)studioLink=mountStudioLink({
     throw Error('열린 편집이나 미리보기를 마친 뒤 다시 제안해 주세요.');
   if(restoreFailed||unsaved)throw Error('저장 상태를 먼저 확인하세요.');
   assertCurrent();
-  commit(candidate,{replace,persistFirst:true,keepTime:frame/30,
+  commit(candidate,{replace,persistFirst:true,keepTime:frame/FPS,
    ...(replace?{resetSolo:true,focusId:candidate.cues.find(c=>c.enabled)?.id}:{}),message:'MCP 수정안을 적용했습니다.'});
  }
 });
