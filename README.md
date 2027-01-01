@@ -1,6 +1,6 @@
 # Pixel VFX Studio
 
-**[English README](README.en.md)** · [English demo](beta/en.html) · [Quick start](docs/QUICK-START-EN.html) · [Watch the English reel](beta/art/ice-en.mp4)
+**[English README](README.en.md)** · [Studio in English](index.html?lang=en) · [English demo](beta/en.html) · [Quick start](docs/QUICK-START-EN.html) · [Watch the English reel](beta/art/ice-en.mp4)
 
 빛과 파편을 겹쳐 2D 픽셀 스킬을 만들고, 전투에서 확인한 뒤 게임용으로 내보내는 PC 작업실입니다. Ferrum2D 연동은 선택 사항입니다.
 
@@ -32,6 +32,8 @@ ZIP으로 받았다면 새 폴더에 압축을 모두 푸세요. 업데이트 �
 실행 창을 열어 두고 [홈](http://127.0.0.1:4181/)에서 시작하세요. 같은 브라우저 프로필과 주소에서 작업을 이어갈 수 있습니다. 구버전의 4173 포트에서 저장한 작업은 `npm run recover`로 연 뒤 **작업 파일 저장**으로 JSON을 받아 기본 주소의 같은 편집기에서 여세요. [복구 안내](docs/QUICK-START-KO.html#restore)
 
 ## 개발판에서 시작하기
+
+상단의 **한국어 / English**로 작업을 닫지 않고 언어를 바꿉니다. 주소의 `lang=en` 또는 `lang=ko`가 우선이며, 지정하지 않으면 브라우저에 기억된 선택을 따릅니다. 처음에는 한국어입니다. 파일 이름과 직접 쓴 내용, 모델 응답은 원문을 유지합니다.
 
 기존 작업이 있다면 먼저 **작업 파일 저장**으로 보관하세요. [완성 효과](http://127.0.0.1:4181/pages/easy.html?layers=1&browse=effects)에서 `hit-spark`를 검색해 **타격 불꽃** 카드를 열고 **＋ 레이어 추가**를 누르세요. 첫 레이어는 캔버스에서 바로 재생됩니다. 멈춰 있을 때만 **전체 재생**을 누르세요.
 

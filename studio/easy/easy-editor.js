@@ -1,3 +1,4 @@
+import {confirmUI, studioURL, aliases, uiText, englishLabel} from '../i18n/labels.js';
 import {createLibraryPicker,partThumb} from './library-picker.js';
 import {cardImage,createLibraryBrowser} from './library-browser.js';
 import {finishedEffect,finishedEffects} from '../materials/library-items.js';
@@ -84,7 +85,14 @@ const layerOnly=layerSlot?'선택 레이어만 ZIP 저장':'선택 효과 게임
 const SKILL_KEY='pixel-vfx-studio.easy.v1',LAYER_KEY='pixel-vfx-studio.layers.v1';
 const KEY=layerSlot?LAYER_KEY:SKILL_KEY,BACKUP=KEY+'.previous',LEGACY='pixel-vfx-studio.guided.v1';
 const $=s=>document.querySelector(s),clone=x=>structuredClone(x);
-let doc=layerSlot?createLayerDocument():createStarterSkill(),compiled=compileGuidedDocument(doc),selectedId=doc.cues[0]?.id,history=[],undone=[],time=.3,playing=false,dirty=true,pending=0,painted=-1,drawn=0,revision=0,last=0,lastState=null,lastStats=null,noticeTimer,lastEdit='',lastEditAt=0,restoredText=null;
+// Localize only newly created documents. Restores, imports and language
+// changes must never rewrite names, even when they match a starter name.
+function newWork(layers){
+ const fresh=layers?createLayerDocument():createStarterSkill();
+ fresh.name=uiText(fresh.name);
+ return fresh;
+}
+let doc=newWork(layerSlot),compiled=compileGuidedDocument(doc),selectedId=doc.cues[0]?.id,history=[],undone=[],time=.3,playing=false,dirty=true,pending=0,painted=-1,drawn=0,revision=0,last=0,lastState=null,lastStats=null,noticeTimer,lastEdit='',lastEditAt=0,restoredText=null;
 const renderer=createRenderClient(),candidateRenderer=createRenderClient(),canvas=$('#easy-canvas'),ctx=canvas.getContext('2d'),nextTime=createPreviewClock();
 let exportWorker=null;
 let pickerMode=null,candidateId=null,candidateProject=null,candidateTime=0,candidatePending=false,candidateRevision=0,candidateReady=false,lastCandidate=0;
@@ -98,7 +106,7 @@ if(skillWorkspace)$('#save-skill').onclick=()=>{
  try{
   const name=skillName(doc.name);
   const current=savedSkill?.document.name===name?savedSkill:listSkills(localStorage).items.find(item=>item.document.name===name);
-  if(current&&!window.confirm('내 스킬의 「'+name+'」'+josa(name,'을')+' 현재 작업으로 덮어쓸까요? 따로 저장하려면 취소한 뒤 작업 이름을 바꾸세요.'))return;
+  if(current&&!confirmUI('내 스킬의 「'+name+'」'+josa(name,'을')+' 현재 작업으로 덮어쓸까요? 따로 저장하려면 취소한 뒤 작업 이름을 바꾸세요.'))return;
   savedSkill=saveSkill(localStorage,doc,name,current);
   $('#skills-mode').href='skills.html?selected='+savedSkill.id;
   notice('「'+name+'」'+josa(name,'을')+' 내 스킬에 저장했어요. 전투 테스트의 기술 목록에서 선택할 수 있어요.');
@@ -137,7 +145,7 @@ const types=createScenePicker({
  accept({doc:original,next,fresh,focus}){
   if(original!==doc)throw Error('현재 작업이 바뀌었습니다. 유형 선택 창을 다시 열어 주세요.');
   if(fresh&&doc.cues.length){
-   if(!window.confirm('현재 조립을 백업하고 새 예제를 열까요? 실행 취소로 돌아갈 수 있습니다.'))return false;
+   if(!confirmUI('현재 조립을 백업하고 새 예제를 열까요? 실행 취소로 돌아갈 수 있습니다.'))return false;
   }
   commit(next,{focusId:focus??selectedId,persistFirst:fresh,replace:fresh&&doc.cues.length>0,message:fresh?'새 예제를 열었어요.':'현재 재료에 새 효과 유형을 적용했어요.'});
   return true;
@@ -150,12 +158,15 @@ const types=createScenePicker({
 });
 $('#open-scene').onclick=()=>{playing=false;updateTransport();types.open(doc);};
 // A draft becomes part of the work in one step, whether it stands alone or beside what is there. Until then the window only reads the work.
+// Only the untouched starter may take the AI draft's title. A restored work
+// may legitimately have the same name as either language's default.
+const starterWork=doc;
 const aiMaker=layerSlot?createAiMaker({
  accept({original,document:draft,ids,mode,...rest}){
   if(original!==doc)throw Error('그사이 작업이 바뀌었습니다. 창을 닫고 AI로 만들기를 다시 열어 주세요.');
   const had=doc.cues.length>0,empty=!had&&mode==='new';
   // An empty work that was given a name or a sheet size keeps them.
-  const next=empty?{...draft,sheet:doc.sheet??draft.sheet,name:doc.name==='나의 VFX'?draft.name:doc.name}:draft;
+  const next=empty?{...draft,sheet:doc.sheet??draft.sheet,name:doc===starterWork?draft.name:doc.name}:draft;
   // The layer that everything hangs on is the one to begin with: what flies, or else the one at the back.
   const body=draft.cues.find(c=>ids.includes(c.id)&&draft.cues.some(other=>other.follow===c.id));
   commit(next,{focusId:body?.id??ids[0],replace:had&&mode==='new',persistFirst:true,message:appliedText({mode,...rest})});
@@ -173,7 +184,7 @@ function acceptMaterials(original,mode,result){
  if(mode.type==='replace'&&!mayDropAssembly(mode.cueId,'다른 재료로 교체하면'))return false;
  const fresh=mode.type==='new';
  if(fresh&&doc.cues.length){
-  if(!window.confirm('현재 작업을 백업하고 새 조립을 만들까요? 실행 취소로 돌아갈 수 있습니다.'))return false;
+  if(!confirmUI('현재 작업을 백업하고 새 조립을 만들까요? 실행 취소로 돌아갈 수 있습니다.'))return false;
  }
  const message=mode.type==='replace'?'선택한 줄의 재료를 교체했어요.'+swapped(result):fresh?'새 조립을 만들었어요.':(result.document.cues.length-doc.cues.length)+'개 재료를 추가했어요.';
  commit(result.document,{focusId:result.cueId,message,persistFirst:fresh,replace:fresh&&doc.cues.length>0});
@@ -231,7 +242,9 @@ const useLibrary=()=>libraryBrowser??=createLibraryBrowser({
   if(bundle)return placed(acceptBundle(doc,mode,bundle));
   if(mode.type==='replace'&&!mayDropAssembly(mode.cueId,'다른 재료나 효과로 교체하면'))return false;
   const next=placeChoice(doc,mode,{effect,changes});
-  commit(next.document,{focusId:next.cueId,message:mode.type==='replace'?'「'+title+'」'+josa(title,'으로')+' 교체했어요.'+swapped(next)+' 실행 취소로 되돌릴 수 있습니다.':'「'+title+'」 추가 · 실행 취소로 되돌릴 수 있습니다.'});
+  commit(next.document,{focusId:next.cueId,
+   messageEn:mode.type==='replace'?'':'“'+englishLabel(title)+'” added · Undo available',
+   message:mode.type==='replace'?'「'+title+'」'+josa(title,'으로')+' 교체했어요.'+swapped(next)+' 실행 취소로 되돌릴 수 있습니다.':'「'+title+'」 추가 · 실행 취소로 되돌릴 수 있습니다.'});
   return placed(true);
  },
  assemble:layerSlot?stage=>openAssembly({stage}):null,
@@ -275,7 +288,7 @@ function openAssembly({cue=null,stage}){
 // Modules belong to one effect and one version of its drawing. What somebody put together is not thrown away without a question.
 function mayDropAssembly(cueId,what){
  const assembly=doc.cues.find(c=>c.id===cueId)?.options.assembly;
- return !assembly||window.confirm(what+' 이 레이어에 조립한 「'+assembly.name+'」'+josa(assembly.name,'이')+' 지워집니다. 계속할까요?\n실행 취소로 돌아올 수 있고, 남겨 두려면 편집 창에서 조립 파일로 저장하세요.');
+ return !assembly||confirmUI(what+' 이 레이어에 조립한 「'+assembly.name+'」'+josa(assembly.name,'이')+' 지워집니다. 계속할까요?\n실행 취소로 돌아올 수 있고, 남겨 두려면 편집 창에서 조립 파일로 저장하세요.');
 }
 function dropAssembly(cue){if(cue.options.assembly)setAssembly(cue,null,effectById(cue.effect).upstream.duration);}
 function assemblyControl(cue,effect){
@@ -322,10 +335,11 @@ function button(text,fn,cls){const b=el('button',text,cls);b.onclick=fn;return b
 function thumb(effect,cue){if(effect.part)return partThumb(effect.part);if(effect.material)return materialThumb(effect,cue?.options,cue?.duration,cue?.group?.seed??doc.seed);if(effect.kit&&cue)return materialThumb(effect,cue.options,cue.duration,doc.seed);if(effect.sourceKind)return el('span','✦','particle-thumb');return cardImage(effect.id);}
 // Downloads can be several screens below the preview. Keep their status beside the action.
 const feedback=$('#notice'),feedbackHome=feedback.parentElement;
-function notice(message,action){
+function notice(message,action,english=''){
  clearTimeout(noticeTimer);
  const slot=action?.nextElementSibling??feedbackHome;
  if(slot!==feedback.parentElement)slot.append(feedback);
+ feedback.dataset.uiEn=english;
  feedback.textContent=message;
  feedback.hidden=false;
  if(slot!==feedbackHome){
@@ -353,7 +367,7 @@ function writeDraft(candidate,{replace=false,recover=false}={}){
  if(restoreFailed){
   if(typeof restoredText!=='string'||!(replace||recover))
    throw Error('읽지 못한 자동 저장본을 보호하고 있습니다. 작업 파일을 저장한 다음 열기 또는 더 보기에서 복구하세요.');
-  if(!window.confirm('읽지 못한 자동 저장 원본을 파일로 내려받고 선택한 작업으로 교체할까요? 이전 복구본은 그대로 남습니다.'))
+  if(!confirmUI('읽지 못한 자동 저장 원본을 파일로 내려받고 선택한 작업으로 교체할까요? 이전 복구본은 그대로 남습니다.'))
    throw Error('자동 저장본을 교체하지 않았습니다.');
   assertCurrent();
   downloadBlob(new Blob([restoredText],{type:'application/json'}),(layerSlot?'vfx':'skill')+'-recovery.json');
@@ -403,7 +417,7 @@ function remember(board=false){
  history.push(step);
  if(history.filter(kind).length>STEPS)history.splice(history.findIndex(kind),1);
 }
-function commit(candidate,{focusId=selectedId,message='',redraw=true,record=true,coalesce='',replace=false,recover=false,persistFirst=replace||recover,keepTime=null,resetSolo=false,otherCopy=recover}={}){
+function commit(candidate,{focusId=selectedId,message='',messageEn='',redraw=true,record=true,coalesce='',replace=false,recover=false,persistFirst=replace||recover,keepTime=null,resetSolo=false,otherCopy=recover}={}){
  assertSlot(candidate);
  if(layerSlot)candidate=settleBoard(candidate);
  const next=compileGuidedDocument(candidate);
@@ -463,13 +477,14 @@ function commit(candidate,{focusId=selectedId,message='',redraw=true,record=true
  sync(replace||recover);
  if(persistFirst)savedStatus();
  else if(!saveLocal())return;
- if(message)notice(message);
+ if(message)notice(message,undefined,messageEn);
 }
 function edit(fn,opts={}){try{const next=clone(doc);fn(next);commit(next,opts);return true;}catch(e){notice('변경하지 않았습니다: '+e.message);drawInspector();return false;}}
 let draft=null;
 const api={
  read:()=>({doc,selectedId,scenario:compiled.scenario,time,playing}),
  effect:cue=>effectById(cue.effect),
+ literalTitle:cue=>!!(effectById(cue.effect).sourceKind||cue.options.assembly),
  title:cueTitle,notice,setBoard,
  // A picture at the usual length: a longer flight does not draw it again.
  thumb:cue=>thumb(effectById(cue.effect),{...cue,duration:usualTime(doc,cue).duration}),
@@ -642,7 +657,8 @@ function syncFlight(){
   };
  }
  $('#pattern-interval').disabled=pattern.count===1;
- $('#pattern-summary').textContent=$('#pattern-path').selectedOptions[0].textContent+' · '+pattern.count+'발'+(pattern.links?' · 연쇄 '+pattern.links+'회':'');
+ const path=$('#pattern-path').selectedOptions[0];
+ $('#pattern-summary').textContent=(globalThis.studioLocale?.source(path)??path.textContent)+' · '+pattern.count+'발'+(pattern.links?' · 연쇄 '+pattern.links+'회':'');
 }
 function syncMode(){
  syncFlight();
@@ -735,7 +751,7 @@ function drawComposition(){
    b.setAttribute('aria-pressed',String(selectedId===cue.id));
    b.setAttribute('aria-label',cueTitle(cue)+' 수정');
    const text=el('span');
-   text.append(el('strong',cueTitle(cue)),el('small',cueSummary(cue)));
+   text.append(el('strong',cueTitle(cue),api.literalTitle(cue)?'user-label':''),el('small',cueSummary(cue)));
    b.append(thumb(effectById(cue.effect),cue),text);
    section.append(b);
   }
@@ -947,7 +963,7 @@ function conversionPanel(cue,part){
  const note=el('small');
  if(cue.originalPart){
   const undo=button('분리 재료로 복원',()=>{
-   if(!window.confirm(profile.name+'의 분리 재료와 전환 전 길이로 복원할까요? 고리 설정은 사라지고 현재 배치와 시작 시점은 유지됩니다.'))return;
+   if(!confirmUI(profile.name+'의 분리 재료와 전환 전 길이로 복원할까요? 고리 설정은 사라지고 현재 배치와 시작 시점은 유지됩니다.'))return;
    try{commit(restorePart(doc,cue.id),{persistFirst:true,message:'원래 분리 재료로 복원했습니다.'});}
    catch(error){notice(error.message);}
   });
@@ -996,7 +1012,7 @@ function drawInspector(){
  const previousKeys=root.dataset.cueId===cue?.id?root.querySelector('.layer-keys'):null;
  const showPivot=layerSlot&&root.dataset.cueId===cue?.id&&root.querySelector('.placement-more')?.open;
  root.dataset.cueId=cue?.id??'';root.replaceChildren();
- if(!cue){root.append(el('p',layerSlot?'재료를 추가하면 여기서 시작 시간, 크기와 색상을 바꿀 수 있어요.':'「＋ 효과 추가」에서 시작하세요.','empty'));return;}const effect=effectById(cue.effect),head=el('div',undefined,'selected-title'),text=el('div');text.append(el('h3',titleOf(effect)),el('p',effect.part?effect.part.roleName+(cue.options.quality?' · '+qualityLabel(cue.options.quality)+(heldQuality({id:effect.part.id,edition:cue.options.edition})?' (원본에서만)':''):'')+(cue.options.edition?' · '+editionLabel(effect.id,cue.options.edition):''):effect.kit?(effect.kit.shared?'공용 재료':'분리 재료')+' · '+effect.kit.groupLabel:effect.material?ringName(effect,cue.options)||cue.options.style+(cue.options.edition?' · '+editionLabel(effect.id,cue.options.edition,cue.options.style):''):cue.options.assembly?'「'+cue.options.assembly.name+'」 조립':cue.options.edition?editionLabel(effect.id,cue.options.edition)+' 버전':'이 효과 하나만 수정합니다'));head.append(thumb(effect,cue),text);
+ if(!cue){root.append(el('p',layerSlot?'재료를 추가하면 여기서 시작 시간, 크기와 색상을 바꿀 수 있어요.':'「＋ 효과 추가」에서 시작하세요.','empty'));return;}const effect=effectById(cue.effect),head=el('div',undefined,'selected-title'),text=el('div');text.append(el('h3',titleOf(effect),effect.sourceKind?'user-label':''),el('p',effect.part?effect.part.roleName+(cue.options.quality?' · '+qualityLabel(cue.options.quality)+(heldQuality({id:effect.part.id,edition:cue.options.edition})?' (원본에서만)':''):'')+(cue.options.edition?' · '+editionLabel(effect.id,cue.options.edition):''):effect.kit?(effect.kit.shared?'공용 재료':'분리 재료')+' · '+effect.kit.groupLabel:effect.material?ringName(effect,cue.options)||cue.options.style+(cue.options.edition?' · '+editionLabel(effect.id,cue.options.edition,cue.options.style):''):cue.options.assembly?'「'+cue.options.assembly.name+'」 조립':cue.options.edition?editionLabel(effect.id,cue.options.edition)+' 버전':'이 효과 하나만 수정합니다'));head.append(thumb(effect,cue),text);
  if(layerSlot){const swap=button('교체',()=>startReplacing(cue.id),'replace-layer');swap.setAttribute('aria-label','다른 효과로 교체');swap.title='시간과 위치를 둔 채 라이브러리에서 다른 재료나 완성 효과를 고릅니다.';head.append(swap);}
  root.append(head);
  let settings,appearance;
@@ -1260,7 +1276,7 @@ function clearCandidate(){
  $('#open-vfx-assembly').hidden=true;$('#expand-vfx-assembly').hidden=true;
  candidateRenderer.cancel();candidateRoom([]);$('.picker-preview').scrollTop=0;
  $('#confirm-pick').disabled=true;$('#confirm-pick').textContent='선택 적용';
- $('#candidate-name').textContent='효과를 골라 보세요';$('#candidate-description').textContent='';$('#candidate-status').textContent='';
+ $('#candidate-name').classList.remove('user-label');$('#candidate-name').textContent='효과를 골라 보세요';$('#candidate-description').textContent='';$('#candidate-status').textContent='';
  const preview=$('#candidate-canvas');preview.getContext('2d').clearRect(0,0,preview.width,preview.height);
 }
 const searchHint=$('#effect-search').placeholder;
@@ -1302,7 +1318,7 @@ function closePicker(){
  if(pickerMode?.shelf){
   $('#shelf-mode').removeAttribute('aria-current');
   $(layerSlot?'#layer-mode':'#skill-mode').setAttribute('aria-current','page');
-  document.title='Pixel Studio · '+$('#editing-title').textContent;
+  document.title='Pixel Studio · '+(isLayerDocument(doc)?'VFX 제작':'스킬 제작');
  }
  pickerMode=null;
  clearCandidate();
@@ -1321,7 +1337,7 @@ const targetDocument=()=>pickerMode?.target??doc;
 $('#picker-skill').onchange=()=>{
  if(layerSlot||!pickerMode?.shelf)return;
  pickerMode.target=$('#picker-skill').value==='new'
-   ?{...createStarterSkill(),id:'stage-'+crypto.randomUUID(),name:'새 파이어볼'}:null;
+   ?{...createStarterSkill(),id:'stage-'+crypto.randomUUID(),name:uiText('새 파이어볼')}:null;
  destination(targetDocument(),pickerMode.stage);
  $('#picker-timing').onchange();
 };
@@ -1343,7 +1359,7 @@ function drawCatalog(){
   return matchesComponent(effect,component)
    &&(kind==='all'||effectMetadata(effect).primaryKind===kind)
    &&(cat==='all'||(effect.category??'studio')===cat)
-   &&(effectSearchText(effect)+' '+titleOf(effect)).toLowerCase().includes(q);
+   &&(effectSearchText(effect)+' '+titleOf(effect)+' '+aliases(titleOf(effect),effect.label)).toLowerCase().includes(q);
  }
  if(pickerMode?.shelf){
   const byName=effect=>effect.label.toLowerCase().includes(q);
@@ -1407,6 +1423,7 @@ function sharedSources(root,sources){
  root.append(el('h3','현재 조립에서 원본 공유'));
  for(const source of sources){
   const pick=button(titleOf(source),()=>selectCandidate(source.id));
+  pick.classList.add('user-label');
   pick.setAttribute('aria-pressed',String(candidateId===source.id));root.append(pick);
  }
 }
@@ -1449,6 +1466,7 @@ function selectCandidate(id){
  const e=library.describe(id)??effectById(id);
  const input=library.get(id);
  $('#candidate-name').textContent=finishedEffect(id)?.title??titleOf(e);
+ $('#candidate-name').classList.toggle('user-label',!!(input||e.sourceKind));
  $('#candidate-status').textContent='미리보기 불러오는 중…';$('#confirm-pick').disabled=true;
  syncCandidateActions();
  if(isAssemblyVfx(input)){
@@ -1496,24 +1514,24 @@ function transferWorkspace(input){
  const layers=isLayerDocument(input);
  if(layers===layerSlot)return false;
  const title=layers?'VFX 제작':'스킬 제작';
- if(!window.confirm(title+'에서 「'+input.name+'」'+josa(input.name,'을')+' 열까요? 그곳의 이전 작업을 백업하고 현재 작업은 그대로 유지합니다.'))return true;
+ if(!confirmUI(title+'에서 「'+input.name+'」'+josa(input.name,'을')+' 열까요? 그곳의 이전 작업을 백업하고 현재 작업은 그대로 유지합니다.'))return true;
  if(!saveLocal())throw Error('현재 작업을 자동 저장할 수 없습니다. 먼저 작업 파일을 보관하세요.');
  const token=crypto.randomUUID();
  sessionStorage.setItem('pixel-vfx-studio.open.'+token,serializeGuidedDocument(input));
- window.location.href='easy.html?'+(layers?'layers=1&':'')+'open='+token;
+ window.location.href=studioURL('easy.html?'+(layers?'layers=1&':'')+'open='+token);
  return true;
 }
 $('#open-vfx-assembly').onclick=()=>{
  const input=library.get(candidateId);
  try{
-  if(!isAssemblyVfx(input)||transferWorkspace(input)||!window.confirm('현재 작업을 백업하고 「'+input.name+'」의 편집용 복사본을 열까요? 실행 취소로 돌아올 수 있어요.'))return;
+  if(!isAssemblyVfx(input)||transferWorkspace(input)||!confirmUI('현재 작업을 백업하고 「'+input.name+'」의 편집용 복사본을 열까요? 실행 취소로 돌아올 수 있어요.'))return;
   commit(input,{focusId:input.cues.find(c=>c.enabled)?.id,replace:true,otherCopy:true,message:'조립 복사본을 열었어요. 보관본은 유지됩니다.'});
   closePicker();
  }catch(error){showPickerError(error);}
 };
 function applyPicked(result,options){
  if(pickerMode.target){
-  if(!window.confirm('현재 스킬 「'+doc.name+'」'+josa(doc.name,'을')+' 백업하고 새 파이어볼로 바꿀까요?'))return;
+  if(!confirmUI('현재 스킬 「'+doc.name+'」'+josa(doc.name,'을')+' 백업하고 새 파이어볼로 바꿀까요?'))return;
  }
  commit(result.document,{focusId:result.cueId,replace:!!pickerMode.target,persistFirst:!!pickerMode.target||!!library.get(candidateId),...options});
  closePicker();
@@ -1529,7 +1547,7 @@ $('#group-vfx-assembly').onclick=()=>{
 $('#expand-vfx-assembly').onclick=()=>{
  const input=library.get(candidateId);
  if(!isAssemblyVfx(input)||pickerMode?.type!=='add')return;
- if(!window.confirm('숨긴 줄까지 '+input.cues.length+'줄을 원래 구간별로 추가할까요? 현재 조립의 구간 시간과 시드를 따릅니다.'))return;
+ if(!confirmUI('숨긴 줄까지 '+input.cues.length+'줄을 원래 구간별로 추가할까요? 현재 조립의 구간 시간과 시드를 따릅니다.'))return;
  try{
   const result=expandAssembly(targetDocument(),input);
   applyPicked(result,{message:'편집 가능한 '+input.cues.length+'줄을 추가했어요.'+result.note});
@@ -1558,7 +1576,7 @@ $('#confirm-pick').onclick=()=>{
  if(pickerMode.type==='replace'&&!mayDropAssembly(pickerMode.cueId,'선택한 효과로 교체하면'))return;
  try{
   const input=library.get(candidateId);
-  if(candidateAssembly?.document.fps<30&&!window.confirm('용량에 맞춰 '+candidateAssembly.document.fps+'fps로 합쳤습니다. 미리 본 결과를 사용할까요?'))return;
+  if(candidateAssembly?.document.fps<30&&!confirmUI('용량에 맞춰 '+candidateAssembly.document.fps+'fps로 합쳤습니다. 미리 본 결과를 사용할까요?'))return;
   const result=candidateAssembly ? applyAssembly(targetDocument(),candidateAssembly,pickerMode)
    : input ? applySource(targetDocument(),input,pickerMode)
    : placeChoice(doc,pickerMode,{effect:candidateId,changes:candidateEdition?{edition:candidateEdition}:{}});
@@ -1710,16 +1728,16 @@ bindGuidedFileOpen({
   compileGuidedDocument(candidate);
   if(transferWorkspace(candidate))return;
   const warning=studioLink?.sharing?' 열면 현재 MCP 공유가 종료됩니다.':'';
-  if(!window.confirm('현재 작업을 가져온 파일로 바꿀까요? 현재 내용은 실행 취소와 이전 작업 복구에 보관합니다.'+warning))return;
+  if(!confirmUI('현재 작업을 가져온 파일로 바꿀까요? 현재 내용은 실행 취소와 이전 작업 복구에 보관합니다.'+warning))return;
   commit(candidate,{focusId:candidate.cues[0]?.id,replace:true,otherCopy:true,message:'작업을 열었어요. 기존 사건·옵션 값은 그대로 보존했습니다.'});
  },
  onError:message=>notice('파일을 열지 않았습니다: '+message)
 });
 $('#empty-document').onclick=()=>{
- if(!window.confirm((layerSlot?'빈 VFX로 시작할까요?':'빈 조립으로 시작할까요?')+' 현재 작업은 실행 취소로 되돌릴 수 있어요.'))return;
+ if(!confirmUI((layerSlot?'빈 VFX로 시작할까요?':'빈 조립으로 시작할까요?')+' 현재 작업은 실행 취소로 되돌릴 수 있어요.'))return;
  const empty=isLayerDocument(doc)?createLayerDocument():createEasyDocument();
  empty.id='stage-'+crypto.randomUUID();
- empty.name=isLayerDocument(doc)?'나의 VFX':'새 조립';
+ empty.name=uiText(isLayerDocument(doc)?'나의 VFX':'새 조립');
  if(doc.scene)empty.scene=clone(doc.scene);
  empty.cues=[];
  replaceWorkingCopy(empty,layerSlot?'첫 재료를 선택하세요.':'효과를 추가할 구간을 선택하세요.');
@@ -1729,20 +1747,20 @@ function replaceWorkingCopy(next,message){
  catch(error){notice('작업을 교체하지 못했습니다. '+error.message);}
 }
 $('#new-document').onclick=()=>{
- if(window.confirm('새 파이어볼로 시작할까요? 현재 작업은 실행 취소와 이전 작업 복구에 보관합니다.'))
-  replaceWorkingCopy(createStarterSkill(),'파이어볼 하나로 시작합니다.');
+ if(confirmUI('새 파이어볼로 시작할까요? 현재 작업은 실행 취소와 이전 작업 복구에 보관합니다.'))
+  replaceWorkingCopy(newWork(false),'파이어볼 하나로 시작합니다.');
 };
 $('#restore-backup').onclick=()=>{
  try{
   const previous=parseGuidedDocument(localStorage.getItem(BACKUP));
-  if(window.confirm('보관된 이전 작업으로 돌아갈까요? 지금 작업은 실행 취소로 되돌릴 수 있어요.'))
+  if(confirmUI('보관된 이전 작업으로 돌아갈까요? 지금 작업은 실행 취소로 되돌릴 수 있어요.'))
    commit(previous,{focusId:previous.cues[0]?.id,recover:true,message:'이전 작업을 복구했어요.'});
  }catch(e){notice('복구할 수 없습니다. '+e.message);}
 };
 $('#load-legacy').onclick=()=>{
  try{
   const previous=parseGuidedDocument(localStorage.getItem(LEGACY));
-  if(window.confirm('같은 브라우저의 v0.9 작업을 복사해 가져올까요? v0.9 원본은 그대로 유지됩니다.'))
+  if(confirmUI('같은 브라우저의 v0.9 작업을 복사해 가져올까요? v0.9 원본은 그대로 유지됩니다.'))
    replaceWorkingCopy(previous,'기존 작업을 복사해 가져왔어요. v0.9 원본 저장은 그대로입니다.');
  }catch(e){notice('가져오지 않았습니다. '+e.message);}
 };
@@ -1786,7 +1804,7 @@ async function acceptSheet(work,sheet,cues,name,{path,again=false}){
  if(!said.length)return 'same';
  const warning=said.join('\n\n');
  $('#sheet-note').textContent=warning;
- return window.confirm(warning+(large&&!built.length?'\n\n이 크기로 저장할까요?':'\n\n이대로 저장할까요?'))?'same':null;
+ return confirmUI(warning+(large&&!built.length?'\n\n이 크기로 저장할까요?':'\n\n이대로 저장할까요?'))?'same':null;
 }
 // Where this export cannot be made smaller, the one that can.
 function otherWays(work,sheet,built,path){
@@ -1895,7 +1913,7 @@ $('#practice-stage').onclick=()=>{
   if(layerSeeds&&!layerSeeds.settle())return;
   prepareStage(doc);
   if(!saveLocal())return;
-  window.location.href=stageLink(sessionStorage,doc,{selectedId,time});
+  window.location.href=studioURL(stageLink(sessionStorage,doc,{selectedId,time}));
  }catch(error){notice('전투 테스트를 열지 못했습니다. '+error.message);}
 };
 $('#export-package').onclick=async()=>{
@@ -1989,7 +2007,7 @@ if(skillWorkspace&&!restoreFailed&&!transferToken&&query.has('editSkill')){
  try{
   const item=readSkill(localStorage,query.get('editSkill')),snapshot=item.document;
   const same=serializeGuidedDocument(snapshot)===serializeGuidedDocument(doc);
-  if(same||window.confirm('「'+snapshot.name+'」'+josa(snapshot.name,'을')+' 편집할까요? 현재 작업 「'+doc.name+'」'+josa(doc.name,'은')+' 이전 작업 복구에 보관됩니다.')){
+  if(same||confirmUI('「'+snapshot.name+'」'+josa(snapshot.name,'을')+' 편집할까요? 현재 작업 「'+doc.name+'」'+josa(doc.name,'은')+' 이전 작업 복구에 보관됩니다.')){
    if(!same)commit(snapshot,{focusId:snapshot.cues.find(c=>c.enabled)?.id,replace:true});
    savedSkill=item;
    $('#skills-mode').href='skills.html?selected='+item.id;
@@ -2008,7 +2026,7 @@ if(skillWorkspace&&!restoreFailed&&!transferToken&&query.has('editSkill')){
    if(!source)throw Error('보관본이 없거나 읽을 수 없습니다.');
    const snapshot=isAssemblyVfx(source)?source:placeSource({...createLayerDocument(),name},source,'impact').document;
    if(isLayerDocument(snapshot)!==layerSlot)throw Error('이 효과는 다른 편집기에서 열어야 합니다.');
-   if(window.confirm('「'+name+'」 복사본을 열까요? 현재 작업 「'+doc.name+'」'+josa(doc.name,'은')+' 이전 작업 복구에 보관됩니다.')){
+   if(confirmUI('「'+name+'」 복사본을 열까요? 현재 작업 「'+doc.name+'」'+josa(doc.name,'은')+' 이전 작업 복구에 보관됩니다.')){
     commit(snapshot,{focusId:snapshot.cues.find(c=>c.enabled)?.id,replace:true,otherCopy:true,message:'편집할 복사본을 열었습니다. 내 VFX의 보관본은 유지됩니다.'});
    }
   }else{

@@ -1,3 +1,4 @@
+import {confirmUI, studioURL} from '../i18n/labels.js';
 import {isAssemblyVfx,listVfx,removeVfx,vfxKind} from './vfx-library.js';
 import {listSkills,removeSkill,saveSkill,skillKind,skillPrefix} from './skill-library.js';
 import {isLayerDocument} from '../../src/core/stage-scenes.js';
@@ -105,7 +106,7 @@ function open(action){
   const params=new URLSearchParams();
   if(layers)params.set('layers','1');
   params.set(action==='copy'?'copy':'use',source.name);
-  location.href='easy.html?'+params;
+  location.href=studioURL('easy.html?'+params);
 }
 if(skills){
   const dialog=$('name-dialog'),input=$('skill-name');
@@ -140,7 +141,7 @@ if(skills){
 }
 $('shelf-delete').onclick=()=>{
   const item=selected;
-  if(!item||!confirm('「'+item.document.name+'」'+josa(item.document.name,'을')+' '+library+'에서 삭제할까요? '+(skills?'편집 중인 작업은 유지됩니다.':'이미 사용한 작업은 유지됩니다.')))return;
+  if(!item||!confirmUI('「'+item.document.name+'」'+josa(item.document.name,'을')+' '+library+'에서 삭제할까요? '+(skills?'편집 중인 작업은 유지됩니다.':'이미 사용한 작업은 유지됩니다.')))return;
   try{(skills?removeSkill:removeVfx)(localStorage,item);status('보관본을 삭제했어요.');refresh();}
   catch(error){status(error.message);}
 };

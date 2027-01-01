@@ -18,6 +18,7 @@ export function mountChoices(root,original,item,select,message){
     const run=battle(doc,hit,scale);
     const card=document.createElement('div');
     card.innerHTML='<strong></strong><canvas></canvas><p></p><button type="button" disabled></button>';
+    card.querySelector('strong').dataset.literal='';
     card.querySelector('strong').textContent=(index+1)+' · '+label;
     const canvas=card.querySelector('canvas'),button=card.querySelector('button');
     canvas.width=FIELD_WIDTH;canvas.height=FIELD_HEIGHT;

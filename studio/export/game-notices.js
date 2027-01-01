@@ -18,3 +18,19 @@ export const gameNotices = Object.freeze({
     ''
   ].join('\n')
 });
+
+const englishGameGuide = [
+  'Using the exported files in your game',
+  '',
+  'For a sprite sheet, copy the PNG and its matching JSON file together. Each frame gives a rectangle in pixels in the PNG. The duration is in milliseconds. The pivot is a normalized point within the frame. Use nearest-neighbor filtering for pixel art.',
+  'For a sequence, the .skill.json file lists effects by event. Have your game determine when a launch or hit occurs and trigger the corresponding effect.',
+  'Keep the original ZIP so you can edit and export the project again.',
+  '',
+  'If you distribute Studio player code or bundled effect sources with your game, include LICENSE.txt and the notices in third-party. Imported code and images remain subject to their original terms.',
+  ''
+].join('\n');
+
+// Resolve at export time. CLI packages and Korean exports keep their original entries.
+export function packageNotices(language=globalThis.document?.documentElement?.lang) {
+  return language==='en' ? {...gameNotices,'GAME-USE-EN.txt':englishGameGuide} : gameNotices;
+}

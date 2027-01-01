@@ -1,3 +1,4 @@
+import {confirmUI} from '../i18n/labels.js';
 import {compileGuidedDocument} from '../../src/core/guided-authoring.js';
 import {createRenderClient} from '../../src/core/worker-client.js';
 import {checkedWork,diffWork,endOf,frame} from './work.js';
@@ -272,7 +273,7 @@ export function mountStudioLink({read,apply}){
     const p=proposal,s=session;
     if(!p||p.busy||!s)return;
     if(approve&&(!p.doc||p.before||p.drawing||accept.disabled||
-      (p.replace&&!confirm('현재 작업의 레이어·묶음·시드·설정을 이 안으로 모두 교체할까요? 파일은 변경하지 않습니다.'))))return;
+      (p.replace&&!confirmUI('현재 작업의 레이어·묶음·시드·설정을 이 안으로 모두 교체할까요? 파일은 변경하지 않습니다.'))))return;
     if(document.activeElement===accept||document.activeElement===cancel)$('#mcp-hide').focus();
     p.busy=true;accept.disabled=cancel.disabled=slider.disabled=true;
     const fields={key:s.key,id:p.id,base:p.base,choice:p.choice,adjusted:p.adjusted};

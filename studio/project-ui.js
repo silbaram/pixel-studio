@@ -1,9 +1,11 @@
+import {confirmUI,uiText} from './i18n/labels.js';
 import {downloadBlob} from './export/download.js';
 import {projectLimit,projectEntries,parseProject,projectText,restoreProject,checkProjectSnapshot} from './project.js';
 import {followFavorites} from './materials/storage.js';
 import {josa} from './josa.js';
 
 const $=id=>document.getElementById('project-'+id);
+if($('name').value===$('name').defaultValue)$('name').value=uiText($('name').defaultValue);
 const status=message=>{$('status').textContent=message;};
 const save=(name,entries)=>{
   const text=projectText(name,entries);
@@ -65,7 +67,7 @@ $('backup').onclick=()=>{
 $('restore').onclick=()=>{
   if(!pending||$('restore').hidden)return;
   const {name,text,before}=pending;
-  if(!confirm('「'+name+'」'+josa(name,'으로')+' 현재 VFX와 스킬 작업, 보관함, 재료 설정을 교체할까요? 다른 편집 탭은 먼저 닫아 주세요.'))return;
+  if(!confirmUI('「'+name+'」'+josa(name,'으로')+' 현재 VFX와 스킬 작업, 보관함, 재료 설정을 교체할까요? 다른 편집 탭은 먼저 닫아 주세요.'))return;
   try{
     restoreProject(localStorage,text,before);
     $('name').value=name;

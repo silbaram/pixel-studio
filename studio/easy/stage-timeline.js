@@ -46,6 +46,7 @@ export function createStageTimeline(api){
     const link=links?.text(cue);
     if(row.start)row.start.textContent=(row.apart?'「'+row.apart+'」 ':'')+short(span.start)+(link?' · '+link:' 시작')+(cue.enabled?'':' · 꺼짐');
     if(cue.follow)row.caption.append(element('span','seq-follow',' · 따라감'));
+    if(api.literalTitle?.(cue))row.bar.dataset.userPrefix=api.title(cue);
     row.bar.title=api.title(cue)+' · 시작 '+full(span.start)
       +(cue.untilEnd?' · 종료까지 반복 · 주기 '+seconds(cue.cycle??cue.duration):' · 길이 '+full(cue.duration))
       +(span.end<span.finish?' · 종료 시점까지만 표시':'')+(link?' · '+link:'')+(cue.follow?' · 「'+api.title(api.read().doc.cues.find(c=>c.id===cue.follow))+'」 위치 따라감':'');
@@ -80,6 +81,7 @@ export function createStageTimeline(api){
   }
 
   function readout(cue){
+    delete $('clip-readout').dataset.userPrefix;
     const span=cue&&trackWindow(cue,api.read().scenario);
     $('clip-readout').textContent=span
       ? (cue.enabled?'':'꺼짐 · ')+full(span.start)+' 시작 · '+(cue.untilEnd?'종료까지 반복':full(cue.duration)+' 길이')
@@ -210,7 +212,9 @@ export function createStageTimeline(api){
       const title=api.title(cue);
       const name=element('button','seq-name');
       const subtitle=element('small','',stageName(cue)+(cue.enabled?'':' · 꺼짐'));
-      name.append(element('span','seq-title',title),subtitle);
+      if(cue.group?.name)subtitle.dataset.userPrefix=cue.group.name;
+      if(api.literalTitle?.(cue))name.dataset.userPrefix=title;
+      name.append(element('span',api.literalTitle?.(cue)?'seq-title user-label':'seq-title',title),subtitle);
       name.title=title+' · '+stageName(cue);
       name.setAttribute('aria-label',name.title+' 선택');
       name.onclick=event=>api.batch?api.batch.pick(cue.id,event):api.select(cue.id,true);
@@ -234,6 +238,7 @@ export function createStageTimeline(api){
           if(cue.untilEnd&&mode!=='delay')continue;
           const btn=element('button','seq-'+mode);
           btn.dataset.action=mode;
+          if(api.literalTitle?.(cue))btn.dataset.userPrefix=title;
           btn.setAttribute('aria-label',title+' '+names[mode]);
           btn.title=names[mode]+(group?' (이 줄만)':'')+' · '+STEPS[unit].hint;
           if(mode==='delay'){
@@ -276,11 +281,12 @@ export function createStageTimeline(api){
     node.dataset.group=group.id;
     node.style.setProperty('--clip',colour);
     const name=element('button','seq-name'),start=element('small','');
-    name.append(element('span','seq-title',group.name),start);
+    name.append(element('span','seq-title group-label',group.name),start);
     name.title=group.name+' · 눌러서 '+group.ids.length+'개 모두 선택';
     name.setAttribute('aria-label',group.name+' 묶음 '+group.ids.length+'개 선택');
     name.onclick=()=>api.batch.pickAll(group.ids);
     const rail=element('div','seq-rail'),bar=element('div','seq-clip seq-band'),button=element('button','seq-delay');
+    for(const target of [name,bar,button])target.dataset.userPrefix=group.name;
     rail.style.backgroundSize=percent(step)+' 100%';
     button.dataset.action='delay';
     button.setAttribute('aria-label',group.name+' 묶음 이동');
@@ -357,6 +363,7 @@ export function createStageTimeline(api){
         for(const other of bands.values())placeBand(other,cues);
         if(patches){
           const by=changed.delay-cue.delay,moved=unit==='frame'?Math.round(by*FPS)+'장':seconds(by);
+          $('clip-readout').dataset.userPrefix=band?.name??'';
           $('clip-readout').textContent=(band?.name??patches.size+'개')+' 이동 '+(by>0?'+':'')+moved+' · 첫 시작 '+bothText(Math.min(...cues.filter(c=>patches.has(c.id)).map(c=>c.delay)));
           showFields(cues.find(c=>c.id===api.read().selectedId));
         }else readout(changed);

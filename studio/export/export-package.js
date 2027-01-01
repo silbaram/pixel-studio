@@ -1,6 +1,6 @@
 import {frameSchedule,validateProject,createEventProjects,createFerrumBundle,FERRUM_TARGET,ferrumUsageSource} from '../../src/core/index.js';
 import {clipOf} from '../../src/core/sheet-fit.js';
-import {gameNotices, rendererNotice} from './game-notices.js';
+import {packageNotices, rendererNotice} from './game-notices.js';
 import {FERRUM_GUIDE,AUTHORING_GUIDE,EVENTS_GUIDE,AI_WORKFLOW_GUIDE} from './export-docs.js';
 import {consumerRuntimeFiles} from './export-runtime.js';
 const passNames = {composite:'합성', color:'색상', light:'발광'};
@@ -13,7 +13,7 @@ export async function buildExportPackage(input,{kind='atlas',pass='composite',co
   if(!['atlas','ferrum','event-kit'].includes(kind))throw new Error('Unsupported export kind');
   if(pngEncoder!==undefined ? typeof pngEncoder!=='function' || !client?.atlas : !client?.atlasPng)
     throw new Error('Export needs a render client and PNG encoder');
-  const entries={...gameNotices,'docs/AUTHORING.md':AUTHORING_GUIDE,'docs/AI-WORKFLOW.md':AI_WORKFLOW_GUIDE};
+  const entries={...packageNotices(),'docs/AUTHORING.md':AUTHORING_GUIDE,'docs/AI-WORKFLOW.md':AI_WORKFLOW_GUIDE};
   const reports=[];
   let preview;
   async function renderRole(effect,{prefix='',role=null,passes=['composite']}={}){

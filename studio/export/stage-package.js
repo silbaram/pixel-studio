@@ -1,7 +1,7 @@
 import {compileGuidedDocument,serializeGuidedDocument} from '../../src/core/guided-authoring.js';
 import {serializeSkillRecipe} from '../../src/core/skill-recipe.js';
 import {zipBlob} from './download.js';
-import {gameNotices,rendererNotice} from './game-notices.js';
+import {packageNotices,rendererNotice} from './game-notices.js';
 import {playerFiles,playerUsage} from './ready-package.js';
 import {buildStageAtlas} from '../../src/core/stage-atlas.js';
 import {encodeAtlasPng} from '../../src/core/png.js';
@@ -42,7 +42,7 @@ function stageFiles(out,withSheet=false){
   [snapshot.id+'.guided.json']:serializeGuidedDocument(snapshot),
   [snapshot.id+'.skill.json']:serializeSkillRecipe(out.recipe),
   [snapshot.id+'.handoff.json']:JSON.stringify(losses.length?{...out.handoff,losses}:out.handoff,null,2),
-  ...gameNotices,'START-HERE-KO.txt':instructions.join('\n')
+  ...packageNotices(),'START-HERE-KO.txt':instructions.join('\n')
  };
 }
 

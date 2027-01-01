@@ -1,3 +1,4 @@
+import {uiText} from '../i18n/labels.js';
 import {compileGuidedDocument} from '../../src/core/guided-authoring.js';
 import {sceneTypes,sceneType,isLayerDocument} from '../../src/core/stage-scenes.js';
 import {changeScene,sceneExample,changeTiming} from './scene-model.js';
@@ -28,6 +29,7 @@ export function createScenePicker({accept,update,seek}){
     apply.textContent=fresh?'새 예제 열기':'유형 적용';
     try{
       const next=fresh?sceneExample(type,id,{loopFlight:true}):changeScene(doc,type);
+      if(fresh)next.name=uiText(next.name);
       const compiled=compileGuidedDocument(next);
       const active=next.cues.filter(c=>c.enabled);
       const preferred=active.find(c=>stageOf(c,next)==='impact')??active[0];

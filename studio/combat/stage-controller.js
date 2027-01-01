@@ -102,7 +102,8 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake,onReset
     $('skills-mode').href=selectedItem?'skills.html?selected='+selectedItem.id:'skills.html';
     $('stage-kind').dataset.source=assembled?stageSource:'single';
     $('stage-kind').textContent=assembled?labels[stageSource]:'단일 효과 테스트';
-    name.textContent=assembled?stage.doc.name:skill.selectedOptions[0].textContent;
+    name.classList.toggle('user-label',assembled&&stageSource!=='example');
+    name.textContent=assembled?stage.doc.name:globalThis.studioLocale?.source(skill.selectedOptions[0])??skill.selectedOptions[0].textContent;
     size.disabled=$('stage-stop').disabled=!assembled;
     status.textContent=assembled?stage.type.label+' · '+stage.recipe.bindings.length+'개 효과 · '+
       (stage.doc.scene?'클릭한 위치에서 발동':'클릭한 위치로 이동 · 표적에 닿으면 명중'):
@@ -129,6 +130,8 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake,onReset
     const next=prepareStage(doc);
     primary={stage:next,source};
     option.textContent=labels[source]+' · '+(doc.name||'이름 없는 조립');
+    if(source!=='example'&&doc.name)option.dataset.userSuffix=doc.name;
+    else delete option.dataset.userSuffix;
     option.disabled=false;
     activate(next,source);
   }

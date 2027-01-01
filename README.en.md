@@ -2,7 +2,7 @@
 
 [한국어](README.md) · [Try the demo](beta/en.html) · [Quick start](docs/QUICK-START-EN.html) · [Watch the 21.5-second reel](beta/art/ice-en.mp4)
 
-Build 2D pixel art effects, check each hit against a target and export sprite sheets for your game. The desktop demo, video and getting-started guide are in English. **The full Studio editor is in Korean.** The guide pairs the Korean button names with English instructions.
+Build 2D pixel art effects, check each hit against a target and export sprite sheets for your game. Choose **English** in the top bar of the desktop editor, or open the [English Studio home](index.html?lang=en) on your local server. The demo, reel and quick start are also available in English.
 
 [![Frost Shatter lands in the Pixel Studio desktop demo](beta/art/showcase-en.png)](beta/art/ice-en.mp4)
 
@@ -30,7 +30,9 @@ Install Node.js 20 or later. Open a terminal in the extracted folder containing 
 npm run dev
 ```
 
-Open the local address printed in the terminal. Keep the terminal open. Choose **VFX 제작** (Create VFX), open **완성 효과** (Effects) and search for `hit-spark`. Follow the [English first-hit guide](docs/QUICK-START-EN.html#first-hit) to add a layer, save a project and reopen it.
+Open the local address printed in the terminal. Keep the terminal open. Choose **English → Create VFX → Effects** and search for `hit-spark`. You can also use `/pages/easy.html?layers=1&browse=effects&lang=en` on the same server. English names, Korean names and IDs are searchable. Follow the [English first-hit guide](docs/QUICK-START-EN.html#first-hit) to add a layer, save a project and reopen it.
+
+Switch languages without reloading a draft. An explicit `?lang=en` or `?lang=ko` takes precedence over your last language choice in this browser. The default is Korean. Names in files, model output, source code and some technical notes may appear in their original language.
 
 The showcase attacks are custom examples, separate from the Studio library. The [skill playground](tools/signature-skills/README.md) (Korean, local server required) uses `.signature.json`. Studio uses `.guided.json`. You cannot import one format into the other.
 

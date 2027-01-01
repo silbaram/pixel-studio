@@ -1,3 +1,4 @@
+import {studioURL} from '../i18n/labels.js';
 import {studioSource} from '../../src/core/studio-source.js';
 import {bakeFrames,FRAME_SCHEMA} from '../../src/core/frame-source.js';
 import {createRenderClient} from '../../src/core/worker-client.js';
@@ -68,7 +69,7 @@ export function bindStageOutput({snapshot,changed,confirm,storeOriginal}){
       if(place){
         await storeOriginal(original.project);
         if(job.stopped||changed(original))throw Error('작업이 변경되었습니다. 다시 시도하세요.');
-        window.location.href=prepareStageTransfer(sessionStorage,doc,route);
+        window.location.href=studioURL(prepareStageTransfer(sessionStorage,doc,route));
       }else{
         const saved=saveVfx(localStorage,doc,doc.name);
         const info=doc.schema===FRAME_SCHEMA?' · '+doc.frames.length+'프레임 · '+doc.fps+' fps':'';

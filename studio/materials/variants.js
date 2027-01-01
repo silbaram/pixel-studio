@@ -1,3 +1,4 @@
+import {aliases} from '../i18n/labels.js';
 import {getMaterial,searchMaterials} from '../../src/effects/material-parts/catalog.js';
 import {variantGroups} from './variant-groups.js';
 import {pickMaterial} from './revisions.js';
@@ -13,7 +14,13 @@ export const baseOf=part=>byId.get(part.id)?.[0]??part;
 // Search the individual options first. A matching deep link, favorite or
 // source must still show its own artwork even if another item heads the set.
 export function searchMaterialGroups(filters={},preferredId){
-  const matches=searchMaterials(filters),cards=new Map();
+  const query=filters.search?.trim().toLowerCase();
+  const words=query && /[a-z]/.test(query) ? query.split(/\s+/) : null;
+  const matches=words ? searchMaterials({...filters,search:''}).filter(p=>{
+    const terms=p.terms+' '+aliases(p.title,p.label,p.roleName);
+    return words.every(word=>terms.includes(word));
+  }) : searchMaterials(filters);
+  const cards=new Map();
   for(const part of matches){
     const key=baseOf(part).id;
     if(!cards.has(key)||part.id===preferredId)cards.set(key,part);

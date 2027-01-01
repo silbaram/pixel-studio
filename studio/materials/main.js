@@ -1,3 +1,4 @@
+import {confirmUI, studioURL} from '../i18n/labels.js';
 import {categoryGallery,viewerControls} from './library-view.js';
 import {pickMaterial,pickWhole} from './revisions.js';
 import {composite} from '../../upstream/src/core/fx.js';
@@ -184,7 +185,7 @@ $('single-quality').onclick=()=>{
   });
 };
 function send(target){
-  try{location.href=sendSelection(sessionStorage,selection(),target);}
+  try{location.href=studioURL(sendSelection(sessionStorage,selection(),target));}
   catch{message('선택한 재료를 전달할 수 없습니다. 브라우저의 저장 공간을 확인하세요.',true);}
 }
 $('send-stage').onclick=()=>send('easy');
@@ -352,13 +353,13 @@ function renderShelf(){
   for(const item of items){
     const {bundle}=item;
     const row=node('div',null,'line'),info=node('div');
-    info.append(node('strong',bundle.name),node('small',bundle.layers.length+'개 · '+bundle.layers.slice(0,3).map(l=>getMaterial(l.id).label).join(', ')));
+    info.append(Object.assign(node('strong',bundle.name),{className:'user-label'}),node('small',bundle.layers.length+'개 · '+bundle.layers.slice(0,3).map(l=>getMaterial(l.id).label).join(', ')));
     const open=button('열기',()=>{
       apply(bundle,bundle.layers.find(l=>!l.hidden)?.id);
       $('saved').close();showInspector(true);
     },'primary');
     const remove=button('삭제',()=>{
-      if(!confirm('「'+bundle.name+'」 묶음을 보관함에서 삭제할까요?'))return;
+      if(!confirmUI('「'+bundle.name+'」 묶음을 보관함에서 삭제할까요?'))return;
       try{removeBundle(localStorage,item);renderShelf();}catch(err){message(err.message,true);}
     });
     row.append(info,open);

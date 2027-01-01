@@ -96,6 +96,8 @@ export function createGraphCards(api,act){
     node.classList.toggle('muted',!cue.enabled);
     node.classList.toggle('primary',cue.id===selectedId);
     node.classList.toggle('chosen',batch.has(cue.id));
+    card.title.classList.toggle('user-label',!!api.literalTitle?.(cue));
+    card.pick.dataset.userPrefix=api.literalTitle?.(cue)?name(cue):'';
     card.title.textContent=name(cue);card.order.textContent=n;
     card.note.textContent=cue.enabled?span(cue.delay,cue.delay+cue.duration):'꺼짐';
     card.pick.title=title+' · '+n+'번째 줄 · 시작 '+bothText(cue.delay)+' · 길이 '+bothText(cue.duration)+(cue.enabled?'':' · 꺼짐')+'\n끌어서 옮기기 · 화살표 키 한 칸, Shift 다섯 칸';
@@ -161,7 +163,7 @@ export function createGraphCards(api,act){
     node.classList.toggle('primary',group.ids.includes(selectedId));
     node.classList.toggle('chosen',group.ids.every(id=>batch.has(id)));
     node.classList.toggle('muted',cues.every(c=>!c.enabled));
-    card.title.textContent=group.name;sayMembers(card.note,cues);
+    card.title.dataset.literal='';card.title.textContent=group.name;sayMembers(card.note,cues);
     const look=cues.slice(0,4).map(c=>lookOf(doc,c)).join();
     if(card.look!==look){card.look=look;card.art.replaceChildren(...cues.slice(0,4).map(c=>{const box=el('span');box.append(api.thumb(c));return box;}));}
     const outside=[...own.filter(w=>w.kind==='time').map(w=>[w.link,short(w.link)+' '+w.ids.length]),
@@ -193,7 +195,7 @@ export function createGraphCards(api,act){
   function fillFrame(frame,group,{doc}){
     const cues=members(doc,group),{node}=frame;
     node.style.setProperty('--group',groupColour(group.index));
-    frame.title.textContent=group.name;sayMembers(frame.note,cues);
+    frame.title.dataset.literal='';frame.title.textContent=group.name;sayMembers(frame.note,cues);
     frame.head.title='「'+group.name+'」 묶음 · 이 줄을 끌면 노드 '+cues.length+'개가 함께 옮겨집니다\n라이브러리의 재료나 묶음 밖의 노드를 이 줄에 놓으면 묶음에 들어갑니다';
     for(const [button,text] of [[frame.title,'「'+group.name+'」의 레이어 '+cues.length+'개 모두 선택'],[frame.fold,'「'+group.name+'」 접기'],[frame.rename,'「'+group.name+'」 이름 바꾸기'],[frame.dissolve,'「'+group.name+'」 묶음 해제 · 레이어는 그대로']]){
       button.title=text;button.setAttribute('aria-label',text);

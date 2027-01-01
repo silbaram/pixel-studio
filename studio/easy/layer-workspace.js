@@ -1,3 +1,4 @@
+import {studioURL} from '../i18n/labels.js';
 // Shared actions keep their skill layout and handlers. Place them next to the
 // layer editor controls only when this page is hosting the VFX workspace.
 export function setupLayerWorkspace({saveHint}){
@@ -9,7 +10,7 @@ export function setupLayerWorkspace({saveHint}){
   link.textContent='내 VFX에서 보기';
   link.type='button';
   link.hidden=true;
-  link.onclick=()=>{location.href='shelf.html?'+new URLSearchParams({selected:name.value});};
+  link.onclick=()=>{location.href=studioURL('shelf.html?'+new URLSearchParams({selected:name.value}));};
   save.append(link);
   handoff.id='layer-downloads';
   intro.after(save,handoff);

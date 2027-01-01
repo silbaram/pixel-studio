@@ -6,7 +6,7 @@
   <link rel="stylesheet" href="../studio/home.css"><link rel="stylesheet" href="../studio/combat/combat.css">
 <link rel="stylesheet" href="../studio/workspace.css"><link rel="stylesheet" href="../studio/navigation.css"></head>
 <body class="ws-combat">
-  <header class="masthead"><div class="bar studio-bar"><a class="studio-logo" href="../index.html" aria-label="Pixel Studio 홈"><span aria-hidden="true"></span>Pixel Studio</a><script src="../studio/navigation.js"></script><a class="guide" href="advanced.html?lesson=ice">얼음 기둥 편집하기 ↗</a></div></header>
+  <header class="masthead"><div class="bar studio-bar"><a class="studio-logo" href="../index.html" aria-label="Pixel Studio 홈"><span aria-hidden="true"></span>Pixel Studio</a><script src="../studio/i18n/en.js"></script><script src="../studio/i18n/ui.js"></script><script src="../studio/navigation.js"></script><a class="guide" href="advanced.html?lesson=ice">얼음 기둥 편집하기 ↗</a></div></header>
   <main>
     <div class="practice-view">
       <div class="practice-setup">
@@ -39,8 +39,8 @@
             <label>비행 거리 <input id="flight-distance" type="number" min="30" max="370" value="260" required> px</label>
             <label>속도 <input id="flight-speed" type="number" min="60" max="1200" value="260" required> px/s</label>
             <label>조건 <select id="flight-result"><option value="auto">명중 · 표적 판정</option><option value="miss">빗나감</option><option value="cancel">중간 취소</option></select></label>
-            <label>표적 <select id="target-count"><option value="1">1개</option><option value="2">2개</option><option value="3">3개</option></select></label>
-            <label><input id="target-moving" type="checkbox"> 이동</label>
+            <label>표적 <select id="target-count"><option value="1" data-ui-en="1 target">1개</option><option value="2" data-ui-en="2 targets">2개</option><option value="3" data-ui-en="3 targets">3개</option></select></label>
+            <label><input id="target-moving" type="checkbox"><span data-ui-en=" Move"> 이동</span></label>
             <output id="flight-time"></output>
             <output id="flight-cues" aria-label="효과별 발동 시각" tabindex="0" hidden></output>
           </div>

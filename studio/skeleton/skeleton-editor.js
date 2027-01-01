@@ -1,3 +1,4 @@
+import {studioURL} from '../i18n/labels.js';
 import {bindSheetPreview} from '../export/sheet-preview.js';
 import example from '../../docs/examples/sword-swing.skeleton.json' with {type:'json'};
 import {sampleSkeletonPose, attachmentPoint, createSkeletonProject} from '../../src/core/skeleton.js';
@@ -173,7 +174,7 @@ el('play').onclick = () => {
 for (const stage of STAGES) el('placement-stage').add(new Option(stage.label,stage.id));
 el('placement-stage').value='impact';
 el('place-stage').onclick=()=>{
-  try { location.assign(prepareStageTransfer(sessionStorage,doc,el('placement-stage').value)); }
+  try { location.assign(studioURL(prepareStageTransfer(sessionStorage,doc,el('placement-stage').value))); }
   catch (error) { el('status').textContent=error.message; }
 };
 

@@ -31,5 +31,6 @@
     }
     nav.append(link);
   }
+  globalThis.studioLocale?.mount(nav);
   script.replaceWith(nav);
 })();

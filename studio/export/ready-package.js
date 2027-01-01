@@ -4,7 +4,7 @@ import {cutNote} from '../particles/room-words.js';
 import {encodeAtlasPng} from '../../src/core/png.js';
 import {sheetReport,sheetNote} from '../../src/core/sheet-size.js';
 import {zipBlob} from './download.js';
-import {gameNotices, rendererNotice} from './game-notices.js';
+import {packageNotices, rendererNotice} from './game-notices.js';
 import {createVfxPlayer, startParticlePreview} from './particle-player.js';
 
 import {gamePackageFilename} from './game-package-filename.js';
@@ -123,7 +123,7 @@ export async function buildReadyPackage(project, {sourceFile, sourceText, worksp
     'effect.vfx.json': JSON.stringify(project, null, 2),
     'START-HERE-KO.txt': playerUsage(workspace, sourceFile, reopenHint) + (depthLayers ? depthUsage : '') +
       (project.sheet && !size.compatible ? '\n' + sheetNote(size) + '\n' : '') + notes.map(note => '\n' + note + '\n').join(''),
-    ...gameNotices
+    ...packageNotices()
   };
   return {
     ...(includePreview && {preview}),

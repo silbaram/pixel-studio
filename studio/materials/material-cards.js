@@ -1,3 +1,4 @@
+import {aliases} from '../i18n/labels.js';
 // The one list of individual materials. A card is one material: its shapes and movements are chosen on it, wherever they were drawn.
 // That covers the materials with settings of their own, the ones taken from finished effects and the parts of the 244 originals.
 // A part that exists once, such as the picture of a campfire, keeps a card to itself under the name of its effect.
@@ -136,8 +137,8 @@ const plainRoutines=new Set(['pixels','line','solid','paint','plane-color','plan
 const styles=new Map(catalog.materials.map(m=>[m.id,m.options[0].values])),labels=new Map(catalog.materials.map(m=>[m.id,m.label]));
 /** What a shape is found by: `own` is what is said of itself, and `terms` has the words of its card as well. */
 const found=(own,names,title='',words='')=>{
-  own=[own,moreWords(own,names.map(plain))].filter(Boolean).join(' ');
-  return {own,terms:title?[plain(title),moreWords('',[plain(title)]),plain(words),own].filter(Boolean).join(' '):own};
+  own=[own,aliases(...names),moreWords(own,names.map(plain))].filter(Boolean).join(' ');
+  return {own,terms:title?[aliases(title),plain(title),moreWords('',[plain(title)]),plain(words),own].filter(Boolean).join(' '):own};
 };
 const ownShapes=(id,family)=>{
   const item=ownMaterial(id);
@@ -267,7 +268,7 @@ export function nearest(found,search){
 /** Of shapes that were found, the one that a search names in full: its ID, its own name or the effect it is from. */
 export function namedShape(found,search){
   const typed=plain(search).trim();
-  return ['id','title','source'].reduce((shape,name)=>shape??found.find(s=>plain(s[name])===typed),null);
+  return ['id','title','source'].reduce((shape,name)=>shape??found.find(s=>plain(s[name])===typed||typed&&aliases(s[name])===typed),null);
 }
 
 /** Cards with a shape that fits every word and filter, and the shapes that do. `shown` is the one the card stands for. */
@@ -290,7 +291,7 @@ export function searchCards({search='',role='',category='',favorites=null,bySpel
     const {near:close,rank}=nearest(found,typed),usual=s=>s.item&&!s.item.added,near=rank===1||close.some(usual)||!found.some(usual)?close:found,settled=near.filter(s=>!s.before||words(s.before)),among=settled.length?settled:near,called=near.filter(s=>s.item?.also?.includes(typed)&&!(s.item.preset&&found.some(o=>o.part&&plain(o.id).startsWith(typed+'#')))),older=settled.filter(s=>!s.item?.added),plainly=(older.length?older:among).filter(s=>!s.known||words(s.known)||s.item.also.includes(typed));
     const shown=exact??(typed&&namedShape(found,typed)||called.find(s=>!s.before&&!s.item.back?.includes(typed))||called[0]||plainly[0]||older[0]||among[0]);
     // A card by its own name comes first, then one with a material that goes by the name that was typed, then those where its words stand side by side.
-    result.push({card:c,found,shown,exact:!!exact&&plain(exact.id)===typed,first:plain(c.title)===typed,named:!!shown.item&&plain(shown.title)===typed,plainly:!!plainly.length,older:!!older.length,rank});
+    result.push({card:c,found,shown,exact:!!exact&&plain(exact.id)===typed,first:plain(c.title)===typed||!!typed&&aliases(c.title)===typed,named:!!shown.item&&plain(shown.title)===typed,plainly:!!plainly.length,older:!!older.length,rank});
   }
   return result.sort((a,b)=>b.exact-a.exact||b.first-a.first||b.named-a.named||b.rank-a.rank||b.older-a.older||b.plainly-a.plainly);
 }

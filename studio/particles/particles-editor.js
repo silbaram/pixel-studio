@@ -1,3 +1,4 @@
+import {confirmUI, studioURL, uiText} from '../i18n/labels.js';
 import {bindLoopRange} from '../components/loop-range.js';
 import {bindSheetPreview} from '../export/sheet-preview.js';
 import {vfxSavePanel} from '../easy/vfx-library.js';
@@ -173,7 +174,7 @@ function drawLayers(){
   const pick=button('',()=>{selectedId=id;drawLayers();drawInspector();showPanel('inspector',{focus:true});},'layer-pick');
   pick.setAttribute('aria-pressed',String(id===selectedId));
   const mode=emitter.options.mode==='stream'?'연속 방출':'한 번 방출';
-  pick.append(el('strong',emitterLabel(emitter)),el('small',mode+' · '+emitter.options.count+' 입자'+(side==='all'?'':side==='back'?' · 캐릭터 뒤':' · 캐릭터 앞')));
+  pick.append(el('strong',emitterLabel(emitter),emitter.name?'user-label':''),el('small',mode+' · '+emitter.options.count+' 입자'+(side==='all'?'':side==='back'?' · 캐릭터 뒤':' · 캐릭터 앞')));
   const group=doc.groups?.find(g=>g.emitterIds.includes(id));
   if(group)pick.append(el('small',group.name,'layer-group'));
   const controls=el('div',undefined,'layer-controls');
@@ -206,7 +207,7 @@ function control(root,spec,value,onchange){const wrap=el('div',undefined,'option
   };
   head.append(input);wrap.append(range);
  }else{input=el(spec.type==='select'?'select':'input');input.id=id;input.dataset.optionKey=spec.key;if(spec.type==='select')for(const v of spec.values){const key=typeof v==='object'?v.value:v;input.add(new Option(valueLabels[key]??(typeof v==='object'?v.label:v),key));}else input.type=spec.type==='color'?'color':'text';input.value=value;input.onchange=()=>onchange(input.value,false);wrap.append(input);}root.append(wrap);return {wrap,input};}
-function drawInspector(){const root=$('#inspector');root.replaceChildren();const e=selected();if(!e){root.append(el('p','재료를 추가하거나 레이어를 선택하세요.','empty'));return;}const preset=presetById(e.preset),intro=el('div');intro.append(el('h3',emitterLabel(e),'selected-name'),el('p',preset.description,'inspector-description'));const actions=el('div',undefined,'inspector-actions');actions.append(button('복제',()=>{const next=clone(doc),copy=clone(e);copy.id=uniqueEmitterId(next);next.emitters.push(copy);try{commit(next,{focusId:copy.id});}catch(err){notice(err.message);}}),button('기본값 복원',()=>edit(d=>{d.emitters.find(x=>x.id===e.id).options=clone(preset.defaults??createParticleLabEmitter(e.preset).options);})),button('삭제',()=>edit(d=>removeEmitterFromDocument(d,e.id))));const deleteButton=actions.children[2];deleteButton.disabled=doc.emitters.length===1;if(deleteButton.disabled)deleteButton.title='최소 1개 방출기를 유지합니다. 숨기려면 레이어 체크를 끄세요.';intro.append(actions,materialSaveControl(e));root.append(intro);const group=doc.groups?.find(g=>g.emitterIds.includes(e.id));if(group)root.append(groupTintControl(group,e));
+function drawInspector(){const root=$('#inspector');root.replaceChildren();const e=selected();if(!e){root.append(el('p','재료를 추가하거나 레이어를 선택하세요.','empty'));return;}const preset=presetById(e.preset),intro=el('div');intro.append(el('h3',emitterLabel(e),e.name?'selected-name user-label':'selected-name'),el('p',preset.description,'inspector-description'));const actions=el('div',undefined,'inspector-actions');actions.append(button('복제',()=>{const next=clone(doc),copy=clone(e);copy.id=uniqueEmitterId(next);next.emitters.push(copy);try{commit(next,{focusId:copy.id});}catch(err){notice(err.message);}}),button('기본값 복원',()=>edit(d=>{d.emitters.find(x=>x.id===e.id).options=clone(preset.defaults??createParticleLabEmitter(e.preset).options);})),button('삭제',()=>edit(d=>removeEmitterFromDocument(d,e.id))));const deleteButton=actions.children[2];deleteButton.disabled=doc.emitters.length===1;if(deleteButton.disabled)deleteButton.title='최소 1개 방출기를 유지합니다. 숨기려면 레이어 체크를 끄세요.';intro.append(actions,materialSaveControl(e));root.append(intro);const group=doc.groups?.find(g=>g.emitterIds.includes(e.id));if(group)root.append(groupTintControl(group,e));
  const groups=new Map();for(const spec of particleOptionSpecs){const group=optionGroup(spec.key);if(!groups.has(group)){const section=el(group==='위치 · 고급'?'details':'section',undefined,'option-group');section.append(el(group==='위치 · 고급'?'summary':'h3',group));groups.set(group,section);root.append(section);}const ctl=control(groups.get(group),spec,e.options[spec.key],(value,continuous)=>edit(d=>{d.emitters.find(x=>x.id===e.id).options[spec.key]=value;},{redraw:!continuous,coalesce:continuous?e.id+spec.key:''}));if(spec.key==='characterSide'&&!doc.splitDepth)ctl.wrap.append(el('small','결과 가져가기에서 캐릭터 앞·뒤 시트를 켜면 적용됩니다.','hint'));if(spec.key==='color'&&e.options.colorMode==='native'){ctl.input.disabled=true;ctl.wrap.append(el('small','색상 방식을 ‘내 색상으로 착색’으로 바꾸세요.','hint'));}if(spec.key==='duration'&&e.options.mode==='burst'){ctl.input.disabled=true;ctl.wrap.querySelector('input[type=range]').disabled=true;ctl.wrap.append(el('small','연속 방출에서만 적용됩니다.','hint'));}}
  const limitations=el('p',Array.isArray(preset.limitations)?preset.limitations.join(' '):preset.limitations??'','hint');root.append(limitations);}
 function drawProjectSettings(){
@@ -218,6 +219,7 @@ function drawProjectSettings(){
 function groupTintControl(group,emitter){
  const section=el('section',undefined,'group-tint');
  const title=el('h3',group.name+' · '+group.emitterIds.length+'개 레이어');
+ title.dataset.userPrefix=group.name;
  const color=el('input');color.type='color';color.id='group-tint';color.value=emitter.options.color;
  const label=el('label','묶음 색상');label.htmlFor=color.id;
  const apply=button('묶음 전체에 적용',()=>edit(d=>tintParticleGroup(d,group.id,color.value)));
@@ -229,7 +231,7 @@ function materialSaveControl(emitter){
  const name=el('input');
  name.setAttribute('aria-label','저장할 재료 이름');
  name.maxLength=120;
- name.value=(emitterLabel(emitter)+' 변형').slice(0,120);
+ name.value=(emitterLabel(emitter)+' '+uiText('변형')).slice(0,120);
  const save=button('재료로 저장',()=>{
   try{
    const material=saveParticleMaterial(localStorage,selected(),name.value);
@@ -337,6 +339,8 @@ function openCandidate(material){
  candidatePlaying=comparing()?playing:true;
  refreshCandidate();
  for(const canvas of [$('#candidate-before'),$('#candidate-canvas')])canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+ $('#candidate-name').classList.toggle('user-label',!!(isBundle||emitter.name));
+ $('#candidate-description').classList.toggle('user-label',isBundle);
  $('#candidate-name').textContent=isBundle?material.name:emitterLabel(emitter);
  $('#candidate-description').textContent=isBundle?emitters.map(emitterLabel).join(' · '):preset.description;
  $('#candidate-origin').textContent=isBundle?emitters.length+'개 레이어':('모양: '+particleKindLabels[preset.kind]+' ('+preset.kind+') · 원본 분류: '+(particleCategoryLabels[preset.category]??preset.category)+' · '+(preset.origin?.path??preset.origin?.effect??preset.origin?.source??preset.origin?.type??'pixelfx'));
@@ -489,7 +493,7 @@ async function openDocumentFile(file){
   const next=await readParticleFile(file);
   if(sequence!==openSequence)return;
   if(epoch!==revision||viewEpoch!==viewRevision)throw Error('읽는 동안 작업이 바뀌었습니다. 다시 열어 주세요.');
-  if(!confirm('현재 작업을 이 파티클 작업으로 바꿀까요? 실행 취소로 되돌릴 수 있습니다.'))return;
+  if(!confirmUI('현재 작업을 이 파티클 작업으로 바꿀까요? 실행 취소로 되돌릴 수 있습니다.'))return;
   commit(next,{focusId:next.emitters[0]?.id,resetSelection:true});
   if($('#material-dialog').open)closeCandidate();
   drawProjectSettings();showPanel('inspector',{focus:true});notice('작업 파일을 열었습니다.');
@@ -528,7 +532,7 @@ document.addEventListener('drop',event=>{
 });
 
 function openExample(example,startTime){
- if(!confirm('현재 작업을 「'+example.name+'」 예제로 바꿀까요? 실행 취소로 되돌릴 수 있습니다.'))return;
+ if(!confirmUI('현재 작업을 「'+example.name+'」 예제로 바꿀까요? 실행 취소로 되돌릴 수 있습니다.'))return;
  commit(example,{focusId:example.emitters[0].id,resetSelection:true});
  drawProjectSettings();
  time=startTime;playing=true;transport();
@@ -540,7 +544,8 @@ async function particleHandoff(snapshot,stage,loss){
  const {exportParticleRecipe}=await import('../../src/core/particle-recipe.js');
  const out=exportParticleRecipe(snapshot,stage);
  const p=out.recipe.assets[0].project;
- const entries={[snapshot.id+'.particles.json']:serializeParticleLabDocument(snapshot),[p.id+'.vfx.json']:JSON.stringify(p,null,2),[snapshot.id+'.skill.json']:JSON.stringify(out.recipe,null,2),[snapshot.id+'.handoff.json']:JSON.stringify(loss?{...out.handoff,losses:[loss]}:out.handoff,null,2),'START-HERE-KO.txt':'파티클 작업실\n\n'+(loss?loss+'\n\n':'')+'.particles.json: 이 편집기에서 다시 열기.\n.vfx.json: 검토된 pixelfx 입자 렌더 코드를 포함한 실행 프로젝트. 기존 Studio 코드 편집기에서 열 수 있습니다.\n.skill.json: 선택한 시점용 레시피. 게임의 실제 이벤트와 좌표에 연결하세요.\n\n원본 그림 함수를 바탕으로 입자 움직임을 조립한 실험적 편집기입니다. 원본 완성 효과를 그대로 실행하는 것이 아닙니다. 충돌 판정, 피해, 주변 조명, 엔진 설치는 포함하지 않습니다. 입자 예산과 잘림, 실제 게임 성능을 확인하세요.\n'};const {gameNotices,rendererNotice}=await import('../export/game-notices.js');
+ const entries={[snapshot.id+'.particles.json']:serializeParticleLabDocument(snapshot),[p.id+'.vfx.json']:JSON.stringify(p,null,2),[snapshot.id+'.skill.json']:JSON.stringify(out.recipe,null,2),[snapshot.id+'.handoff.json']:JSON.stringify(loss?{...out.handoff,losses:[loss]}:out.handoff,null,2),'START-HERE-KO.txt':'파티클 작업실\n\n'+(loss?loss+'\n\n':'')+'.particles.json: 이 편집기에서 다시 열기.\n.vfx.json: 검토된 pixelfx 입자 렌더 코드를 포함한 실행 프로젝트. 기존 Studio 코드 편집기에서 열 수 있습니다.\n.skill.json: 선택한 시점용 레시피. 게임의 실제 이벤트와 좌표에 연결하세요.\n\n원본 그림 함수를 바탕으로 입자 움직임을 조립한 실험적 편집기입니다. 원본 완성 효과를 그대로 실행하는 것이 아닙니다. 충돌 판정, 피해, 주변 조명, 엔진 설치는 포함하지 않습니다. 입자 예산과 잘림, 실제 게임 성능을 확인하세요.\n'};const {packageNotices,rendererNotice}=await import('../export/game-notices.js');
+ const gameNotices=packageNotices();
  Object.assign(entries,gameNotices);
  // Existing handoff consumers also read the two notices at the top level.
  entries['pixelfx-LICENSE.txt']=gameNotices[rendererNotice];
@@ -600,7 +605,7 @@ $('#place-in-stage').onclick=()=>{
  try{
   saveLocal();
   const url=prepareStageTransfer(sessionStorage,doc,$('#placement-stage').value);
-  window.location.assign(url);
+  window.location.assign(studioURL(url));
  }catch(error){notice('구간 편집을 열지 못했습니다. '+error.message);}
 };
 $('#export-ready').onclick=()=>runExport('ready');

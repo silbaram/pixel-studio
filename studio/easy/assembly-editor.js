@@ -1,3 +1,4 @@
+import {confirmUI, aliases} from '../i18n/labels.js';
 // The window in which one of the finished effects is taken apart and put together again. It works on a copy: nothing of the scene changes
 // until the assembly is applied, and then it is one step of the editor's own undo. Drawing is done by a worker of this window.
 import {BOARD,COMMON,EVENTS,EXAMPLES,GROUPS,KNOBS,MATERIALS,MODULES,MOST,ORIGINS,PHASES,RECIPES,ROLES,STAGES,TINTS,addModule,applySteps,earlyText,lengthOf,longText,lookAt,
@@ -47,7 +48,7 @@ const copy=v=>structuredClone(v),flat=({schema,name,stage,slots})=>tidy({schema,
 const options=(select,groups,value)=>{select.replaceChildren(...groups.flatMap(([name,items])=>{const o=items.map(([v,t])=>new Option(t,v));return name?[el('optgroup',{label:name},...o)]:o;}));select.value=value;return select;};
 const materialOf=s=>s.material??MODULES.get(s.module).materials[0];
 const sharing=m=>{const L=sharedBy(m).filter(s=>s.far);return L.length?'다른 효과와 함께 쓰는 부품 · '+L.map(s=>s.name).join(', '):'';};
-const words=m=>[m.name,m.note,ORIGINS[m.from],ROLES[m.role]?.[1],PHASES[ROLES[m.role]?.[0]],GROUPS[m.group],m.id,...(m.materials??[]).map(v=>MATERIALS.get(v).name)].join(' ').toLowerCase();
+const words=m=>[aliases(m.name,m.note),m.name,m.note,ORIGINS[m.from],ROLES[m.role]?.[1],PHASES[ROLES[m.role]?.[0]],GROUPS[m.group],m.id,...(m.materials??[]).map(v=>MATERIALS.get(v).name)].join(' ').toLowerCase();
 // Lists and settings are drawn anew after a change. Whoever uses the keyboard stays where they were.
 const keyOf=a=>a.id?'#'+a.id:a.dataset.item?'[data-item="'+a.dataset.item+'"]':a.closest('[data-slot]')?'[data-slot="'+a.closest('[data-slot]').dataset.slot+'"] '+(a.classList[0]?'.'+a.classList[0]:'input'):null;
 function fill(box,...kids){
@@ -148,6 +149,7 @@ export function createAssemblyEditor(){
 
   function state(){
     const l=lengthOf(S.doc),usual=isUsual(S.doc),on=S.doc.slots.filter(s=>!s.off).length,early=earlyText(l);
+    $('state').dataset.userPrefix=usual?'':S.doc.name;
     $('state').textContent=(usual?'확정된 기본 조합':S.doc.name)+' · 레이어 시드 '+S.seed+(changed()?' · 적용 전':'');
     $('name').value=S.doc.name;$('undo').disabled=!S.past.length;$('usual').disabled=usual;$('empty').disabled=!S.doc.slots.length;
     // Only an assembly has something to say here: the confirmed drawing keeps the sheets it always had.
@@ -248,12 +250,12 @@ export function createAssemblyEditor(){
       if(f.size>65536)throw Error('조립 파일은 64 KiB까지입니다.');
       const d=parseAssembly(await f.text());if(S!==open||!dialog.open)return;
       if(d.stage!==S.stage)throw Error('「'+LABELS[d.stage]+'」의 조립입니다. 그 효과의 편집 창에서 열어 주세요.');
-      const {seed}=d,take=seed!==S.seed&&window.confirm('이 파일은 시드 '+seed+josa(seed,'으로')+' 만들었습니다. 레이어 시드도 '+S.seed+'에서 '+seed+josa(seed,'으로')+' 바꿀까요?\n취소하면 조립만 열고 시드는 그대로 둡니다.');
+      const {seed}=d,take=seed!==S.seed&&confirmUI('이 파일은 시드 '+seed+josa(seed,'으로')+' 만들었습니다. 레이어 시드도 '+S.seed+'에서 '+seed+josa(seed,'으로')+' 바꿀까요?\n취소하면 조립만 열고 시드는 그대로 둡니다.');
       if(put(d,{view:{kind:'all'},said:'「'+d.name+'」 파일을 열었습니다.'+(seed!==S.seed&&!take?' 시드는 '+S.seed+josa(S.seed,'을')+' 유지합니다.':'')})&&take){S.seed=seed;settle();}
     }catch(error){said('파일을 열지 않았습니다. '+error.message);}
   }
   function close(){if(!dialog?.open)return;clearTimeout(gate);player.close();dialog.close();S=null;}
-  function leave(){if(changed()&&!window.confirm('적용하지 않은 조립 변경이 있습니다. 버리고 닫을까요?'))return;close();}
+  function leave(){if(changed()&&!confirmUI('적용하지 않은 조립 변경이 있습니다. 버리고 닫을까요?'))return;close();}
   function apply(){
     // A changed assembly does not go by the name of the confirmed one.
     const d=doc();if(!isUsual(d)&&d.name===RECIPES[S.stage].name)d.name=LABELS[S.stage]+' 수정본';
@@ -265,7 +267,7 @@ export function createAssemblyEditor(){
     $('examples').replaceChildren(...list.map(e=>{
       const b=el('button',{type:'button',onclick:()=>{
         if(S.example===e.id)return;
-        if(!isUsual(S.doc)&&!S.example&&!window.confirm('지금 조립을 「'+e.name+'」'+josa(e.name,'으로')+' 바꿀까요? 되돌리기로 돌아올 수 있습니다.'))return;
+        if(!isUsual(S.doc)&&!S.example&&!confirmUI('지금 조립을 「'+e.name+'」'+josa(e.name,'으로')+' 바꿀까요? 되돌리기로 돌아올 수 있습니다.'))return;
         put({...applySteps(RECIPES[S.stage],e.steps),name:e.name},{example:e.id,view:{kind:'all'},said:'「'+e.name+'」'+josa(e.name,'을')+' 열었습니다. 기본 조합은 그대로이며 언제든 복원할 수 있습니다.'});
       }},el('strong',{textContent:(e.best?'추천 · ':'')+e.name}),el('small',{textContent:e.text}));
       b.dataset.example=e.id;return b;

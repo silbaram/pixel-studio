@@ -7,7 +7,7 @@ import {loneCue} from '../../src/core/layer-links.js';
 import {encodeAtlasPng} from '../../src/core/png.js';
 import {sheetReport} from '../../src/core/sheet-size.js';
 import {castSequence} from '../combat/stage-playback.js';
-import {gameNotices} from './game-notices.js';
+import {packageNotices} from './game-notices.js';
 import {gameHtml,webGame} from './web-game.js';
 import {godotFiles} from './godot-game.js';
 import {zipBlob} from './download.js';
@@ -51,7 +51,7 @@ export async function buildEngineKit(doc,{client,signal,onProgress=()=>{},onLayo
   if(!cues.length)throw Error('게임에 적용할 효과를 하나 이상 켜 주세요.');
   const data={format:'pixel-studio/atlas-events@1',stationary:!!doc.scene,layers:[],
     runs:[example(stage,193,'auto'),example(stage,393,'auto'),example(stage,393,'cancel')]};
-  const files={...gameNotices,...godotFiles,'work.guided.json':serializeGuidedDocument(doc)};
+  const files={...packageNotices(),...godotFiles,'work.guided.json':serializeGuidedDocument(doc)};
   for(const [i,cue] of cues.entries()){
     const atlas=await buildStageAtlas(layerStage(doc,cue),{client,signal,onLayout:sheet=>onLayout(sheet,cue),
       onProgress:(n,count)=>onProgress(i+n/count,cues.length)});

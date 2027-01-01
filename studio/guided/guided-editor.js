@@ -1,3 +1,4 @@
+import {confirmUI, aliases, uiText} from '../i18n/labels.js';
 import {stagesFor,sceneType} from '../../src/core/stage-scenes.js';
 import {pruneStageSources} from '../../src/core/stage-sources.js';
 import {upstreamInventory} from '../../src/effects/upstream-inventory.js';
@@ -17,7 +18,12 @@ import {bindParticleRoom,layersOf,lossesOf,toldHandoff} from '../particles/parti
 import {ringPreset} from '../../src/effects/ground-ring-presets.js';
 import {josa} from '../josa.js';
 const $=s=>document.querySelector(s),clone=x=>structuredClone(x),KEY='pixel-vfx-studio.guided.v1';
-let doc=createDefaultGuidedDocument(),compiled=compileGuidedDocument(doc),time=0,playing=false,revision=0,pending=false,dirty=true,last=0,lastState=null,lastStats=null,timer;
+function newGuidedDocument(){
+ const fresh=createDefaultGuidedDocument();
+ fresh.name=uiText(fresh.name);
+ return fresh;
+}
+let doc=newGuidedDocument(),compiled=compileGuidedDocument(doc),time=0,playing=false,revision=0,pending=false,dirty=true,last=0,lastState=null,lastStats=null,timer;
 const renderer=createRenderClient(),canvas=$('#guided-canvas'),context=canvas.getContext('2d');
 const verification=createVerificationModel(upstreamInventory,catalog.effects,effectStatusReport);
 function notice(message){clearTimeout(timer);$('#notice').textContent=message;$('#notice').hidden=false;timer=setTimeout(()=>$('#notice').hidden=true,6000);}
@@ -50,7 +56,7 @@ function drawEffectOptions(row,cue,effect){
  const ring=effect.material==='ring'&&ringPreset(cue.options.profile),verificationNote=document.createElement('p');verificationNote.className='verification-summary';verificationNote.textContent=effect.part?'재료 · '+effect.part.title:effect.kit?(effect.kit.shared?'공용':'분리')+' 재료 · '+effect.kit.groupLabel:effect.material?'독립 재료 · '+(ring?ring.name+' · ':'')+cue.options.style:verificationSummary(verification.forEffect(effect.id));row.append(verificationNote);
  const header=document.createElement('div');header.className='option-heading';const title=document.createElement('h4');title.textContent='효과 옵션';const reset=document.createElement('button');reset.textContent='옵션 기본값 복원';reset.setAttribute('aria-label',cue.id+' reset options');reset.onclick=()=>{
   const {assembly}=cue.options;
-  if(assembly&&!window.confirm('옵션을 기본값으로 되돌리면 이 효과에 조립한 「'+assembly.name+'」'+josa(assembly.name,'이')+' 지워집니다. 계속할까요?'))return;
+  if(assembly&&!confirmUI('옵션을 기본값으로 되돌리면 이 효과에 조립한 「'+assembly.name+'」'+josa(assembly.name,'이')+' 지워집니다. 계속할까요?'))return;
   edit(next=>{const c=next.cues.find(c=>c.id===cue.id);if(assembly)setAssembly(c,null,effect.upstream.duration);if(effect.kit)resetKit(next,cue.id);else resetOptions(c,clone(createDefaultCue(cue.effect,cue.id).options));});
  };header.append(title,reset);row.append(header);
  if(cue.options.assembly){const note=document.createElement('p');note.className='hint';note.textContent='「'+cue.options.assembly.name+'」 조립입니다. 재료와 모듈은 VFX 제작이나 스킬 제작의 「재료 · 모듈 편집」에서 바꿉니다.';row.append(note);}
@@ -110,7 +116,7 @@ function drawInspector(){
 }
 function drawCatalog(){
  const query=$('#effect-search').value.trim().toLocaleLowerCase(),category=$('#effect-category').value,status=$('#effect-verification').value;
- const matches=catalog.effects.filter(e=>(category==='all'||categoryOf(e)===category)&&matchesVerification(verification.forEffect(e.id),status)&&[e.id,e.label,e.description,categoryLabel(categoryOf(e)),...(e.tags??[])].join(' ').toLocaleLowerCase().includes(query));
+ const matches=catalog.effects.filter(e=>(category==='all'||categoryOf(e)===category)&&matchesVerification(verification.forEffect(e.id),status)&&[aliases(e.label,categoryLabel(categoryOf(e))),e.id,e.label,e.description,categoryLabel(categoryOf(e)),...(e.tags??[])].join(' ').toLocaleLowerCase().includes(query));
  const upstream=catalog.effects.filter(e=>e.upstream).length;$('#effect-count').textContent=`${catalog.effects.length}개 연결 효과 · 완성 효과 ${upstream}개 / 기존 Studio ${catalog.effects.length-upstream}개 · 연결은 동작 시각검수 승인이 아닙니다`;
  $('#effect-results').textContent=`${matches.length} / ${catalog.effects.length}개 표시 · 추가 버튼으로 독립 cue 생성 (최대 16개)`;
  const root=$('#effect-catalog');root.replaceChildren();for(const effect of matches){const button=document.createElement('button');button.className='effect-card';button.dataset.effect=effect.id;button.setAttribute('aria-label',effect.id+' add');button.disabled=doc.cues.length>=16;const title=document.createElement('strong');title.textContent='＋ '+effect.label;const detail=document.createElement('small');detail.textContent=categoryLabel(categoryOf(effect))+' · '+effect.description;const statusLabel=document.createElement('small');statusLabel.className='verification-summary';statusLabel.textContent=verificationSummary(verification.forEffect(effect.id));button.append(title,detail,statusLabel);button.onclick=()=>addEffect(effect);root.append(button);}
@@ -130,12 +136,12 @@ $('#document-open').onclick=()=>$('#document-file').click();
 bindGuidedFileOpen({
  input:$('#document-file'), getRevision:()=>doc,
  onOpen(candidate,dropped){
-  if(dropped&&!window.confirm('현재 구간 작업을 끌어놓은 파일로 바꿀까요?'))return;
+  if(dropped&&!confirmUI('현재 구간 작업을 끌어놓은 파일로 바꿀까요?'))return;
   accept(candidate,{resetTime:true});notice('문서를 복원했습니다.');
  },
  onError:message=>notice('문서를 열지 않았습니다: '+message)
 });
-$('#document-reset').onclick=()=>{if(window.confirm('현재 조립을 기본 예제로 바꿀까요? 필요한 문서는 먼저 저장하세요.'))accept(createDefaultGuidedDocument(),{resetTime:true});};
+$('#document-reset').onclick=()=>{if(confirmUI('현재 조립을 기본 예제로 바꿀까요? 필요한 문서는 먼저 저장하세요.'))accept(newGuidedDocument(),{resetTime:true});};
 $('#recipe-export').onclick=async()=>{const layers=layersOf(doc);downloadBlob(jsonBlob(compiled.recipe),doc.id+'.skill.json');const losses=await lossesOf(layers);if(losses.length)notice(losses.join('\n'));};
 $('#handoff-export').onclick=async()=>{const {id}=doc,handoff=await toldHandoff(compiled.handoff,layersOf(doc));downloadBlob(jsonBlob(handoff),id+'.handoff.json');if(handoff.losses)notice(handoff.losses.join('\n'));};
 $('#scenario-play').onclick=()=>{if(time>=compiled.scenario.duration)setTime(0);playing=!playing;dirty=true;updateTransport();};$('#scenario-restart').onclick=()=>{playing=false;setTime(0);};$('#scenario-step').onclick=()=>{playing=false;setTime(time+1/30);};$('#scenario-seek').oninput=()=>{playing=false;setTime(Number($('#scenario-seek').value));};

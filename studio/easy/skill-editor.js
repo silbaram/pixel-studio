@@ -24,7 +24,8 @@ export function destination(doc,stage){
   const layers=doc.scene?.type==='layers';
   const box=$('picker-destination'),select=$('picker-timing');
   box.hidden=false;
-  $('picker-target').textContent=(doc.name||'이름 없는 작업')+' · '+sceneType(doc).label;
+  const name=document.createElement('span');name.className='user-label';name.textContent=doc.name||'이름 없는 작업';
+  $('picker-target').replaceChildren(name,' · '+sceneType(doc).label);
   $('picker-skill').parentElement.hidden=layers;
   select.parentElement.hidden=layers;
   select.replaceChildren();
@@ -48,7 +49,7 @@ export function setupSkillEditor(openShelf){
   $('save-document').textContent='작업 파일 저장';
   $('open-document').title='스킬 작업 JSON 또는 ZIP 열기';
   $('skill-timing').onclick=()=>{
-    const control=document.querySelector('#inspector [aria-label="시작을 늦추기 (초)"]');
+    const control=document.querySelector('#inspector [aria-label="시작을 늦추기 (초)"], #inspector [aria-label="Start delay (s)"]');
     if(!control)return;
     const panel=control.closest('details');
     if(panel)panel.open=true;

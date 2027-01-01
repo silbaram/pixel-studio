@@ -1,3 +1,4 @@
+import {aliases} from '../i18n/labels.js';
 import {particleCatalog} from '../../src/effects/particle-lab.js';
 
 // Browsing metadata only: never rewrite preset IDs or saved emitter documents.
@@ -32,7 +33,7 @@ export function queryParticleCatalog({kind = 'all', category = 'all', origin = '
   return catalog.filter(p => (kind === 'all' || p.kind === kind)
     && (category === 'all' || p.category === category)
     && (origin === 'all' || p.origin?.type === origin)
-    && terms.every(term => [p.id, p.label, p.kind, p.category, p.description, p.origin?.path,
+    && terms.every(term => [aliases(p.label,particleKindLabels[p.kind]), p.id, p.label, p.kind, p.category, p.description, p.origin?.path,
       particleKindSearchNames[p.kind], particleCategoryLabels[p.category]].join(' ').toLocaleLowerCase().includes(term)));
 }
 

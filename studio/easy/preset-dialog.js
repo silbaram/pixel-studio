@@ -1,3 +1,4 @@
+import {confirmUI} from '../i18n/labels.js';
 import {createCatalogCueProject,createDefaultCue} from '../../src/core/guided-authoring.js';
 import {renderProject} from '../../src/core/runtime.js';
 import {ringPreset} from '../../src/effects/ground-ring-presets.js';
@@ -182,7 +183,7 @@ export function createPresetDialog({accept,notify,onChange}){
   });
   field('delete').onclick=()=>run(()=>{
     const item=selected();
-    if(!window.confirm('「'+item.name+'」의 모든 버전 '+item.entries.length+'개를 삭제할까요? 이미 사용한 VFX와 스킬은 그대로 남습니다.'))return;
+    if(!confirmUI('「'+item.name+'」의 모든 버전 '+item.entries.length+'개를 삭제할까요? 이미 사용한 VFX와 스킬은 그대로 남습니다.'))return;
     deletePreset(localStorage,item);
     onChange(null);
     load();

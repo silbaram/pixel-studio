@@ -73,7 +73,7 @@ export function createLibraryBrowser(host){
   function fill(box,{id,title,sub,thumb,label=title+' · '+sub}){
     const [main,plus]=box.children;
     main.dataset.id=id;main.title=label;main.setAttribute('aria-label',label+' 미리보기');
-    main.replaceChildren(thumb,el('strong',title),el('small',sub));
+    main.replaceChildren(thumb,el('strong',title,id.startsWith('mine:')?'user-label':''),el('small',sub));
     if(plus){plus.dataset.add=id;plus.title=title+' · 미리보기 없이 바로 추가';plus.setAttribute('aria-label',title+' 레이어로 추가');}
   }
   function run(action,button){
@@ -106,6 +106,7 @@ export function createLibraryBrowser(host){
         add:item.whole&&item.parts>16?null:()=>host.place({effect:item.whole?null:item.id,bundle:item.whole?pickWhole(item.whole):null,title:item.title},host.mode(true))
       });
       main.dataset.effect=item.id;
+      main.querySelector('small').dataset.uiEn=globalThis.studioLocale?.english(item.kindName)??item.english;
       if(marks.length)main.append(el('span',marks.join(' · '),'library-mark'));
       const plus=box.querySelector('.library-add');
       if(plus&&item.assembly)plus.dataset.finished=item.id;
@@ -172,6 +173,7 @@ export function createLibraryBrowser(host){
       open:()=>host.openPreset(item.name)
     });
     main.dataset.presetName=item.name;main.dataset.kind='mine';main.title=item.name+' · 버전 보기 및 추가';
+    main.dataset.userPrefix=item.name;
     carriers.set(box,()=>({title:item.name,thumb:materialThumb(presetSpec(item.effect),cue.options,cue.duration),preset:cue}));
   }});
   function readMine(){
@@ -342,6 +344,7 @@ export function createLibraryBrowser(host){
     draw(s){
       const pick=el('button','','shape-pick');
       pick.append(shapeThumb(s),el('strong',s.part&&s.named?s.source:nameOf(s)),...(s.part?[el('small',s.shown??s.title)]:sourceOf(s)?[el('small',sourceOf(s))]:[]));
+      if(globalThis.studioLocale)pick.dataset.uiAria='Shape: '+[nameOf(s),sourceOf(s)].filter(Boolean).map(globalThis.studioLocale.english).join(' · ');
       pick.setAttribute('aria-label',[nameOf(s),sourceOf(s)].filter(Boolean).join(' · ')+' 모양');
       return pick;
     },

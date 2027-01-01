@@ -8,6 +8,7 @@ import {checkPlan,planEnd} from './plan.js';
 import {buildPlan,mergeDraft} from './plan-document.js';
 import {planMaterial} from './plan-materials.js';
 import {exampleDrafts} from './examples.js';
+import {uiText} from '../i18n/labels.js';
 
 const $=id=>document.querySelector('#'+id);
 const DRAFTS=8;
@@ -139,7 +140,12 @@ export function createAiMaker({accept}){
     bar.dataset.when=layer.when;bar.style.left=layer.start/length*100+'%';bar.style.width=Math.max(1.5,layer.frames/length*100)+'%';
     track.append(bar);
     const body=layer.follow&&shown().layers.find(l=>l.id===layer.follow);
-    li.append(name,track,el('span',momentOf(layer)+(body?' · 「'+body.role+'」 따라감':''),'ai-moment'));
+    const moment=el('span',momentOf(layer)+(body?' · 「'+body.role+'」 따라감':''),'ai-moment');
+    if(body&&globalThis.studioLocale){
+      const {english}=globalThis.studioLocale;
+      moment.dataset.uiEn=english(momentOf(layer))+' · Follows “'+(shown().ai?body.role:english(body.role))+'”';
+    }
+    li.append(name,track,moment);
     return li;
   }
   const add=$('ai-mode-add'),fresh=$('ai-mode-new'),together=$('ai-together');
@@ -175,6 +181,7 @@ export function createAiMaker({accept}){
     if(!draft){preview.reset();refresh();return;}
     const {plan}=draft,end=planEnd(plan),flight=plan.layers.some(l=>l.when==='flight');
     $('ai-badge').textContent=draft.label;$('ai-badge').dataset.kind=draft.ai?'ai':'example';
+    $('ai-draft').classList.toggle('model-output',!!draft.ai);
     $('ai-name').textContent=plan.title;$('ai-summary').textContent=plan.summary;
     $('ai-place').textContent=(at+1)+' / '+drafts.length;$('ai-steps').hidden=drafts.length<2;
     $('ai-facts').textContent='레이어 '+plan.layers.length+'개 · '+(flight?'비행 '+(plan.hit.frame-plan.launch.frame)+'장 · ':'')+(plan.layers.some(l=>l.when==='hit')?'충돌 '+plan.hit.frame+'장 · ':'')+'전체 '+end+'장('+(end/FPS).toFixed(2)+'초)';
@@ -189,7 +196,7 @@ export function createAiMaker({accept}){
   // ---- the page
   for(const {id,label,prompt:words,plan} of exampleDrafts){
     const idea=el('button',label+' 요청');idea.type='button';idea.title=words;
-    idea.onclick=()=>{prompt.value=words;refresh();prompt.focus();};
+    idea.onclick=()=>{prompt.value=uiText(words);refresh();prompt.focus();};
     $('ai-ideas').append(idea);
     const open=el('button',label+' 초안');open.type='button';open.dataset.example=id;
     open.onclick=()=>{

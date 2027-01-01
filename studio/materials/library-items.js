@@ -1,3 +1,4 @@
+import {aliases} from '../i18n/labels.js';
 // What the library of the Studio offers. Two lists with a purpose of their own: a finished effect is used as it is, a material is
 // one drawing to build with. Nothing is in both, and one effect or material is one card however many versions it has.
 import {catalog} from '../../src/core/guided-authoring.js';
@@ -41,7 +42,7 @@ const finished=source=>{
     id,source:source.id,title,english,family,familyName:categories[family],versions,assembly,kind,kindName:primaryKinds[kind],
     whole:whole?source.id:null,parts:source.parts.length,components,
     // the name on the card first, then the other names it goes by
-    terms:plain([title,id,source.id,source.title,english,categories[family],source.note??'',...(source.meta.tags??[]),
+    terms:plain([aliases(title,categories[family],primaryKinds[kind]),title,id,source.id,source.title,english,categories[family],source.note??'',...(source.meta.tags??[]),
       effect?effectSearchText(effect):primaryKinds[kind],assembly?'재료 모듈 조립':'',versions>1?'그림 버전':''].join(' '))
   });
 };
@@ -67,7 +68,12 @@ const reshaped=new Map([['glint.mote',true],['glint.broad',true],['water.drop',[
 const names=list=>list.flatMap(source=>[source,finishedEffects.find(e=>e.source===source).title]);
 const separate=kitEffects.map(effect=>{
   const {id,group,groupLabel,shared,from,also,motions}=effect.kit,family=families.get(id),forms=effect.options.find(o=>o.key==='form');
-  const terms=(list,common=true,shapes=true)=>plain([effect.id,id,effect.label,effect.description,groupLabel,common&&family?.label||'',common&&shared?'공용 재료':'','분리 재료',...motions.map(m=>m.name).filter(name=>shapes||reshaped.get(id)===true||!reshaped.get(id).includes(name)),...Object.values(forms?.labels??{}).filter(name=>shapes||reshaped.get(id)!==true&&!reshaped.get(id).includes(name)),...names(list)].join(' '));
+  const terms=(list,common=true,shapes=true)=>{
+    const labels=[effect.label,effect.description,groupLabel,common&&family?.label||'',common&&shared?'공용 재료':'','분리 재료',
+      ...motions.map(m=>m.name).filter(name=>shapes||reshaped.get(id)===true||!reshaped.get(id).includes(name)),
+      ...Object.values(forms?.labels??{}).filter(name=>shapes||reshaped.get(id)!==true&&!reshaped.get(id).includes(name)),...names(list)];
+    return plain([effect.id,id,...labels,aliases(...labels)].filter(Boolean).join(' '));
+  };
   return Object.freeze({id:effect.id,kind:'kit',title:effect.label,note:effect.description,shared,group,
     groupName:groupLabel,family:family?.id??null,familyName:family?.label??null,motions:motions.length,
     // `also` are the names of the effects it was only later found in, and `known` the words it goes by without those. A new one stands for its own name alone; its ID finds it when it is typed in full.

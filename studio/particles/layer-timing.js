@@ -27,6 +27,7 @@ export function bindLayerTiming(root, scaleEnd, selection, inputs, onSelectTime,
       const row=document.createElement('button'), track=document.createElement('span');
       const name=document.createElement('span');
       name.textContent=label(emitter);
+      if(emitter.name){name.className='user-label';row.dataset.userPrefix=emitter.name;}
       track.className='timing-track';
       track.style.setProperty('--start',percent(start));
       track.style.setProperty('--release',percent(releaseEnd-start));
@@ -49,6 +50,7 @@ export function bindLayerTiming(root, scaleEnd, selection, inputs, onSelectTime,
       };
       root.append(row);
     }
+    selection.dataset.userPrefix=selected.name??'';
     selection.textContent=label(selected)+' · '+seconds(duration)+' 출력';
     for (const [key,input] of Object.entries(inputs)) {
       input.value=String(selected.options[key]);

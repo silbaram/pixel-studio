@@ -1,3 +1,4 @@
+import {confirmUI} from '../i18n/labels.js';
 import {readParticleFile,parseParticleFile} from '../particles/particles-import.js';
 import {readEditableSource,isZipFile} from '../export/editable-source.js';
 import {stageFormat,stageSource} from '../../src/core/stage-sources.js';
@@ -72,7 +73,7 @@ export function createVfxPicker({select,clear,redraw}){
   const selected=items.get(selectedId);
   forget.hidden=!selected?.text;
   forget.onclick=()=>{
-   if(!selected?.text||!window.confirm('「'+selected.document.name+'」'+josa(selected.document.name,'을')+' 보관함에서 삭제할까요? 이미 배치한 효과는 유지됩니다.'))return;
+   if(!selected?.text||!confirmUI('「'+selected.document.name+'」'+josa(selected.document.name,'을')+' 보관함에서 삭제할까요? 이미 배치한 효과는 유지됩니다.'))return;
    try{removeVfx(localStorage,selected);clear();load();redraw();}
    catch(error){status.textContent=error.message;}
   };
@@ -85,7 +86,8 @@ export function createVfxPicker({select,clear,redraw}){
    if(text&&!matches(describe(id)))continue;
    const button=document.createElement('button');
    const kind=vfxKind(source);
-   button.textContent=(text?'':'가져온 파일 · ')+(source.name||'이름 없는 효과')+' · '+kind;
+   const label=document.createElement('span');label.className='user-label';label.textContent=source.name||'이름 없는 효과';
+   button.append(text?'':'가져온 파일 · ',label,' · '+kind);
    button.dataset.vfx=id;
    button.setAttribute('aria-pressed',String(id===selectedId));
    button.onclick=()=>select(id);
@@ -116,7 +118,7 @@ export function createVfxPicker({select,clear,redraw}){
   cancel(){
    revision++;
    forget.hidden=true;
-   if(status.textContent==='파일을 읽고 있습니다…')status.textContent='';
+   if(['파일을 읽고 있습니다…','Reading file…'].includes(status.textContent))status.textContent='';
   }
  };
 }

@@ -50,7 +50,9 @@ export function layerControls(root,doc,cue,{change,update,read,seek,previousKeys
  // A layer that is alone in its group only keeps its own seed there. See layer-groups.js.
  if(members.length>1){
   const group=el('div',undefined,'layer-group');
-  group.append(el('strong',cue.group.name+' · '+members.length+'개 묶음'));
+  const heading=el('strong',cue.group.name);
+  heading.append(el('span',' · '+members.length+'개 묶음'));
+  group.append(heading);
   const first=doc=>Math.min(...doc.cues.filter(c=>c.group?.id===cue.group.id).map(c=>c.delay));
   const time=number(group,'묶음 시작 지연 (초)',0,0,30);
   const picture=layers?number(group,'묶음 시작 (장)',0,0,30*FPS):null;
