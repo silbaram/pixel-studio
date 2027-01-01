@@ -4,7 +4,7 @@ import {arena,scenes} from '../tools/material-research/combat-lab.js';
 import {pair,pathFor,observedPath,jetKeys,foot} from '../tools/material-research/combat-pair.js';
 import {aimHistory,collisionTape} from '../tools/material-research/combat-input.js';
 import {fireJet} from '../tools/material-research/fire-jet.js';
-import {pieces} from '../qa/a-combat-jet.mjs';
+import {pieces} from '../qa/a-style/a-combat-jet.mjs';
 
 const seeds=[5,17,53,79];
 const same=(a,b)=>['color','light'].every(k=>Buffer.from(a[k].buffer).equals(Buffer.from(b[k].buffer)));

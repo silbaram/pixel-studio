@@ -1,6 +1,6 @@
 # 얼음 첫 묶음 · 다섯 효과의 작은 조각
 
-[얼음 기준](SUMMARY.md#얼음) · [얼음 기준작 9종](catalog.html?id=ice.spikes) · [얼음 가시 원본 분석](../material-research/ICE-SPIKES.md) · [서리 파동](FROST-NOVA.md) · [냉기 숨결](FROST-BREATH.md) · [진행 상황](../../plans/TASKS.md#얼음-첫-묶음--빙결과-얼음-파열-선택-버전-확정)
+[얼음 기준](SUMMARY.md#얼음) · [얼음 기준작 9종](catalog.html?id=ice.spikes) · [얼음 가시 원본 분석](../material-research/ICE-SPIKES.md) · [서리 파동](FROST-NOVA.md) · [냉기 숨결](FROST-BREATH.md) · [진행 상황](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/TASKS.md#얼음-첫-묶음--빙결과-얼음-파열-선택-버전-확정)
 
 **2026년 12월 24일** · 얼음 효과 다섯에서 가장 읽히지 않던 **작은 재료 하나씩**을 새로 그렸다. 빙결의 조각 모서리, 눈보라 소용돌이의 눈덩이, 얼음 가시·얼음 파열·고드름 낙하의 작은 부스러기다. 같은 날 제작자가 **빙결**(`cut-edges`)과 **얼음 파열**(`cube-chips`)의 그림을 [선택 버전으로 확정했다](#제작자-판정). 원본이 기본값이고 직접 고를 때만 적용된다. **고드름 낙하는 원본을 그대로 쓴다.** 얼음 가시와 눈보라 소용돌이의 이 그림은 확정하지 않았고, 한 번 더 고친 [보완판](ICE-SECOND.md)이 확정됐다. 이 셋은 편집기의 그림 버전 목록에 나오지 않는다. 개발자는 정지 화면과 자동 계측으로만 확인했다. **사람이 1배속으로 본 기록은 없다.**
 

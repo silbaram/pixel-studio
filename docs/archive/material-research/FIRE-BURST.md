@@ -1,6 +1,6 @@
 # 불 폭발 재연구 · 불덩어리에서 연기로
 
-2026년 12월 17일 · [움직임 비교](../../../tools/material-research/combinations/fire.html#structure) · [개발계획](../../../plans/completed/v1.9.0/README.md) · [이전 불 시안](FIRE-STUDY.md)
+2026년 12월 17일 · [움직임 비교](../../../tools/material-research/combinations/fire.html#structure) · [개발계획](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/v1.9.0/README.md) · [이전 불 시안](FIRE-STUDY.md)
 
 - **배운 점** · 불꽃을 독립적으로 그리면 연기가 나오기 전에도 중심에서 밝은 덩어리가 커진다. 세 시드 모두 7번에 최대 면적에 도달했다. 9번 무렵부터 안쪽이 비면서 외곽이 갈라지고, 20번부터는 이전 시안과 같은 여운을 남겼다.
 - **한계** · 그림과 재생을 확인했다. 새 시안의 재질 식별과 선호는 미측정이다. 기존 판별에서 불 폭발을 연기라고 답한 사람은 제작자 한 명이다. 어느 구간에서 그렇게 생각했는지는 묻지 않았다.

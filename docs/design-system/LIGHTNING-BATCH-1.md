@@ -1,6 +1,6 @@
 # 번개 첫 묶음 · 한 번 친 길을 지키는 다섯 번개
 
-[번개 원칙](SUMMARY.md#번개) · [구형 번개의 경로 유지](BALL-LIGHTNING.md) · [연기 계열 분류](SMOKE-FAMILY.md) · [진행 상황](../../plans/TASKS.md#번개-첫-묶음--다섯-번개--미확정)
+[번개 원칙](SUMMARY.md#번개) · [구형 번개의 경로 유지](BALL-LIGHTNING.md) · [연기 계열 분류](SMOKE-FAMILY.md) · [진행 상황](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/TASKS.md#번개-첫-묶음--다섯-번개--미확정)
 
 > 이 문서는 첫 검토판의 기록이다. 빛이 줄기와 떨어지는 문제와 고리 모양을 고친 새 판은 [보완판의 기록](LIGHTNING-BATCH-1-LIT.md)에 있다. 다섯 보완판이 모두 선택 버전으로 확정됐다. 전기 충전을 한 번 더 고친 [새 후보](CHARGE-BOLTS.md)는 미확정이다. **첫 검토판은 확정하지 않았고** 비교용으로 남는다. 첫 검토판의 그림과 저장 값은 그대로 남아 있다.
 

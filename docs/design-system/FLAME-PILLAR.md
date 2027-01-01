@@ -1,6 +1,6 @@
 # 화염 기둥 좁은 흰 심 · 개선과 비교 기록
 
-[한 쪽 요약](SUMMARY.md#불) · [제작 양식](WORKSHEET.md) · [개발계획 4단계](../../plans/1.10.0.md#먼저-고칠-재료) · [진행 상황](../../plans/TASKS.md#4단계-결과)
+[한 쪽 요약](SUMMARY.md#불) · [제작 양식](WORKSHEET.md) · [개발계획 4단계](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/1.10.0.md#먼저-고칠-재료) · [진행 상황](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/TASKS.md#4단계-결과)
 
 **2026년 12월 22일** · 빛을 꺼도 기둥 한가운데에 길고 넓은 흰 띠가 남아 불꽃 안쪽이 보이지 않던 문제를 줄여 **좁은 흰 심** 버전을 만들었다. 직접 고를 때만 적용되고 원본으로 돌아갈 수 있다. 기본값은 원본이다. [독립 검증](#독립-검증)을 거쳐 제작자가 **좁은 흰 심을 선택 버전으로 확정했다.**
 

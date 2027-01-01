@@ -1,6 +1,6 @@
 # 화염 분사 끝의 불 · 끝에서 말려 넘어가는 불
 
-[불 원칙](SUMMARY.md#불) · [화염 분사의 불끝](FLAMETHROWER.md) · [화염 분사의 연기](SMOKE-BATCH-5.md) · [불 셋째 묶음](FIRE-BATCH-3.md) · [진행 상황](../../plans/TASKS.md#화염-분사-끝의-불--미확정)
+[불 원칙](SUMMARY.md#불) · [화염 분사의 불끝](FLAMETHROWER.md) · [화염 분사의 연기](SMOKE-BATCH-5.md) · [불 셋째 묶음](FIRE-BATCH-3.md) · [진행 상황](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/TASKS.md#화염-분사-끝의-불--미확정)
 
 **2026년 12월 24일** · 화염 분사에서 줄기 끝에 구슬처럼 맺히던 불만 새로 그렸다. **검토 중 · 미확정**이고 편집기의 그림 버전 목록에는 나오지 않는다. 원본이 기본값이다. 확정된 [크고 작은 불끝](FLAMETHROWER.md), 함께 확정된 [되말리는 매연](SMOKE-BATCH-5.md)과 둘의 조합은 저장 값과 그림이 그대로다. 개발자는 정지 화면과 자동 계측으로만 확인했다. **사람이 1배속으로 본 기록은 없다.**
 

@@ -24,7 +24,7 @@
 
 ## A-3 보완 · 반짝이와 면 명암
 
-[검토 의견](../../plans/qna/2026-12-18-ice-spikes-analysis.md)을 반영해 움직이는 반사 띠와 표면의 고정된 반짝이를 구분했다. [원본 계산](../../upstream/src/fx/ice/_lib.js#L233)에서 정수 해시가 음수이면 `hash % 997`도 0 이하라서 항상 `< 30`을 통과한다. [계산 보정판](../../tools/material-research/ice.html?zoom=6#glitter-30)은 `((hash % 997) + 997) % 997`로 0~996에 맞춘다. 원본의 반짝이 밀도와 보정판 중 무엇을 선호하는지는 아직 모른다.
+[검토 의견](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/qna/2026-12-18-ice-spikes-analysis.md)을 반영해 움직이는 반사 띠와 표면의 고정된 반짝이를 구분했다. [원본 계산](../../upstream/src/fx/ice/_lib.js#L233)에서 정수 해시가 음수이면 `hash % 997`도 0 이하라서 항상 `< 30`을 통과한다. [계산 보정판](../../tools/material-research/ice.html?zoom=6#glitter-30)은 `((hash % 997) + 997) % 997`로 0~996에 맞춘다. 원본의 반짝이 밀도와 보정판 중 무엇을 선호하는지는 아직 모른다.
 
 | 시드 5의 가시만 | 후보 위치 | 원본 반짝이 | 계산 보정 | 불투명 흰색 · 원본 / 보정 / 제거 |
 | --- | ---: | ---: | ---: | ---: |

@@ -4,8 +4,8 @@ import {readFileSync} from 'node:fs';
 import {pair,jetKeys} from '../tools/material-research/combat-pair.js';
 import {third,options3,emitter} from '../tools/material-research/combat-third.js';
 import {approach,approachTrack,launchLimit,inputFor} from '../tools/material-research/combat-approach.js';
-import {regression,smokeProbe,extended} from '../qa/a-combat-approach.mjs';
-import {longestHot} from '../qa/a-combat-third-jet.mjs';
+import {regression,smokeProbe,extended} from '../qa/a-style/a-combat-approach.mjs';
+import {longestHot} from '../qa/a-style/a-combat-third-jet.mjs';
 import {fireJet} from '../tools/material-research/fire-jet.js';
 import {aimHistory} from '../tools/material-research/combat-input.js';
 

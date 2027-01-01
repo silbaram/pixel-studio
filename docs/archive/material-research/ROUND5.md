@@ -1,6 +1,6 @@
 # 5-4 · 이름을 가린 재질 판별
 
-2026년 12월 17일 · [제작자 점검 시작](../../../tools/material-research/combinations/blind.html?mode=review) · [처음 보는 사람의 판별 시작](../../../tools/material-research/combinations/blind.html) · [6명 배정표](../../../plans/pending/1.9.0.md#5-4--외부-참여자-판별) · [연구 결과](../../material-research/FINDINGS.md)
+2026년 12월 17일 · [제작자 점검 시작](../../../tools/material-research/combinations/blind.html?mode=review) · [처음 보는 사람의 판별 시작](../../../tools/material-research/combinations/blind.html) · [6명 배정표](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/pending/1.9.0.md#5-4--외부-참여자-판별) · [연구 결과](../../material-research/FINDINGS.md)
 
 **현재 상태** · 제작자 1회 점검을 마쳤다. 첫 12편 중 10편이 일치했다. 집계한 외부 참여자 응답은 0건이며 5-5의 규칙 판정은 보류한다. 아래 기록에는 정답이 있으므로 참여자에게는 판별 화면만 연다.
 

@@ -1,6 +1,6 @@
 # Pixel VFX Studio 검사 안내
 
-[브라우저 준비와 캡처](UI-QA.md) · [전체 실행 명령](../package.json) · [프로젝트 문서](../docs/README.md) · [버전별 검증 기록](../plans/completed/README.md)
+[브라우저 준비와 캡처](UI-QA.md) · [전체 실행 명령](../package.json) · [프로젝트 문서](../docs/README.md) · [버전별 검증 기록](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/README.md)
 
 저장소 루트에서 Node.js 20 이상으로 실행합니다. 브라우저 검사에는 Python 3.10 이상과 Playwright도 필요합니다.
 
@@ -41,7 +41,7 @@
 | [연기 여섯째·일곱째 묶음](../docs/design-system/SMOKE-BATCH-6.md) 수증기 다섯과 떨어지는 먼지 둘의 같은 검사와, 확정된 좁은 발광·솟는 흙먼지·가시의 흙먼지와 함께 쓰는 조합, 불꽃놀이 2차와 1차의 비교. 비교가 12개다. 완성 효과가 없는 셋은 레이어 9·10·14개 파일로 본다. 불꽃놀이 1차 말고는 모두 확정. `SMOKE_BATCH=frost,warp`처럼 나눠 돌릴 수 있다. | `node qa/run-browser.mjs smoke-batch-6` |
 | 비교 화면이 왼쪽 그림을 무엇이라 부르는지. 파일에 든 버전, 단추와 파일 이름을 대조하고, 옅게 남은 연기와 빈 장을 나누어 적는지 본다. **왼쪽이 원본이 아닌 비교를 더하면 이 표에도 적는다.** | `node --test tests/comparison-words.test.mjs` |
 | [완성 효과의 재료·모듈 편집](../README.md#완성-효과의-재료와-모듈-바꾸기). 확정판과 같은 517장, 교체·조정·복원, 장면 적용, 저장과 재편집, PNG·시트, 앞 잘림의 확인, 324장 로켓의 두 시트를 줄이거나 지금 크기로 저장하고 취소하기. `ASSEMBLY_STUDIO=canvas,long`처럼 나눠 돌릴 수 있다. | `node qa/run-browser.mjs assembly-studio` |
-| [라이브러리](../README.md#vfx-제작에서-재료-고르기). 두 주소의 새 탭과 새로고침, 완성 효과 244장의 중복, 분리 재료 69종의 단독 추가와 재편집, 빛 재료 5종과 물 재료 6종, 전기 재료 3종, 얼음 재료 6종, 흩날리는 재료 4종, 획득물 재료 3종, 문양 재료 3종, 빛기둥 재료 2종, 베기 재료 3종, 타격 불티, 구르는 먼지, 공중의 연기 2종, 불 5종, 돌 2종과 마름모 조각, 불꽃놀이의 불꽃과 온기 2종, 깎은 먼지, 알알이 식는 탄 바닥, 불 품은 구름과 불방울·불씨의 새 모양, 바닥에 깔린 빛과 섬광 돔과 총구의 순간광, 무기와 번개가 지나간 자국 7개의 검색부터 시트까지, 그림자 방울의 움직임과 색, 교체와 시트, 녹는 방울과 작은 십자, 불길 이음의 검색과 설명, 원으로 칠하는 먼지와 연기의 설명과 파티클로 다시 만들기, 파티클이 잘릴 때의 안내와 추가 단추, 합친 줄과 안내형 조립기, 레시피 편집기의 안내, 창 크기 네 가지에서 안내가 입력과 미리보기를 가리지 않는지, 교체, 직접 정한 시간의 유지, 미리보기의 빠른 전환, 내보내기, 예전 링크, 스킬 제작. 개별 재료 575장의 중복과 잘린 이름, 모양 고르기, 긴 모양 목록의 검색·분류·키보드·한글 조합과 지나가는 분류 제목, 그림이 같은 두 쌍의 자리, 이전 판 탭과 함께 쓰는 즐겨찾기와 내 재료. `LIBRARY=addresses,solo`처럼 나눠 돌릴 수 있다. | `node qa/run-browser.mjs library` |
+| [라이브러리](../README.md#vfx-제작에서-재료-고르기). 두 주소의 새 탭과 새로고침, 완성 효과 244장의 중복, 분리 재료 69종의 단독 추가와 재편집, 빛 재료 5종과 물 재료 6종, 전기 재료 3종, 얼음 재료 6종, 흩날리는 재료 4종, 획득물 재료 3종, 문양 재료 3종, 빛기둥 재료 2종, 베기 재료 3종, 타격 불티, 구르는 먼지, 공중의 연기 2종, 불 5종, 돌 2종과 마름모 조각, 불꽃놀이의 불꽃과 온기 2종, 깎은 먼지, 알알이 식는 탄 바닥, 불 품은 구름과 불방울·불씨의 새 모양, 바닥에 깔린 빛과 섬광 돔과 총구의 순간광, 무기와 번개가 지나간 자국 7개의 검색부터 시트까지, 그림자 방울의 움직임과 색, 교체와 시트, 녹는 방울과 작은 십자, 불길 이음의 검색과 설명, 원으로 칠하는 먼지와 연기의 설명과 파티클로 다시 만들기, 파티클이 잘릴 때의 안내와 추가 단추, 합친 줄과 안내형 조립기, 레시피 편집기의 안내, 창 크기 네 가지에서 안내가 입력과 미리보기를 가리지 않는지, 교체, 직접 정한 시간의 유지, 미리보기의 빠른 전환, 내보내기, 예전 링크, 스킬 제작. 개별 재료 576장의 중복과 잘린 이름, 모양 고르기, 긴 모양 목록의 검색·분류·키보드·한글 조합과 지나가는 분류 제목, 그림이 같은 두 쌍의 자리, 이전 판 탭과 함께 쓰는 즐겨찾기와 내 재료. `LIBRARY=addresses,solo`처럼 나눠 돌릴 수 있다. | `node qa/run-browser.mjs library` |
 | [기본 재료 12종 전후 비교](../docs/BASIC-MATERIALS.md). 모양 29가지의 같은 순간, 주소 복원, 연속 그림, 이전 카드 1,614장의 대응표. | `node qa/run-browser.mjs basic-materials` |
 | 그 세 효과의 1배속 재생과 준비 시간. 하나씩 따로 잰다. `ASSEMBLY_STAGE=rocket`, `ASSEMBLY_HEAVY=1` | `python -B qa/assembly-studio-speed.py` |
 | 대폭발의 불과 연기를 빠르게 그리는 길이 전의 길과 같은 그림인지. | `node --test tests/big-explosion-speed.test.mjs` |
@@ -73,7 +73,7 @@
 | 네 에너지장 재료의 면적·흰 덩이·장마다 바뀌는 칸, 전체 안에서 두 배경과 빛 켬·끔마다 읽히는 칸 | `node tools/energy-batch-1/report.mjs fold,shell 2,17,53` · 끝에 `0/4`처럼 적으면 시드를 나눠 잰다 |
 | [보완판 다섯](../docs/design-system/SECOND-BATCH-1.md) 회오리바람의 흙먼지와 윗구름, 흙 폭발의 흙덩이, 연속 마법탄의 머리, 마법진 발동의 바닥 파문을 원본, 1차와 견준 비교. 회오리바람의 둘을 함께 쓴 비교와 흙덩이를 확정 먼지와 함께 쓴 비교까지 7개다. 화면의 수치가 보이는 그림의 칸을 직접 센 값과 같은지, 두 배경과 빛, 1배속 재생, 무작위 시드, 세 판의 재료와 전체 파일을 편집기에서 열고 되돌리기, 저장과 시트, 1차 비교로 가는 링크를 본다. 1차와 보완판이 어느 목록에도 없는지도 본다. `SECOND_BATCH_1=dust:page`나 `surge:files`처럼 열네 부분으로 나눠 돌릴 수 있다. | `node qa/run-browser.mjs second-batch-1` |
 | 다섯 보완판의 칸, 흰 덩이, 두 배경에서 구분되는 칸, 원본보다 약한 장의 비율과 가장 약한 장면 | `node tools/second-batch-1/report.mjs dust,surge 1-60` · 시드는 `40,18`처럼 적어도 된다 |
-| [연기와 불의 확정](../plans/TASKS.md#연기와-불의-확정) 과 [번개 다섯 가지의 확정](../docs/design-system/LIGHTNING-BATCH-1-LIT.md#등록-전후의-검사), [천둥 파동 잔전류의 확정](../docs/design-system/LIGHTNING-BATCH-2.md#천둥-파동의-등록-전후), [플라스마 폭발 방전의 확정](../docs/design-system/PLASMA-ARCS.md#등록-전후), [빙결과 얼음 파열의 확정](../docs/design-system/ICE-BATCH-1.md#등록-전후), [얼음 가시와 눈보라 보완판의 확정](../docs/design-system/ICE-SECOND.md#등록-전후), [열한 가지의 확정](../plans/TASKS.md#선택-버전-열한-가지의-확정), [네 가지의 추가 확정](../plans/TASKS.md#선택-버전-네-가지의-추가-확정) 뒤에 전에 받은 작업 파일 123개를 편집기에서 열어 그림, 이름, 원본 복귀와 취소, 복제, 저장, ZIP을 본다. 두 층의 버전이 모두 목록에 있는 파일 다섯 개는 층을 하나씩 되돌리고 다시 고른다. `LATER_APPROVED=1/4`처럼 나눠 돌리고, `LATER_ZIPS=폴더`로 ZIP을 남겨 견줄 수 있다. | `node qa/run-browser.mjs later-approved` |
+| [연기와 불의 확정](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/TASKS.md#연기와-불의-확정) 과 [번개 다섯 가지의 확정](../docs/design-system/LIGHTNING-BATCH-1-LIT.md#등록-전후의-검사), [천둥 파동 잔전류의 확정](../docs/design-system/LIGHTNING-BATCH-2.md#천둥-파동의-등록-전후), [플라스마 폭발 방전의 확정](../docs/design-system/PLASMA-ARCS.md#등록-전후), [빙결과 얼음 파열의 확정](../docs/design-system/ICE-BATCH-1.md#등록-전후), [얼음 가시와 눈보라 보완판의 확정](../docs/design-system/ICE-SECOND.md#등록-전후), [열한 가지의 확정](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/TASKS.md#선택-버전-열한-가지의-확정), [네 가지의 추가 확정](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/TASKS.md#선택-버전-네-가지의-추가-확정) 뒤에 전에 받은 작업 파일 123개를 편집기에서 열어 그림, 이름, 원본 복귀와 취소, 복제, 저장, ZIP을 본다. 두 층의 버전이 모두 목록에 있는 파일 다섯 개는 층을 하나씩 되돌리고 다시 고른다. `LATER_APPROVED=1/4`처럼 나눠 돌리고, `LATER_ZIPS=폴더`로 ZIP을 남겨 견줄 수 있다. | `node qa/run-browser.mjs later-approved` |
 | 다섯 묶음의 같은 수치, 비교 창에 필요한 크기와 전후 시트 | `node tools/impact-smoke/report.mjs smite,cleave` · `--edges smite 1 250` · `--reach quake 1 100` |
 | 버전 없이 저장한 [예전 날씨 11종의 크기](../docs/DEFAULT-VERSIONS.md#예전-날씨의-크기). 연 모습, 배경과 입자가 함께 바뀌는지, 취소와 다시 실행, 저장과 다시 열기, 두 시트, 이전 버전에서 열 복사본, 노드 창과 안내형 조립기를 본다. `WEATHER=rain,snow`나 `WEATHER=marked,guided`처럼 나눠 돌릴 수 있다. | `node qa/run-browser.mjs weather-size` |
 | 솟는 흙먼지의 편집기 1배속 재생에서 빠지는 구간, 바꾼 뒤 이전 그림이 남는지. 다른 프로그램을 닫고 실행한다. | `node qa/run-browser.mjs dirt-playback` |
@@ -99,17 +99,45 @@
 
 `--list`는 브라우저 설치 없이 실행할 수 있습니다. `*-browser.py`에서 접미사를 뺀 이름을 하나 이상 지정하면 입력한 순서대로 실행합니다. 예를 들어 `node qa/run-browser.mjs a-catalog studio-upgrade`로 두 검사를 묶을 수 있습니다. 배포 검사는 [실행기](run-browser.mjs)의 `release` 목록만 사용합니다.
 
+### A 화풍과 라이브러리 검사
+
+[A 화풍 연구](a-style/)에는 브라우저 검사, 수치 측정 스크립트와 전투 비교 기준을 함께 둡니다. `node qa/run-browser.mjs a-catalog`처럼 기존 검사 이름을 그대로 사용합니다. 파일 경로로 직접 실행할 때는 `qa/a-style/`에서 찾습니다.
+
+[라이브러리 실행기](library-browser.py)는 [기능별 검사](library_checks/)를 기존 순서로 실행합니다. `LIBRARY`에 검사 이름을 공백 없이 쉼표로 나열하면 해당 항목만 순서대로 실행합니다. 생략하면 44개를 모두 실행합니다. 아래 PowerShell 예제는 세 항목만 확인하고 기존 환경 변수 값을 복원합니다.
+
+```powershell
+$previousLibrary = $env:LIBRARY
+try {
+    $env:LIBRARY = 'addresses,links,replace'
+    node qa/run-browser.mjs library
+} finally {
+    $env:LIBRARY = $previousLibrary
+}
+```
+
+| 확인할 내용 | 모듈과 선택 이름 |
+| --- | --- |
+| 진입·검색·모양·즐겨찾기 | [catalog](library_checks/catalog.py) · `addresses, effects, cards, shapes, alike, favorites, links` |
+| 빛·광선·섬광 | [lighting](library_checks/lighting.py) · `lights, rays, beam, comet, flash` |
+| 물·전기·얼음·불 | [elements](library_checks/elements.py) · `water, volt, ice, burn, pearl` |
+| 획득물·문양·그림자 | [symbols](library_checks/symbols.py) · `drift, loot, glyph, tar` |
+| 베기·타격·돌 | [impacts](library_checks/impacts.py) · `blade, moves, blow, rock, chip, ring` |
+| 먼지·연기·구름 | [atmosphere](library_checks/atmosphere.py) · `dust, fume, billow, scorch, cloud` |
+| 불티·궤적 | [trails](library_checks/trails.py) · `flung, trace` |
+| 파티클·잘림 안내 | [particles](library_checks/particles.py) · `puffs, room, row` |
+| 추가·교체·시간·출력·스킬 | [editing](library_checks/editing.py) · `solo, replace, time, flight, switch, export, skill` |
+
 ## 별도 준비가 필요한 검사
 
 - 재료 품질 보고서는 `npm run audit:quality`로 만든 뒤 `node qa/run-browser.mjs material-quality`로 오프라인 동작을 확인합니다.
 - Godot 연동은 `node qa/run-browser.mjs engine-kit`으로 내보낸 뒤 Godot이 설치된 환경에서 `node qa/check-godot.mjs`로 확인합니다. 60Hz 갱신마다, 그리고 프레임·반복·명중·취소·종료의 [경계 앞뒤](../docs/ENGINE-KIT-KO.md#5-시간-계산과-기존-zip)에서 웹과 같은 프레임인지 대조합니다.
-- 전투 화면 부하를 측정하려면 `python -B qa/a-combat-third-browser.py --timing`을 실행합니다. [측정 조건과 해석](../docs/combat-research/COMBAT-3.md)을 함께 확인합니다.
+- 전투 화면 부하를 측정하려면 `python -B qa/a-style/a-combat-third-browser.py --timing`을 실행합니다. [측정 조건과 해석](../docs/combat-research/COMBAT-3.md)을 함께 확인합니다.
 
 ## 기준 자료와 생성 결과
 
 | 위치 | 용도와 관리 방법 |
 | --- | --- |
 | [fixtures/upgrade/](fixtures/upgrade/README.md) | 이전 버전 JSON·ZIP과 비교값입니다. `studio-upgrade` 일반 검사는 이 자료를 읽습니다. `--capture`는 기준 자료를 다시 만들 때만 사용합니다. |
-| [a-combat-baseline.json](a-combat-baseline.json) · [a-combat-pair-baseline.json](a-combat-pair-baseline.json) | 작화와 합성 결과의 회귀 비교값입니다. 같은 이름의 `.mjs`를 옵션 없이 Node로 실행해 대조합니다. |
+| [a-combat-baseline.json](a-style/a-combat-baseline.json) · [a-combat-pair-baseline.json](a-style/a-combat-pair-baseline.json) | 작화와 합성 결과의 회귀 비교값입니다. 같은 이름의 `.mjs`를 옵션 없이 Node로 실행해 대조합니다. |
 | `qa/.browser-tools/` | 운영체제와 Python 버전별 로컬 설치 도구입니다. 다른 환경에서 다시 설치할 수 있습니다. |
 | `artifacts/` | 생성 결과를 모읍니다. UI 캡처는 `capture-ui/`, 내보내기 검사는 `ui-event-kit.zip`과 `ui-export-fixture/`에 저장합니다. |

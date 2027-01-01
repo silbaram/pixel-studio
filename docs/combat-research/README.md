@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 1차 · 관찰 | [여섯 장면과 효과 단독](combat-lab.html) | [35종 사용 범위와 가림](COMBAT.md) |
 | 2차 · 일부 채택 | [1차와 같은 입력으로 비교](combat-pair.html) | [합성 순서와 수신 지연](COMBAT-2.md) |
-| 3차 · 검토 중 | [2차와 감속·깊이·분사·연사 비교](combat-third.html) | [신호 반례와 성능](COMBAT-3.md) · [남은 결정](../../plans/pending/README.md#전투-통합-3차-검토) |
+| 3차 · 검토 중 | [2차와 감속·깊이·분사·연사 비교](combat-third.html) | [신호 반례와 성능](COMBAT-3.md) · [남은 결정](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/pending/README.md#전투-통합-3차-검토) |
 
 ## 전투 합성 순서
 

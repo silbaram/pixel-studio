@@ -15,7 +15,7 @@
 | 새로 추가할 때의 그림 버전 | [기본판을 고르는 순서](DEFAULT-VERSIONS.md) · [원본 244종의 기본판 표](DEFAULT-VERSIONS.csv) |
 | 예제로 시작하기 | [검 휘두르기](examples/sword-swing.skeleton.json) · [푸른 불 파티클](examples/blue-fire-impact.particles.json) · [불 타격 색상·지연 변경](examples/blue-impact.edits.json) |
 | 게임에 연결하기 | [웹·Godot](ENGINE-KIT-KO.md) · [Ferrum2D](FERRUM.md) · [이벤트 계약](EVENTS.md) |
-| 검사 실행하기 | [개발 환경과 검사 명령](../README.md#개발-환경) · [브라우저 검사](../qa/UI-QA.md) · [버전별 검증 기록](../plans/completed/README.md) |
+| 검사 실행하기 | [개발 환경과 검사 명령](../README.md#개발-환경) · [브라우저 검사](../qa/UI-QA.md) · [버전별 검증 기록](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/README.md) |
 
 ## 현재 제작과 연구
 
@@ -35,7 +35,7 @@
 ### 작화와 원본 분석
 
 - **그리기**　[한 쪽 요약](design-system/SUMMARY.md) · [상세 기준](design-system/README.md) · [공통 작화 원칙](design-system/COMMON.md) · [낙뢰로 다섯 원칙 보기](design-system/index.html) · [제작 양식](design-system/WORKSHEET.md)
-- **형태와 움직임**　[재질별 제작 기준](design-system/README.md#재질별-제작-기준) · [네 재질 비교](design-system/materials.html#ice) · [세 원본과 일곱 가지 표현 후보](design-system/rules.html) · [검증 계획](../plans/completed/v1.9.0/README.md#a-화풍-검증-계획)
+- **형태와 움직임**　[재질별 제작 기준](design-system/README.md#재질별-제작-기준) · [네 재질 비교](design-system/materials.html#ice) · [세 원본과 일곱 가지 표현 후보](design-system/rules.html) · [검증 계획](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/v1.9.0/README.md#a-화풍-검증-계획)
 - **연구 근거**　[재질 연구 안내](material-research/README.md) · [낙뢰 렌더링 원리](material-research/LIGHTNING-STRIKE.md) · [연구 결과와 가설](material-research/FINDINGS.md)
 - **재료 찾기**　[원본 분석](material-audit/README.md) · [재료 목록](material-audit/materials.html) · [원본과 레이어 비교](../tools/material-research/index.html) · [재질별 집계](material-research/SUMMARY.md) · [분류표](material-research/CLASSIFICATION.csv)
 
@@ -54,7 +54,7 @@
 [전투 연구 홈](combat-research/index.html) · [확정한 전투 합성 순서](combat-research/index.html#combat) · [검증 양식](combat-research/README.md#검증-기록-양식)
 
 - [1차 여섯 장면](combat-research/combat-lab.html)과 [1·2차 비교](combat-research/combat-pair.html)에서 유닛 배치와 표시 순서를 검증했다. [2차 채택 범위](combat-research/COMBAT-2.md)를 확인한다.
-- [2·3차 비교](combat-research/combat-third.html)는 검토 중이다. [이동 표적과 신호 지연](combat-research/combat-third.html?view=signal&material=ice&delay=4&seed=5&frame=33)부터 [측정과 한계](combat-research/COMBAT-3.md), [검토할 다섯 항목](../plans/pending/README.md#전투-통합-3차-검토)을 본다.
+- [2·3차 비교](combat-research/combat-third.html)는 검토 중이다. [이동 표적과 신호 지연](combat-research/combat-third.html?view=signal&material=ice&delay=4&seed=5&frame=33)부터 [측정과 한계](combat-research/COMBAT-3.md), [검토할 다섯 항목](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/pending/README.md#전투-통합-3차-검토)을 본다.
 
 ## 이전 자료 찾기
 

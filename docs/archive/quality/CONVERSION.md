@@ -1,6 +1,6 @@
 # 분리 재료 전환 판정
 
-[검색과 비교 재생](../../../tools/material-conversion/index.html) · [전체 대응표](CONVERSION.csv) · [1.7.0 작업 기록](../../../plans/completed/v1.7.0/TASKS.md) · [1.6.0 작업 기록](../../../plans/completed/v1.6.0/TASKS.md) · [전환 방법](../../../README.md#분리-재료를-지면-고리로-전환하기)
+[검색과 비교 재생](../../../tools/material-conversion/index.html) · [전체 대응표](CONVERSION.csv) · [1.7.0 작업 기록](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/v1.7.0/TASKS.md) · [1.6.0 작업 기록](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/v1.6.0/TASKS.md) · [전환 방법](../../../README.md#분리-재료를-지면-고리로-전환하기)
 
 ## 1.7.0 광선 추가와 기본 재료 개선 후 결과 · 2026년 12월 15일
 

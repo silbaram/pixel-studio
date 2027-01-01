@@ -15,11 +15,20 @@ const release=[
   'studio-flow','studio-upgrade','studio-review','studio14','engine-kit'
 ];
 
+// Keep the same command names regardless of where a check lives.
+const scripts=new Map();
+const suffix='-browser.py';
+for(const folder of ['', 'a-style/']){
+  for(const entry of readdirSync(new URL('./'+folder,import.meta.url),{withFileTypes:true})){
+    if(!entry.isFile() || !entry.name.endsWith(suffix))continue;
+    const name=entry.name.slice(0,-suffix.length);
+    if(scripts.has(name))throw new Error('Duplicate browser check: '+name);
+    scripts.set(name,'qa/'+folder+entry.name);
+  }
+}
+
 function listChecks(){
-  const suffix='-browser.py';
-  const names=readdirSync(new URL('.',import.meta.url),{withFileTypes:true})
-    .filter(entry=>entry.isFile() && entry.name.endsWith(suffix))
-    .map(entry=>entry.name.slice(0,-suffix.length)).sort();
+  const names=[...scripts.keys()].sort();
   const extra=names.filter(name=>!release.includes(name));
   console.log('node qa/run-browser.mjs <name> ...');
   for(const [label,group] of [
@@ -34,7 +43,8 @@ function listChecks(){
 
 function runCheck(name){
   console.log('Browser check · '+name);
-  const script=name==='setup'?'qa/browser_tools.py':'qa/'+name+'-browser.py';
+  const script=name==='setup'?'qa/browser_tools.py':scripts.get(name);
+  if(!script)throw new Error('Unknown browser check: '+name+' (node qa/run-browser.mjs --list)');
   const result=spawnSync(python,['-B',script],{
     cwd:new URL('../',import.meta.url),stdio:'inherit',windowsHide:true,
     env:{...process.env,PYTHONUTF8:'1'}

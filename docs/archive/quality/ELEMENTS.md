@@ -1,6 +1,6 @@
 # 4단계 · 번개, 얼음, 물, 바람
 
-[계획](../../../plans/completed/v1.5.0/README.md) · [검증 기록](../../../plans/completed/v1.5.0/TASKS.md) · [원본 측정표](Original.csv) · [개선판 사용법](ENHANCED.md)
+[계획](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/v1.5.0/README.md) · [검증 기록](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/v1.5.0/TASKS.md) · [원본 측정표](Original.csv) · [개선판 사용법](ENHANCED.md)
 
 ## 직접 확인
 

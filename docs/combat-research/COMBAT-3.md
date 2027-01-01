@@ -110,17 +110,17 @@ Chrome 1320×950, 화면 배율 1, 캔버스당 480×256, 시드 5, 30fps, 반�
 
 ## 보존과 다음 판단
 
-- [35종과 1차 12설정](../../qa/a-combat-baseline.mjs), [변경 전 2차 14설정](../../qa/a-combat-pair-baseline.json)을 시드 5·17·53·79의 전 구간에서 재검사했다. 선정·결합표, 길이·색·알파·가산광과 2차 전경층이 일치했다. 실험에서 변하지 않는 동시 발사·환경 불과 고정 조준도 이전 오른쪽을 기준으로 대조했다.
-- [Node 회귀](../../tests/a-combat-third.test.mjs)와 [Chrome 검사](../../qa/a-combat-third-browser.py)에서 입력·신호·종료, 네 모의 반례, 14개 기존 조건 왼쪽 재현, 한 장 왕복, 경로 공유·재진입, 360px 폭과 데스크톱을 검사했다. 비교 화면의 색과 숫자는 플레이어 인식률, 실제 네트워크, 외부 판별 결과와 구분한다.
+- [35종과 1차 12설정](../../qa/a-style/a-combat-baseline.mjs), [변경 전 2차 14설정](../../qa/a-style/a-combat-pair-baseline.json)을 시드 5·17·53·79의 전 구간에서 재검사했다. 선정·결합표, 길이·색·알파·가산광과 2차 전경층이 일치했다. 실험에서 변하지 않는 동시 발사·환경 불과 고정 조준도 이전 오른쪽을 기준으로 대조했다.
+- [Node 회귀](../../tests/a-combat-third.test.mjs)와 [Chrome 검사](../../qa/a-style/a-combat-third-browser.py)에서 입력·신호·종료, 네 모의 반례, 14개 기존 조건 왼쪽 재현, 한 장 왕복, 경로 공유·재진입, 360px 폭과 데스크톱을 검사했다. 비교 화면의 색과 숫자는 플레이어 인식률, 실제 네트워크, 외부 판별 결과와 구분한다.
 - 우선은 8장 지연의 역방향 정정과 신호 유실 후 재수신, 그다음은 입체 앞뒤 배치에서 피격감과 실루엣 유지다. 3발 연사의 첫 두 발 사이가 특히 짧으므로 추가 감쇠 채택은 보류하고 현행 2차 전체와 대조한다. 화면 끝의 불결과 핵심 장 우선 준비는 실제 기기에서 재검증한다.
 
 ```sh
-node qa/a-combat-baseline.mjs
-node qa/a-combat-pair-baseline.mjs
+node qa/a-style/a-combat-baseline.mjs
+node qa/a-style/a-combat-pair-baseline.mjs
 node --test "tests/a-*.test.mjs" tests/events.test.mjs tests/stage-combat.test.mjs
-node qa/a-combat-approach.mjs
-node qa/a-combat-third-jet.mjs
-python qa/a-combat-third-screen.py
-python qa/a-combat-third-browser.py
-python qa/a-combat-third-browser.py --timing
+node qa/a-style/a-combat-approach.mjs
+node qa/a-style/a-combat-third-jet.mjs
+python qa/a-style/a-combat-third-screen.py
+python qa/a-style/a-combat-third-browser.py
+python qa/a-style/a-combat-third-browser.py --timing
 ```

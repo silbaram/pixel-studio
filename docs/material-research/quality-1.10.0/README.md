@@ -1,6 +1,6 @@
 # 1.10.0 · 2-A 기존 VFX 재료 진단
 
-2026-12-22 · [계획](../../../plans/1.10.0.md) · [제작 기준](../../design-system/SUMMARY.md) · [방법과 재현](METHOD.md) · [후보 목록](candidates.md) · [추가 프레임](detail.md)
+2026-12-22 · [계획](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/1.10.0.md) · [제작 기준](../../design-system/SUMMARY.md) · [방법과 재현](METHOD.md) · [후보 목록](candidates.md) · [추가 프레임](detail.md)
 
 **먼저 구형 번개의 방전 경로, 서리 파동의 밝은 배경 대비, 뭉게연기의 반복된 말림을 확인할 것을 제안한다.** 구형 번개와 서리 파동은 기존 검사에 신호가 없었다. 뭉게연기는 분리 재료와 별도로 검토한 기본 재료다. 현재 그림을 바꾸거나 새 기본값을 정하는 판단은 포함하지 않았다.
 

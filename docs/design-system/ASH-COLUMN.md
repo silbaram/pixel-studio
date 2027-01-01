@@ -1,6 +1,6 @@
 # 잿빛 기둥 회색 윗면 · 색 비교 기록
 
-[한 쪽 요약](SUMMARY.md#연기) · [제작 양식](WORKSHEET.md) · [뭉게연기 기록](BILLOW.md) · [개발계획 4단계](../../plans/1.10.0.md#먼저-고칠-재료) · [진행 상황](../../plans/TASKS.md#잿빛-기둥-회색-윗면--미확정)
+[한 쪽 요약](SUMMARY.md#연기) · [제작 양식](WORKSHEET.md) · [뭉게연기 기록](BILLOW.md) · [개발계획 4단계](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/1.10.0.md#먼저-고칠-재료) · [진행 상황](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/TASKS.md#잿빛-기둥-회색-윗면--미확정)
 
 **2026년 12월 23일** · **검토 중이며 확정하지 않았다.** 뭉게연기 프리셋 **잿빛 기둥**의 넓은 황색 윗면이 불씨처럼 읽히는 문제를, 두 색 값만 바꾼 별도 후보 **회색 윗면**으로 줄였다. 원본 프리셋, 연기의 기본값, 저장한 작업, 뭉게연기의 두 [그림 버전](BILLOW.md)은 그대로다.
 

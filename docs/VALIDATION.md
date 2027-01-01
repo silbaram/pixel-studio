@@ -1,6 +1,6 @@
 [문서 홈](README.md) · [버전별 검증 기록](archive/README.md#버전별-설계와-검증) · [현재 검사 명령](../README.md#개발-환경)
 
-이 문서는 v0.2~v0.4 당시의 검사 결과와 실행 환경을 기록한다. [v0.5 검사 결과](VALIDATION-V05.md)와 [이후 버전의 작업 및 검증](../plans/completed/README.md)은 별도로 관리한다.
+이 문서는 v0.2~v0.4 당시의 검사 결과와 실행 환경을 기록한다. [v0.5 검사 결과](VALIDATION-V05.md)와 [이후 버전의 작업 및 검증](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/README.md)은 별도로 관리한다.
 
 # 검증 기록 · 2026-11-05 · v0.2
 

@@ -1,6 +1,6 @@
 # 1.8.0 화풍 실험 결과
 
-[보관함](../README.md) · [현재 A 화풍](../../design-system/README.md) · [보류한 적용 범위](../../../plans/pending/1.8.0.md)
+[보관함](../README.md) · [현재 A 화풍](../../design-system/README.md) · [보류한 적용 범위](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/pending/1.8.0.md)
 
 ## 네 화풍 비교
 

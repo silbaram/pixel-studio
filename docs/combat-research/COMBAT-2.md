@@ -2,7 +2,7 @@
 
 [확정 규칙과 예시](index.html#combat)를 새 전투에 적용한다. 연사 개선 24장은 추가 감쇠 없는 2차 전체다. 입체 효과의 한 점 정렬·경로 분리·강제 대기·자유 조준 연결·추가 감쇠는 미채택이다. [2·3차 비교](combat-third.html)와 [후속 계측](COMBAT-3.md)을 함께 본다.
 
-[비교 화면](combat-pair.html) · [1차 화면](combat-lab.html) · [35종 사용 내역과 1차 측정](COMBAT.md) · [선정본과 결합표](../design-system/catalog.html#combine) · [후속 과제](../../plans/pending/README.md)
+[비교 화면](combat-pair.html) · [1차 화면](combat-lab.html) · [35종 사용 내역과 1차 측정](COMBAT.md) · [선정본과 결합표](../design-system/catalog.html#combine) · [후속 과제](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/pending/README.md)
 
 **먼저 볼 장면**　[시드 5 탑뷰 125번](combat-pair.html?view=zones&seed=5&angle=90&wall=1&mode=mono&frame=125)에서 장벽에 가리던 체력바를 보고, [시드 17 연사 45번](combat-pair.html?view=volley&seed=17&frame=45)에서 두 번째 탄을 확인한다. [시드 5 얼음 33번](combat-pair.html?view=signal&material=ice&delay=4&seed=5&frame=33)에서 한 장 전으로 되돌리면 판정과 화면의 차이가 보인다.
 
@@ -84,17 +84,17 @@ Chrome 1320×950, 기기 배율 1, 480×256 두 화면, 시드 5, 30fps 1배, �
 
 ## 재검증과 권고
 
-- 변경 전 [지문](../../qa/a-combat-baseline.json)과 [보존 검사](../../qa/a-combat-baseline.mjs)로 카탈로그 35종과 결합표, 네 시드의 35종 기본 예시 및 1차 12설정 전 구간 길이·색·알파·가산광을 대조했다. 일치했다. 단발·모닥불·횃불·화염방사기는 연기를 한 번만 합성하고 개선 24장·불바닥·장벽은 기존 구성 그대로다.
-- [회귀 검사](../../tests/a-combat-pair.test.mjs), [장면별 알파](../../qa/a-combat-trials.mjs), [분사 외곽](../../qa/a-combat-jet.mjs), [최종 화면 계측](../../qa/a-combat-screen.py), [Chrome 탐색·재생](../../qa/a-combat-pair-browser.py)에서 재현한다. Chrome은 기존 페이지와 왼쪽 10개 조건의 픽셀, 한 장 왕복, 조건 링크 재진입, 층 전환, 조준 이력, 반복·종료, 360px 폭과 데스크톱을 확인했다.
+- 변경 전 [지문](../../qa/a-style/a-combat-baseline.json)과 [보존 검사](../../qa/a-style/a-combat-baseline.mjs)로 카탈로그 35종과 결합표, 네 시드의 35종 기본 예시 및 1차 12설정 전 구간 길이·색·알파·가산광을 대조했다. 일치했다. 단발·모닥불·횃불·화염방사기는 연기를 한 번만 합성하고 개선 24장·불바닥·장벽은 기존 구성 그대로다.
+- [회귀 검사](../../tests/a-combat-pair.test.mjs), [장면별 알파](../../qa/a-style/a-combat-trials.mjs), [분사 외곽](../../qa/a-style/a-combat-jet.mjs), [최종 화면 계측](../../qa/a-style/a-combat-screen.py), [Chrome 탐색·재생](../../qa/a-style/a-combat-pair-browser.py)에서 재현한다. Chrome은 기존 페이지와 왼쪽 10개 조건의 픽셀, 한 장 왕복, 조건 링크 재진입, 층 전환, 조준 이력, 반복·종료, 360px 폭과 데스크톱을 확인했다.
 
 ```sh
-node qa/a-combat-baseline.mjs
+node qa/a-style/a-combat-baseline.mjs
 node --test "tests/a-*.test.mjs" tests/events.test.mjs tests/stage-combat.test.mjs
-node qa/a-combat-trials.mjs
-node qa/a-combat-jet.mjs
-python qa/a-combat-screen.py
-python qa/a-combat-pair-browser.py
-python qa/a-combat-pair-browser.py --timing
+node qa/a-style/a-combat-trials.mjs
+node qa/a-style/a-combat-jet.mjs
+python qa/a-style/a-combat-screen.py
+python qa/a-style/a-combat-pair-browser.py
+python qa/a-style/a-combat-pair-browser.py --timing
 ```
 
 **이식 전 우선순위**　잘못 대기한 취소·지연 정정과 짧은 예고 장의 표시 보장을 검증한다. 경로 분리와 회전부 두께, 화면 끝 처리 및 감쇠 실험은 선택 개선으로 둔다. 검토 대상은 연구용 조합과 표시이며 기준작 채택, 제품 이식, 실제 플레이어 및 외부 판별은 진행하지 않았다.

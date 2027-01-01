@@ -4,7 +4,7 @@
 
 ## 2-A 입력 고정
 
-2026-12-22의 작업 폴더에서 제품 소스가 바뀌기 전에 `src`, `studio`, `tools`, `upstream`, `vendor`, `package.json`과 필요한 기준표를 개인 scratch로 복사했다. 당시 HEAD는 `b5344f0f4f7e1af7a8c7b67d2902310d417e2f28`이다. 작업 폴더의 미커밋 문서 중 [계획](../../../plans/1.10.0.md)과 [요약](../../design-system/SUMMARY.md)을 판독 기준으로 삼았다. 동시 작업 중인 지면 연막은 입력에 없다.
+2026-12-22의 작업 폴더에서 제품 소스가 바뀌기 전에 `src`, `studio`, `tools`, `upstream`, `vendor`, `package.json`과 필요한 기준표를 개인 scratch로 복사했다. 당시 HEAD는 `b5344f0f4f7e1af7a8c7b67d2902310d417e2f28`이다. 작업 폴더의 미커밋 문서 중 [계획](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/1.10.0.md)과 [요약](../../design-system/SUMMARY.md)을 판독 기준으로 삼았다. 동시 작업 중인 지면 연막은 입력에 없다.
 
 재측정 전에 로컬 `artifacts/material-quality`의 측정 파일과 보고서, [기본 기준표](../../archive/design-system/BASELINE.csv), [연구 분류표](../CLASSIFICATION.csv)를 보존했다. 이전 JSON의 신호 보유 ID와 분류표의 네 재질을 교차해 72개를 먼저 추출했다. 재측정 뒤 [72개 표](before72.csv)와 ID·순서를 대조했다. 이 표는 기존 파일과 같은 해시를 확인한 원본 재검사 값으로 다시 내보낼 수 있다.
 

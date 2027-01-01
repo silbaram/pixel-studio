@@ -1,6 +1,6 @@
 # 얼음 가시와 눈보라 소용돌이 · 보완판
 
-[1차 검토판의 기록](ICE-BATCH-1.md) · [얼음 기준](SUMMARY.md#얼음) · [얼음 가시 원본 분석](../material-research/ICE-SPIKES.md) · [진행 상황](../../plans/TASKS.md#얼음-가시와-눈보라-소용돌이--보완판-선택-버전-확정)
+[1차 검토판의 기록](ICE-BATCH-1.md) · [얼음 기준](SUMMARY.md#얼음) · [얼음 가시 원본 분석](../material-research/ICE-SPIKES.md) · [진행 상황](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/TASKS.md#얼음-가시와-눈보라-소용돌이--보완판-선택-버전-확정)
 
 **2026년 12월 24일** · 같은 날 제작자가 두 보완판을 [선택 버전으로 확정했고](#제작자-판정) 25일에 [등록했다](#등록-전후). 원본이 기본값이고 직접 고를 때만 적용된다.
 

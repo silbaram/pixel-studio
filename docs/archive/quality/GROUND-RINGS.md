@@ -1,6 +1,6 @@
 # 지면 고리 프리셋 비교
 
-[개발계획](../../../plans/completed/v1.6.0/README.md) · [작업 기록](../../../plans/completed/v1.6.0/TASKS.md) · [비교 화면](../../../tools/ground-rings/index.html) · [프리셋 정의](../../../src/effects/ground-ring-presets.js)
+[개발계획](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/v1.6.0/README.md) · [작업 기록](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/v1.6.0/TASKS.md) · [비교 화면](../../../tools/ground-rings/index.html) · [프리셋 정의](../../../src/effects/ground-ring-presets.js)
 
 ## 판정 · 2026년 12월 15일
 

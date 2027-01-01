@@ -1,6 +1,6 @@
 # A 화풍 디자인 시스템 · 하이 디테일
 
-[문서 홈](../README.md) · [A 화풍 기준작 35종 재생](catalog.html) · [한 쪽 요약](SUMMARY.md) · [공통 작화 원칙](COMMON.md) · [제작 양식](WORKSHEET.md) · [검증 계획](../../plans/completed/v1.9.0/README.md#a-화풍-검증-계획)
+[문서 홈](../README.md) · [A 화풍 기준작 35종 재생](catalog.html) · [한 쪽 요약](SUMMARY.md) · [공통 작화 원칙](COMMON.md) · [제작 양식](WORKSHEET.md) · [검증 계획](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/v1.9.0/README.md#a-화풍-검증-계획)
 
 **제작 기준**　[다섯 작화 원칙](COMMON.md)으로 형태와 세부, 색과 빛, 강약과 변화, 주변 반응, 소멸과 여운을 정한다. [기준작 35종](#기준작과-적용-범위)에서 같은 재질과 역할을 고르고, 불과 연기를 함께 쓰면 [결합표](catalog.html#combine)를 적용한다.
 
@@ -54,7 +54,7 @@
 
 **밝기와 방향**　전투와 환경이 겹칠 때는 타격점이 먼저 읽히게 하고, 환경 열원은 그 아래로, 남은 불티·연기의 초점은 더 좁게 둔다. 연막의 의도된 시야 차단은 별도로 본다. 열원에서 분리된 흔적은 방향 전환이나 소화 뒤에도 관성을 이어받는다. 위의 장수·명도·밀도는 해당 기준작에서 관찰한 값이다.
 
-**검증 경계**　아래 [가이드 검사](../../qa/a-catalog-browser.py)와 [원본 프레임 검사](../../tests/a-catalog.test.mjs)는 연구 화면을 다룬다. 저장된 작업·편집기·게임 엔진에는 적용하지 않았다. [불바닥의 불결 보완 2차](contrast.html?view=floor&step=second&angle=45&range=focus)와 [가시 예고 보완 3차의 구분선 조정안](contrast.html?view=spikes&step=seam&seed=53&angle=62&mode=color&backdrop=light&range=focus)을 채택했다. [관찰과 측정값](CONTRAST.md)을 기존 승인과 구분한다. [투사체 기준작 8종](projectiles.html?view=guide)은 직선과 굽이에서 같은 작화를 쓴다. [번개 취소](projectiles.html?view=recall)와 [얼음 명중](projectiles.html?view=shatter), [번개 명중](projectiles.html?view=bolt)은 기본 비교의 오른쪽 2차를 채택했다. [번개 명중 중심광 비교](projectiles.html?view=core&route=bend&seed=5&frame=43)에서는 왼쪽이 같은 [기준작](PROJECTILES.md)이다. 이동 연기는 도착 시각을 알고 그린 예시이고 화염방사기는 고정 조준을 쓴다. [실제 입력과 가림](../combat-research/README.md), [외부 재질 판별](../../plans/pending/README.md#진행-중인-재질-연구)은 구분한다.
+**검증 경계**　아래 [가이드 검사](../../qa/a-style/a-catalog-browser.py)와 [원본 프레임 검사](../../tests/a-catalog.test.mjs)는 연구 화면을 다룬다. 저장된 작업·편집기·게임 엔진에는 적용하지 않았다. [불바닥의 불결 보완 2차](contrast.html?view=floor&step=second&angle=45&range=focus)와 [가시 예고 보완 3차의 구분선 조정안](contrast.html?view=spikes&step=seam&seed=53&angle=62&mode=color&backdrop=light&range=focus)을 채택했다. [관찰과 측정값](CONTRAST.md)을 기존 승인과 구분한다. [투사체 기준작 8종](projectiles.html?view=guide)은 직선과 굽이에서 같은 작화를 쓴다. [번개 취소](projectiles.html?view=recall)와 [얼음 명중](projectiles.html?view=shatter), [번개 명중](projectiles.html?view=bolt)은 기본 비교의 오른쪽 2차를 채택했다. [번개 명중 중심광 비교](projectiles.html?view=core&route=bend&seed=5&frame=43)에서는 왼쪽이 같은 [기준작](PROJECTILES.md)이다. 이동 연기는 도착 시각을 알고 그린 예시이고 화염방사기는 고정 조준을 쓴다. [실제 입력과 가림](../combat-research/README.md), [외부 재질 판별](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/pending/README.md#진행-중인-재질-연구)은 구분한다.
 
 ## 재질별 제작 기준
 
@@ -182,7 +182,7 @@
 
 **시점과 접지**　지면의 위험 범위와 불길의 높이를 나눠 본다. 불바닥과 장벽은 위에서 볼수록 불길과 입자 높이가 줄어도 면과 선의 경계가 남아야 한다. 모닥불 1차는 접지와 반사광에만 시점을 반영한다. 2차는 불길과 불티·연기 위치도 투영한다. 기준작은 60°를 넘으면 둥근 숯과 불길의 밑동을 잇고 연기를 위로 흩는다. 공중 폭발의 연기는 바닥에 맞춰 평평하게 자르지 않는다.
 
-**검증과 이식 범위**　[예시 검사](../../tests/a-fire-guide.test.mjs)는 승인한 12개 예시의 색·가산광 버퍼를 원래 연구 함수와 대조한다. [모닥불 검사](../../tests/a-fire-hearth-top.test.mjs)는 유지와 소화의 등록 전 기록도 확인한다. [Chrome 검사](../../qa/a-fire-guide-browser.py)는 통합 재생과 상세 화면의 합성 결과, 기존 링크와 다른 재질로의 이동을 확인한다. [통합 검증 기록](../../plans/completed/v1.9.0/TASKS.md#불-재질-가이드-통합)에 검사 조건을 남겼다. 실제 게임의 연사 간격과 합성 순서, 표적 가림은 별도로 확인해야 한다. 편집기·게임 엔진에는 적용하지 않았다.
+**검증과 이식 범위**　[예시 검사](../../tests/a-fire-guide.test.mjs)는 승인한 12개 예시의 색·가산광 버퍼를 원래 연구 함수와 대조한다. [모닥불 검사](../../tests/a-fire-hearth-top.test.mjs)는 유지와 소화의 등록 전 기록도 확인한다. [Chrome 검사](../../qa/a-style/a-fire-guide-browser.py)는 통합 재생과 상세 화면의 합성 결과, 기존 링크와 다른 재질로의 이동을 확인한다. [통합 검증 기록](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/v1.9.0/TASKS.md#불-재질-가이드-통합)에 검사 조건을 남겼다. 실제 게임의 연사 간격과 합성 순서, 표적 가림은 별도로 확인해야 한다. 편집기·게임 엔진에는 적용하지 않았다.
 
 #### 화염방사기
 

@@ -554,7 +554,7 @@ Node.js 20 이상에서 프로젝트 루트를 열고 아래 명령을 실행합
 
 | 찾는 내용 | 위치 |
 | --- | --- |
-| 사용 안내, 개발계획과 검증 기록 | [문서](docs/README.md) · [진행 상황](plans/TASKS.md) · [버전별 기록](plans/completed/README.md) |
+| 사용 안내, 개발계획과 검증 기록 | [문서](docs/README.md) · [진행 상황](plans/TASKS.md) · [버전별 기록](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/README.md) |
 | 홈과 기본 메뉴 | [`index.html`](index.html) · [`studio/navigation.js`](studio/navigation.js) |
 | 각 편집기 및 구성요소 안내 화면 | [`pages/`](pages/) |
 | 고급 효과 편집기의 타임라인, 곡선, 이벤트 미리보기 | `studio/advanced/` |

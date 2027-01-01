@@ -1,6 +1,6 @@
 # 5단계 · 재질과 형태의 연결
 
-[조합 화면 열기](../../../tools/material-research/combinations/index.html) · [4단계 결정](README.md#3차-판별) · [개발계획](../../../plans/completed/v1.9.0/README.md)
+[조합 화면 열기](../../../tools/material-research/combinations/index.html) · [4단계 결정](README.md#3차-판별) · [개발계획](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/v1.9.0/README.md)
 
 2026년 12월 17일 · **연구용 조합 규격과 검증**. 불·얼음·연기의 제품 원본을 유지한다. 네 재질에 대해 같은 구체·잔상·폭발의 기준점을 사용할 수 있는지 시험했다. 기존 스킬과 저장 파일은 변경하지 않는다.
 

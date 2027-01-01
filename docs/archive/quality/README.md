@@ -1,6 +1,6 @@
 # 1.5.0 재료 품질 기준과 개선 순서
 
-[개발계획](../../../plans/completed/v1.5.0/README.md) · [작업 목록](../../../plans/completed/v1.5.0/TASKS.md) · [재료 1,890개 측정표](Original.csv) · [원본 분해 방법](../../material-audit/README.md)
+[개발계획](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/v1.5.0/README.md) · [작업 목록](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/v1.5.0/TASKS.md) · [재료 1,890개 측정표](Original.csv) · [원본 분해 방법](../../material-audit/README.md)
 
 [자료 보관함](../README.md) · [현재 A 화풍](../../design-system/README.md)
 

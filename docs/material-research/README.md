@@ -1,10 +1,10 @@
 # 재질별 VFX 연구
 
-[문서 홈](../README.md) · [현재 A 화풍](../design-system/README.md) · [개발계획](../../plans/completed/v1.9.0/README.md) · [이전 실험과 판별 기록](../archive/material-research/README.md)
+[문서 홈](../README.md) · [현재 A 화풍](../design-system/README.md) · [개발계획](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/v1.9.0/README.md) · [이전 실험과 판별 기록](../archive/material-research/README.md)
 
 ## 현재 연구
 
-[원본 재료 조사](../material-audit/README.md)는 재료가 어떻게 나뉘는지, 이 연구는 각 재질을 어떤 움직임으로 구별하는지 다룬다. 제작에 쓸 예시는 [A 화풍 기준작 35종](../design-system/catalog.html)에서 찾는다. [5-4 제작자 점검](../archive/material-research/ROUND5.md)과 [외부 참여자 판별 대기](../../plans/pending/README.md#진행-중인-재질-연구)를 구분한다.
+[원본 재료 조사](../material-audit/README.md)는 재료가 어떻게 나뉘는지, 이 연구는 각 재질을 어떤 움직임으로 구별하는지 다룬다. 제작에 쓸 예시는 [A 화풍 기준작 35종](../design-system/catalog.html)에서 찾는다. [5-4 제작자 점검](../archive/material-research/ROUND5.md)과 [외부 참여자 판별 대기](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/pending/README.md#진행-중인-재질-연구)를 구분한다.
 
 | 목적 | 문서와 화면 |
 | --- | --- |

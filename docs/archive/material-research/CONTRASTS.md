@@ -1,6 +1,6 @@
 # 5-3 · 재질을 알아보게 하는 움직임 비교
 
-2026년 12월 17일 · [비교 화면](../../../tools/material-research/combinations/compare.html) · [조합별 가설 12개](hypotheses/README.md) · [개발계획](../../../plans/completed/v1.9.0/README.md)
+2026년 12월 17일 · [비교 화면](../../../tools/material-research/combinations/compare.html) · [조합별 가설 12개](hypotheses/README.md) · [개발계획](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/v1.9.0/README.md)
 
 - **배운 점** · 1배 흑백의 연속 프레임에서 얼음은 파편이 떨어지는 위치, 전기는 다시 밝아지는 시점, 연기는 떠오르는 거리가 달라졌다. 불은 B에서 불티까지 몸체 쪽으로 모인다. C에서는 외곽과 불티가 원래 방향을 유지해 안쪽 변화가 덜 눈에 띈다.
 - **한계** · 제작 중 화면 검토와 수치 검사까지 진행했다. 재질을 맞히는 데 어떤 단서가 필요한지, 어느 쪽이 더 자연스러운지는 미확인이다. 제품 재료와 저장 파일은 유지했다.

@@ -1,6 +1,6 @@
 # 5-1 · 불·얼음·전기·연기 외부 레퍼런스 조사
 
-2026년 12월 17일 · 1차 조사 · [5-2 조합별 가설](../archive/material-research/hypotheses/README.md) · [추가 조사와 프레임 기록](PIXEL-MOTION.md) · [개발계획](../../plans/completed/v1.9.0/README.md) · [게임과 제작 사례 관찰](REFERENCE-CASES.md) · [조합 규격](../archive/material-research/COMBINATIONS.md) · [연구 기록 양식](TEMPLATE.md)
+2026년 12월 17일 · 1차 조사 · [5-2 조합별 가설](../archive/material-research/hypotheses/README.md) · [추가 조사와 프레임 기록](PIXEL-MOTION.md) · [개발계획](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/v1.9.0/README.md) · [게임과 제작 사례 관찰](REFERENCE-CASES.md) · [조합 규격](../archive/material-research/COMBINATIONS.md) · [연구 기록 양식](TEMPLATE.md)
 
 - **배운 점** · 불과 연기는 함께 떠오를 수 있고, 얼음과 번개는 모두 날카롭게 갈라질 수 있다. 다음에는 끝이 어떻게 변하는지, 갈라진 뒤 무엇이 남는지 비교한다.
 - **한계** · 자연현상, 작가의 표현법, 게임 제작 의도와 화면 관찰은 서로 다른 근거다. 우리 게임 크기에서 사람이 실제로 무엇을 알아보는지는 아직 측정하지 않았다.
@@ -103,4 +103,4 @@
 
 차이가 보이는데도 재질을 맞히면 나머지 움직임이나 정지 윤곽의 도움을 받았을 수 있다. 정지·재생 대조와 다른 단서의 영향을 확인하기 전에는 어느 쪽이 필수라고 결론 내리지 않는다. 차이 자체를 못 본 경우에는 먼저 표시 크기와 변경 구간부터 확인한다.
 
-선택지 외의 설명은 자유 의견으로 보존한다. 정지·재생, 흑백·색 복원, 동일 영상·큰 변화 확인용의 순서는 [외부 판별 계획](../../plans/pending/1.9.0.md#5-4--외부-참여자-판별)에서 관리한다. 같은 이름으로 불려도 움직임이 어색할 수 있어 식별·자연스러움·선호·명중 시점은 따로 기록한다.
+선택지 외의 설명은 자유 의견으로 보존한다. 정지·재생, 흑백·색 복원, 동일 영상·큰 변화 확인용의 순서는 [외부 판별 계획](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/pending/1.9.0.md#5-4--외부-참여자-판별)에서 관리한다. 같은 이름으로 불려도 움직임이 어색할 수 있어 식별·자연스러움·선호·명중 시점은 따로 기록한다.

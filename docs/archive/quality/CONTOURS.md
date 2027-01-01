@@ -1,6 +1,6 @@
 # 선·파동·파편 보완
 
-[진행 기록](../../../plans/completed/v1.5.0/TASKS.md) · [전체 1,890개 판정표](REVIEW.csv) · [비교와 저장](ENHANCED.md)
+[진행 기록](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/v1.5.0/TASKS.md) · [전체 1,890개 판정표](REVIEW.csv) · [비교와 저장](ENHANCED.md)
 
 ## 비교 방법
 
