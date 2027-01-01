@@ -1,6 +1,14 @@
 # Pixel VFX Studio
 
-Pixel VFX Studio는 코드로 2D 픽셀 효과를 만들고 게임용으로 내보내는 독립 작업실입니다. Ferrum2D 연동은 선택 사항입니다.
+**[English README](README.en.md)** · [English demo](beta/en.html) · [Quick start](docs/QUICK-START-EN.html) · [Watch the English reel](beta/art/ice-en.mp4)
+
+빛과 파편을 겹쳐 2D 픽셀 스킬을 만들고, 전투에서 확인한 뒤 게임용으로 내보내는 PC 작업실입니다. Ferrum2D 연동은 선택 사항입니다.
+
+**[설치 없이 체험하는 법](beta/README.md)** · [첫 타격 만들기](#개발판에서-시작하기) · [스킬 5종과 편집 전후 영상 21.5초](beta/art/ice.mp4) · [이용 조건](beta/README.md#이용-조건)
+
+GitHub의 **Code → Download ZIP**으로 받아 압축을 풀고 `beta/index.html`을 PC 브라우저에서 여세요. 쇼케이스와 전투 체험에는 가입, API 키, 로컬 서버가 필요 없습니다.
+
+[![빙결 파쇄와 다섯 스킬을 선택하는 Pixel Studio 체험 화면](beta/art/showcase.png)](beta/README.md)
 
 | 지금 하려는 일 | 여기서 시작하세요 |
 | --- | --- |
@@ -35,7 +43,7 @@ ZIP으로 받았다면 새 폴더에 압축을 모두 푸세요. 업데이트 �
 
 ## 재료와 디자인 시스템
 
-[A 화풍 기준작 35종 검색·비교](docs/design-system/catalog.html) · [공통 작화 원칙](docs/design-system/index.html) · [불·연기 결합표](docs/design-system/catalog.html#combine) · [디자인 시스템 안내](docs/design-system/README.md) · [개발계획](plans/README.md)
+[A 화풍 기준작 35종 검색·비교](docs/design-system/catalog.html) · [공통 작화 원칙](docs/design-system/index.html) · [불·연기 결합표](docs/design-system/catalog.html#combine) · [디자인 시스템 안내](docs/design-system/README.md)
 
 [전투 통합 연구](docs/combat-research/index.html)에서는 효과와 유닛을 함께 볼 때의 [합성 순서](docs/combat-research/index.html#combat), 충돌 신호와 재생 부하를 별도로 검증합니다.
 
@@ -175,7 +183,7 @@ ZIP으로 받았다면 새 폴더에 압축을 모두 푸세요. 업데이트 �
 
 ## 자유 레이어에서 VFX 만들기
 
-[VFX 제작](pages/easy.html?layers=1)과 [스킬 제작](pages/easy.html)은 자동 저장 공간과 복구본이 분리됩니다. Windows 1.2.0부터 자유 레이어 작업을 지원합니다. [개발 계획 및 검증 상태](plans/TASKS.md)
+[VFX 제작](pages/easy.html?layers=1)과 [스킬 제작](pages/easy.html)은 자동 저장 공간과 복구본이 분리됩니다. Windows 1.2.0부터 자유 레이어 작업을 지원합니다. [검증 방법](docs/VALIDATION.md)
 
 1. **개별 재료**에서 ‘불꽃’을 검색해 미리 보고 **＋ 레이어 추가**를 누르세요. ‘연기’도 같은 방식으로 추가하세요. **선택 레이어 교체**는 현재 레이어의 재료를 바꿉니다. 여러 재료나 저장한 묶음은 **여러 개 선택 · 내 묶음**에서 찾으세요.
 2. 타임라인에서 연기를 선택하고 **레이어 속성 → 시작을 늦추기 (초)**에 `0.12`를 입력한 뒤 **전체 재생**을 누르세요. 막대 가운데를 끌면 시작 시간이, 양끝을 끌면 길이가 바뀝니다. **↓ 앞으로**, **↑ 뒤로**로 겹치는 순서를 바꿉니다. 아래쪽 레이어가 앞에 그려집니다.
@@ -554,7 +562,7 @@ Node.js 20 이상에서 프로젝트 루트를 열고 아래 명령을 실행합
 
 | 찾는 내용 | 위치 |
 | --- | --- |
-| 사용 안내, 개발계획과 검증 기록 | [문서](docs/README.md) · [진행 상황](plans/TASKS.md) · [버전별 기록](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/README.md) |
+| 사용 안내와 검증 기록 | [문서](docs/README.md) · [체험판](beta/README.md) · [변경 이력](CHANGELOG.md) |
 | 홈과 기본 메뉴 | [`index.html`](index.html) · [`studio/navigation.js`](studio/navigation.js) |
 | 각 편집기 및 구성요소 안내 화면 | [`pages/`](pages/) |
 | 고급 효과 편집기의 타임라인, 곡선, 이벤트 미리보기 | `studio/advanced/` |

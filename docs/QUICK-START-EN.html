@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick start · Pixel Studio</title>
+  <meta name="description" content="Try pixel combat effects offline, launch Pixel Studio and save your first hit effect using the Korean editing controls.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../studio/home.css">
+</head>
+<body>
+  <header class="masthead"><div class="bar"><a class="brand" href="../beta/en.html"><span class="brand-mark" aria-hidden="true">✳</span>Pixel Studio</a><a class="guide" href="QUICK-START-KO.html" lang="ko">한국어 안내 →</a></div></header>
+  <main class="delivery-guide">
+    <h1>Make your first pixel hit</h1>
+    <p>On GitHub, select <strong>Code → Download ZIP</strong> and extract the whole folder. The demo runs offline on a desktop. The full editor runs on your PC and uses Korean labels.</p>
+    <nav aria-label="Quick start"><a href="#demo">Try the demo</a><a href="#launch">Launch Studio</a><a href="#first-hit">Save and reopen</a></nav>
+    <section id="demo">
+      <h2>Try it without installing anything</h2>
+      <p>Open <a href="../beta/en.html">beta/en.html</a> in Chrome or Edge. Choose <strong>Frost Shatter → Tune an attack</strong>. Switch from Long and Light to Short and Heavy. Select <strong>Jump to hit</strong> to see the strike move from frame 34 to frame 20. Use the arrow keys on the scrubber for individual frames.</p>
+      <p>Press Play if you prefer reduced motion. The demo uses pre-rendered takes and never saves to the editor. <a href="../beta/en.html#film">Watch the comparison</a> or <a href="../beta/en.html#rights">check usage terms</a>.</p>
+    </section>
+    <section id="launch">
+      <h2>Launch the full editor</h2>
+      <p>For a source download, install Node.js 20 or later. Open a terminal in the folder containing <code>package.json</code> and run <code>npm run dev</code>. On Windows you can also double-click <code>01-START-WINDOWS.cmd</code>. Keep the terminal open and use the home address it prints.</p>
+      <p>If you opened this guide as a file, start the next step in that running Studio tab. Your browser keeps local work by profile and address.</p>
+    </section>
+    <section id="first-hit">
+      <h2>Add one layer, save and reopen</h2>
+      <ol>
+        <li>Choose <strong lang="ko">VFX 제작</strong> (Create VFX). If you see existing work, first click <strong lang="ko">작업 파일 저장</strong> (Save project) to keep a copy.</li>
+        <li>Open <strong lang="ko">완성 효과</strong> (Effects). Search for <code>hit-spark</code> and click the <strong lang="ko">타격 불꽃</strong> (Hit Spark) card. Select <strong lang="ko">＋ 레이어 추가</strong> (Add layer) once.</li>
+        <li>The first layer plays automatically. If paused, click <strong lang="ko">전체 재생</strong> (Play all). Choose <strong lang="ko">작업 파일 저장</strong> to download the editable <code>.guided.json</code> file.</li>
+        <li>Choose <strong lang="ko">열기</strong> (Open) and select the file. Click <strong lang="ko">확인</strong> (Confirm) only if you are ready to replace the current scene. Check the layer and play it again.</li>
+      </ol>
+      <p>The showcase uses a separate <code>.signature.json</code> format. Its examples are not Studio presets. For more options, see the <a href="../README.en.md">English overview</a> or the <a href="STUDIO-GUIDE.md">Studio guide (Korean)</a>.</p>
+    </section>
+  </main>
+</body>
+</html>

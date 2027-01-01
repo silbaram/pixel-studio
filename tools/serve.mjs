@@ -1,5 +1,7 @@
 import http from 'node:http';
+import {createReadStream} from 'node:fs';
 import {readFile,stat} from 'node:fs/promises';
+import {pipeline} from 'node:stream/promises';
 import {resolve,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
@@ -13,10 +15,36 @@ const host=process.env.HOST??'127.0.0.1';
 const version=JSON.parse(await readFile(resolve(root,'package.json'),'utf8')).version;
 const workspace=createHash('sha256').update(root+'\n'+version).digest('hex');
 const identityPath='/.well-known/pixel-studio';
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.md':'text/plain; charset=utf-8'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.mp4':'video/mp4','.md':'text/plain; charset=utf-8'};
 const legacyPages=new Set(['/advanced.html','/components.html','/easy.html','/guided.html','/particles.html','/recipe.html']);
 // Editors that read a bundled asset: the skeleton JSON or the game ZIP's character guide.
 const localAssetPages=new Set(['/pages/skeleton.html','/pages/particles.html','/pages/easy.html','/pages/combat.html']);
+
+async function sendVideo(req,res,file,size,headers) {
+  headers['Accept-Ranges']='bytes';
+  headers['Content-Length']=size;
+  // Range applies to GET only. Without validators we cannot honor If-Range.
+  if(req.method==='HEAD'){res.writeHead(200,headers).end();return;}
+  const range=req.headers['if-range']===undefined && /^bytes=(\d*)-(\d*)$/i.exec(req.headers.range??'');
+  let start=0,end=size-1,status=200;
+  // Ignore malformed or multi-range requests and send the complete representation.
+  if(range && (range[1]||range[2])) {
+    const [,first,last]=range;
+    start=first ? Number(first) : Math.max(0,size-Number(last));
+    if(first && last)end=Math.min(end,Number(last));
+    if(start>=size || end<start) {
+      res.writeHead(416,{...headers,'Content-Range':'bytes */'+size,'Content-Length':0}).end();
+      return;
+    }
+    status=206;
+    headers['Content-Range']='bytes '+start+'-'+end+'/'+size;
+    headers['Content-Length']=end-start+1;
+  }
+  res.writeHead(status,headers);
+  if(!size){res.end();return;}
+  await pipeline(createReadStream(file,{start,end}),res);
+}
+
 // Takes the key of the model out of the environment before anything is started from here.
 const ai=createAi(process.env);
 const server=http.createServer(async(req,res)=>{
@@ -35,10 +63,21 @@ const server=http.createServer(async(req,res)=>{
   if(pathname==='/api/mcp'){await studioRelay(req,res);return;}
   const file=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
   if(!file.startsWith(root+sep)||file.slice(root.length+1).split(sep).some(part=>part.startsWith('.'))) {res.writeHead(403);res.end('Forbidden');return;}
-  if(!(await stat(file)).isFile())throw new Error('Not a file');
+  const info=await stat(file);
+  if(!info.isFile())throw new Error('Not a file');
   const connectSrc = localAssetPages.has(pathname) ? "'self'" : "'none'";
-  res.writeHead(200,{'Content-Type':types[extname(file)]??(file.endsWith(sep+'LICENSE')?'text/plain; charset=utf-8':'application/octet-stream'),'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':`default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; connect-src ${connectSrc}; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`});res.end(await readFile(file));
- }catch {if(!res.headersSent)res.writeHead(404);res.end('Not found');}
+  const headers={'Content-Type':types[extname(file)]??(file.endsWith(sep+'LICENSE')?'text/plain; charset=utf-8':'application/octet-stream'),'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':`default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; connect-src ${connectSrc}; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`};
+  if(extname(file)==='.mp4' && (req.method==='GET'||req.method==='HEAD')){
+    await sendVideo(req,res,file,info.size,headers);
+    return;
+  }
+  const body=await readFile(file);
+  res.writeHead(200,headers).end(body);
+ }catch {
+  if(res.destroyed)return;
+  if(res.headersSent){res.destroy();return;}
+  res.writeHead(404).end('Not found');
+ }
 });
 function address(portNumber) {
   return 'http://'+(host.includes(':')?'['+host+']':host)+':'+portNumber+'/';

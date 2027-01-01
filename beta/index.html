@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixel Studio · 픽셀 전투 이펙트</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill='%238aeaff' d='M6 0h2v3h2v1h1v2h3v2h-3v2h-1v1H8v3H6v-3H4v-1H3V8H0V6h3V4h1V3h2z'/%3E%3C/svg%3E">
+  <meta name="description" content="빙결 파쇄부터 운석 낙하까지, 다섯 픽셀 스킬의 속도와 충격을 PC에서 설치 없이 바꿔 보세요.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="alternate" hreflang="en" href="en.html">
+  <link rel="preload" as="image" href="art/ice-cover.png">
+  <script defer src="art/frames.js"></script>
+  <script defer src="show.js"></script>
+</head>
+<body id="top">
+<header>
+  <div class="wrap bar">
+    <a href="#top" class="brand" lang="en"><svg width="26" height="26" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M6 0h2v3h2v1h1v2h3v2h-3v2h-1v1H8v3H6v-3H4v-1H3V8H0V6h3V4h1V3h2z"/></svg>Pixel Studio</a>
+    <nav aria-label="페이지 탐색"><a href="#gallery">쇼케이스</a><a href="#lab">웹 체험</a><a href="#film">시연 영상</a><a href="#guide">빠른 시작</a><a href="#rights">이용 안내</a></nav>
+    <div class="languages"><span class="badge">PC BETA</span><strong>한국어</strong> / <a data-language href="en.html" lang="en" hreflang="en">English</a></div>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>효과 재생과 체험에는 자바스크립트가 필요합니다.</noscript>
+  <section id="gallery" aria-label="스킬 쇼케이스">
+    <div id="lab">
+      <div class="intro">
+        <div><h1>픽셀로 만드는 <em>한 방의 타격감</em></h1>
+        <p>픽셀 전투 이펙트 작업실에서 만든 다섯 가지 스킬을 만나보세요.</p></div>
+        <div class="actions"><a href="#film" class="ghost">▶　시연 영상</a><a href="#lab" class="primary" id="try">직접 바꿔보기　↗</a></div>
+      </div>
+      <div class="workspace">
+        <div class="player">
+          <div class="scene">
+            <img id="poster" src="art/ice-cover.png" alt="빙결 파쇄가 표적을 뚫고 지나가는 순간">
+            <canvas id="screen" role="img" aria-label="스킬 전투 장면"></canvas>
+            <div id="message" role="status"></div>
+          </div>
+          <div class="transport">
+            <button id="play" aria-label="재생">▶</button>
+            <button id="restart" aria-label="처음부터 재생" title="처음부터 재생">↺</button>
+            <input type="range" id="frame" aria-label="재생 프레임" min="0" max="95" value="27">
+            <output id="time" aria-live="off"></output>
+            <button id="hit">명중 보기</button>
+          </div>
+        </div>
+        <aside id="controls" hidden aria-label="웹 체험">
+          <h2 id="name"></h2>
+          <fieldset><legend>시전 시간</legend><div id="wind"></div></fieldset>
+          <fieldset><legend>타격 강도</legend><div id="power"></div></fieldset>
+          <p id="values" aria-live="polite"></p>
+          <button id="reset">기본값으로 되돌리기</button>
+        </aside>
+      </div>
+      <div id="choices" role="group" aria-label="스킬 선택"></div>
+      <p id="note"></p>
+    </div>
+  </section>
+  <section id="film" class="block">
+    <div class="heading"><div><p class="kicker">시연 영상</p><h2>한 번의 시전, 두 가지 타격감</h2></div>
+      <div class="film-links"><a data-language href="en.html#film" lang="en" hreflang="en">English</a><a href="art/ice.mp4" download>MP4 내려받기 ↓</a></div>
+    </div>
+    <video controls playsinline preload="none" poster="art/ice-poster.png" aria-label="다섯 가지 스킬과 빙결 파쇄의 조절 전후" src="art/ice.mp4"></video>
+    <p>21.5초 · 무음 · 30fps　빙결 파쇄, 화염 폭렬탄, 연속 베기, 운석 낙하, 뇌격을 차례로 재생합니다. 마지막에는 빙결 파쇄의 시전 시간과 파편, 반동을 바꿔 봅니다.</p>
+    <a class="primary" href="#lab" id="iceDemo">빙결 파쇄 체험하기　↗</a>
+  </section>
+  <section class="block" id="guide">
+    <p class="kicker">빠른 시작</p>
+    <h2>체험에서 내 게임까지</h2>
+    <div class="steps">
+      <article><h3>스킬의 리듬 바꾸기</h3><p>웹 체험에서 시전 시간을 바꾸고, 명중 보기로 타격 순간을 확인하세요. 조절한 값은 이 페이지에서만 유지됩니다.</p><a href="#lab">선택한 스킬로 체험 →</a></article>
+      <article><h3>작업실에서 만들기</h3><p>전체 소스를 받은 뒤 Node.js 20 이상에서 <code>npm run dev</code>로 실행하세요. VFX 제작에서 타격 불꽃을 추가하고 작업 파일과 게임용 시트를 저장하세요.</p><a href="../docs/QUICK-START-KO.html#first-hit">저장과 다시 열기 →</a></article>
+      <article><h3>AI와 함께 편집하기</h3><p>작업실의 AI 초안 기능이나 MCP를 연결한 대화에서 시작할 수 있습니다. 제안을 미리 보고 원하는 안만 직접 적용하세요.</p><a href="../docs/MCP-SETUP.md">MCP 연결 안내 →</a></article>
+    </div>
+    <details><summary>별도 제작 사례 · MCP로 얼음 파편만 수정하기</summary>
+      <p>실제 작업실에서 빛무리와 충격파, 얼음 파편으로 만든 초안을 확인하고 적용했습니다. 다른 층은 유지한 채 파편을 사방으로 퍼지는 모양에서 앞으로 뻗는 모양으로 바꾸고 크기를 1.45배로 키웠습니다. 두 안을 전투 화면에서 제작 기준 8프레임에 맞춰 비교했습니다.</p>
+      <p>위 다섯 스킬은 따로 연출한 체험용 작품입니다. MCP로 자동 생성하거나 정식 목록에 등록한 효과가 아닙니다. 전용 .signature.json과 작업실의 .guided.json은 서로 호환되지 않습니다.</p>
+      <a href="../docs/MCP.md#전투와-시안-선택">전투 비교 방법 →</a>
+    </details>
+  </section>
+  <section id="rights" class="block">
+    <p class="kicker">이용 안내</p>
+    <h2>어디까지 사용할 수 있나요?</h2>
+    <dl>
+      <dt>도구와 문서</dt><dd>저장소의 <a href="../LICENSE">MIT 라이선스</a>는 해당 소프트웨어의 상업적 사용, 수정과 판매를 허용합니다. 복사본이나 상당 부분을 배포할 때 저작권 및 허가 고지를 포함하세요. 보증 없이 제공됩니다. <a href="https://opensource.org/license/mit">MIT 원문</a></dd>
+      <dt>기본 제공 자료</dt><dd><a href="../upstream/LICENSE">원본</a>과 <a href="../vendor/pixelfx/LICENSE">PixelFX</a>의 라이선스 및 <a href="../upstream/NOTICE.md">원본 고지</a>와 <a href="../vendor/pixelfx/NOTICE.md">PixelFX 고지</a>를 확인하세요. Sprite Fusion과 Hollow Crown 기반 코드의 고지를 보존하세요. 고지에 언급된 Patch Pixel 글꼴은 MIT 대상에서 제외됩니다.</dd>
+      <dt>직접 만든 결과물</dt><dd>본인이 권리를 가진 창작 부분과 포함된 원본 자료를 구분하세요. 렌더한 PNG·시트·영상의 상업 이용과 표시 의무, 원본 재료의 재판매에 대한 일괄 정책은 미확정입니다. 배포 전 프로젝트 소유자의 안내와 해당 권리자의 조건을 확인하세요. 출력에 코드가 포함되면 그 코드의 조건도 적용됩니다.</dd>
+      <dt>외부 자료와 AI</dt><dd>추가한 캐릭터·이미지·글꼴·AI 생성물은 각 권리자와 서비스의 이용 조건을 따릅니다. 상업 이용, 수정, 재배포 및 출처 표시 조건을 별도로 확인하세요.</dd>
+    </dl>
+  </section>
+</main>
+<footer class="wrap"><strong>Pixel Studio</strong><a data-language href="en.html" lang="en" hreflang="en">English</a><a href="#top">처음으로 ↑</a></footer>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>대표 스킬 연습장 · Pixel Studio</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./player.js"></script>
+</head>
+<body>
+<header>
+  <h1><i></i>PIXEL STUDIO <span>스킬 연습장</span></h1>
+  <button id="compare" aria-pressed="false">◫　기준판과 비교</button>
+  <button id="edit">시안 편집 · 내보내기</button>
+</header>
+<main>
+  <nav id="skills" aria-label="대표 스킬"></nav>
+  <section id="stage" aria-label="전투 재생">
+    <article id="ref" hidden><div><b>기준판</b><span id="original"></span><output id="oldTime"></output></div><canvas></canvas></article>
+    <article id="draft"><div><b>새 연출</b><span id="name"></span><output id="newTime"></output></div><canvas></canvas></article>
+    <div id="loading" role="status">그리는 중…</div>
+  </section>
+  <div class="detail"><span id="note"></span><span id="rate">30 FPS</span></div>
+  <section class="transport" aria-label="재생 조절">
+    <div class="track"><input type="range" id="scrub" value="0" min="0" max="1" aria-label="프레임 탐색"><div id="ticks"></div></div>
+    <div class="bar">
+      <button id="home" title="처음부터 재생 (Home)">처음부터</button>
+      <button id="prev" title="이전 프레임 (←)" aria-label="이전 프레임">◀│</button>
+      <button id="play" title="재생 또는 정지 (Space)">재생</button>
+      <button id="next" title="다음 프레임 (→)" aria-label="다음 프레임">│▶</button>
+      <select id="speed" aria-label="재생 속도"><option value="1">1배속</option><option value=".5">½배속</option><option value=".25">¼배속</option></select>
+      <button id="loop" aria-pressed="true">↻ 반복</button>
+      <div id="marks"></div>
+    </div>
+  </section>
+</main>
+<dialog id="options" aria-labelledby="title">
+  <form id="form">
+    <h2 id="title"></h2>
+    <p>시전 길이를 바꾸면 발사와 피해 반응도 함께 이동합니다. 비행 시간과 타격 간격은 유지됩니다.</p>
+    <div class="inputs">
+      <label>시전 길이 (프레임)<input name="wind" type="number" required></label>
+      <label><span id="unit"></span><input name="count" type="number" min="0" max="32" required></label>
+      <label>표적 반동 (%)<input name="reaction" type="number" min="60" max="120" required></label>
+      <label>시드<input name="seed" type="number" min="1" max="9999" required></label>
+    </div>
+    <div class="row"><button type="button" id="reset">기본값 넣기</button><button type="button" id="close">닫기</button><button class="primary">변경 후 재생</button></div>
+  </form>
+  <hr>
+  <strong>적용된 시안 저장 · 불러오기</strong>
+  <p>각 스킬의 수정값은 이 탭에서만 유지됩니다. 다시 편집할 때는 이 화면에서 원본 JSON을 여세요. ZIP에는 원본과 캐릭터를 뺀 배경·전경·빛 PNG, 프레임 좌표와 자세가 들어갑니다.</p>
+  <div class="row"><button id="open">원본 열기</button><button id="json">원본 JSON 받기</button><button id="zip">레이어 ZIP 받기</button></div>
+  <input type="file" accept=".json" id="file" hidden>
+  <p role="alert" id="error"></p>
+</dialog>
+</body></html>

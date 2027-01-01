@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixel Studio · Pixel art combat effects</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill='%238aeaff' d='M6 0h2v3h2v1h1v2h3v2h-3v2h-1v1H8v3H6v-3H4v-1H3V8H0V6h3V4h1V3h2z'/%3E%3C/svg%3E">
+  <meta name="description" content="Try five pixel art attacks in your desktop browser. Change the windup, step through each hit and see how particles and recoil shape the impact.">
+  <link rel="alternate" hreflang="ko" href="index.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="image" href="art/ice-cover.png">
+  <script defer src="art/frames.js"></script>
+  <script defer src="show.js"></script>
+</head>
+<body id="top">
+<header>
+  <div class="wrap bar">
+    <a href="#top" class="brand"><svg width="26" height="26" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M6 0h2v3h2v1h1v2h3v2h-3v2h-1v1H8v3H6v-3H4v-1H3V8H0V6h3V4h1V3h2z"/></svg>Pixel Studio</a>
+    <nav aria-label="On this page"><a href="#gallery">Showcase</a><a href="#lab">Try it</a><a href="#film">Video</a><a href="#guide">Quick start</a><a href="#rights">Licensing</a></nav>
+    <div class="languages"><span class="badge">PC BETA</span><a data-language href="index.html" lang="ko" hreflang="ko">한국어</a> / <strong>English</strong></div>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>Enable JavaScript to play the attacks and change their settings.</noscript>
+  <section id="gallery" aria-label="Combat showcase">
+    <div id="lab">
+      <div class="intro">
+        <div><h1>Make every <em>pixel hit.</em></h1>
+        <p>Try five pixel art attacks. Tune the windup and feel the difference on impact.</p></div>
+        <div class="actions"><a class="ghost" href="#film">▶　Watch video</a><a class="primary" id="try" href="#lab">Tune an attack　↗</a></div>
+      </div>
+      <div class="workspace">
+        <div class="player">
+          <div class="scene">
+            <img id="poster" src="art/ice-cover.png" alt="An ice lance shatters as it pierces the target">
+            <canvas id="screen" role="img" aria-label="Combat preview"></canvas>
+            <div id="message" role="status"></div>
+          </div>
+          <div class="transport">
+            <button id="play" aria-label="Play">▶</button>
+            <button id="restart" aria-label="Play from the start" title="Play from the start">↺</button>
+            <input type="range" id="frame" aria-label="Playback frame" min="0" max="95" value="27">
+            <output id="time" aria-live="off"></output>
+            <button id="hit">Jump to hit</button>
+          </div>
+        </div>
+        <aside id="controls" hidden aria-label="Attack settings">
+          <h2 id="name"></h2>
+          <fieldset><legend>Windup</legend><div id="wind"></div></fieldset>
+          <fieldset><legend>Impact</legend><div id="power"></div></fieldset>
+          <p id="values" aria-live="polite"></p>
+          <button id="reset">Reset to defaults</button>
+        </aside>
+      </div>
+      <div id="choices" role="group" aria-label="Choose an attack"></div>
+      <p id="note"></p>
+    </div>
+  </section>
+  <section id="film" class="block">
+    <div class="heading"><div><p class="kicker">VIDEO</p><h2>One spell, two ways to land a hit</h2></div>
+      <div class="film-links"><a data-language href="index.html#film" lang="ko" hreflang="ko">한국어</a><a href="art/ice-en.mp4" download>Download MP4 ↓</a></div>
+    </div>
+    <video controls playsinline preload="none" poster="art/ice-poster-en.png" aria-label="Five attacks and two versions of Frost Shatter" src="art/ice-en.mp4"></video>
+    <p>21.5 seconds · Silent · 30 fps. Watch Frost Shatter, Fireburst, Triple Slash, Meteor Fall and Thunderbolt in action. Then see what a shorter windup, more shards and stronger recoil do to Frost Shatter.</p>
+    <a class="primary" href="#lab" id="iceDemo">Try Frost Shatter　↗</a>
+  </section>
+  <section class="block" id="guide">
+    <p class="kicker">QUICK START</p>
+    <h2>From the demo to your game</h2>
+    <div class="steps">
+      <article><h3>Find your timing</h3><p>Try a longer windup, then select Jump to hit. Use the arrow keys on the scrubber to step through the impact. The demo does not save your work.</p><a href="#lab">Tune the selected attack →</a></article>
+      <article><h3>Make your own effect</h3><p>Download the source and run <code>npm run dev</code> with Node.js 20 or later. The full editor is in Korean. The English guide shows which buttons to use.</p><a href="../docs/QUICK-START-EN.html#first-hit">Make and save your first hit →</a></article>
+      <article><h3>Edit with AI</h3><p>Start with a draft in Studio or connect your AI client via MCP. Preview the proposed changes in Studio before you apply them.</p><a href="../docs/MCP-SETUP.md">MCP setup (Korean) →</a></article>
+    </div>
+    <details><summary>Separate MCP example · Change just the ice shards</summary>
+      <p>In a separate Studio project, we used MCP to build a glow, a shockwave and ice shards. After applying the draft, we changed only the shards. We sent them forward instead of in all directions and scaled them to 1.45× their original size. We compared the two versions in combat, lined up at frame 8 of the effect.</p>
+      <p>The five showcase attacks were authored separately. They are not MCP-generated effects or presets in the Studio library. The showcase editor uses .signature.json files. Studio uses .guided.json files. The formats are not interchangeable.</p>
+      <a href="../docs/MCP.md#전투와-시안-선택">Combat comparison (Korean) →</a>
+    </details>
+  </section>
+  <section id="rights" class="block">
+    <p class="kicker">LICENSING</p>
+    <h2>What can I use in my game?</h2>
+    <dl>
+      <dt>Tools and docs</dt><dd>The <a href="../LICENSE">repository’s MIT license</a> allows commercial use, modification and sale of the software it covers. Include the copyright and permission notices in copies or substantial portions. The software comes without warranty.</dd>
+      <dt>Included assets</dt><dd>Check the <a href="../upstream/LICENSE">upstream license</a> and <a href="../upstream/NOTICE.md">notices</a>, plus the <a href="../vendor/pixelfx/LICENSE">PixelFX license</a> and <a href="../vendor/pixelfx/NOTICE.md">notices</a>. Keep the Sprite Fusion and Hollow Crown notices for the code you include. The Patch Pixel font is excluded from the MIT grant.</dd>
+      <dt>Your exports</dt><dd>Separate the parts you created from any included material. The project owner has yet to set a blanket policy for commercial use and attribution of rendered images, sprite sheets and videos, or for resale of individual materials. Check permissions with the relevant rights holders before distribution. Keep any required code notices.</dd>
+      <dt>Outside assets and AI</dt><dd>Check the terms for images, characters, fonts and AI output you bring in. Commercial use, modification, redistribution and attribution depend on the rights holder or service.</dd>
+    </dl>
+  </section>
+</main>
+<footer class="wrap"><strong>Pixel Studio</strong><a data-language href="index.html" lang="ko" hreflang="ko">한국어</a><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>
