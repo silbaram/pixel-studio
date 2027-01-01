@@ -27,6 +27,7 @@ import {validateScene,stationaryScenario,stagesFor} from './stage-scenes.js';
 import {lastGuidedCueEnd} from './stage-routes.js';
 import {GUIDED_LIMIT,GUIDED_SCHEMA,STAGE_PARTICLE_SCHEMA,STAGE_SOURCE_SCHEMA} from './document-schemas.js';
 import {validateFlight} from './flight-pattern.js';
+import {canVary,variantCounts} from './skill-variants.js';
 export {GUIDED_SCHEMA,GUIDED_LIMIT};
 const legacyLimit=65536;
 const number=(key,label,min,max,step,value,unit='')=>({key,label,type:'number',min,max,step,default:value,unit});
@@ -92,7 +93,9 @@ function dataOnly(value,seen=new Set(),depth=0){if(depth>13)throw new Error('Gui
 export function validateGuidedDocument(d){
  dataOnly(d);
  const collection=d.schema===STAGE_SOURCE_SCHEMA?'sources':d.schema===STAGE_PARTICLE_SCHEMA?'particleSources':null;
- object(d,['schema','id','name','seed','cues','scene','flight','sheet','beats','board',...(collection?[collection]:[])],'document');
+ object(d,['schema','id','name','seed','cues','scene','flight','variantCount','sheet','beats','board',...(collection?[collection]:[])],'document');
+ if(Object.hasOwn(d,'variantCount')&&(d.scene||!variantCounts.includes(d.variantCount)))
+  throw Error('투사체 변형 수는 4, 8, 16 중 하나를 선택하세요.');
  if(Object.hasOwn(d,'flight')){
   if(d.scene)throw Error('투사체에서만 비행 방식을 지정할 수 있습니다.');
   validateFlight(d.flight);
@@ -137,7 +140,8 @@ function validateSeed(seed){
  if(!Number.isInteger(seed))throw new Error('Integer seed required');
 }
 function validateCue(c,s,doc){
- object(c,['id','effect','phase','trigger','reason','attachment','delay','duration','offsetX','offsetY','placement','enabled','options','cycle','untilEnd','motion','blend','group','originalPart','link','follow','anchorToFeet'],'cue');
+ object(c,['id','effect','phase','trigger','reason','attachment','delay','duration','offsetX','offsetY','placement','enabled','options','cycle','untilEnd','motion','blend','group','originalPart','link','follow','anchorToFeet','variantLocked'],'cue');
+ if(Object.hasOwn(c,'variantLocked')&&(c.variantLocked!==true||doc?.scene))throw Error('투사체 레이어만 변형을 고정할 수 있습니다.');
  if(Object.hasOwn(c,'originalPart')&&(c.effect!=='part-ring'||!conversionFor(c.originalPart)))
   throw Error('되돌릴 수 있는 원본 재료를 확인하세요.');
  validatePlayback(c,doc);
@@ -257,7 +261,8 @@ export function compileGuidedDocument(input){const d=structuredClone(validateGui
    if(next<min||next>max)project.layers.upstream[axis]=offset[axis]=0;
    else placement[key]=next;
   }
-  return {assetId:c.id,...(c.placement||offset?.x||offset?.y?{placement}:{})};
+  const vary=d.variantCount&&!c.variantLocked&&canVary(c,spec(c.effect));
+  return {assetId:c.id,...(vary?{variantCount:d.variantCount}:{}),...(c.placement||offset?.x||offset?.y?{placement}:{})};
  }
  function sharedAsset(source){
   if(assetIds.has(source.id))return assetIds.get(source.id);
@@ -276,5 +281,6 @@ export function compileGuidedDocument(input){const d=structuredClone(validateGui
   handoff.eventContract.contact='Confirmed visual pulse at the center. See scenario events for timestamps.';
   handoff.eventContract.end='End the owner with reason completed and play the release cues.';
  }
+ if(d.variantCount)handoff.seedContract+=' For variable bindings send shot.variantNumber (1 through '+d.variantCount+') once per projectile, shared by every shot and chain in one cast. Omit it for the original.';
  return {recipe,scenario,handoff};
 }

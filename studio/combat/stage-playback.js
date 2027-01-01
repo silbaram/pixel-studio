@@ -3,6 +3,7 @@ import {createSkillRuntime} from '../../src/core/skill-recipe.js';
 import {lastGuidedCueEnd} from '../../src/core/stage-routes.js';
 import {sceneType} from '../../src/core/stage-scenes.js';
 import {defaultFlight,flightPath,separation} from '../../src/core/flight-pattern.js';
+import {pickVariant} from '../../src/core/skill-variants.js';
 
 const storageKey='pixel-vfx-studio.combat-stage.v1';
 export function stageLink(storage,doc,cursor){
@@ -34,7 +35,8 @@ export function prepareStage(input){
     (b.trigger==='shot'&&b.attachment==='follow')||
     (b.trigger==='end'&&['expired','cancelled'].includes(b.reason)));
   if(!otherFlight&&lastGuidedCueEnd(doc.cues,scenario.events)<=0)throw Error('현재 경로에서 재생할 수 있는 구간이 없습니다.');
-  return {recipe,scenario,doc,type:sceneType(doc)};
+  const variantCount=recipe.bindings.find(b=>b.variantCount)?.variantCount;
+  return {recipe,scenario,doc,type:sceneType(doc),...(variantCount?{variantCount}:{})};
 }
 
 function contactFields(target){
@@ -149,14 +151,20 @@ export function castSequence(stage,id,origin,aim,target,radius,options={}){
   return first?{first,contact:first.contact,events:events.sort((a,b)=>a.at-b.at),until}:null;
 }
 
-export function createStagePlayer(stage,{origin,target,radius,onHit=()=>{},onCast,speed,outcome,targets}){
+export function createStagePlayer(stage,{origin,target,radius,onHit=()=>{},onCast,speed,outcome,targets,previousVariant=0}){
   const runtime=createSkillRuntime(stage.recipe,{allowedOrigins:['gameplay']});
   let serial=0,clock=0,base=0,queue=[],cursor=0,active=[],last=null;
-  function cast(aim,now){
+  function cast(aim,now,requested=0){
     if(active.length>=8)throw Error('조립 효과는 한 번에 8개까지 재생할 수 있어요.');
     const run=castSequence(stage,serial*12+1,origin,aim,target,radius,{speed,outcome,
       targets:targets?at=>targets(now+at*1000):undefined});
     if(!run)return false;
+    if(stage.variantCount){
+      if(!Number.isInteger(requested)||requested<0||requested>stage.variantCount)return false;
+      const number=requested||pickVariant(stage.variantCount,previousVariant);
+      for(const {event} of run.events)if(event.type==='shot')event.variantNumber=number;
+      previousVariant=number;
+    }
     onCast?.(run.first);
     serial++;
     if(!active.length){
@@ -186,5 +194,5 @@ export function createStagePlayer(stage,{origin,target,radius,onHit=()=>{},onCas
     return runtime.snapshot();
   }
   return {cast,advance,get playing(){return active.length>0;},get last(){return last;},
-    get count(){return active.length;}};
+    get variantNumber(){return previousVariant;},get count(){return active.length;}};
 }

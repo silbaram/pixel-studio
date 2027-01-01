@@ -74,7 +74,7 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake,onReset
     $('flight-settings').hidden=!flight;
     target.x=flight?origin.x+radius+Number(distance.value):initialX;
     const advanced=flight&&(moving.checked||count.value!=='1');
-    if(stage)player=createStagePlayer(stage,{origin,target,radius,onHit,targets:advanced?targets:undefined,
+    if(stage)player=createStagePlayer(stage,{origin,target,radius,onHit,previousVariant:player?.variantNumber,targets:advanced?targets:undefined,
       onCast:advanced?first=>forecast(stage.doc,first,'이번 사용 · 첫 발'):undefined,...(flight?timing():{})});
     if(flight&&moving.checked){
       $('flight-time').textContent='이동 표적 · 사용 시점에 도착 시간 계산';
@@ -116,6 +116,13 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake,onReset
   }
   function activate(next,source,item=null){
     stage=next;
+    player=null;
+    $('variant-choice').hidden=!stage.variantCount;
+    $('last-variant').hidden=true;
+    const variants=$('cast-variant');
+    variants.length=1;
+    for(let i=1;i<=stage.variantCount;i++)variants.add(new Option('#'+i,String(i)));
+    variants.value='0';
     stageSource=source;
     selectedItem=item;
     count.value=String(1+(stage.doc.flight?.links??0));
@@ -236,7 +243,12 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake,onReset
     try{
       if(!player)return false;
       if(!player.playing){frame=null;last=0;}
-      return player.cast({x,y},now);
+      if(!player.cast({x,y},now,Number($('cast-variant').value)))return false;
+      if(stage.variantCount){
+        $('last-variant').textContent='#'+player.variantNumber;
+        $('last-variant').hidden=false;
+      }
+      return true;
     }catch(error){events.textContent=error.message;return false;}
   }
   function draw(now){

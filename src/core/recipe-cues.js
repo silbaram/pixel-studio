@@ -32,6 +32,7 @@ export function createRecipeCueRuntime(recipe,options={}){
       const x=event.x??owner?.x??0,y=event.y??owner?.y??0;
       const cue={id:`cue-${++serial}`,role:type==='move'?'trail':type==='shot'&&attachment==='follow'?'body':'impact',bindingId:b.id,eventType:event.type,attachment,stopOnEnd,lifecycle:stopOnEnd?'owner':'independent',entityId:event.entityId,generation:event.generation,origin:event.origin,seed:event.seed??owner?.seed??event.entityId,createdAt:state.time+(b.delay??0),duration:b.duration,offsetX:b.offsetX??0,offsetY:b.offsetY??0,...(b.placement?{placement:{...b.placement}}:{}),x,y,angle:event.angle??owner?.angle??0,...(type==='end'?{reason,endReason:reason}:{}),...(type==='move'?{x0:previous.x,y0:previous.y,x1:event.x,y1:event.y,trailLength:b.trailLength??84}:{}),...(b.phase?{phase:b.phase}:{})};
       Object.assign(cue,playbackFields(b));
+      if(owner?.variantNumber>1&&owner.variantNumber<=b.variantCount)cue.variant=owner.variantNumber;
       // Snapshot the base at contact, even when playback starts after the owner disappears.
       if(b.anchorToFeet&&Number.isFinite(event.groundY)&&Math.abs(event.groundY)<=1e7){
         cue.y=event.groundY;

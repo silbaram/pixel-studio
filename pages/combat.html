@@ -41,6 +41,8 @@
             <label>조건 <select id="flight-result"><option value="auto">명중 · 표적 판정</option><option value="miss">빗나감</option><option value="cancel">중간 취소</option></select></label>
             <label>표적 <select id="target-count"><option value="1" data-ui-en="1 target">1개</option><option value="2" data-ui-en="2 targets">2개</option><option value="3" data-ui-en="3 targets">3개</option></select></label>
             <label><input id="target-moving" type="checkbox"><span data-ui-en=" Move"> 이동</span></label>
+            <label id="variant-choice" hidden><span>VFX 변형</span> <select id="cast-variant"><option value="0">사용마다 랜덤</option></select></label>
+            <output id="last-variant" aria-label="최근 변형" hidden></output>
             <output id="flight-time"></output>
             <output id="flight-cues" aria-label="효과별 발동 시각" tabindex="0" hidden></output>
           </div>

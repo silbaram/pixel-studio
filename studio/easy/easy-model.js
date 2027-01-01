@@ -35,6 +35,7 @@ export function applyStage(cue,stageId,doc){
  if(!s)throw Error('알 수 없는 구간입니다.');
  Object.assign(cue,{phase:s.id,trigger:s.trigger,attachment:s.attachment});
  if(!canAnchorToFeet(cue,doc))delete cue.anchorToFeet;
+ if(doc?.scene)delete cue.variantLocked;
  delete cue.reason;if(s.reason)cue.reason=s.reason;
  if(cue.attachment!=='follow')delete cue.untilEnd;
  return cue;
@@ -61,8 +62,10 @@ export function createStarterSkill(){
 export function withoutRoom(doc){
  const next=dropLinks(structuredClone(doc));
  delete next.board;
+ delete next.variantCount;
  for(const cue of next.cues){
   delete cue.anchorToFeet;
+  delete cue.variantLocked;
   if(kitEffect(cue.effect))setMargin(cue.options);
   withoutResize(cue);
  }

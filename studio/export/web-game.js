@@ -1,10 +1,31 @@
 // Serialized as a standalone script. No editor modules, server or browser storage required.
-export function webGame(data){
+export function webGame(data,pickVariant){
   const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
   // Match Godot's nearest filtering when drawImage rotates or scales a sprite.
   ctx.imageSmoothingEnabled=false;
   const status=document.querySelector('output'),buttons=[...document.querySelectorAll('button')];
-  const images=data.layers.map(layer=>{const image=new Image();image.src=layer.file;return image;});
+  const images=new Map();
+  for(const layer of data.layers)for(const sheet of [layer,...(layer.variants??[])]){
+    if(!sheet||images.has(sheet.file))continue;
+    const image=new Image();
+    image.src=sheet.file;
+    images.set(sheet.file,image);
+  }
+  let choice,lastVariant=0;
+  if(data.variantCount){
+    const label=document.createElement('label');
+    choice=document.createElement('select');
+    choice.add(new Option('사용마다 랜덤','0'));
+    for(let i=1;i<=data.variantCount;i++)choice.add(new Option('#'+i,String(i)));
+    label.append(' VFX 변형 ',choice);
+    status.before(label);
+  }
+  function beginCast(requested=0){
+    if(!data.variantCount)return 1;
+    lastVariant=Number.isInteger(requested)&&requested>=1&&requested<=data.variantCount?
+      requested:pickVariant(data.variantCount,lastVariant);
+    return lastVariant;
+  }
   const owners=new Map();
   let active=[],queue=[],clock=0,last=0,frame=0,hits=0,targets=[];
   function reset(){
@@ -13,13 +34,14 @@ export function webGame(data){
   }
   function dispatch(event,at=clock){
     const {id,x,y,angle,type,reason}=event;
-    const owner={x,y,angle};
+    const number=type==='shot'?beginCast(event.variantNumber):owners.get(id)?.number??1;
+    const owner={x,y,angle,number};
     const previous=owners.get(id)??owner;
     if(type==='end')owners.delete(id);
     else if(type==='shot'||type==='move')owners.set(id,owner);
     if(type==='contact')hits++;
     const count=active.length;
-    data.layers.forEach((layer,i)=>{
+    data.layers.forEach(layer=>{
       if(layer.trigger!==type||type==='end'&&layer.reason!==reason)return;
       const trail=type==='move';
       if(trail&&(event.teleport||Math.hypot(x-previous.x,y-previous.y)<.001))return;
@@ -29,7 +51,8 @@ export function webGame(data){
         position={x,y:event.groundY-layer.offsetY,angle:0};
       }
       const stretch=trail?Math.hypot(x-previous.x,y-previous.y)/84:1;
-      active.push({layer,i,id,position,stretch,start:at+layer.delay});
+      const sheet=layer.variants?.[number-2]??layer;
+      active.push({layer,sheet,id,position,stretch,start:at+layer.delay});
     });
     if(active.length!==count)active.sort((a,b)=>a.layer.order-b.layer.order);
   }
@@ -48,20 +71,20 @@ export function webGame(data){
       ctx.fillStyle='#753e42';ctx.beginPath();ctx.arc(point.x,point.y,8,0,2*Math.PI);ctx.fill();
       ctx.fillStyle='#ffe6a6';ctx.fillRect(point.x-2,point.y-2,4,4);
     }
-    active=active.filter(({layer,i,id,position,stretch,start})=>{
+    active=active.filter(({layer,sheet,id,position,stretch,start})=>{
       const p=layer.follow?owners.get(id):position;
       if(!p)return false;
       let age=now-start;
       if(age<0)return true;
-      if(age>=layer.duration&&!layer.loop)return false;
-      age%=layer.duration;
-      const r=layer.frames.find(row=>age<row.end)??layer.frames.at(-1);
+      if(age>=sheet.duration&&!layer.loop)return false;
+      age%=sheet.duration;
+      const r=sheet.frames.find(row=>age<row.end)??sheet.frames.at(-1);
       ctx.save();ctx.translate(p.x+r.dx,p.y+r.dy);ctx.rotate(p.angle*Math.PI/180);ctx.scale(stretch,1);
       if(layer.add)ctx.globalCompositeOperation='lighter';
-      ctx.drawImage(images[i],r.x,r.y,r.w,r.h,-layer.pivot.x,-layer.pivot.y,r.w,r.h);
+      ctx.drawImage(images.get(sheet.file),r.x,r.y,r.w,r.h,-sheet.pivot.x,-sheet.pivot.y,r.w,r.h);
       ctx.restore();return true;
     });
-    status.textContent='발동 '+hits+'회 · '+(queue.length||active.length?'재생 중':'완료');
+    status.textContent=(lastVariant?'#'+lastVariant+' · ':'')+'발동 '+hits+'회 · '+(queue.length||active.length?'재생 중':'완료');
     canvas.dataset.active=active.length;
   }
   function tick(ms){
@@ -71,12 +94,16 @@ export function webGame(data){
     draw(clock);
     if(queue.length||active.length)frame=requestAnimationFrame(tick);
   }
-  function play(index){
-    reset();queue=data.runs[index].slice();targets=queue.filter(e=>e.type==='contact');frame=requestAnimationFrame(tick);
+  function play(index,requested=0){
+    reset();
+    const variantNumber=beginCast(requested);
+    queue=data.runs[index].map(e=>e.type==='shot'?{...e,variantNumber}:e);
+    targets=queue.filter(e=>e.type==='contact');
+    frame=requestAnimationFrame(tick);
   }
-  Promise.all(images.map(img=>img.decode())).then(()=>{
-    buttons.forEach((button,i)=>{button.disabled=false;button.onclick=()=>play(i);});
-    window.studioGame={play,dispatch,draw,reset};
+  Promise.all([...images.values()].map(img=>img.decode())).then(()=>{
+    buttons.forEach((button,i)=>{button.disabled=false;button.onclick=()=>play(i,Number(choice?.value));});
+    window.studioGame={play,dispatch,draw,reset,beginCast,get variantNumber(){return lastVariant;}};
     if(data.stationary)buttons[2].hidden=true;
     play(0);
   }).catch(()=>status.textContent='PNG 로드 실패 · ZIP 전체를 같은 폴더에 풀어 주세요.');

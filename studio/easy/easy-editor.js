@@ -31,6 +31,7 @@ import {bindLayerBatch} from './layer-batch.js';
 import {bindLayerLinks} from './link-controls.js';
 import {removeLayers,swapNote} from './layer-links.js';
 import {defaultFlight} from '../../src/core/flight-pattern.js';
+import {canVary} from '../../src/core/skill-variants.js';
 import {displayStage,stageLabel,stageHint,destination,setupSkillEditor} from './skill-editor.js';
 import {layerControls} from './layer-controls.js';
 import {isLayerDocument} from '../../src/core/stage-scenes.js';
@@ -436,6 +437,7 @@ function commit(candidate,{focusId=selectedId,message='',messageEn='',redraw=tru
   if(resetSolo||changedSelection||!candidate.cues.some(c=>c.id===focusId&&c.enabled))solo=false;
  }
  draft=null;doc=clone(candidate);compiled=next;
+ if(replace||recover||otherCopy)previewNumber=1;
  if(otherCopy)enterCopy(Symbol());
  if(renamed)resetAssemblyForm();
  else clearSaveResult();
@@ -642,8 +644,55 @@ function drawPlacement(root,cue,coordinates,showPivot,scaleField){
  }else panel.append(align,el('p','효과를 끌어 이동하고 ↻로 회전, ↘로 크기를 조절하세요. 중심점은 회전과 크기의 기준입니다.','subtle'));
  root.append(panel);
 }
+let previewNumber=1,variantView;
+function previewVariant(view){
+ if(variantView?.base!==view||variantView.number!==previewNumber){
+  // Only the preview's shot changes. Never modify the work, handoff or single sheet.
+  const scenario=structuredClone(view.scenario);
+  scenario.events[0].event.variantNumber=previewNumber;
+  variantView={base:view,number:previewNumber,scenario,recipe:{...view.recipe,scenarios:[scenario]}};
+ }
+ return variantView;
+}
+function syncVariants(){
+ const mode=$('#variant-mode'),count=$('#variant-count'),preview=$('#variant-preview');
+ const total=doc.variantCount??1,random=total>1;
+ const available=compiled.recipe.bindings.some(b=>b.variantCount);
+ mode.value=random?'random':'fixed';
+ count.value=String(random?total:8);
+ count.disabled=!random;
+ preview.disabled=!available;
+ if(previewNumber>total||!available)previewNumber=1;
+ if(preview.options.length!==total){
+  preview.replaceChildren(...Array.from({length:total},(_,i)=>new Option(String(i+1),String(i+1))));
+ }
+ preview.value=String(previewNumber);
+ $('#variant-summary').textContent=available?previewNumber+' / '+total:'';
+ $('#variant-tip').hidden=!random;
+ $('#variant-empty').hidden=!random||available;
+ const cue=selected(),lock=$('#variant-lock');
+ if(lock&&cue){
+  lock.disabled=!canVary(cue,effectById(cue.effect));
+  lock.checked=lock.disabled||!!cue.variantLocked;
+ }
+ mode.onchange=count.onchange=()=>{
+  if(!edit(d=>{
+   if(mode.value==='random')d.variantCount=Number(count.value);
+   else{
+    delete d.variantCount;
+    for(const row of d.cues)delete row.variantLocked;
+   }
+  },{persistFirst:true,keepTime:time}))syncVariants();
+ };
+ preview.onchange=()=>{
+  previewNumber=Number(preview.value);
+  revision++;dirty=true;
+  syncVariants();
+ };
+}
 function syncFlight(){
  if(!skillWorkspace)return;
+ syncVariants();
  $('#flight-pattern').hidden=!!doc.scene;
  if(doc.scene)return;
  const pattern=doc.flight??defaultFlight;
@@ -1091,6 +1140,20 @@ function drawInspector(){
   stage.append(el('label','언제 보일까요?'),select);
   if(phase!=='custom')stage.append(el('p',stageHint(doc,routes.find(s=>s.id===phase),cue),'subtle'));
   root.append(stage);
+ }
+ if(doc.variantCount){
+  const label=el('label',undefined,'variant-lock'),lock=el('input');
+  lock.type='checkbox';lock.id='variant-lock';
+  lock.disabled=!canVary(cue,effect);
+  lock.checked=lock.disabled||!!cue.variantLocked;
+  label.title='개별 시드, 저장된 패턴과 묶음, 가져온 원본은 항상 고정됩니다.';
+  label.append(lock,'이 레이어 고정');
+  lock.onchange=()=>edit(d=>{
+   const row=d.cues.find(c=>c.id===cue.id);
+   if(lock.checked)row.variantLocked=true;
+   else delete row.variantLocked;
+  },{persistFirst:true,keepTime:time});
+  root.append(label);
  }
  refreshLayerTiming=layerControls(root,doc,cue,{
   read:api.read,seek:api.seek,previousKeys,actions:timelineActions,advanced:layerSlot?advanced:null,
@@ -1617,6 +1680,7 @@ async function render(){
    view=compileGuidedDocument(next);
    if(solo&&!preview)soloView=view;
   }
+  if(skillWorkspace&&previewNumber>1)view=previewVariant(view);
   const result=await renderer.renderScenario(view.recipe,view.scenario.id,at,{
    width:canvas.width,height:canvas.height,pass:'composite',background:$('#background').value,pickRegions:true
   });

@@ -1,4 +1,5 @@
 import {validatePlacement} from './placement.js';
+import {variantCounts} from './skill-variants.js';
 import {validatePlayback} from './layer-playback.js';
 import {createRecipeCueRuntime} from './recipe-cues.js';
 import {validateProject} from './runtime.js';
@@ -39,13 +40,15 @@ export function validateSkillRecipe(recipe){
     if(b.trigger==='move'&&b.attachment!=='detached')throw new Error('Trail segments must be detached');
     if(b.trigger==='end'&&b.attachment==='follow')throw new Error('End visuals cannot follow a terminated owner');
     if(multi){
+      if(b.variantCount!==undefined&&(!variantCounts.includes(b.variantCount)||b.seedOverride!==undefined))
+        throw Error('Invalid variant count or fixed seed');
       validatePlacement(b.placement);
       validatePlayback(b);
       if(b.seedOverride!==undefined&&(!Number.isInteger(b.seedOverride)||b.seedOverride<0||b.seedOverride>4294967295))
         throw Error('Invalid layer seed');
     }
     if(multi){finite(b.delay??0,0,maxCueDelay,'Cue delay');finite(b.offsetX??0,-512,512,'Cue X offset');finite(b.offsetY??0,-512,512,'Cue Y offset');if(b.phase!==undefined&&(typeof b.phase!=='string'||b.phase.length>80))throw new Error('Phase label must contain at most 80 characters');if(b.stopOnEnd!==undefined&&typeof b.stopOnEnd!=='boolean')throw new Error('stopOnEnd must be boolean');}
-    else if(['delay','offsetX','offsetY','placement','phase','stopOnEnd','anchorToFeet'].some(k=>b[k]!==undefined))throw new Error('Cue extensions require skill-recipe@2');
+    else if(['delay','offsetX','offsetY','placement','phase','stopOnEnd','anchorToFeet','variantCount'].some(k=>b[k]!==undefined))throw new Error('Cue extensions require skill-recipe@2');
     finite(b.duration,.001,maxVisualDuration,'Visual duration');if(b.trigger==='move')finite(b.trailLength??84,1,512,'Trail source span');
   }
   finite(recipe.bodyLifetime??30,.001,120,'Body lifetime');

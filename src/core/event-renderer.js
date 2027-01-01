@@ -3,6 +3,7 @@ import {materialSample} from '../effects/material-parts/draw.js';
 import {remakeSource} from '../effects/material-parts/remakes.js';
 import {defaultPlacement,placementMatrix,validatePlacement} from './placement.js';
 import {cycleFraction,sampleMotion,shadeLayer} from './layer-playback.js';
+import {applyVariant} from './skill-variants.js';
 /** Nearest-neighbor placement of separate color/light buffers. Used by event previews, not game physics. */
 // `box` holds every cell of the source that is not empty. Only the place where those
 // land is visited, with a cell to spare, and each visit is worked out as for the whole.
@@ -101,8 +102,10 @@ export function renderEventScene(snapshot,projects,options={}){
     if(kept&&(source.params?.upstream||material))kept[id]=compiled[id];
     // Authored draw functions can mutate ctx.params. Share a copy within one
     // scene, while keeping the prepared recipe intact for the next frame.
-    if(!paramsBySource.has(source))paramsBySource.set(source,structuredClone(source.params));
-    const project={...source,params:paramsBySource.get(source),seed:source.preserveSeed===true?source.seed:(item.seed??source.seed)};
+    const variant=item.variant;
+    if(!variant&&!paramsBySource.has(source))paramsBySource.set(source,structuredClone(source.params));
+    const project={...source,params:variant?structuredClone(source.params):paramsBySource.get(source),seed:source.preserveSeed===true?source.seed:(item.seed??source.seed)};
+    if(variant)applyVariant(project,variant);
     if(role!=='body'&&(!Number.isFinite(item.duration)||item.duration<=0))throw new Error('Detached visual duration must be positive');
     const {fraction,time:sampleTime}=visualMoment(role,item,project.duration);
     validatePlacement(item.placement);

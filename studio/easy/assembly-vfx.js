@@ -59,6 +59,7 @@ export function expandAssembly(doc,snapshot,{atStage}={}){
  }
  for(const original of snapshot.cues){
   const cue=structuredClone(original);
+  if(next.scene)delete cue.variantLocked;
   cue.id=nextId(next,'cue');
   const source=stageSource(snapshot,original.effect);
   if(source){

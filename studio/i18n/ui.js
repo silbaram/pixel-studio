@@ -122,7 +122,7 @@
       const unit = /^(\d+(?:[.,]\d+)*)(개 레이어|개 효과|번째 줄|프레임|가지|픽셀|[개종장초층발회배칸])/.exec(tail);
       if (unit) {
         const suffix=find(tail.slice(unit[1].length));
-        if(suffix&&suffix.length>unit[2].length){
+        if(suffix&&suffix.length>unit[2].length&&suffix!=='개 효과 ·'){
           result.push(unit[1]+' ');at+=unit[1].length;continue;
         }
         result.push(unit[1]+' '+count[unit[2]][Number(unit[1])===1?0:1]);

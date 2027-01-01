@@ -54,10 +54,10 @@ export function changeScene(doc,type){
   const next=structuredClone(doc);
   if(type===sceneType(doc).id)return next;
   const scene=sceneDefaults(type);
-  if(scene){next.scene=scene;delete next.flight;}
+  if(scene){next.scene=scene;delete next.flight;delete next.variantCount;}
   else delete next.scene;
   for(const cue of next.cues){
-    if(scene)delete cue.anchorToFeet;
+    if(scene){delete cue.anchorToFeet;delete cue.variantLocked;}
     const stage=stageOf(cue,doc);
     if(stage==='custom'||stage!==cue.phase)continue;
     applyStage(cue,stage,next);

@@ -7,6 +7,7 @@ import {loneCue} from '../../src/core/layer-links.js';
 import {encodeAtlasPng} from '../../src/core/png.js';
 import {sheetReport} from '../../src/core/sheet-size.js';
 import {castSequence} from '../combat/stage-playback.js';
+import {pickVariant} from '../../src/core/skill-variants.js';
 import {packageNotices} from './game-notices.js';
 import {gameHtml,webGame} from './web-game.js';
 import {godotFiles} from './godot-game.js';
@@ -29,22 +30,51 @@ function example(stage,x,outcome){
   }));
 }
 
-function layerStage(doc,cue){
+function layerStage(doc,cue,number){
   // Bake local transforms only. Screen-space translations are applied after
   // rotation and trail scaling, just as they are in renderEventScene.
   const local=structuredClone({...doc,scene:{type:'layers',duration:0},cues:[loneCue(cue)]});
-  delete local.flight;delete local.beats;delete local.board;
+  delete local.flight;delete local.beats;delete local.board;delete local.variantCount;
   const row=local.cues[0];
   Object.assign(row,{delay:0,offsetX:0,offsetY:0,trigger:'contact',phase:'impact',attachment:'snapshot'});
   for(const key of row.motion??[]){key.x=0;key.y=0;}
-  delete row.reason;delete row.untilEnd;delete row.anchorToFeet;
+  delete row.reason;delete row.untilEnd;delete row.anchorToFeet;delete row.variantLocked;
   pruneStageSources(local);
   const stage=compileGuidedDocument(local);
+  if(number>1){
+    stage.recipe.bindings[0].variantCount=doc.variantCount;
+    stage.scenario.events[0].event.variantNumber=number;
+  }
   if(cue.untilEnd&&cue.cycle){
     stage.recipe.bindings[0].duration=cue.cycle;
     stage.scenario.duration=Math.max(stage.scenario.duration,cue.cycle);
   }
   return stage;
+}
+
+// Atlas bounds, pivots and frame packing can differ between seeds.
+function sheetInfo(doc,cue,atlas,file){
+  const body=doc.cues.find(c=>c.id===cue.follow),track=body&&trackOf(body);
+  let duration=0;
+  const frames=atlas.metadata.frames.map(({frame,duration:ms})=>{
+    const phase=cue.cycle?cycleFraction(duration,cue.cycle):duration/cue.duration;
+    const motion=sampleMotion(cue.motion,phase),at=track?trackPosition(track,cue.delay+duration-body.delay):{x:0,y:0};
+    duration+=ms/1000;
+    return {...frame,end:wholeTime(duration),dx:cue.offsetX+motion.x+at.x,dy:cue.offsetY+motion.y+at.y};
+  });
+  return {file,frames,pivot:atlas.metadata.meta.vfx.pivot,duration:wholeTime(duration)};
+}
+
+async function sameImage(a,b){
+  if(a.size!==b.size)return false;
+  const left=new Uint8Array(await a.arrayBuffer()),right=new Uint8Array(await b.arrayBuffer());
+  return left.every((byte,i)=>byte===right[i]);
+}
+
+// Budget decoded pixels before allocating the next sheet, including fixed layers.
+export function checkVariantLayout(pixels,{width,height}){
+  if((pixels+width*height)*4>256*1024*1024)
+    throw Error('게임 시트가 256 MiB를 넘습니다. 변형 수를 줄이거나 큰 레이어를 고정하세요.');
 }
 
 export async function buildEngineKit(doc,{client,signal,onProgress=()=>{},onLayout=()=>{},onSheet=()=>{}}={}){
@@ -54,31 +84,54 @@ export async function buildEngineKit(doc,{client,signal,onProgress=()=>{},onLayo
   const data={format:'pixel-studio/atlas-events@1',stationary:!!doc.scene,layers:[],
     runs:[example(stage,193,'auto'),example(stage,393,'auto'),example(stage,393,'cancel')]};
   const files={...packageNotices(),...godotFiles,'work.guided.json':serializeGuidedDocument(doc)};
+  const total=stage.recipe.bindings.reduce((n,b)=>n+(b.variantCount??1),0);
+  let pixels=0,done=0;
   for(const [i,cue] of cues.entries()){
-    const atlas=await buildStageAtlas(layerStage(doc,cue),{client,signal,onLayout:sheet=>onLayout(sheet,cue),
-      onProgress:(n,count)=>onProgress(i+n/count,cues.length)});
-    const file='layer-'+i+'.png';
-    files[file]=await encodeAtlasPng(atlas);
-    signal?.throwIfAborted();
-    onSheet(sheetReport(atlas.metadata),cue);
-    const body=doc.cues.find(c=>c.id===cue.follow),track=body&&trackOf(body);
-    let duration=0;
-    const frames=atlas.metadata.frames.map(({frame,duration:ms})=>{
-      const phase=cue.cycle?cycleFraction(duration,cue.cycle):duration/cue.duration;
-      const motion=sampleMotion(cue.motion,phase),at=track?trackPosition(track,cue.delay+duration-body.delay):{x:0,y:0};
-      duration+=ms/1000;
-      return {...frame,end:wholeTime(duration),dx:cue.offsetX+motion.x+at.x,dy:cue.offsetY+motion.y+at.y};
-    });
+    const count=stage.recipe.bindings[i].variantCount??1,sheets=[],unique=[];
+    for(let number=1;number<=count;number++){
+      signal?.throwIfAborted();
+      const atlas=await buildStageAtlas(layerStage(doc,cue,number),{client,signal,
+        onLayout:sheet=>{
+          if(total>cues.length)checkVariantLayout(pixels,sheet);
+          return onLayout(sheet,cue);
+        },
+        onProgress:(n,frames)=>onProgress(done+n/frames,total)});
+      const png=await encodeAtlasPng(atlas);
+      signal?.throwIfAborted();
+      const file='layer-'+i+(number===1?'':'-v'+number)+'.png';
+      const sheet=sheetInfo(doc,cue,atlas,file);
+      for(const prior of unique){
+        if(await sameImage(files[prior.file],png)){
+          sheet.file=prior.file;
+          break;
+        }
+      }
+      if(sheet.file===file){
+        files[file]=png;
+        pixels+=atlas.width*atlas.height;
+        unique.push(sheet);
+        onSheet(sheetReport(atlas.metadata),cue);
+      }
+      const original=number>1&&sheet.file===sheets[0].file&&JSON.stringify(sheet)===JSON.stringify(sheets[0]);
+      sheets.push(original?null:sheet);
+      done++;
+    }
+    const [base,...variants]=sheets;
+    if(variants.some(Boolean)){
+      base.variants=variants;
+      data.variantCount=count;
+    }
     const order=cue.trigger==='move'?0:cue.trigger==='shot'&&cue.attachment==='follow'?1:2;
-    data.layers.push({file,frames,pivot:atlas.metadata.meta.vfx.pivot,duration:wholeTime(duration),delay:wholeTime(cue.delay),order,
+    data.layers.push({...base,delay:wholeTime(cue.delay),order,
       ...(cue.anchorToFeet?{anchorToFeet:true,offsetY:cue.offsetY}:{}),
       trigger:cue.trigger,reason:cue.reason??'',follow:cue.attachment==='follow',loop:!!cue.untilEnd,add:cue.blend==='add'});
   }
   const json=JSON.stringify(data);
   files['events.json']=json;
   files['game.html']=gameHtml;
-  files['game.js']='('+webGame.toString()+')('+json+');';
+  files['game.js']='('+webGame.toString()+')('+json+','+pickVariant.toString()+');';
   files['START-HERE-KO.txt']=[
+    ...(data.variantCount?['변형 1~'+data.variantCount+'번 · 웹 선택 후 재생, Godot V로 다음 번호 재생. 연발·연쇄는 시전마다 studioGame.beginCast() 또는 begin_cast()를 한 번만 호출해 각 shot에 같은 variantNumber를 넣으세요. 1번은 원본입니다.']:[]),
     '전체 압축 해제 후 game.html을 여세요. 첫 실행 예제는 근거리이며, 투사체는 원거리와 중간 취소도 비교할 수 있습니다.',
     'Godot 4에서 project.godot을 가져와 F5로 실행하세요. 1 근거리, 2 원거리, 3 취소입니다. 제자리 VFX는 위치만 바뀝니다.',
     'Godot에서는 main.gd의 reset()으로 기존 재생을 비우고 dispatch(event, elapsed)로 새 사건을 전달합니다. 시간 단위는 초입니다.',

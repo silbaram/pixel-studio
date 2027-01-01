@@ -2,6 +2,12 @@
 
 Recipe `vfx-studio/skill-recipe@2` adds independent visual cues. Effect Project remains `project@1`; `skill-recipe@1` remains readable and uses its original execution path. Editing bindings in the new UI upgrades the recipe to @2. Older v0.4 applications cannot read @2; keep the original file if you need to return to that app.
 
+## Per-cast VFX variants
+
+In **Create Skill → Projectile → Flight → VFX variants**, choose **Random per cast** and preview 4, 8 or 16 variants. Number 1 is the original. **Keep this layer fixed** preserves a layer across casts. Combat Test can replay a specific number. Preview choices do not change the saved skill.
+
+For raw recipe playback, use the original document seed and pass the same one-based `variantNumber` on every `shot` of a burst or chain. Each projectile needs a distinct identity. Only bindings with `variantCount` vary. Omitting the number in a raw recipe plays the original. The standalone Web and Godot kits select automatically when omitted. For a burst, call `studioGame.beginCast()` or `begin_cast()` once and reuse its result. To match variant 3 at close range, use `studioGame.play(0, 3)` and `play(0, 3)`. Fixed-path sheets use the original only.
+
 ## Authoring
 
 Each event section contains zero or more cue cards. Add a cue, pick its source, and set:

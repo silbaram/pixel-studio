@@ -31,7 +31,7 @@
   </div>
 </section>
 <details id="flight-pattern" hidden>
-  <summary>비행 연출 <span id="pattern-summary"></span></summary>
+  <summary>비행 연출 <span id="pattern-summary"></span> · <span>VFX 변형</span> <span id="variant-summary"></span></summary>
   <div>
     <label>이동 방식 <select id="pattern-path"><option value="straight">직선</option><option value="curve">곡선</option><option value="follow">유도</option></select></label>
     <label>발사 횟수 <input id="pattern-count" type="number" min="1" max="4" required></label>
@@ -39,6 +39,13 @@
     <label>명중 후 연쇄 <select id="pattern-links"><option value="0">없음</option><option value="1">1회</option><option value="2">2회</option></select></label>
   </div>
   <p>타임라인은 한 발의 기본 구성을 보여 줍니다. 경로와 연속 발사는 전투 테스트에서 확인하세요. 연쇄는 다른 표적이 있을 때 발동합니다.</p>
+  <div class="variant-settings">
+    <label>VFX 변형 <select id="variant-mode"><option value="fixed">고정 재생</option><option value="random">사용마다 랜덤</option></select></label>
+    <label>변형 수 <select id="variant-count"><option>4</option><option>8</option><option>16</option></select></label>
+    <label>변형 미리보기 <select id="variant-preview"></select></label>
+  </div>
+  <p id="variant-tip" hidden>1번은 원본입니다. 미리보기 번호는 저장되지 않습니다. 연발과 연쇄는 같은 변형을 사용합니다. 변형이 많으면 게임 ZIP 용량과 로딩 시간이 늘어납니다.</p>
+  <p id="variant-empty" role="status" hidden>변형 가능한 레이어가 없어 고정 재생합니다.</p>
 </details>
 <div class="layout">
 <div class="layer-tabs" role="group" aria-label="편집 패널">

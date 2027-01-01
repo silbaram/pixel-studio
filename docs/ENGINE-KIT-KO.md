@@ -58,6 +58,22 @@ Godot 4에서 압축을 푼 폴더의 `project.godot`을 가져와 F5로 실행�
 
 표적 위치와 사건은 예제를 생성할 때 정해진다. 움직이는 표적을 그대로 이식하려면 게임에서 위치를 계속 전달한다. 순간 이동은 `move`에 `teleport: true`를 넣으면 이동 전후를 잇는 잔상을 생략한다. 종료까지 반복하는 레이어는 지정한 한 주기를 시트에 담고 `end`에서 멈춘다. 웹과 Godot의 시트 혼합, 확대 필터와 회전 결과는 스튜디오의 발광 합성과 차이가 날 수 있다. 게임의 피해량과 실제 충돌 규칙은 게임에서 결정한다.
 
+### 시전별 변형
+
+[투사체의 사용마다 랜덤](STUDIO-GUIDE.md#스킬-사용마다-vfx-변형)을 켜고 출력한다. 웹에서는 번호를 고른 뒤 거리 버튼을 누른다. Godot에서는 1·2·3 키로 자동 선택하고 V 키로 다음 번호를 재생한다. 같은 거리에 같은 번호를 지정하려면 웹에서 `studioGame.play(0, 3)`, Godot에서 `play(0, 3)`을 호출한다. 두 엔진의 랜덤 순서는 독립적이다.
+
+한 발은 `shot`에 번호를 생략해도 자동으로 선택된다. 연발이나 연쇄는 시전이 확정됐을 때 웹의 `studioGame.beginCast()` 또는 Godot의 `begin_cast()`를 **한 번만** 호출하고, 반환값을 모든 발의 `shot.variantNumber`에 넣는다. 번호를 직접 지정할 때는 이 함수의 인수로 전달한다. 각 발의 `id`는 서로 달라야 한다. 이동·명중·종료는 해당 발의 번호를 이어받는다.
+
+```js
+const variantNumber = studioGame.beginCast();
+for (const id of [41, 42]) {
+  studioGame.dispatch({id, type: 'shot', x: 60, y: id === 41 ? 120 : 140, angle: 0, variantNumber}, 0);
+}
+studioGame.draw(0);
+```
+
+자체 재생기에서는 `events.json`의 `variantCount`가 없으면 원본만 쓴다. 1번은 각 레이어의 기본 시트다. 2번부터는 `layer.variants?.[번호 - 2] ?? layer`에서 `file`, `frames`, `duration`, `pivot`을 함께 읽는다. 지연·순서·부착과 혼합 방식은 기본 레이어에서 읽는다. 같은 레이어의 중복 그림은 파일을 공유한다. 변형 ZIP은 이미 저장한 시트와 다음 시트의 디코딩 크기 합계가 256 MiB를 넘으면 다음 시트를 할당하기 전에 멈춘다. 이때 변형 수를 줄이거나 큰 레이어를 고정한다. 실제 메모리는 엔진의 복사본과 버퍼만큼 더 필요하다.
+
 ### 발밑 고정
 
 스킬에서 [발밑 고정](STUDIO-GUIDE.md#발밑-고정)을 켜고 새로 내보낸 뒤 각 명중에 표적의 실제 바닥 높이를 보낸다. 아래는 한 표적을 곡선으로 맞힌 예다. 웹은 `studioGame.dispatch(event, 초)`, Godot은 `dispatch(event, elapsed)`에 같은 사건을 넣는다.

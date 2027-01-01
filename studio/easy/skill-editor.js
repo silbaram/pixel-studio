@@ -81,6 +81,7 @@ export function setupSkillEditor(openShelf){
       $('composition-tip').textContent='시점을 골라 보관한 VFX나 기본 효과를 추가하세요.';
       $('timeline-name').textContent=flight?'예시 타임라인':'스킬 타임라인';
       $('composite-info').textContent=flight?'발사부터 1.2초 후 명중까지의 예시 경로와 여운을 투명 PNG 시트로 고정합니다.':'미리보기의 위치와 재생 시간을 투명 PNG 시트로 고정합니다.';
+      if(doc.variantCount)$('composite-info').textContent='고정 시트에는 1번 원본만 담습니다. 모든 변형은 웹 · Godot 테스트 ZIP을 사용하세요.';
       $('skill-timing').disabled=!selected;
       practice.disabled=!doc.cues.length;
     }
