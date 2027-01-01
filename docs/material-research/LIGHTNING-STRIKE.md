@@ -1,6 +1,6 @@
 # 원본 낙뢰는 어떻게 선과 빛을 함께 움직이나
 
-2026년 12월 17일 · [A 화풍의 기준작과 연구 범위](../design-system/README.md) · [원본을 색과 빛으로 분리해서 보기](../../tools/electric-study/strike.html) · [이전 연구](../archive/material-research/README.md#전기-판별) · [진행 상황](../../plans/TASKS.md)
+2026년 12월 17일 · [A 화풍의 기준작과 연구 범위](../design-system/README.md) · [원본을 색과 빛으로 분리해서 보기](../../tools/electric-study/strike.html) · [이전 연구](../archive/material-research/README.md#전기-판별) · [남은 개발 항목](../README.md#남은-개발-항목)
 
 **A 화풍의 기준작은 기존 원본 낙뢰**(`lightning/lightning-strike`)다. [기존 비교 화면](../../tools/electric-study/index.html)의 맨 왼쪽이 원본이다. 오른쪽의 ‘새 시안 A’와 구분한다. 이번 선택은 제작자의 선호로 기록한다. 기존 흑백 판별에서 두 영상은 자연스러움 4점으로 같았다.
 

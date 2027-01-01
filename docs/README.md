@@ -1,6 +1,6 @@
 # Pixel VFX Studio 문서
 
-[빠른 시작](QUICK-START-KO.html) · [작업 복구](QUICK-START-KO.html#restore) · [A 화풍 35종 재생](design-system/catalog.html) · [전투 통합 연구](combat-research/index.html) · [개발 진행 상황](../plans/TASKS.md)
+[빠른 시작](QUICK-START-KO.html) · [작업 복구](QUICK-START-KO.html#restore) · [A 화풍 35종 재생](design-system/catalog.html) · [전투 통합 연구](combat-research/index.html) · [남은 개발 항목](#남은-개발-항목)
 
 ## 사용과 게임 연동
 
@@ -56,6 +56,23 @@
 - [1차 여섯 장면](combat-research/combat-lab.html)과 [1·2차 비교](combat-research/combat-pair.html)에서 유닛 배치와 표시 순서를 검증했다. [2차 채택 범위](combat-research/COMBAT-2.md)를 확인한다.
 - [2·3차 비교](combat-research/combat-third.html)는 검토 중이다. [이동 표적과 신호 지연](combat-research/combat-third.html?view=signal&material=ice&delay=4&seed=5&frame=33)부터 [측정과 한계](combat-research/COMBAT-3.md), [검토할 다섯 항목](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/pending/README.md#전투-통합-3차-검토)을 본다.
 
+## 남은 개발 항목
+
+### 지면 효과의 발밑 기준
+
+**다음 개발 대상 · 일정 미정**　현재는 [지면 연막의 세로 위치](design-system/GROUND-SMOKE.md#전투에서-연막이-떠-보이는-이유)를 수동으로 맞춘다. PC 편집기에 레이어별 발밑 고정 옵션을 추가할 예정이다. 기본값은 꺼짐이다. 옵션을 켜고 명중 사건에 바닥 높이가 있을 때만 명중한 가로 위치와 바닥 높이에 수평으로 놓는다. 그 밖에는 기존 좌표와 방향을 유지한다.
+
+[전투 테스트](../studio/combat/stage-playback.js)와 [웹·Godot 출력](ENGINE-KIT-KO.md)에서 서로 다른 높이의 표적을 직선과 곡선으로 맞혀 같은 프레임의 접점과 각도를 비교한다. 공중 섬광·파편과 타격 시점은 그대로여야 한다. 기존 18px 보정이 중복되지 않는지, 실행 취소·저장·다시 열기 후에도 좌표와 옵션이 보존되는지 확인한다. 구문서, 바닥 높이 누락, 빗나감과 취소도 검사한다.
+
+### 적용 범위를 정한 뒤 검토할 후보
+
+- **스킬 사용마다 VFX 변형 선택**　먼저 적용할 스킬과 변형 수를 정한다. 한 번 고른 변형을 발사부터 소멸까지 유지하고, 연속 중복과 동시 투사체 간 혼선을 막는다. 웹·Godot에서 같은 변형을 재생하고 기존 고정 출력도 유지한다.
+- **지면·입체 재료의 시점 조절**　기존 지면 고리의 세로 비율만으로 충분한지 비교한 뒤 [공통 시점 기준](design-system/README.md#공통-시점-조절)을 적용할 첫 재료를 정한다. 바닥 접점과 저장·출력 시 각도를 유지하고 구문서와 다른 레이어의 그림을 보존한다.
+
+### 공개 베타
+
+[PC 체험판](../beta/README.md)과 영상은 대표 스킬 5종의 시전 시간과 타격 강도 조절을 보여 준다. [첫 타격 제작](QUICK-START-KO.html#first-hit)과 [전투 예제](../pages/combat.html?example=projectile)는 본편에서 실행한다. AI 초안 제작부터 MCP 부분 수정과 전투 비교까지 담는 별도 영상은 미정이다. 공개 대상과 일정, [생성 결과물의 상업 이용 및 표시 조건](../beta/README.md#이용-조건)은 소유자 결정이 필요하다.
+
 ## 이전 자료 찾기
 
-[보관함](archive/README.md)에서 [과거 검증 기록](VALIDATION.md), [기존 재료 품질](archive/quality/README.md), [이전 화풍 실험](archive/design-system/README.md), [A 화풍 비교 이력](archive/a-style/README.md), [재질별 실험과 판별](archive/material-research/README.md)을 찾을 수 있다. 연구 단계와 남은 일은 [개발계획](../plans/README.md)에서 확인한다.
+[보관함](archive/README.md)에서 [과거 검증 기록](VALIDATION.md), [기존 재료 품질](archive/quality/README.md), [이전 화풍 실험](archive/design-system/README.md), [A 화풍 비교 이력](archive/a-style/README.md), [재질별 실험과 판별](archive/material-research/README.md)을 찾을 수 있다. 버전별 검증과 보류안은 [이전 개발 기록](https://github.com/silbaram/pixel-studio/tree/a0958397db373e60fbd059072675d5e7857bde86/plans)에서 확인한다.

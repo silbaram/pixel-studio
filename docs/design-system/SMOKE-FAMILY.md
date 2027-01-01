@@ -1,6 +1,6 @@
 # 연기 계열 분류
 
-[첫 묶음](SMOKE-BATCH-1.md), [둘째 묶음](SMOKE-BATCH-2.md), [셋째 묶음](SMOKE-BATCH-3.md), [넷째 묶음](SMOKE-BATCH-4.md), [다섯째 묶음](SMOKE-BATCH-5.md), [여섯째·일곱째 묶음](SMOKE-BATCH-6.md)의 비교 기록 · [충격 연기](IMPACT-SMOKE.md) · [연기 원칙](SUMMARY.md#연기) · [진행 상황](../../plans/TASKS.md)
+[첫 묶음](SMOKE-BATCH-1.md), [둘째 묶음](SMOKE-BATCH-2.md), [셋째 묶음](SMOKE-BATCH-3.md), [넷째 묶음](SMOKE-BATCH-4.md), [다섯째 묶음](SMOKE-BATCH-5.md), [여섯째·일곱째 묶음](SMOKE-BATCH-6.md)의 비교 기록 · [충격 연기](IMPACT-SMOKE.md) · [연기 원칙](SUMMARY.md#연기) · [남은 개발 항목](../README.md#남은-개발-항목)
 
 **2026년 12월 24일** · 연기, 안개, 먼지로 그려지는 재료 **132개**를 재료 ID로 나눴다. 효과로는 **89개**다. 한 재료는 한 곳에만 있다. 정점 장면과 자동 계측, [기존 품질 진단](../material-research/quality-1.10.0/README.md)과 39개 재료 진단을 근거로 했다. 1배속으로 본 판단은 아니다.
 

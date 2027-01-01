@@ -1,6 +1,6 @@
 # Changelog
 
-[현재 진행 상황](plans/TASKS.md) · [버전별 작업과 검증](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/README.md) · [프로젝트 안내](README.md)
+[남은 개발 항목](docs/README.md#남은-개발-항목) · [버전별 작업과 검증](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/completed/README.md) · [프로젝트 안내](README.md)
 
 ## 1.7.0 개발 중
 

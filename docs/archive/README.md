@@ -9,7 +9,7 @@
 | [A 화풍 비교 이력](a-style/README.md) | 기준작 35종을 고르기까지의 1·2·3차 비교와 측정값, 표현 후보와 A-5·A-6 점검 | [불](a-style/FIRE.md) · [연기](a-style/SMOKE.md) · [번개](a-style/LIGHTNING.md) · [얼음](a-style/ICE.md) · [표현 후보와 A-5·A-6](a-style/STUDIES.md) |
 | [재질별 실험과 판별](material-research/README.md) | 전기·불·얼음·연기 비교 과정과 응답, 불 폭발 시안 | [12개 가설](material-research/hypotheses/README.md) · [5-4 판별](material-research/ROUND5.md) · [불 폭발](material-research/FIRE-BURST.md) |
 
-당시의 명칭·측정값·비교 조건을 보존한다. [원본 낙뢰](../material-research/LIGHTNING-STRIKE.md)는 A 화풍의 출발점이다. 현재는 [기준작 35종](../design-system/catalog.html)과 [전투 공통 규칙](../combat-research/index.html#combat)을 참고한다. [외부 판별과 후속 검토](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/pending/README.md)는 당시 계획에 남겼다. 현재 개발 범위는 [개발 목록](../../plans/TASKS.md)에서 확인한다.
+당시의 명칭·측정값·비교 조건을 보존한다. [원본 낙뢰](../material-research/LIGHTNING-STRIKE.md)는 A 화풍의 출발점이다. 현재는 [기준작 35종](../design-system/catalog.html)과 [전투 공통 규칙](../combat-research/index.html#combat)을 참고한다. [외부 판별과 후속 검토](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/pending/README.md)는 당시 계획에 남겼다. 현재 개발 범위는 [남은 개발 항목](../README.md#남은-개발-항목)에서 확인한다.
 
 ## 버전별 설계와 검증
 

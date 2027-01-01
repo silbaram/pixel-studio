@@ -1,6 +1,6 @@
 # 뭉게연기 점검 · 한 쪽 요약 적용 기록
 
-[한 쪽 요약](SUMMARY.md) · [연기 상세 기준](README.md#연기-역할별-연구) · [개발계획](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/1.10.0.md) · [진행 상황](../../plans/TASKS.md)
+[한 쪽 요약](SUMMARY.md) · [연기 상세 기준](README.md#연기-역할별-연구) · [개발계획](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/1.10.0.md) · [남은 개발 항목](../README.md#남은-개발-항목)
 
 **2026년 12월 22일** · 편집기 기본 재료 **연기 → 뭉게연기**를 [한 쪽 요약](SUMMARY.md)의 다섯 원칙과 지면 연막 기준으로 점검했다. 그림과 코드는 바꾸지 않았다. 목적은 두 가지다. 요약만으로 점검이 되는지 확인하고, 기존 연기에서 먼저 볼 곳을 찾는다.
 
