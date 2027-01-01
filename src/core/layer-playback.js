@@ -4,9 +4,15 @@ export const neutralKey=Object.freeze({time:0,x:0,y:0,angle:0,scale:1,opacity:1,
 const fields=Object.keys(neutralKey);
 const ranges={time:[0,1],x:[-512,512],y:[-512,512],angle:[-720,720],scale:[.1,4],opacity:[0,1]};
 
+export function canAnchorToFeet(item,doc){
+ return !doc?.scene&&item.trigger==='contact'&&item.attachment==='snapshot';
+}
+
 // Both the editable document and the portable recipe use normalized cycle time.
 // Resizing a clip preserves the relative positions of its keys.
-export function validatePlayback(item){
+export function validatePlayback(item,doc){
+ if(item.anchorToFeet!==undefined&&(item.anchorToFeet!==true||!canAnchorToFeet(item,doc)))
+  throw Error('발밑 고정은 투사체가 명중한 위치에 남는 레이어에서만 사용할 수 있습니다.');
  if(item.cycle!==undefined&&(!Number.isFinite(item.cycle)||item.cycle<1/120||item.cycle>30))
   throw Error('반복 주기는 1/120초에서 30초까지입니다.');
  if(item.untilEnd!==undefined&&(item.untilEnd!==true||item.attachment!=='follow'))
@@ -31,7 +37,7 @@ export function validatePlayback(item){
 
 export function playbackFields(item){
  const result={};
- for(const k of ['cycle','untilEnd','blend','motion','track'])if(item[k]!==undefined)result[k]=item[k];
+ for(const k of ['cycle','untilEnd','blend','motion','track','anchorToFeet'])if(item[k]!==undefined)result[k]=item[k];
  return result;
 }
 

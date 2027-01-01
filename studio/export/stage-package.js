@@ -36,6 +36,7 @@ function stageFiles(out,withSheet=false){
   '카탈로그 효과의 옵션은 cues[].options에 구간별로 저장됩니다. 별도로 배치한 효과는 sources 또는 particleSources에 저장되며 여러 구간이 그 원본을 공유할 수 있습니다.',
   '파티클 노드 연결과 혼합 순서는 원본의 emitters[].enabled와 배열 순서에 저장됩니다.',
   '구간별 offsetX, offsetY는 사건 위치로부터 중심점까지의 픽셀 거리입니다. placement가 있으면 원본 중앙에서 pivotX, pivotY만큼 떨어진 점을 기준으로 scale 배율, rotation 시계 방향 각도(도)를 적용합니다. 기본값은 중앙, 1배, 0도입니다.',
+  ...(snapshot.cues.some(c=>c.anchorToFeet)?['anchorToFeet가 켜진 명중 레이어는 사건에 groundY(표적의 바닥 Y, px)를 보내면 offsetY와 비행 각도 대신 발밑 기준과 0도를 사용합니다.']:[]),
   'AI 편집 시 node tools/render.mjs --project "파일명.zip" --describe로 구간 ID와 옵션을 확인하세요. --cue로 구간을 선택하고 --edits로 수정하세요. 공유 원본 전체에 적용하려면 --shared를, 선택 효과의 스프라이트 시트를 내보내려면 --export-cue를 사용하세요.'
  ];
  return {

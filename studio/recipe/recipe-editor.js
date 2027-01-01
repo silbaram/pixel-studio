@@ -1,4 +1,6 @@
 import {scenarioPreviewSize} from './preview-size.js';
+import {addFootAnchor} from '../foot-anchor.js';
+import {canAnchorToFeet} from '../../src/core/layer-playback.js';
 import {createSkillRecipe} from '../../src/effects/skill-recipes.js';
 import {createEnhancedFireballRecipe} from '../../src/effects/enhanced-fireball.js';
 import {createAssembledFireballRecipe} from '../../src/effects/assembled-fireball.js';
@@ -68,11 +70,13 @@ function drawBindings(){
       row.append(number('delay','지연 (초)',existing?.delay??0,0,30),number('offsetX','가로 이동 (px)',existing?.offsetX??0,-512,512,'1'),number('offsetY','세로 이동 (px)',existing?.offsetY??0,-512,512,'1'));
       const phaseLabel=document.createElement('label');phaseLabel.textContent='단계 이름';const phase=document.createElement('input');phase.type='text';phase.maxLength=80;phase.value=existing?.phase??'';phase.setAttribute('aria-label',accessible+' 단계 이름');phaseLabel.append(phase);row.append(phaseLabel);
       const stopLabel=document.createElement('label');stopLabel.className='stop-on-end';const stop=document.createElement('input');stop.type='checkbox';stop.checked=existing?.stopOnEnd??false;stop.disabled=attachment.value==='follow';stop.setAttribute('aria-label',accessible+' 발사체와 함께 종료');stopLabel.append(stop,document.createTextNode('발사체와 함께 종료'));row.append(stopLabel);
+      if(existing)addFootAnchor(row,null,existing,fn=>editBindings(next=>fn(next.bindings.find(b=>b.id===existing.id))));
       const commit=()=>editBindings(next=>{
         const at=existing?next.bindings.findIndex(b=>b.id===existing.id):-1;
         if(!asset.value){if(at>=0)next.bindings.splice(at,1);return;}
         const cue={...(existing??{}),id:existing?.id??cueId(id),trigger,...(reason?{reason}:{}),assetId:asset.value,attachment:attachment.value,phase:phase.value,stopOnEnd:stop.checked};
         for(const [key,input] of Object.entries(controls))cue[key]=Number(input.value);
+        if(!canAnchorToFeet(cue))delete cue.anchorToFeet;
         if(at>=0)next.bindings[at]=cue;else next.bindings.push(cue);
       });
       asset.onchange=()=>{if(asset.value&&!existing)controls.duration.value=recipe.assets.find(a=>a.id===asset.value).project.duration;commit();};attachment.onchange=commit;phase.onchange=commit;stop.onchange=commit;for(const input of Object.values(controls))input.onchange=commit;

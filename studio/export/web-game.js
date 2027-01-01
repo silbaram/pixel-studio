@@ -23,7 +23,11 @@ export function webGame(data){
       if(layer.trigger!==type||type==='end'&&layer.reason!==reason)return;
       const trail=type==='move';
       if(trail&&(event.teleport||Math.hypot(x-previous.x,y-previous.y)<.001))return;
-      const position=trail?{x:(previous.x+x)/2,y:(previous.y+y)/2,angle:Math.atan2(y-previous.y,x-previous.x)*180/Math.PI}:owner;
+      let position=trail?{x:(previous.x+x)/2,y:(previous.y+y)/2,angle:Math.atan2(y-previous.y,x-previous.x)*180/Math.PI}:owner;
+      if(layer.anchorToFeet&&Number.isFinite(event.groundY)&&Math.abs(event.groundY)<=1e7){
+        // Frame dy already includes the static offset. Keep the animated part.
+        position={x,y:event.groundY-layer.offsetY,angle:0};
+      }
       const stretch=trail?Math.hypot(x-previous.x,y-previous.y)/84:1;
       active.push({layer,i,id,position,stretch,start:at+layer.delay});
     });

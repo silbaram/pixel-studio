@@ -45,7 +45,7 @@ export function validateSkillRecipe(recipe){
         throw Error('Invalid layer seed');
     }
     if(multi){finite(b.delay??0,0,maxCueDelay,'Cue delay');finite(b.offsetX??0,-512,512,'Cue X offset');finite(b.offsetY??0,-512,512,'Cue Y offset');if(b.phase!==undefined&&(typeof b.phase!=='string'||b.phase.length>80))throw new Error('Phase label must contain at most 80 characters');if(b.stopOnEnd!==undefined&&typeof b.stopOnEnd!=='boolean')throw new Error('stopOnEnd must be boolean');}
-    else if(['delay','offsetX','offsetY','placement','phase','stopOnEnd'].some(k=>b[k]!==undefined))throw new Error('Cue extensions require skill-recipe@2');
+    else if(['delay','offsetX','offsetY','placement','phase','stopOnEnd','anchorToFeet'].some(k=>b[k]!==undefined))throw new Error('Cue extensions require skill-recipe@2');
     finite(b.duration,.001,maxVisualDuration,'Visual duration');if(b.trigger==='move')finite(b.trailLength??84,1,512,'Trail source span');
   }
   finite(recipe.bodyLifetime??30,.001,120,'Body lifetime');

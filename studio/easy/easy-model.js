@@ -12,6 +12,7 @@ import {checkSwap,dropLinks,fillsFlight} from './layer-links.js';
 import {catalog,cueDurationLimit,guidedEffect,createDefaultCue,createDefaultGuidedDocument,validateGuidedDocument,compileGuidedDocument} from '../../src/core/guided-authoring.js';
 import {STAGES,guidedCueWindows,lastGuidedCueEnd} from '../../src/core/stage-routes.js';
 import {stagesFor} from '../../src/core/stage-scenes.js';
+import {canAnchorToFeet} from '../../src/core/layer-playback.js';
 export {STAGES,stagesFor};
 export const effectById=id=>catalog.effects.find(e=>e.id===id)??catalog.materials.find(e=>e.id===id)??partEffect(id)??kitEffect(id);
 // Only supply a default at insertion. Loading a work, replacing a material
@@ -33,6 +34,7 @@ export function applyStage(cue,stageId,doc){
  const s=stagesFor(doc).find(s=>s.id===stageId);
  if(!s)throw Error('알 수 없는 구간입니다.');
  Object.assign(cue,{phase:s.id,trigger:s.trigger,attachment:s.attachment});
+ if(!canAnchorToFeet(cue,doc))delete cue.anchorToFeet;
  delete cue.reason;if(s.reason)cue.reason=s.reason;
  if(cue.attachment!=='follow')delete cue.untilEnd;
  return cue;
@@ -60,6 +62,7 @@ export function withoutRoom(doc){
  const next=dropLinks(structuredClone(doc));
  delete next.board;
  for(const cue of next.cues){
+  delete cue.anchorToFeet;
   if(kitEffect(cue.effect))setMargin(cue.options);
   withoutResize(cue);
  }

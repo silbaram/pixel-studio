@@ -13,12 +13,18 @@ export function validateFlight(value){
 
 export const separation=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
+// The practice dummy's base ends 18 px below its center. Other hosts supply
+// their own groundY at contact, independent of the projectile's entry point.
+export function practiceTarget(x,y){
+  return {x,y,groundY:y+18};
+}
+
 // A deterministic clock lets the view and the event player sample the same scene.
 export function practiceTargets(center,count,moving,seconds){
-  return Array.from({length:count},(_,i)=>({
-    x:center.x+(i===1?(center.x>360?-68:68):i===2?(center.x>370?-42:38):0),
-    y:center.y-(i===1?69:i===2?-36:0)+(moving?Math.sin(seconds*1.7+i)*24:0)
-  }));
+  return Array.from({length:count},(_,i)=>practiceTarget(
+    center.x+(i===1?(center.x>360?-68:68):i===2?(center.x>370?-42:38):0),
+    center.y-(i===1?69:i===2?-36:0)+(moving?Math.sin(seconds*1.7+i)*24:0)
+  ));
 }
 
 // A complete target can fit between two 30 Hz samples. Find the closest

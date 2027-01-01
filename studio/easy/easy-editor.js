@@ -787,6 +787,7 @@ function olderButton(){
   const strays=doc.cues.some(c=>c.options.margin&&effectById(c.effect)?.kit),marked=doc.cues.some(c=>c.options.resize);
   downloadBlob(new Blob([serializeGuidedDocument(withoutRoom(doc))],{type:'application/json'}),doc.id+'.older.guided.json');
   notice((strays?'「'+strayWords.label+'」'+josa(strayWords.label,'을')+' 모두 끈 복사본을':'이전 버전에서 열 복사본을')+' 따로 저장했습니다. '+
+   (doc.cues.some(c=>c.anchorToFeet)?'복사본에서 발밑 고정을 껐습니다. ':'')+
    (marked?'안개는 지금 크기 그대로 「배치 배율」에 옮겨 담았습니다. 줄인 안개는 경계가 조금 더 또렷합니다. 이전 버전에서는 「크기」 대신 「배치 배율」로 조절하세요. ':'')+
    (doc.beats||doc.cues.some(c=>c.follow)?'기준 연결은 풀고, 다른 레이어를 따라가던 줄은 시작할 때 자리에 고정했습니다. ':'')+'지금 작업은 그대로입니다. 이전 버전에 없는 재료가 들어 있으면 거기서 열리지 않습니다.');
  });

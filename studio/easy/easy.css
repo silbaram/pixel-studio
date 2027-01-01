@@ -99,6 +99,9 @@
 .layer-controls label{display:grid;gap:5px;color:#c3d1e5;font-size:13px}
 .layer-controls :is(input,select){width:100%;min-width:0;padding:7px 8px;border:1px solid #41516a;border-radius:7px;background:#101825;color:#f3f6fb}
 .layer-controls input[type=color]{height:36px;padding:3px}
+.layer-controls label.foot-anchor{display:flex;align-items:center;gap:7px;cursor:pointer}
+.layer-controls .foot-anchor input{width:16px;height:16px;margin:0;accent-color:#addefc}
+.foot-anchor + small{line-height:1.45}
 .layer-keys,.layer-group{border:1px solid #364761;border-radius:9px;padding:11px;background:#101924;overflow-wrap:anywhere}
 .layer-keys summary,.layer-group strong{color:#addefc;cursor:pointer;font-weight:700}
 .key-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}

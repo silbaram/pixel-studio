@@ -119,7 +119,7 @@ export function validateGuidedDocument(d){
  if(!Array.isArray(d.cues)||d.cues.length>16)throw new Error('At most 16 optional cues');
  const ids=new Set();
  for(const cue of d.cues){
-  validateCue(cue,guidedEffect(d,cue?.effect));
+  validateCue(cue,guidedEffect(d,cue?.effect),d);
   if(d.scene?.type==='layers'&&(cue.phase!=='impact'||cue.trigger!=='contact'||cue.attachment!=='snapshot'))
    throw Error('자유 레이어에는 효과 시작 기준의 레이어만 넣을 수 있습니다.');
   if(ids.has(cue.id))throw new Error('Unique safe cue ID required');
@@ -136,11 +136,11 @@ function validateSeed(seed){
  finite(seed,0,4294967295,'seed');
  if(!Number.isInteger(seed))throw new Error('Integer seed required');
 }
-function validateCue(c,s){
- object(c,['id','effect','phase','trigger','reason','attachment','delay','duration','offsetX','offsetY','placement','enabled','options','cycle','untilEnd','motion','blend','group','originalPart','link','follow'],'cue');
+function validateCue(c,s,doc){
+ object(c,['id','effect','phase','trigger','reason','attachment','delay','duration','offsetX','offsetY','placement','enabled','options','cycle','untilEnd','motion','blend','group','originalPart','link','follow','anchorToFeet'],'cue');
  if(Object.hasOwn(c,'originalPart')&&(c.effect!=='part-ring'||!conversionFor(c.originalPart)))
   throw Error('되돌릴 수 있는 원본 재료를 확인하세요.');
- validatePlayback(c);
+ validatePlayback(c,doc);
  if(c.group!==undefined){
   object(c.group,['id','name','seed'],'group');
   if(!safe(c.group.id)||typeof c.group.name!=='string'||!c.group.name.trim()||c.group.name.length>120)

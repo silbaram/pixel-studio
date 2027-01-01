@@ -1,5 +1,6 @@
 import {EASINGS} from '../../src/core/animation.js';
 import {sampleMotion,cycleFraction} from '../../src/core/layer-playback.js';
+import {addFootAnchor} from '../foot-anchor.js';
 import {isLayerDocument} from '../../src/core/stage-scenes.js';
 import {cueStart,applyStage} from './easy-model.js';
 import {setKey} from './layer-model.js';
@@ -83,6 +84,7 @@ export function layerControls(root,doc,cue,{change,update,read,seek,previousKeys
   const reason=select(panel,'종료 조건',[['hit','명중'],['expired','빗나감 · 만료'],['cancelled','취소'],['broken','파괴'],['completed','완료']],cue.reason);
   reason.onchange=()=>update(c=>{c.reason=reason.value;});
  }
+ addFootAnchor(panel,doc,cue,fn=>update(fn,read().time));
  const modes=[['once','한 번 재생'],['repeat','표시 시간 동안 반복']];
  if(cue.attachment==='follow')modes.push(['owner','대상이 끝날 때까지 반복']);
  const mode=select(panel,'레이어 재생',modes,cue.untilEnd?'owner':cue.cycle?'repeat':'once');

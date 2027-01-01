@@ -37,6 +37,10 @@ export function prepareStage(input){
   return {recipe,scenario,doc,type:sceneType(doc)};
 }
 
+function contactFields(target){
+  return Number.isFinite(target?.groundY)?{confirmed:true,groundY:target.groundY}:{confirmed:true};
+}
+
 export function castEvents(stage,entityId,origin,aim,target,radius,{speed=260/1.2,outcome='auto'}={}){
   const flight=!stage.doc.scene;
   let x=aim.x,y=aim.y,angle=0;
@@ -79,7 +83,7 @@ export function castEvents(stage,entityId,origin,aim,target,radius,{speed=260/1.
       event.x=origin.x+(x-origin.x)*at/end;
       event.y=origin.y+(y-origin.y)*at/end;
     }else if(event.type==='contact'){
-      Object.assign(event,{x,y,confirmed:true});
+      Object.assign(event,{x,y},contactFields(flight&&contact?target:null));
     }else if(event.type==='end'){
       Object.assign(event,{x,y,reason:!flight?'completed':contact?'hit':outcome==='cancel'?'cancelled':'expired'});
     }
@@ -129,7 +133,7 @@ export function castSequence(stage,id,origin,aim,target,radius,options={}){
         if(i===0)emit('shot',p,{seed:stage.doc.seed,lifetime:Math.max(stage.recipe.bodyLifetime,end.at+.1)});
         else emit('move',p);
       }
-      if(hit)emit('contact',end,{confirmed:true});
+      if(hit)emit('contact',end,contactFields(targets(start+end.at)[index]));
       emit('end',end,{reason:hit?'hit':outcome==='cancel'?'cancelled':'expired'});
       first??={events:actions,contact:hit};
       until=Math.max(until,start+end.at,start+lastGuidedCueEnd(stage.doc.cues,actions));

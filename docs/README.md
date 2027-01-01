@@ -56,13 +56,11 @@
 - [1차 여섯 장면](combat-research/combat-lab.html)과 [1·2차 비교](combat-research/combat-pair.html)에서 유닛 배치와 표시 순서를 검증했다. [2차 채택 범위](combat-research/COMBAT-2.md)를 확인한다.
 - [2·3차 비교](combat-research/combat-third.html)는 검토 중이다. [이동 표적과 신호 지연](combat-research/combat-third.html?view=signal&material=ice&delay=4&seed=5&frame=33)부터 [측정과 한계](combat-research/COMBAT-3.md), [검토할 다섯 항목](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/pending/README.md#전투-통합-3차-검토)을 본다.
 
-## 남은 개발 항목
-
 ### 지면 효과의 발밑 기준
 
-**다음 개발 대상 · 일정 미정**　현재는 [지면 연막의 세로 위치](design-system/GROUND-SMOKE.md#전투에서-연막이-떠-보이는-이유)를 수동으로 맞춘다. PC 편집기에 레이어별 발밑 고정 옵션을 추가할 예정이다. 기본값은 꺼짐이다. 옵션을 켜고 명중 사건에 바닥 높이가 있을 때만 명중한 가로 위치와 바닥 높이에 수평으로 놓는다. 그 밖에는 기존 좌표와 방향을 유지한다.
+PC [스킬 제작](STUDIO-GUIDE.md#발밑-고정)에서 투사체의 명중 레이어별로 **발밑 고정**을 켤 수 있다. 기본값은 꺼짐이다. [지면 연막](design-system/GROUND-SMOKE.md#전투에서-연막이-떠-보이는-이유)을 곡선 명중에서도 수평으로 놓으려면 전투 테스트에서 확인하고 [웹·Godot 출력](ENGINE-KIT-KO.md)에도 표적의 바닥 높이를 전달한다.
 
-[전투 테스트](../studio/combat/stage-playback.js)와 [웹·Godot 출력](ENGINE-KIT-KO.md)에서 서로 다른 높이의 표적을 직선과 곡선으로 맞혀 같은 프레임의 접점과 각도를 비교한다. 공중 섬광·파편과 타격 시점은 그대로여야 한다. 기존 18px 보정이 중복되지 않는지, 실행 취소·저장·다시 열기 후에도 좌표와 옵션이 보존되는지 확인한다. 구문서, 바닥 높이 누락, 빗나감과 취소도 검사한다.
+## 남은 개발 항목
 
 ### 적용 범위를 정한 뒤 검토할 후보
 

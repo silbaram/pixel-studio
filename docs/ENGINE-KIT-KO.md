@@ -53,8 +53,22 @@ Godot 4에서 압축을 푼 폴더의 `project.godot`을 가져와 F5로 실행�
 | `trigger`, `reason`, `follow`, `loop` | 발생할 사건, 종료 원인, 이동 추적, 종료까지 반복 여부 |
 | `runs` | 시험용 사건 목록. 시간은 초, 위치는 픽셀, 회전은 도 단위 |
 | `id`, `type`, `x`, `y`, `angle` | 시전별 숫자 ID, 사건 이름, 화면상 위치, 방향 |
+| `layers[].anchorToFeet`, `layers[].offsetY` | 발밑 고정 레이어에만 포함하는 선택 항목. `offsetY`는 프레임의 `dy`에 포함된 수동 세로 보정량 |
+| `groundY` | 명중 순간 표적의 바닥 Y 좌표(픽셀). `contact`에서만 사용하며 0도 유효 |
 
 표적 위치와 사건은 예제를 생성할 때 정해진다. 움직이는 표적을 그대로 이식하려면 게임에서 위치를 계속 전달한다. 순간 이동은 `move`에 `teleport: true`를 넣으면 이동 전후를 잇는 잔상을 생략한다. 종료까지 반복하는 레이어는 지정한 한 주기를 시트에 담고 `end`에서 멈춘다. 웹과 Godot의 시트 혼합, 확대 필터와 회전 결과는 스튜디오의 발광 합성과 차이가 날 수 있다. 게임의 피해량과 실제 충돌 규칙은 게임에서 결정한다.
+
+### 발밑 고정
+
+스킬에서 [발밑 고정](STUDIO-GUIDE.md#발밑-고정)을 켜고 새로 내보낸 뒤 각 명중에 표적의 실제 바닥 높이를 보낸다. 아래는 한 표적을 곡선으로 맞힌 예다. 웹은 `studioGame.dispatch(event, 초)`, Godot은 `dispatch(event, elapsed)`에 같은 사건을 넣는다.
+
+```json
+{"id":1,"type":"contact","x":329,"y":129.7,"angle":44.2,"groundY":157,"reason":""}
+```
+
+이때 연막의 기준점은 (329, 157), 비행 각도는 0°다. 자체 재생기에서는 X에 `dx`, 바닥 Y에 `dy - offsetY`를 더한다. 발밑 고정이 꺼졌거나 바닥 정보가 없으면 기존대로 명중점에 `dx`, `dy`를 더하고 명중 각도를 쓴다. 높이는 절대 좌표이며 표적마다 다를 수 있다.
+
+`node --test tests/foot-anchor.test.mjs`로 좌표와 저장 형식을, `node qa/run-browser.mjs foot-anchor`로 편집기와 웹을 확인한다. `GODOT_BIN`에 Godot 4 실행 파일 경로를 지정하면 동일한 명중 사건을 Godot에서도 비교한다.
 
 ## 4. 개발 검증과 확장 순서
 

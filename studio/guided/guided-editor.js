@@ -10,6 +10,8 @@ import {putEdition,resetOptions,shownOption} from '../../src/effects/weather-siz
 import {editionControl} from '../materials/editions.js';
 import {setAssembly} from '../../src/effects/assembly/model.js';
 import {changeSettings,resetKit} from '../easy/easy-model.js';
+import {addFootAnchor} from '../foot-anchor.js';
+import {canAnchorToFeet} from '../../src/core/layer-playback.js';
 import {bindGuidedFileOpen} from './open-guided-file.js';
 import {createDocumentAutosave} from '../document-autosave.js';
 import {createRenderClient} from '../../src/core/worker-client.js';
@@ -69,10 +71,19 @@ function drawEffectOptions(row,cue,effect){
 function drawCues(){const list=$('#cue-list');list.replaceChildren();$('#cue-count').textContent=`${doc.cues.length} cues`;
  if(!doc.cues.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='효과가 없습니다. 위에서 원하는 효과 하나를 추가하세요. 빈 조립도 저장할 수 있습니다.';list.append(empty);}
  for(const cue of doc.cues){const effect=guidedEffect(doc,cue.effect),row=document.createElement('article');row.className='cue';row.dataset.cueId=cue.id;row.dataset.enabled=String(cue.enabled);const head=document.createElement('div');head.className='cue-heading';const title=document.createElement('h3');title.textContent=effect.label;const enabledLabel=document.createElement('label'),enabled=document.createElement('input');enabled.type='checkbox';enabled.checked=cue.enabled;enabled.setAttribute('aria-label',cue.id+' enabled');enabled.onchange=()=>edit(next=>next.cues.find(c=>c.id===cue.id).enabled=enabled.checked);enabledLabel.append(enabled,document.createTextNode('활성'));const remove=document.createElement('button');remove.textContent='제거';remove.setAttribute('aria-label',cue.id+' remove');remove.onclick=()=>edit(next=>{next.cues=next.cues.filter(c=>c.id!==cue.id);pruneStageSources(next);});head.append(title,enabledLabel,remove);row.append(head);
- const set=(key,value)=>edit(next=>{const c=next.cues.find(c=>c.id===cue.id);c[key]=value;if(key==='trigger'){if(value==='move')c.attachment='detached';if(value==='end'){c.reason??='hit';if(c.attachment==='follow')c.attachment='snapshot';}else delete c.reason;}});
+ const update=fn=>edit(next=>fn(next.cues.find(c=>c.id===cue.id)));
+ const set=(key,value)=>update(c=>{
+  c[key]=value;
+  if(key==='trigger'){
+   if(value==='move')c.attachment='detached';
+   if(value==='end'){c.reason??='hit';if(c.attachment==='follow')c.attachment='snapshot';}else delete c.reason;
+  }
+  if(!canAnchorToFeet(c,doc))delete c.anchorToFeet;
+ });
  const grid=document.createElement('div');grid.className='cue-grid';grid.append(field(cue.id+' 단계 · Phase',cue.phase,{values:phaseLabels().map(p=>[p.id,p.label+' · '+p.id])},v=>set('phase',v)),field(cue.id+' 사건 · Trigger',cue.trigger,{values:triggers},v=>set('trigger',v)),field(cue.id+' 위치 · Attachment',cue.attachment,{values:attachments.filter(([v])=>cue.trigger==='move'?v==='detached':cue.trigger==='end'?v!=='follow':true)},v=>set('attachment',v)));
  if(cue.trigger==='end')grid.append(field(cue.id+' 종료 이유 · Reason',cue.reason,{values:['hit','expired','broken','cancelled','completed']},v=>set('reason',v)));
  for(const [key,label,min,max,step]of [['delay','지연 · Delay (s)',0,effect.delayLimit??3,effect.part?'any':.01],['duration','수명 · Duration (s)',effect.minDuration??.05,cueDurationLimit(effect,cue),effect.sourceKind||effect.material||effect.kit||effect.part?'any':.01],['offsetX','가로 위치 · Offset X',-128,128,1],['offsetY','세로 위치 · Offset Y',-128,128,1]])grid.append(field(cue.id+' '+label,cue[key],{min,max,step},v=>set(key,v)));row.append(grid);
+ addFootAnchor(row,doc,cue,update);
  drawEffectOptions(row,cue,effect);list.append(row);
  }
 }

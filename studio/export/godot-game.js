@@ -124,6 +124,12 @@ func dispatch(event: Dictionary, at: float):
             sprite.material = blend
         var fixed := point
         var angle: float = event.angle
+        if layer.get("anchorToFeet", false):
+            var ground = event.get("groundY")
+            if (ground is float or ground is int) and absf(ground) <= 1e7:
+                # rect.dy already contains offsetY and the animated translation.
+                fixed.y = ground - layer.offsetY
+                angle = 0.0
         if event.type == "move":
             fixed = (previous + point) * 0.5
             angle = rad_to_deg((point - previous).angle())

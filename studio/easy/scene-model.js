@@ -57,6 +57,7 @@ export function changeScene(doc,type){
   if(scene){next.scene=scene;delete next.flight;}
   else delete next.scene;
   for(const cue of next.cues){
+    if(scene)delete cue.anchorToFeet;
     const stage=stageOf(cue,doc);
     if(stage==='custom'||stage!==cue.phase)continue;
     applyStage(cue,stage,next);

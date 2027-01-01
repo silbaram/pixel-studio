@@ -1,4 +1,6 @@
-export const origin = {x:65,y:139}, target = {x:338,y:139}, radius = 13;
+import {practiceTarget} from '../../src/core/flight-pattern.js';
+
+export const origin = {x:65,y:139}, target = practiceTarget(338,139), radius = 13;
 export const FIELD_WIDTH=480, FIELD_HEIGHT=216, FLASH_MS=160;
 export const casterURL=new URL('../particles/character-guide.png',import.meta.url);
 
