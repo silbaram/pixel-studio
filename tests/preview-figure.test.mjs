@@ -182,6 +182,6 @@ test('he is a preview of the comparison pages: the studio, the drawings and what
   const walk=(dir,out=[])=>{for(const f of readdirSync(new URL(dir,import.meta.url),{withFileTypes:true})){if(f.isDirectory())walk(dir+f.name+'/',out);else if(/\.(m?js|html)$/.test(f.name))out.push(dir+f.name);}return out;};
   const knows=f=>/remaining-review\/(figure|stance|staging)\.js|\.\/(figure|staging)\.js/.test(readFileSync(new URL(f,import.meta.url),'utf8'));
   assert.deepEqual(walk('../src/').filter(knows),[]);
-  assert.deepEqual(walk('../tools/').filter(knows).sort(),['../tools/assembly-kit/worker.js','../tools/remaining-review/renderer.js','../tools/remaining-review/staging.js','../tools/remake-63/renderer.js','../tools/remake-64/renderer.js','../tools/remake-67/stance.js']);
+  assert.deepEqual(walk('../tools/').filter(knows).sort(),['../tools/assembly-kit/worker.js','../tools/remaining-review/renderer.js','../tools/remaining-review/staging.js','../tools/remake-63/renderer.js','../tools/remake-64/renderer.js','../tools/remake-67/stance.js','../tools/signature-skills/render.js','../tools/signature-skills/worker.js']);
   for(const k of [1,2]){const f=createFrame(80*k,80*k),blank=createFrame(80,80);blank.person=scale=>({...figure(REST,scale),ox:40,oy:70});placeActor(f,blank,k);assert.ok(f.color.filter(Boolean).length>300*k);}
 });
