@@ -3,6 +3,7 @@
 import {GUIDED_SCHEMA,serializeGuidedDocument} from '../../src/core/guided-authoring.js';
 import {gapsOf,placeAtStart} from '../easy/layer-links.js';
 import {defaultPlacement} from '../../src/core/placement.js';
+import {elevationFor} from '../../src/core/stage-view.js';
 import {planMaterial} from '../ai/plan-materials.js';
 
 export const frame=t=>Math.round(t*30*1e6)/1e6;
@@ -18,11 +19,12 @@ export function describeWork(doc){
   const beats=doc.beats?{launch:frame(doc.beats.launch),hit:frame(doc.beats.hit)}:null;
   return {name:doc.name,id:doc.id,seed:doc.seed,fps:30,frames:endOf(doc),beats,board:doc.board,
     layers:doc.cues.map(c=>{
-      const gap=gapsOf(doc,c);
+      const gap=gapsOf(doc,c),angle=elevationFor(doc,c);
       return {id:c.id,material:c.effect,enabled:c.enabled,start:frame(c.delay),frames:frame(c.duration),
         link:c.link,follow:c.follow,gap:gap&&frame(gap.start),endGap:gap?.end===undefined?undefined:frame(gap.end),
         x:c.offsetX,y:c.offsetY,anchorAtStart:placeAtStart(doc,c),placement:c.placement??defaultPlacement,
         keyframes:c.motion,group:c.group,blend:c.blend,cycle:c.cycle,settings:c.options,
+        ...(angle!==undefined?{viewElevation:angle}:{}),
         canSwap:!!planMaterial(c.effect)&&!c.originalPart};
     })};
 }

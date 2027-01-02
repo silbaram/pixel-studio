@@ -10,6 +10,8 @@ import {materialPresets,draftPresets,applyMaterialPreset,snapshotMaterial} from 
 import {shapeOf} from '../materials/material-cards.js';
 import {followFavorites} from '../materials/storage.js';
 import {REDRAWN} from '../../src/effects/basic-materials/edition.js';
+import {supportsView,elevationFor,iceSpikes} from '../../src/core/stage-view.js';
+import {bindViewAngle} from '../particles/view-angle.js';
 import {visibleOptions,setOption,styleRule} from '../../src/effects/material-options.js';
 import {isOldWeather,putEdition,resetOptions,shownOption,sizeState} from '../../src/effects/weather-size.js';
 import {conversionStatus,convertPart,restorePart} from './material-conversion.js';
@@ -418,7 +420,7 @@ function remember(board=false){
  history.push(step);
  if(history.filter(kind).length>STEPS)history.splice(history.findIndex(kind),1);
 }
-function commit(candidate,{focusId=selectedId,message='',messageEn='',redraw=true,record=true,coalesce='',replace=false,recover=false,persistFirst=replace||recover,keepTime=null,resetSolo=false,otherCopy=recover}={}){
+function commit(candidate,{focusId=selectedId,message='',messageEn='',redraw=true,record=true,coalesce='',replace=false,recover=false,persistFirst=replace||recover,keepTime=null,resetSolo=false,otherCopy=recover,viewOnly=false}={}){
  assertSlot(candidate);
  if(layerSlot)candidate=settleBoard(candidate);
  const next=compileGuidedDocument(candidate);
@@ -442,7 +444,7 @@ function commit(candidate,{focusId=selectedId,message='',messageEn='',redraw=tru
  if(renamed)resetAssemblyForm();
  else clearSaveResult();
  selectedId=doc.cues.some(c=>c.id===focusId)?focusId:doc.cues[0]?.id;
- if(replace||recover||!record||changedSelection)batch?.reset();
+ if(replace||recover||(!record&&!viewOnly)||changedSelection)batch?.reset();
  revision++;dirty=true;lastState=null;lastStats=null;playing=false;
  focusSelected();
  if(keepTime!==null){
@@ -548,7 +550,7 @@ const api={
   updateTransport();linkGraph?.draw();
  }
 };
-const batch=layerSlot&&$('#batch-toggle')?bindLayerBatch({read:api.read,select:api.select,commit,notice,
+const batch=layerSlot&&$('#batch-toggle')?bindLayerBatch({read:api.read,select:api.select,commit,notice,scope:()=>copyScope,
  // In the nodes a new group is asked for its name at once.
  grouped:id=>{if(linkGraph?.view==='nodes')linkGraph.rename(id);}}):null;
 api.batch=batch;
@@ -709,7 +711,37 @@ function syncFlight(){
  const path=$('#pattern-path').selectedOptions[0];
  $('#pattern-summary').textContent=(globalThis.studioLocale?.source(path)??path.textContent)+' · '+pattern.count+'발'+(pattern.links?' · 연쇄 '+pattern.links+'회':'');
 }
+const viewSlider=$('#view-angle'),viewOriginal=$('#view-original'),viewSteps=new WeakSet();
+let dragDocument=null;
+function setView(angle,dragging=false){
+ if(angle===doc.viewElevation)return;
+ const record=!dragging||dragDocument!==doc;
+ if(edit(d=>{
+  if(angle===undefined)delete d.viewElevation;
+  else d.viewElevation=angle;
+ },{keepTime:time,record,persistFirst:true,redraw:record,viewOnly:true})){
+  if(record)viewSteps.add(history.at(-1));
+  dragDocument=dragging?doc:null;
+ }else syncView();
+}
+const showAngle=bindViewAngle(viewSlider,$('#view-value'),$('#view-presets'),setView);
+viewSlider.onchange=viewSlider.onblur=viewSlider.onpointercancel=()=>{dragDocument=null;};
+viewOriginal.onclick=()=>setView(undefined);
+function syncView(){
+ const bar=$('#stage-view');
+ bar.hidden=!doc.cues.some(supportsView);
+ if(bar.hidden)return;
+ const original=doc.viewElevation===undefined;
+ showAngle(doc.viewElevation??45);
+ viewOriginal.setAttribute('aria-pressed',String(original));
+ if(original){
+  $('#view-value').textContent='—';
+  viewSlider.setAttribute('aria-valuetext','원래 모양');
+  for(const b of $('#view-presets').children)b.setAttribute('aria-pressed','false');
+ }
+}
 function syncMode(){
+ syncView();
  syncFlight();
  const layers=isLayerDocument(doc);
  document.body.classList.toggle('is-layers',layers);
@@ -1083,7 +1115,17 @@ function drawInspector(){
  const conversion=conversionPanel(cue,effect.part);
  if(conversion)(settings??root).append(conversion);
  // A ring with the values of an effect is drawn the same in every version: only the plain ring has something to choose there.
- const preset=effect.material==='ring'&&ringPreset(cue.options.profile),edition=preset?null:editionControl(effect.id,titleOf(effect),cue.options.edition,id=>{
+ const projected=elevationFor(doc,cue)!==undefined;
+ const spatialIce=projected&&cue.effect===iceSpikes;
+ if(projected&&doc.viewElevation===undefined){
+  const label=el('p',undefined,'subtle');
+  label.append(el('span','가져온 시점'),' · '+cue.sourceElevation+'°');
+  if(spatialIce)text.lastElementChild.replaceWith(label);
+  else (settings??root).append(label);
+ }
+ else if(spatialIce)text.lastElementChild.textContent='공통 시점에 맞춘 입체 가시를 표시합니다.';
+ else if(projected)(settings??root).append(el('p','공통 시점이 세로 비율을 대신합니다.','subtle'));
+ const preset=effect.material==='ring'&&ringPreset(cue.options.profile),edition=preset||spatialIce?null:editionControl(effect.id,titleOf(effect),cue.options.edition,id=>{
   if(!mayDropAssembly(cue.id,'그림 버전을 바꾸면'))return false;
   if(!edit(d=>{const c=d.cues.find(c=>c.id===cue.id);dropAssembly(c);putEdition(c,id);},{persistFirst:true,
    message:(id?editionLabel(effect.id,id,cue.options.style)+' 버전을 적용했습니다.':'이전 저장본의 그림으로 되돌렸습니다.')+' 실행 취소로 바꿀 수 있어요.'}))return false;
@@ -1198,7 +1240,7 @@ function drawInspector(){
   root.append(settings);
  }
  drawPlacement(root,cue,coordinates,showPivot,appearance);
- const options=visibleOptions(effect,cue);
+ const options=visibleOptions(effect,cue).filter(o=>!projected||o.key!=='aspect');
  const materialSelects=effect.material?options.filter(o=>o.type==='select'):effect.kit?options.filter(o=>['tint','form','side','path'].includes(o.key)):[];
  if(materialSelects.length){
   const shape=el('div',undefined,'material-inspector');
@@ -1303,9 +1345,11 @@ function openNodes(){
  playing=false;updateTransport();
  const adapter=effect.sourceKind==='frames'?frameNode:effect.sourceKind==='skeleton'?skeletonNode:effect.sourceKind==='studio'?studioNode:null;
  const sourceNode=adapter?.(source.document,cue);
- graph.open({particle:effect.particle,material:!!effect.kit,inside:layerSlot,value:sourceNode?.value??source?.document??cue,name:titleOf(effect),options:sourceNode?.options??effect.options,
+ const options=sourceNode?.options??effect.options;
+ const projectedRing=cue.effect==='part-ring'&&elevationFor(original,cue)!==undefined;
+ graph.open({particle:effect.particle,material:!!effect.kit,inside:layerSlot,value:sourceNode?.value??source?.document??cue,name:titleOf(effect),options:projectedRing?options.filter(o=>o.key!=='aspect'):options,
   uses:source?doc.cues.filter(c=>c.effect===source.id).length:1,
-  build:sourceNode?.build??(draft=>createCatalogCueProject(draft,draft.group?.seed??original.seed)),
+  build:sourceNode?.build??(draft=>createCatalogCueProject(draft,draft.group?.seed??original.seed,original)),
   apply(draft,local){
    if(doc!==original)throw Error('작업이 변경되었습니다. 노드 창을 다시 여세요.');
    const next=clone(doc);
@@ -1537,11 +1581,12 @@ function selectCandidate(id){
   previewAssembly(input,candidateRevision);candidateRoom(layersOf(input));
  }else{
   const cue=e.sourceKind?null:createDefaultCue(id);
-  candidateProject=cue?createCatalogCueProject(cue,doc.seed):stageProject(input?{document:input}:stageSource(doc,id));
-  const versions=cue&&!pickerMode.example&&editionControl(id,titleOf(e),defaultEdition(id),value=>{
+  candidateProject=cue?createCatalogCueProject(cue,doc.seed,doc):stageProject(input?{document:input}:stageSource(doc,id));
+  const spatialIce=id===iceSpikes&&doc.viewElevation!==undefined;
+  const versions=cue&&!spatialIce&&!pickerMode.example&&editionControl(id,titleOf(e),defaultEdition(id),value=>{
    candidateEdition=value;setEdition(cue.options,value);
    candidateRevision++;candidateRenderer.cancel();candidatePending=false;candidateReady=false;candidateTime=0;lastCandidate=0;
-   candidateProject=createCatalogCueProject(cue,doc.seed);
+   candidateProject=createCatalogCueProject(cue,doc.seed,doc);
   });
   if(versions)$('#candidate-version').append(versions);
   if(e.sourceKind)candidateTime=Math.min(.3,candidateProject.duration/2);
@@ -1759,7 +1804,11 @@ function travel(from,to,message){
  if(layerSlot&&bareWork(step)===bareWork(doc)){
   setBoard(step,{record:false,message:'노드의 자리와 접은 묶음만 '+(from===history?'되돌렸어요.':'다시 적용했어요.')+' 효과는 그대로입니다.'});
   lastEdit='';lastEditAt=0;
- }else commit(step,{record:false,message});
+ }else{
+  if(viewSteps.has(step))viewSteps.add(left);
+  const viewOnly=viewSteps.has(step);
+  commit(step,{record:false,message,viewOnly,keepTime:viewOnly?time:null});
+ }
  enterCopy(historyCopies.get(step));
  from.pop();to.push(left);
  syncHistory();

@@ -28,6 +28,9 @@ import {lastGuidedCueEnd} from './stage-routes.js';
 import {GUIDED_LIMIT,GUIDED_SCHEMA,STAGE_PARTICLE_SCHEMA,STAGE_SOURCE_SCHEMA} from './document-schemas.js';
 import {validateFlight} from './flight-pattern.js';
 import {canVary,variantCounts} from './skill-variants.js';
+import {elevationFor,stageMagnification,validateElevation} from './stage-view.js';
+import {projectIceWave} from '../effects/spatial/ice-renderer.js';
+import {effectView} from '../effects/spatial/effect-view.js';
 export {GUIDED_SCHEMA,GUIDED_LIMIT};
 const legacyLimit=65536;
 const number=(key,label,min,max,step,value,unit='')=>({key,label,type:'number',min,max,step,default:value,unit});
@@ -93,7 +96,8 @@ function dataOnly(value,seen=new Set(),depth=0){if(depth>13)throw new Error('Gui
 export function validateGuidedDocument(d){
  dataOnly(d);
  const collection=d.schema===STAGE_SOURCE_SCHEMA?'sources':d.schema===STAGE_PARTICLE_SCHEMA?'particleSources':null;
- object(d,['schema','id','name','seed','cues','scene','flight','variantCount','sheet','beats','board',...(collection?[collection]:[])],'document');
+ object(d,['schema','id','name','seed','cues','scene','flight','variantCount','viewElevation','sheet','beats','board',...(collection?[collection]:[])],'document');
+ if(Object.hasOwn(d,'viewElevation'))validateElevation(d.viewElevation);
  if(Object.hasOwn(d,'variantCount')&&(d.scene||!variantCounts.includes(d.variantCount)))
   throw Error('투사체 변형 수는 4, 8, 16 중 하나를 선택하세요.');
  if(Object.hasOwn(d,'flight')){
@@ -140,7 +144,8 @@ function validateSeed(seed){
  if(!Number.isInteger(seed))throw new Error('Integer seed required');
 }
 function validateCue(c,s,doc){
- object(c,['id','effect','phase','trigger','reason','attachment','delay','duration','offsetX','offsetY','placement','enabled','options','cycle','untilEnd','motion','blend','group','originalPart','link','follow','anchorToFeet','variantLocked'],'cue');
+ object(c,['id','effect','phase','trigger','reason','attachment','delay','duration','offsetX','offsetY','placement','enabled','options','cycle','untilEnd','motion','blend','group','originalPart','link','follow','anchorToFeet','variantLocked','sourceElevation'],'cue');
+ if(Object.hasOwn(c,'sourceElevation'))validateElevation(c.sourceElevation);
  if(Object.hasOwn(c,'variantLocked')&&(c.variantLocked!==true||doc?.scene))throw Error('투사체 레이어만 변형을 고정할 수 있습니다.');
  if(Object.hasOwn(c,'originalPart')&&(c.effect!=='part-ring'||!conversionFor(c.originalPart)))
   throw Error('되돌릴 수 있는 원본 재료를 확인하세요.');
@@ -221,12 +226,29 @@ function projectFor(c,seed){if(partEffect(c.effect))return partProject(c);if(kit
  // Match the event envelope so the legacy detached renderer samples actual seconds, not normalized lifetime.
  project.duration=c.duration;return project;
 }
+function projectForView(cue,seed,doc,zoom=1){
+ const project=projectFor(cue,seed),angle=elevationFor(doc,cue);
+ if(angle===undefined)return project;
+ validateElevation(angle);
+ project.params.viewElevation=angle;
+ if(cue.effect==='part-ring'){
+  // The old aspect is a manual projection. Override only the render copy.
+  project.params.material.aspect=effectView(angle).ground(100);
+  if(cue.options.profile)project.params.material.splitAfterProjection=true;
+  project.height=project.width;
+ }else{
+  project.params.scale/=zoom;
+  projectIceWave(project);
+ }
+ return project;
+}
+
 // A catalog cue is independently renderable, including while its stage output is muted.
-export function createCatalogCueProject(cue,seed){
+export function createCatalogCueProject(cue,seed,doc){
  dataOnly(cue);
  validateCue(cue,spec(cue?.effect));
  validateSeed(seed);
- const project=projectFor(cue,seed);
+ const project=projectForView(cue,seed,doc);
  return validateProject(isOldWeather(cue)&&(cue.placement?.scale??1)!==1?sizedWeather(cue,project):project);
 }
 // The size of the old weather is that of its placement: see effects/weather-size.js. A stage lays the layer down with it. By itself the layer
@@ -249,10 +271,16 @@ export function compileGuidedDocument(input){const d=structuredClone(validateGui
  function bindingAsset(c){
   const source=stageSource(d,c.effect);
   if(source)return {assetId:sharedAsset(source),...(c.placement?{placement:{...c.placement}}:{})};
-  const project=projectFor(c,c.group?.seed??d.seed);
+  const zoom=stageMagnification(d,c);
+  const project=projectForView(c,c.group?.seed??d.seed,d,zoom);
   assets.push({id:c.id,project});
   const offset=project.provenance?.renderOffset;
   const placement={...(c.placement??defaultPlacement)};
+  if(zoom>1){
+   placement.scale=Math.min(placementLimits.scale[1],placement.scale*zoom);
+   placement.pivotX/=zoom;
+   placement.pivotY/=zoom;
+  }
   // An off-centre source still attaches at the authored world position.
   // At the extreme pivot limit retain the original alignment on that axis.
   if(offset)for(const [axis,key] of [['x','pivotX'],['y','pivotY']]){
@@ -262,7 +290,7 @@ export function compileGuidedDocument(input){const d=structuredClone(validateGui
    else placement[key]=next;
   }
   const vary=d.variantCount&&!c.variantLocked&&canVary(c,spec(c.effect));
-  return {assetId:c.id,...(vary?{variantCount:d.variantCount}:{}),...(c.placement||offset?.x||offset?.y?{placement}:{})};
+  return {assetId:c.id,...(vary?{variantCount:d.variantCount}:{}),...(c.placement||zoom>1||offset?.x||offset?.y?{placement}:{})};
  }
  function sharedAsset(source){
   if(assetIds.has(source.id))return assetIds.get(source.id);

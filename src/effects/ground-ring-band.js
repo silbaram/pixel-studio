@@ -78,10 +78,13 @@ export function drawRingBand(p,o,u,side,index,travel=u){
   const halfHeight=Math.ceil(Math.max(radius*o.aspect/100,d.halo??20))+4;
   const buffer=createFrame(halfWidth*2,halfHeight*2,-halfWidth,-halfHeight);
   for(const back of [true,false]){
-    if((side===1&&back)||(side===2&&!back))continue;
+    if(!o.splitAfterProjection&&((side===1&&back)||(side===2&&!back)))continue;
     const brush=Object.create(painterFor(buffer));
     const finish=d.warm||d.plain?null:bridge(brush,{kind:'ring'},1);
-    band(brush,0,d.y??.5,radius,o.aspect/100,thickness,power,ramp,
+    // In side view the two arcs meet at the floor. Give each the nearest
+    // row on its own side so a rear-only layer still has a silhouette.
+    const floor=o.splitAfterProjection?(back?-.001:.001):(d.y??.5);
+    band(brush,0,floor,radius,o.aspect/100,thickness,power,ramp,
       angle=>(Math.sin(angle)<0)===back,!custom&&age<d.flash);
     finish?.();
     if(!back&&o.glow){
@@ -89,6 +92,13 @@ export function drawRingBand(p,o,u,side,index,travel=u){
     }
   }
   if(d.warm)gradeFire(buffer,{key:'wave',first:0,last:d.frames-1,frames:d.frames},frame,100);
+  // At shallow angles both arcs can land in one row. Split the finished
+  // projection, including its halo, so a stacked pair never doubles a pixel.
+  if(o.splitAfterProjection&&side){
+    const middle=buffer.w*halfHeight;
+    for(const plane of [buffer.color,buffer.light])
+      plane.fill(0,side===1?0:middle,side===1?middle:plane.length);
+  }
   const dest=Object.create(p);
   dest.fade*=o.opacity*(1-.15*index);
   paintFrame(dest,buffer);

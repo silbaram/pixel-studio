@@ -132,6 +132,13 @@
     </div>
     <small id="vfx-seed-hint" role="status"></small>
   </form>
+  <div id="stage-view" hidden role="group" aria-label="지면 고리와 얼음 가시의 공통 시점">
+    <label for="view-angle">공통 시점</label>
+    <input type="range" id="view-angle" min="0" max="90" step="1">
+    <output for="view-angle" id="view-value"></output>
+    <div id="view-presets" role="group" aria-label="시점 바로 선택"></div>
+    <button type="button" id="view-original" title="고리의 세로 비율과 가시의 원래 그림을 복원합니다.">원래 모양</button>
+  </div>
   <div id="preview-stage">
     <button id="layer-empty" type="button" hidden><strong>＋ 첫 재료 선택하기</strong><small>개별 재료나 완성 효과에서 시작하세요</small></button>
     <div id="stage-surface">

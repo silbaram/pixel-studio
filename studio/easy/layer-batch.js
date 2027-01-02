@@ -1,4 +1,5 @@
 import {guidedEffect,validateGuidedDocument} from '../../src/core/guided-authoring.js';
+import {copyViewedCue} from '../../src/core/stage-view.js';
 import {addStageSource,stageSource,pruneStageSources} from '../../src/core/stage-sources.js';
 import {nextId} from './easy-model.js';
 import {groupLayers,renameGroup,ungroupLayers,groupsOf} from './layer-groups.js';
@@ -20,13 +21,13 @@ export function copyLayers(doc,ids){
   return clip;
 }
 
-export function pasteLayers(doc,clip){
+export function pasteLayers(doc,clip,{sameWork=false}={}){
   if(!clip?.cues.length||clip.scene?.type!=='layers'||doc.scene?.type!=='layers')throw Error('레이어를 먼저 복사하세요.');
   if(doc.cues.length+clip.cues.length>16)throw Error('붙여 넣으면 레이어 16개를 넘습니다.');
   const next=structuredClone(doc),sources=new Map(),groups=new Map(),ids=[],names=new Map();
   const used=new Set(doc.cues.map(c=>c.group?.id));
   for(const original of clip.cues){
-    const cue=structuredClone(original);
+    const cue=sameWork?structuredClone(original):copyViewedCue(clip,original);
     cue.id=nextId(next,'cue');
     const source=stageSource(clip,cue.effect);
     if(source){
@@ -71,9 +72,9 @@ export function editLayers(doc,ids,action,delta,unit='second'){
 // The distance of the two buttons, each unit with the number that was used last.
 const UNITS={second:{label:'초',min:'0.01',step:'0.01',value:'0.1'},frame:{label:'장',min:'1',step:'1',value:'1'}};
 
-export function bindLayerBatch({read,commit,select,notice,grouped}){
+export function bindLayerBatch({read,commit,select,notice,grouped,scope}){
   const $=id=>document.getElementById('batch-'+id);
-  let ids=[],clip=null,open=false,unit='second';
+  let ids=[],clip=null,clipScope,open=false,unit='second';
   const distance={second:UNITS.second.value,frame:UNITS.frame.value};
   /** The groups that the selection touches. */
   const touched=doc=>groupsOf(doc).filter(group=>group.ids.some(id=>ids.includes(id)));
@@ -116,12 +117,12 @@ export function bindLayerBatch({read,commit,select,notice,grouped}){
     const {doc,time,selectedId}=read();
     try{
       if(action==='copy'){
-        clip=copyLayers(doc,ids);sync();
+        clip=copyLayers(doc,ids);clipScope=scope();sync();
         notice(clip.cues.length+'개 복사 · 이 편집기에서 Ctrl+V로 붙여 넣으세요.');
         return;
       }
       if(action==='paste'){
-        const result=pasteLayers(doc,clip);
+        const result=pasteLayers(doc,clip,{sameWork:clipScope===scope()});
         commit(result.document,{focusId:result.ids.at(-1),persistFirst:true,message:result.ids.length+'개 레이어를 붙여 넣었어요.'+result.note});
         choose(result.ids);
         return;

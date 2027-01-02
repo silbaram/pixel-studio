@@ -1,5 +1,6 @@
 import {changePlacement,dragTransform} from './stage-edit-model.js';
 import {defaultPlacement} from '../../src/core/placement.js';
+import {stageMagnification} from '../../src/core/stage-view.js';
 import {pointerGesture} from './edit-gesture.js';
 
 const $=id=>document.querySelector('#'+id);
@@ -118,7 +119,7 @@ export function createStageCanvas(api){
       move(e){
         if(api.read().doc!==doc)return;
         if(!patch&&Math.hypot(e.clientX-event.clientX,e.clientY-event.clientY)<2)return;
-        patch=dragTransform(cue,hit,kind,from,scenePoint(e,rect),{snap:e.shiftKey});
+        patch=dragTransform(cue,hit,kind,from,scenePoint(e,rect),{snap:e.shiftKey,zoom:stageMagnification(doc,cue)});
         api.preview(cue.id,patch,time);
       },
       end(){
@@ -143,7 +144,7 @@ export function createStageCanvas(api){
     let patch;
     if(kind==='rotate')patch=changePlacement(cue,{rotation:p.rotation+n});
     else if(kind==='scale')patch=changePlacement(cue,{scale:p.scale+n/100});
-    else patch=dragTransform(cue,region,kind,{x:0,y:0},{x:horizontal?n:0,y:horizontal?0:n});
+    else patch=dragTransform(cue,region,kind,{x:0,y:0},{x:horizontal?n:0,y:horizontal?0:n},{zoom:stageMagnification(doc,cue)});
     api.apply(selectedId,patch,time,'canvas-'+selectedId+kind);
   });
   return {paint,update,cancel};

@@ -63,7 +63,9 @@ export function withoutRoom(doc){
  const next=dropLinks(structuredClone(doc));
  delete next.board;
  delete next.variantCount;
+ delete next.viewElevation;
  for(const cue of next.cues){
+  delete cue.sourceElevation;
   delete cue.anchorToFeet;
   delete cue.variantLocked;
   if(kitEffect(cue.effect))setMargin(cue.options);
@@ -121,7 +123,10 @@ export function replaceEffect(doc,cueId,effect){const next=structuredClone(doc),
  const options=custom?{}:createDefaultCue(effect,old.id).options;
  const previous=partEffect(old.effect)?.part;
  const replacement={...old,effect,options,delay:Math.min(old.delay,definition.delayLimit??3),duration:Math.max(definition.minDuration??.05, Math.min(old.duration,cueDurationLimit(definition)))};
- if(effect!==old.effect)delete replacement.originalPart;
+ if(effect!==old.effect){
+  delete replacement.originalPart;
+  delete replacement.sourceElevation;
+ }
  if(old.link==='flight'&&!fillsFlight(definition))replacement.link='launch';
  // One separate material for another keeps the movement, if the new one can move that way, and every setting that both have.
  if(kitEffect(old.effect)&&kitEffect(effect)){

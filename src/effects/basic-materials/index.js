@@ -51,7 +51,8 @@ export function drawBasicMaterial(p,time,ctx,role){
   if(over>=1)return;
   if(o.ending==='서서히 사라짐')gone=over;
   else if(o.ending==='중심으로 수축'&&over){const left=1-over,scale=left*(2-left);placed=Object.create(p);placed.scale*=scale;placed.cs*=scale;placed.sn*=scale;}
-  const width=role==='ring'?320:256,height=role==='smoke'&&ctx.params.variant===3?256:192;
+  const width=role==='ring'?320:256,height=role==='ring'&&ctx.params.viewElevation!==undefined?320:
+    role==='smoke'&&ctx.params.variant===3?256:192;
   const x=tableOf({width,height,time,length:ctx.duration,seed:o.patternSeed??ctx.seed,o,...(role==='beam'?{tones:tonesOf(o.color,o.coreColor)}:{}),loop:GOES_ON.has(role)&&(!o.ending||o.ending==='기본'),gone});
   kinds[role][ctx.params.variant](x);
   x.b.develop();x.after?.();

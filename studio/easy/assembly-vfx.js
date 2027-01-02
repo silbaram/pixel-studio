@@ -2,6 +2,7 @@ import {compileGuidedDocument,validateGuidedDocument} from '../../src/core/guide
 import {addStageSource,stageSource} from '../../src/core/stage-sources.js';
 import {lastGuidedCueEnd,guidedCueWindows} from '../../src/core/stage-routes.js';
 import {isLayerDocument} from '../../src/core/stage-scenes.js';
+import {copyViewedCue} from '../../src/core/stage-view.js';
 import {stageCutter,wideStage} from '../../src/core/stage-room.js';
 import {defaultPlacement} from '../../src/core/placement.js';
 import {frameSchedule} from '../../src/core/export.js';
@@ -58,7 +59,7 @@ export function expandAssembly(doc,snapshot,{atStage}={}){
   return groups.get(key);
  }
  for(const original of snapshot.cues){
-  const cue=structuredClone(original);
+  const cue=copyViewedCue(snapshot,original);
   if(next.scene)delete cue.variantLocked;
   cue.id=nextId(next,'cue');
   const source=stageSource(snapshot,original.effect);

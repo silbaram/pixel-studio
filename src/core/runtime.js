@@ -1,5 +1,6 @@
 import {drawMaterial} from '../effects/material-parts/draw.js';
 import {drawRingBand} from '../effects/ground-ring-band.js';
+import {drawSpatialIce} from '../effects/spatial/ice-renderer.js';
 import {drawAssembly} from '../effects/assembly/model.js';
 import {drawKitMaterial} from '../effects/assembly/material.js';
 import {drawBasicMaterial,drawBasicPiece} from '../effects/basic-materials/index.js';
@@ -13,7 +14,7 @@ import * as color from '../../vendor/pixelfx/color.js';
 
 export const SCHEMA = 'vfx-studio/project@1';
 export const LIMITS = Object.freeze({ dimension: 512, pixels: 262144, frames: 256, layers: 24, sourceBytes: 100000, atlasPixels: 16777216 });
-export const fx = Object.freeze({ ...math, ...color, compose:composeDefinition, drawMaterial,drawRingBand,drawAssembly,drawKitMaterial,drawBasicMaterial,drawBasicPiece,
+export const fx = Object.freeze({ ...math, ...color, compose:composeDefinition, drawSpatialIce,drawMaterial,drawRingBand,drawAssembly,drawKitMaterial,drawBasicMaterial,drawBasicPiece,
   bezier: (a, b, c, d, t) => [0, 1].map(i => (1-t)**3*a[i] + 3*(1-t)**2*t*b[i] + 3*(1-t)*t*t*c[i] + t**3*d[i]),
 });
 /** How many frames a project may have. A long assembly keeps its 30 frames a second; the area of its sheet is limited as that of any other. */

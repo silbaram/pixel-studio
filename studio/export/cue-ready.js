@@ -33,7 +33,7 @@ function assemblyLayout(project) {
 }
 const assemblyProject = (stage, cue, scale) => {
   const drawn = scale < 1 ? scaledCue(cue, scale) : cue;
-  return drawn && {...createCatalogCueProject(drawn, cue.group?.seed??stage.seed), ...sheetOf(stage)};
+  return drawn && {...createCatalogCueProject(drawn, cue.group?.seed??stage.seed, stage), ...sheetOf(stage)};
 };
 
 /**
@@ -66,6 +66,7 @@ export async function buildCueReadyPackage(stage, cueId, renderAtlas, {includePr
   }
   const sheet = sheetOf(stage);
   const document = {schema:GUIDED_SCHEMA, id:stage.id, name:stage.name, seed:stage.seed, ...(stage.scene?{scene:stage.scene}:{}), ...sheet, cues:[loneCue(cue)]};
+  if(stage.viewElevation!==undefined)document.viewElevation=stage.viewElevation;
   if (source) {
     document.schema=stage.schema;
     document.sources=[source];
@@ -73,7 +74,7 @@ export async function buildCueReadyPackage(stage, cueId, renderAtlas, {includePr
   const packed = {filename:`cue-${stage.id}.${cue.id}.zip`, sourceFile:'effect.guided.json', sourceText:serializeGuidedDocument(document), workspace:'구간 편집기', document, includePreview};
   if (!source && needsAnswer(cue)) return assemblyPackage(stage, cue, validSheetScale(sheetScale), packed, renderAtlas, onLayout);
   if (sheetScale !== 1) throw Error('재료와 모듈로 조립한 효과만 시트에 맞춰 줄여 저장할 수 있습니다.');
-  const project = {...(source ? stageProject(source) : createCatalogCueProject(cue, cue.group?.seed??stage.seed)), ...sheet};
+  const project = {...(source ? stageProject(source) : createCatalogCueProject(cue, cue.group?.seed??stage.seed,stage)), ...sheet};
   const {columns, fps} = catalogSheetSettings(project);
   if (onLayout) {
     const requestedFrames = frameSchedule(project).length, frameCount = frameSchedule({...project, fps}).length;

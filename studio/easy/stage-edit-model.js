@@ -51,7 +51,7 @@ export function changePlacement(cue,patch){
   return {placement};
 }
 
-export function dragTransform(cue,region,mode,from,to,{snap=false}={}){
+export function dragTransform(cue,region,mode,from,to,{snap=false,zoom=1}={}){
   const p=cue.placement??defaultPlacement;
   const dx=to.x-from.x,dy=to.y-from.y;
   const axis=(offset,d)=>clamp(Math.round(offset+d),-128,128);
@@ -63,8 +63,8 @@ export function dragTransform(cue,region,mode,from,to,{snap=false}={}){
     // Counter-move the local pivot so the image stays put while the anchor changes.
     const offsetX=axis(cue.offsetX,dx),offsetY=axis(cue.offsetY,dy);
     const x=offsetX-cue.offsetX,y=offsetY-cue.offsetY;
-    const pivotX=p.pivotX+(x*region.c+y*region.s)/region.scaleX;
-    const pivotY=p.pivotY+(-x*region.s+y*region.c)/region.scaleY;
+    const pivotX=p.pivotX+zoom*(x*region.c+y*region.s)/region.scaleX;
+    const pivotY=p.pivotY+zoom*(-x*region.s+y*region.c)/region.scaleY;
     if(Math.abs(pivotX)>512||Math.abs(pivotY)>512)return {};
     return {offsetX,offsetY,...changePlacement(cue,{pivotX,pivotY})};
   }

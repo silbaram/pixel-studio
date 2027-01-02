@@ -8,7 +8,8 @@
 import {paintSpikes} from './ice-spike-fourth.js';
 import {studySeed} from './ice-analysis.js';
 
-export const fifthWave={lit:[2.6,4.4],inner:[1.85,3.5],far:[1.1,2.2],tip:true};
+import {fifthWave} from '../../src/effects/spatial/ice-facets.js';
+export {fifthWave};
 
 export function spikeFifth(seed=studySeed,matchPalette=false){
   return paintSpikes(seed,matchPalette,fifthWave);

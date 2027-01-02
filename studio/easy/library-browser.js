@@ -14,6 +14,7 @@ import {followFavorites,loadShelf,setFavorite} from '../materials/storage.js';
 import {listPresets,presetCue,presetPrefix,presetSpec} from '../materials/preset-library.js';
 import {adjustMaterial,holdQuality,qualityDescription,qualityLabel} from '../materials/quality.js';
 import {editionControl} from '../materials/editions.js';
+import {iceSpikes} from '../../src/core/stage-view.js';
 import {FINISHED_FILTERS,finishedEffect,matches,ownMaterial,searchFinished} from '../materials/library-items.js';
 import {createBundlePreview,partThumb} from './library-picker.js';
 import {createCuePreview} from './cue-preview.js';
@@ -325,11 +326,11 @@ export function createLibraryBrowser(host){
       changes[key]=value;
       if(key==='edition')setEdition(cue.options,value);else setOption(spec,cue,key,value);
       sample('note').textContent=note?.(cue)??'';
-      start(players.cue,()=>players.cue.preview(createCatalogCueProject(cue,host.read().doc.seed),focus()));
+      start(players.cue,()=>players.cue.preview(createCatalogCueProject(cue,host.read().doc.seed,host.read().doc),focus()));
     };
     openSelection({title,description,layers,assembly,...at,controls:controls(spec,cue,change),note:note?.(cue),
       place:mode=>host.place({effect:item.id,changes,title:at.shape?item.title:title},mode)});
-    start(players.cue,()=>players.cue.preview(createCatalogCueProject(cue,host.read().doc.seed),focus()));
+    start(players.cue,()=>players.cue.preview(createCatalogCueProject(cue,host.read().doc.seed,host.read().doc),focus()));
   }
   function choice(label,option,value,onChange){
     const box=el('label',label,'variant-control'),select=el('select');
@@ -390,9 +391,10 @@ export function createLibraryBrowser(host){
       start(players.bundle,()=>players.bundle.preview(bundle));
       return;
     }
+    const spatialIce=item.id===iceSpikes&&host.read().doc.viewElevation!==undefined;
     openCue({item,title:item.title,description:item.english+' · '+item.familyName+' · '+item.kindName,assembly:item.assembly,
-      controls:(spec,cue,change)=>[editionControl(item.id,item.title,defaultEdition(item.id),id=>change('edition',id))],
-      note:()=>item.assembly?'확정된 그림 그대로 넣거나, 재료와 모듈로 나눠 바꾼 뒤 넣을 수 있습니다.':''});
+      controls:(spec,cue,change)=>spatialIce?[]:[editionControl(item.id,item.title,defaultEdition(item.id),id=>change('edition',id))],
+      note:()=>spatialIce?'공통 시점에 맞춘 입체 가시를 표시합니다.':item.assembly?'확정된 그림 그대로 넣거나, 재료와 모듈로 나눠 바꾼 뒤 넣을 수 있습니다.':''});
   }
   function openPart(part,at){
     const {choices}=at,layer=choices.get(part.id)??pickMaterial(part.id),bundle={...newBundle(),layers:[layer]};
