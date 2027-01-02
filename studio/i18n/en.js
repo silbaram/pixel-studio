@@ -5491,6 +5491,8 @@ globalThis.studioEnglish = Object.freeze({
   "캐릭터 기준 위치": "Character depth",
   "캐릭터 뒤": "Behind",
   "캐릭터 앞": "In front",
+  "캐릭터 앞뒤 나누기": "Split around characters",
+  "시점을 정한 얼음 가시나 지면 고리가 있는 스킬에서 쓸 수 있습니다.": "For skills with Ice spikes or a Ground ring that have a view angle.",
   "캐릭터 앞·뒤 시트도 출력": "Include front & back sheets",
   "캐릭터 의존·복합 연출": "Character / composite",
   "캐릭터 의존·복합 연출 제외·보류": "Character or composite · On hold",

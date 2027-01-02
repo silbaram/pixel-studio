@@ -4,6 +4,7 @@ import {remakeSource} from '../effects/material-parts/remakes.js';
 import {defaultPlacement,placementMatrix,validatePlacement} from './placement.js';
 import {cycleFraction,sampleMotion,shadeLayer} from './layer-playback.js';
 import {applyVariant} from './skill-variants.js';
+import {groundKind} from './stage-view.js';
 /** Nearest-neighbor placement of separate color/light buffers. Used by event previews, not game physics. */
 // `box` holds every cell of the source that is not empty. Only the place where those
 // land is visited, with a cell to spare, and each visit is worked out as for the whole.
@@ -11,19 +12,19 @@ import {applyVariant} from './skill-variants.js';
 function blit(source,target,{cx:x,cy:y,c:cs,s:sn,scaleX,scaleY},box){
   if(![x,y,cs,sn,scaleX,scaleY].every(Number.isFinite)||scaleX<=0||scaleY<=0)throw new Error('Event visual transform must be finite and positive');
   if(!box)return;
-  const {w,h,color,light}=source,C=target.color,L=target.light;
+  const {w,h,color,light}=source,{ox,oy,color:C,light:L}=target;
   const reach=(size,scale)=>size*scale/2,ax=Math.abs(cs),ay=Math.abs(sn);
   const ex=ax*reach(w,scaleX)+ay*reach(h,scaleY),ey=ay*reach(w,scaleX)+ax*reach(h,scaleY);
   const mx=(box.x+box.width/2-w/2)*scaleX,my=(box.y+box.height/2-h/2)*scaleY,x0=x+mx*cs-my*sn,y0=y+mx*sn+my*cs;
   const bx=ax*reach(box.width,scaleX)+ay*reach(box.height,scaleY)+1,by=ay*reach(box.width,scaleX)+ax*reach(box.height,scaleY)+1;
-  const left=Math.max(0,Math.floor(x-ex),Math.floor(x0-bx)),right=Math.min(target.w,Math.ceil(x+ex),Math.ceil(x0+bx));
-  const top=Math.max(0,Math.floor(y-ey),Math.floor(y0-by)),bottom=Math.min(target.h,Math.ceil(y+ey),Math.ceil(y0+by));
+  const left=Math.max(ox,Math.floor(x-ex),Math.floor(x0-bx)),right=Math.min(ox+target.w,Math.ceil(x+ex),Math.ceil(x0+bx));
+  const top=Math.max(oy,Math.floor(y-ey),Math.floor(y0-by)),bottom=Math.min(oy+target.h,Math.ceil(y+ey),Math.ceil(y0+by));
   for(let ty=top;ty<bottom;ty++){
     const dy=ty+.5-y,rowX=dy*sn,rowY=dy*cs;
     for(let tx=left;tx<right;tx++){
       const dx=tx+.5-x,sx=Math.floor((dx*cs+rowX)/scaleX+w/2),sy=Math.floor((-dx*sn+rowY)/scaleY+h/2);
       if(sx<0||sy<0||sx>=w||sy>=h)continue;
-      const j=sy*w+sx,c=color[j],l=light[j],i=ty*target.w+tx,opacity=c>>>24;
+      const j=sy*w+sx,c=color[j],l=light[j],i=(ty-oy)*target.w+tx-ox,opacity=c>>>24;
       if(opacity){
         const d=C[i],under=d>>>24;
         // Nothing under it, or nothing of that shows.
@@ -77,10 +78,23 @@ function isHeavy(project,compiled){
   }
   return known.get(compiled);
 }
+// Spikes that lean over by more than 45° no longer stand on the ground of the scene.
+function upright({params},{c,s}){
+  const turn=(params.angle??0)*Math.PI/180;
+  return c*Math.cos(turn)-s*Math.sin(turn)>.7071;
+}
+// Somebody in the scene: the ground under the feet and the cells around the body.
+function validateFigures(figures){
+  if(!Array.isArray(figures)||figures.length>8||figures.some(({x,y,box})=>!Number.isFinite(x)||!Number.isFinite(y)||
+    ![box?.x,box?.y,box?.width,box?.height].every(Number.isInteger)||Math.min(box.width,box.height)<1||Math.max(box.width,box.height)>512))
+    throw new Error('Invalid figures of a scene');
+}
 // A caller that shows many frames of one recipe passes `compiled` and `last`, both
 // empty at first and never used for another recipe. `last` keeps the finished picture,
 // and with one of the heavy drawings the one before it, for a caller that draws some early.
 // It says so in `last.slow`. `nameOnly` asks for what the picture depends on and no more.
+// For each of `figures` there is a picture of its box in `fronts`, with only what is nearer
+// to the viewer than that figure. It is null where the scene itself can go over the figure.
 export function renderEventScene(snapshot,projects,options={}){
   const width=options.width??400,height=options.height??216;
   if(!Number.isInteger(width)||!Number.isInteger(height)||width<8||height<8||width>1024||height>1024)throw new Error('Event preview must be 8–1024 pixels per edge');
@@ -88,6 +102,10 @@ export function renderEventScene(snapshot,projects,options={}){
   const start=performance.now(),frame=createFrame(width,height),compiled=Object.create(null);
   const paramsBySource=new Map();
   const regions=options.pickRegions?[]:null;
+  const {figures=[]}=options;
+  validateFigures(figures);
+  const fronts=figures.map(({box})=>({...createFrame(box.width,box.height),ox:box.x,oy:box.y}));
+  const split=figures.map(()=>false);
   if(!options.projectByBinding)for(const role of ['body','trail','impact'])compiled[role]=compileProject(projects[role]);
   function place(role,item){
     if(!Number.isFinite(item.age)||item.age<0)throw new Error('Event visual age must be finite and nonnegative');
@@ -126,17 +144,34 @@ export function renderEventScene(snapshot,projects,options={}){
     return {item,project,compiled:compiled[id],material,slow,sampleTime,motion,matrix,name};
   }
   let seen=null;
-  function render({item,project,compiled,material,sampleTime,motion,matrix}){
+  function cover({item,project,compiled,sampleTime,motion,matrix:m},whole,bounds,[left,top,right,bottom]){
+    let kind=groundKind(project);
+    if(kind==='pieces'&&!upright(project,m))kind=null;
+    for(const [i,{x,y,box}] of figures.entries()){
+      if(box.x>=right||box.y>=bottom||box.x+box.width<=left||box.y+box.height<=top)continue;
+      if(!kind){blit(whole,fronts[i],m,bounds);continue;}
+      split[i]=true;
+      if(kind==='flat')continue;
+      const dx=x-m.cx,dy=y-m.cy;
+      const figure={x:(dx*m.c+dy*m.s)/m.scaleX+whole.w/2,y:(dy*m.c-dx*m.s)/m.scaleY+whole.h/2};
+      const near=renderProject({...project,params:{...project.params,figure}},sampleTime,{compiled,planesOnly:true});
+      shadeLayer(near.frame,motion,item.blend==='add');
+      blit(near.frame,fronts[i],m,bounds);
+    }
+  }
+  function render(entry){
+    const {item,project,compiled,material,sampleTime,motion,matrix}=entry;
     const result=renderProject(project,sampleTime,{compiled,planesOnly:true});
     const {bounds}=material&&result.bounds!==undefined?result:inspectFrame(result.frame);
     shadeLayer(result.frame,motion,item.blend==='add');
     const box=blit(result.frame,frame,matrix,bounds);
+    if(box)cover(entry,result.frame,bounds,box);
     if(box)seen=seen?seen.map((v,i)=>i<2?Math.min(v,box[i]):Math.max(v,box[i])):box;
     if(regions)regions.push(pickRegion(item,matrix,result.frame,bounds));
   }
   const {pass='composite',background=null,planesOnly}=options,{last}=options;
   const items=[['trail',snapshot.trails],['body',snapshot.bodies],['impact',snapshot.impacts]].flatMap(([role,list])=>list.map(item=>place(role,item)));
-  const name=last&&!planesOnly&&items.every(i=>i.name)?JSON.stringify([width,height,pass,background,!!regions,items.map(i=>i.name)]):null;
+  const name=last&&!planesOnly&&!figures.length&&items.every(i=>i.name)?JSON.stringify([width,height,pass,background,!!regions,items.map(i=>i.name)]):null;
   const count={bodies:snapshot.bodies.length,trails:snapshot.trails.length,impacts:snapshot.impacts.length};
   const finish=({regions,...stats},rgba)=>({width,height,frame,rgba,layers:[],
     stats:{...stats,...(regions?{regions:regions.map(r=>({...r}))}:{}),renderMs:performance.now()-start,...count}});
@@ -153,5 +188,7 @@ export function renderEventScene(snapshot,projects,options={}){
     if(pictures.size<=(name?last.slow?2:1:0))break;
     pictures.delete(old);
   }
-  return finish(stats,rgba);
+  const result=finish(stats,rgba);
+  if(figures.length)result.fronts=fronts.map((front,i)=>split[i]?front:null);
+  return result;
 }

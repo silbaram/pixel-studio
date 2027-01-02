@@ -14,6 +14,14 @@ export function elevationFor(doc,cue){
   if(supportsView(cue))return doc?.viewElevation??cue.sourceElevation;
 }
 
+// What the render project of a layer knows about its place on the ground. A ring
+// lies flat under everybody, each of the spikes has a depth of its own. Particle
+// works have an angle of theirs too, but it says nothing of what is in front.
+export function groundKind({params}){
+  if(params?.viewElevation===undefined)return null;
+  return params.upstream?'pieces':params.material?'flat':null;
+}
+
 // Magnify the finished wave on the stage. Doubling the pixels inside a
 // 512px source first would truncate the far end before placement.
 export function stageMagnification(doc,cue){

@@ -40,8 +40,9 @@ self.onmessage=async({data})=>{
     if(type==='live-scene'){
       if(project.recipe)liveScene=prepareLiveScene(project.recipe);
       if(!liveScene)throw Error('Missing live stage recipe');
-      const {frame,stats}=liveScene(project.snapshot,{...options,planesOnly:true});
-      self.postMessage({id,result:{frame,stats}},[frame.color.buffer,frame.light.buffer]);
+      const {frame,fronts,stats}=liveScene(project.snapshot,{...options,planesOnly:true});
+      const planes=[frame,...fronts??[]].flatMap(f=>f?[f.color.buffer,f.light.buffer]:[]);
+      self.postMessage({id,result:{frame,fronts,stats}},planes);
       return;
     }
     if(type==='scenario'){

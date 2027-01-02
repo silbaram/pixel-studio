@@ -80,6 +80,8 @@
     <div class="practice-playback">
       <label><input type="checkbox" id="light"> 밝은 배경</label>
       <label>스킬 배율 <select id="stage-scale" disabled><option value="1">100%</option><option value="0.5">50%</option></select></label>
+      <label><input type="checkbox" id="stage-depth" aria-describedby="depth-help" disabled> 캐릭터 앞뒤 나누기</label>
+      <span id="depth-help" hidden>시점을 정한 얼음 가시나 지면 고리가 있는 스킬에서 쓸 수 있습니다.</span>
     </div>
     <label class="upload">지면 효과 교체 <input id="sheet" type="file" accept=".zip,.json,.png" multiple disabled></label>
     <p>단일 효과는 게임용 시트 ZIP 하나 또는 CLI의 composite JSON과 PNG 두 파일을 선택하세요. 여러 구간을 함께 재생하려면 위에서 조립을 여세요.</p>

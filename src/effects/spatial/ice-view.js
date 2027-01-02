@@ -203,7 +203,9 @@ export function spatialStudy(seed,ice,revision){
       }
     }
   }
-  function draw(p,t,{view,probe}){
+  // `nearer` leaves only what is closer to us than that depth, without the floor:
+  // the part that covers somebody who stands there. See ice-renderer.js.
+  function draw(p,t,{view,probe,nearer}){
     const {clusters,pose,ps,bits,panes,lights,C,SHATTER,TREMBLE,SHIMMER,FLASH}=world;
     const owners=probe==='owners',body=probe==='body'||owners,broken=t>=SHATTER;
     const taper=revision===3?pointTaper(view.angle,t,SHATTER):0;
@@ -211,18 +213,19 @@ export function spatialStudy(seed,ice,revision){
     // Contacts may emit particles after the depth integration for this step.
     const project=q=>({...q,y:view.y(-q.y,q.z),vy:view.y(-q.vy,q.vz??0)});
     const particles=Object.create(ps),grains=Object.create(bits);
-    const items=[...panes.list];
+    const whole=nearer===undefined,closer=q=>whole||q.z>nearer;
+    const items=panes.list.filter(closer);
     if(!body){
-      drawFrost(p,world,t,view);
-      particles.list=[...ps.list].sort(order).map(project);
+      if(whole)drawFrost(p,world,t,view);
+      particles.list=ps.list.filter(closer).sort(order).map(project);
       particles.draw(p,'back');
-      contactShade(p,panes,view,0,ice);
-      items.push(...bits.list);
+      if(whole)contactShade(p,panes,view,0,ice);
+      items.push(...bits.list.filter(closer));
     }
     for(const c of clusters){
       if(t<c.t0)continue;
-      const tip=profiles.get(c.main);
-      if(!body&&t>=FLASH&&t<SHATTER+.1){
+      const tip=profiles.get(c.main),lit=!body&&(whole||tip.root>nearer);
+      if(lit&&t>=FLASH&&t<SHATTER+.1){
         sparkle(p,c.x+c.main.lean,view.y(c.H,tip.root+tip.reach),
           6*max(0,1-(t-FLASH)/.16),C[6],C[4],.4);
       }
@@ -236,6 +239,8 @@ export function spatialStudy(seed,ice,revision){
         s.x+=jx;s.tx+=jx;
         const q={x:s.x+(s.tx-s.x)/3,y:s.ty/3,a:0,f:0,life:1};
         const profile=profiles.get(b);
+        // A blade stands where its foot is, however far the point leans over.
+        if(!whole&&profile.root<=nearer)continue;
         const length=solid(q,b,s,profile);
         // Growth also flashes briefly. Only the pre-shatter warning
         // exposes the underlying material to the comparison probe.
@@ -243,7 +248,7 @@ export function spatialStudy(seed,ice,revision){
         q.paint=standingPaint(ice,b,length,white,glint,profile.shoulder?view.ground(1):undefined,taper);
         q.tip=view.project(s.tx,-s.ty,profile.root+profile.reach*s.g);
         q.tipColor=white?WHITE:ice[b.back?6:7];
-        if(!body){
+        if(!body&&whole){
           const w=round(b.w*.56);
           const z=view.ground(profile.root);
           const r=max(1,round(view.ground(w*.8)));
@@ -254,7 +259,7 @@ export function spatialStudy(seed,ice,revision){
         }
         items.push(q);
       }
-      if(!body){
+      if(lit){
         const pop=max(0,1-(t-c.t0)/.15);
         p.glow(c.x+c.main.lean*.4,view.y(c.H*.45,tip.root+tip.reach*.45),c.H*.9+10,C[4],
           (.16+.42*pop+(t>=FLASH?.4:0))*(.85+.15*Math.sin(t*3+c.x)));
@@ -280,7 +285,7 @@ export function spatialStudy(seed,ice,revision){
     if(body)return;
     particles.draw(p,'front');
     const glows=Object.create(lights);
-    glows.list=lights.list.map(q=>({...q,y:view.y(-q.y,q.z)}));
+    glows.list=lights.list.filter(closer).map(q=>({...q,y:view.y(-q.y,q.z)}));
     glows.draw(p);
   }
   return {Panes:CrystalPanes,bind,fragment,attach,step,draw};

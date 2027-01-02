@@ -1,6 +1,7 @@
-import {composite,scaleStage} from './field.js';
+import {composite,scaleStage,sceneFigure} from './field.js';
 import {parseGuidedDocument,guidedEffect} from '../../src/core/guided-authoring.js';
 import {guidedCueWindows} from '../../src/core/stage-routes.js';
+import {groundKind} from '../../src/core/stage-view.js';
 import {createRenderClient} from '../../src/core/worker-client.js';
 import {readEditableArchive,readEditableSource,isZipFile} from '../export/editable-source.js';
 import {sceneExample} from '../easy/scene-model.js';
@@ -53,7 +54,7 @@ function forecast(doc,run,caption='표적에 사용 시'){
 export function bindStageController({ctx,origin,target,radius,onHit,wake,onReset}){
   const field=ctx.canvas,skill=$('skill'),option=$('stage-skill'),file=$('stage-file');
   const name=$('stage-name'),status=$('stage-status'),events=$('stage-events');
-  const size=$('stage-scale'),example=$('stage-example');
+  const size=$('stage-scale'),example=$('stage-example'),depth=$('stage-depth');
   const distance=$('flight-distance'),speed=$('flight-speed'),outcome=$('flight-result');
   const initialX=target.x;
   const count=$('target-count'),moving=$('target-moving');
@@ -79,11 +80,12 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake,onReset
   }
   const timing=()=>({speed:Number(speed.value),outcome:outcome.value});
   const renderer=createRenderClient({timeoutMs:5000});
-  let stage=null,player=null,createPlayer=null,frame=null,scale=1,epoch=0,reading=0,pending=false,last=0;
+  let stage=null,player=null,createPlayer=null,frame=null,fronts=null,scale=1,epoch=0,reading=0,pending=false,last=0;
   const saved=$('saved-skills');
   const labels={editor:'편집 중인 작업',example:'테스트 예제',file:'가져온 작업 파일',saved:'내 스킬'};
   let primary=null,stageSource='',savedItems=[],selectedItem=null,editorLink=false;
   const active=()=>skill.value==='stage'||skill.value.startsWith('saved:');
+  const splits=()=>depth.checked&&!depth.disabled;
   function reset(){
     onReset(active());
     epoch++;renderer.cancel();frame=null;pending=false;last=0;
@@ -136,6 +138,9 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake,onReset
     name.classList.toggle('user-label',assembled&&stageSource!=='example');
     name.textContent=assembled?stage.doc.name:globalThis.studioLocale?.source(skill.selectedOptions[0])??skill.selectedOptions[0].textContent;
     size.disabled=$('stage-stop').disabled=!assembled;
+    // Only the layers with the view of the scene tell what stands in front.
+    depth.disabled=!assembled||!stage.recipe.assets.some(({project})=>groundKind(project));
+    $('depth-help').hidden=!assembled||!depth.disabled;
     status.textContent=assembled?stage.type.label+' · '+stage.recipe.bindings.length+'개 효과 · '+
       (stage.doc.scene?'클릭한 위치에서 발동':'클릭한 위치로 이동 · 표적에 닿으면 명중'):
       '다시 스킬을 시험하려면 기술 목록에서 열어 둔 스킬을 선택하세요.';
@@ -300,7 +305,7 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake,onReset
       return true;
     }catch(error){if(!player?.playing)started=null;events.textContent=error.message;return false;}
   }
-  function draw(now){
+  function draw(now,people){
     if(!player?.playing)return false;
     let state;
     try{state=player.advance(now);}
@@ -324,16 +329,18 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake,onReset
       pending=true;
       const {bodies,trails,impacts}=state;
       scaleStage(state,scale);
-      renderer.renderLive({bodies,trails,impacts},stage.recipe,{width:field.width/scale,height:field.height/scale})
+      const options={width:field.width/scale,height:field.height/scale};
+      if(splits())options.figures=people.map(p=>sceneFigure(p,scale));
+      renderer.renderLive({bodies,trails,impacts},stage.recipe,options)
         .then(result=>{
           if(epoch!==version)return;
-          frame=result.frame;
+          ({frame,fronts}=result);
           if(hitCount)present(hitCount);
         })
         .catch(error=>{if(epoch===version){reset();status.textContent='조립 재생 실패 · '+error.message;}})
         .finally(()=>{if(epoch===version)pending=false;});
     }
-    if(frame)composite(ctx,frame);
+    if(frame)composite(ctx,frame,splits()?fronts:null,people);
     return true;
   }
   return {start,cast,draw,targets,get moving(){return !trial&&!$('flight-settings').hidden&&moving.checked;},get active(){return active();}};

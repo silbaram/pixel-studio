@@ -25,6 +25,17 @@ export function projectIceWave(project){
   project.height=scale>1?512:angle?width:height;
 }
 
+// Half the thickness of a body. A blade that bursts out right under somebody
+// stays behind, whichever way its foot happens to be off the line by a pixel.
+const body=3;
+// How close to us a blade must stand to cover somebody whose feet are `down`
+// pixels below the line of the wave. Seen from the side every distance falls
+// on that line, so the order on the screen decides.
+function depthBefore(view,down){
+  const line=Math.abs(down)<=.5?0:down/view.ground(1);
+  return line+body;
+}
+
 // A camera edit redraws the same instant. Never reuse a future simulation
 // when scrubbing backwards, looping or changing a variant.
 const runs=new Map();
@@ -48,7 +59,10 @@ export function drawSpatialIce(p,time,ctx){
   runs.set(key,run);
   if(runs.size>8)runs.delete(runs.keys().next().value);
   while(run.at<n){run.fx.update(1/wave.meta.fps);run.at++;}
-  Object.assign(run.fx.options,{view,probe:'control'});
+  // `figure` is the ground under somebody's feet, in cells of this frame.
+  const {figure}=ctx.params;
+  const nearer=figure&&depthBefore(view,p.fromY(figure.x,figure.y));
+  Object.assign(run.fx.options,{view,probe:'control',nearer});
   run.fx.draw(clearFrame(run.frame));
   const dest=Object.create(p);
   dest.tx=p.toX(ahead,0);

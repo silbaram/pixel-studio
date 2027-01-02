@@ -1,4 +1,4 @@
-import {origin,target,radius,floor,drawCaster,drawTarget,casterURL,FLASH_MS} from './field.js';
+import {origin,target,radius,floor,casterFigure,targetFigure,casterURL,FLASH_MS} from './field.js';
 import {loadSheet, importedSheet} from './sheets.js';
 import {bindStageController} from './stage-controller.js';
 
@@ -77,8 +77,10 @@ function draw(now) {
   pendingFrame=false;
   step(now);floor(ctx,light.checked);ctx.imageSmoothingEnabled=false;
   const age=now-castAt;
-  field.dataset.pose=drawCaster(ctx,caster,age);
-  stage.targets(now).forEach((point,i)=>drawTarget(ctx,point,now<flashes.get(i)));
+  const own=casterFigure(caster,age);
+  const others=stage.targets(now).map((point,i)=>targetFigure(point,now<flashes.get(i)));
+  field.dataset.pose=own.draw(ctx);
+  for(const other of others)other.draw(ctx);
   for(const t of trails){
     ctx.save();ctx.translate(t.x,t.y);ctx.rotate(t.angle);ctx.scale(t.length/84,1);
     sheets.trail.player.drawFrame(ctx,0,0,now-t.start);ctx.restore();
@@ -91,7 +93,7 @@ function draw(now) {
     } else a.sheet.player.drawFrame(ctx,a.x,a.y,age);
   }
   const impacts=sheets.impact.player.draw(ctx,now);
-  const stagePlaying=stage.draw(now);
+  const stagePlaying=stage.draw(now,[own,...others]);
   if(attacks.length || trails.length || impacts || stagePlaying || now<flashUntil||age<360||stage.moving)wake();
 }
 cast.onclick=()=>{const point=stage.targets(performance.now())[0];use(point.x,point.y);};
