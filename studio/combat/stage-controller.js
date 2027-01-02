@@ -7,7 +7,8 @@ import {sceneExample} from '../easy/scene-model.js';
 import {listSkills,skillPrefix} from '../easy/skill-library.js';
 import {composeMaterials,materialRows,materialSets} from '../easy/material-model.js';
 import {prepareStage,createStagePlayer,readStageLink,castSequence} from './stage-playback.js';
-import {practiceTargets} from '../../src/core/flight-pattern.js';
+import {practiceTargets,separation} from '../../src/core/flight-pattern.js';
+import {trialTargets} from './target-tracking.js';
 import {fireExample} from './fire-example.js';
 import {elementExample} from './element-example.js';
 
@@ -56,11 +57,29 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake,onReset
   const distance=$('flight-distance'),speed=$('flight-speed'),outcome=$('flight-result');
   const initialX=target.x;
   const count=$('target-count'),moving=$('target-moving');
-  const targets=now=>$('flight-settings').hidden?[target]:
-    practiceTargets(target,Number(count.value),moving.checked,now/1000);
+  const test=$('track-case'),delay=$('track-delay'),smooth=$('track-smooth');
+  let trial=null,started=null,ended=null;
+  // The field draws its targets before compositing the asynchronous VFX
+  // frame. Present a trial's flashes and score with the frame that hit.
+  const reactions=[];
+  function present(count){
+    const now=performance.now();
+    for(const index of reactions.splice(0,count))onHit(now,index);
+  }
+  function targets(now){
+    if($('flight-settings').hidden)return [target];
+    if(!trial)return practiceTargets(target,Number(count.value),moving.checked,now/1000);
+    // Leave the targets where the last run ended, so its outcome stays readable.
+    const t=started===null?0:Math.max(0,((ended??now)-started)/1000);
+    return trialTargets(target,Number(count.value),moving.checked,t,trial.mode,trial.distance,trial.speed);
+  }
+  function receipt({at,mode,lost},reason){
+    const label=lost?'표시 만료':{hit:'명중',cancelled:'중간 취소',expired:'빗나감'}[reason];
+    $('flight-time').textContent='첫 발 결과 · '+label+' · '+at.toFixed(2)+'초'+(mode==='retry'?' · 재수신':'');
+  }
   const timing=()=>({speed:Number(speed.value),outcome:outcome.value});
   const renderer=createRenderClient({timeoutMs:5000});
-  let stage=null,player=null,frame=null,scale=1,epoch=0,reading=0,pending=false,last=0;
+  let stage=null,player=null,createPlayer=null,frame=null,scale=1,epoch=0,reading=0,pending=false,last=0;
   const saved=$('saved-skills');
   const labels={editor:'편집 중인 작업',example:'테스트 예제',file:'가져온 작업 파일',saved:'내 스킬'};
   let primary=null,stageSource='',savedItems=[],selectedItem=null,editorLink=false;
@@ -72,12 +91,24 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake,onReset
     events.dataset.event='ready';
     const flight=stage&&active()&&!stage.doc.scene;
     $('flight-settings').hidden=!flight;
+    started=ended=null;reactions.length=0;
+    trial=flight&&test.value!=='off'?{mode:test.value,delay:Number(delay.value),smooth:smooth.checked,
+      distance:Number(distance.value),speed:Number(speed.value)}:null;
+    $('track-options').hidden=!trial;
+    $('track-lag').hidden=['lost','retry','late'].includes(test.value);
+    $('track-help').textContent=trial?({
+      normal:'같은 동작으로 다시 시험합니다.',dodge:'첫 표적이 비행 중 위로 피합니다.',
+      correct:'관측 위치에 6px 오차를 줍니다.',retry:'8프레임 뒤 한 번만 수신합니다.',
+      lost:'확인 없이 표시가 만료됩니다.',late:'만료 뒤 도착한 신호는 무시합니다.'
+    })[trial.mode]:'';
     target.x=flight?origin.x+radius+Number(distance.value):initialX;
-    const advanced=flight&&(moving.checked||count.value!=='1');
-    if(stage)player=createStagePlayer(stage,{origin,target,radius,onHit,previousVariant:player?.variantNumber,targets:advanced?targets:undefined,
-      onCast:advanced?first=>forecast(stage.doc,first,'이번 사용 · 첫 발'):undefined,...(flight?timing():{})});
-    if(flight&&moving.checked){
-      $('flight-time').textContent='이동 표적 · 사용 시점에 도착 시간 계산';
+    const advanced=flight&&(trial||moving.checked||count.value!=='1');
+    createPlayer=()=>createStagePlayer(stage,{origin,target,radius,onHit:trial?(_,index)=>reactions.push(index):onHit,
+      previousVariant:player?.variantNumber,targets:advanced?targets:undefined,
+      trial,onReceipt:receipt,onCast:advanced&&!trial?first=>forecast(stage.doc,first,'이번 사용 · 첫 발'):undefined,...(flight?timing():{})});
+    if(stage)player=createPlayer();
+    if(flight&&(trial||moving.checked)){
+      $('flight-time').textContent=trial?'모의 시험 준비':'이동 표적 · 사용 시점에 도착 시간 계산';
       $('flight-cues').textContent='';
       $('flight-cues').hidden=true;
     }else if(flight){
@@ -87,7 +118,7 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake,onReset
     }
     wake();
   }
-  for(const control of [speed,distance,outcome,count,moving]){
+  for(const control of [speed,distance,outcome,count,moving,test,delay,smooth]){
     control.onchange=()=>{
       if(!control.checkValidity())control.value=control.defaultValue;
       reset();
@@ -239,17 +270,35 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake,onReset
     refreshSkills();
     if(query.has('savedSkill'))chooseSaved(query.get('savedSkill'));
   }
+  // Every simulated use meets the same target motion. Start over, and carry an
+  // aim at a target along to where that target starts. The render worker stays
+  // warm: unlike a full reset, a repeat must not lose the first frames.
+  function rewind(x,y,now){
+    const before=targets(now),index=before.findIndex(p=>separation(p,{x,y})<=radius);
+    present(reactions.length);onReset(true);
+    epoch++;frame=null;pending=false;last=0;
+    started=ended=null;player=createPlayer();
+    if(index<0)return {x,y};
+    const start=targets(now)[index];
+    return {x:x+start.x-before[index].x,y:y+start.y-before[index].y};
+  }
   function cast(x,y,now){
     try{
       if(!player)return false;
+      if(trial&&started!==null)({x,y}=rewind(x,y,now));
       if(!player.playing){frame=null;last=0;}
-      if(!player.cast({x,y},now,Number($('cast-variant').value)))return false;
+      if(trial)started=now;
+      if(!player.cast({x,y},now,Number($('cast-variant').value))){
+        if(!player.playing)started=null;
+        return false;
+      }
+      if(trial)$('flight-time').textContent='첫 발 확인 대기';
       if(stage.variantCount){
         $('last-variant').textContent='#'+player.variantNumber;
         $('last-variant').hidden=false;
       }
       return true;
-    }catch(error){events.textContent=error.message;return false;}
+    }catch(error){if(!player?.playing)started=null;events.textContent=error.message;return false;}
   }
   function draw(now){
     if(!player?.playing)return false;
@@ -259,27 +308,33 @@ export function bindStageController({ctx,origin,target,radius,onHit,wake,onReset
     const event=player.last;
     if(event){
       const flight=!stage.doc.scene;
+      const expired=trial?.mode==='lost'||trial?.mode==='late'?'표시 만료':'빗나감';
       const text={shot:flight?'발사':'시작',move:'이동',contact:flight?'명중':'발동',
-        end:event.reason==='expired'?'빗나감':event.reason==='cancelled'?'중간 취소':event.reason==='hit'?'명중 · 종료':'종료'};
+        end:event.reason==='expired'?expired:event.reason==='cancelled'?'중간 취소':event.reason==='hit'?'명중 · 종료':'종료'};
       events.dataset.event=event.type;
       events.textContent=text[event.type]+(player.playing?' · 재생 '+player.count:' · 재생 완료');
     }
     if(!player.playing){
+      if(trial){present(reactions.length);ended=now;wake();}
       frame=null;epoch++;pending=false;return false;
     }
     if(!pending&&(!last||now-last>=1000/60)){
       last=now;
-      const version=epoch;
+      const version=epoch,hitCount=reactions.length;
       pending=true;
       const {bodies,trails,impacts}=state;
       scaleStage(state,scale);
       renderer.renderLive({bodies,trails,impacts},stage.recipe,{width:field.width/scale,height:field.height/scale})
-        .then(result=>{if(epoch===version)frame=result.frame;})
+        .then(result=>{
+          if(epoch!==version)return;
+          frame=result.frame;
+          if(hitCount)present(hitCount);
+        })
         .catch(error=>{if(epoch===version){reset();status.textContent='조립 재생 실패 · '+error.message;}})
         .finally(()=>{if(epoch===version)pending=false;});
     }
     if(frame)composite(ctx,frame);
     return true;
   }
-  return {start,cast,draw,targets,get moving(){return !$('flight-settings').hidden&&moving.checked;},get active(){return active();}};
+  return {start,cast,draw,targets,get moving(){return !trial&&!$('flight-settings').hidden&&moving.checked;},get active(){return active();}};
 }

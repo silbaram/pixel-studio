@@ -29,7 +29,7 @@ export function practiceTargets(center,count,moving,seconds){
 
 // A complete target can fit between two 30 Hz samples. Find the closest
 // approach in relative motion, then refine the first touch on the real path.
-function firstContact(a,b,targets,locked,radius){
+export function firstContact(a,b,targets,locked,radius){
   const start=targets(a.at),end=targets(b.at);
   const sample=t=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,at:a.at+(b.at-a.at)*t});
   let first=null;
@@ -57,17 +57,15 @@ function firstContact(a,b,targets,locked,radius){
   return first;
 }
 
-// Return time-stamped display samples, independent of the browser refresh rate.
-export function flightPath(from,to,{path,speed,radius,outcome,targets,locked}){
+// Unconfirmed movement can continue independently of the gameplay verdict.
+export function* flightSteps(from,to,{path,speed,outcome,targets,locked}){
   const distance=separation(from,to);
-  if(distance<1)return null;
-  const points=[{x:from.x,y:from.y,at:0}];
+  if(distance<1)return;
+  let last={x:from.x,y:from.y,at:0};
   const finish=outcome==='cancel'?.5:1;
   const count=Math.min(900,Math.max(10,Math.ceil(distance/speed*30)));
   const bend=path==='curve'?Math.min(72,distance*.33,Math.min(from.y,to.y)*.82):0;
-  let hitIndex=-1;
   for(let i=1;i<=(path==='follow'?900:count);i++){
-    const last=points.at(-1);
     const t=i/count*finish;
     let next;
     if(path==='follow'){
@@ -83,12 +81,25 @@ export function flightPath(from,to,{path,speed,radius,outcome,targets,locked}){
     }
     const duration=separation(last,next)/speed;
     next.at=last.at+duration;
+    yield next;
+    last=next;
+    if(next.at>=30||duration===0||path==='follow'&&outcome==='cancel'&&next.at*speed>=distance/2-1e-8)break;
+  }
+}
+
+// Find the first authoritative contact, independent of the browser refresh rate.
+export function flightPath(from,to,flight){
+  const {outcome,targets,locked,radius}=flight;
+  const points=[{x:from.x,y:from.y,at:0}];
+  let hitIndex=-1;
+  for(const next of flightSteps(from,to,flight)){
+    const last=points.at(-1);
     const contact=outcome==='auto'&&firstContact(last,next,targets,locked,radius);
     if(contact){
       points.push(contact.point);hitIndex=contact.index;break;
     }
     points.push(next);
-    if(next.at>=30||duration===0||path==='follow'&&outcome==='cancel'&&next.at*speed>=distance/2-1e-8)break;
   }
+  if(points.length===1)return null;
   return {points,hit:hitIndex>=0,hitIndex};
 }

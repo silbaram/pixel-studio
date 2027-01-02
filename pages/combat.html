@@ -43,6 +43,24 @@
             <label><input id="target-moving" type="checkbox"><span data-ui-en=" Move"> 이동</span></label>
             <label id="variant-choice" hidden><span>VFX 변형</span> <select id="cast-variant"><option value="0">사용마다 랜덤</option></select></label>
             <output id="last-variant" aria-label="최근 변형" hidden></output>
+            <label>명중 확인 <select id="track-case" aria-describedby="track-help">
+              <option value="off">기본 재생</option>
+              <option value="normal">모의 지연</option>
+              <option value="dodge">표적 회피</option>
+              <option value="correct">위치 정정</option>
+              <option value="retry">유실 후 재수신</option>
+              <option value="lost">신호 유실</option>
+              <option value="late">만료 후 수신</option>
+            </select></label>
+            <div id="track-options" hidden>
+              <label id="track-lag">수신 지연 <select id="track-delay">
+                <option value="0">0 프레임</option>
+                <option value="4" selected>4 프레임</option>
+                <option value="8">8 프레임</option>
+              </select></label>
+              <label><input type="checkbox" id="track-smooth" checked> 접근 보정</label>
+              <span id="track-help"></span>
+            </div>
             <output id="flight-time"></output>
             <output id="flight-cues" aria-label="효과별 발동 시각" tabindex="0" hidden></output>
           </div>

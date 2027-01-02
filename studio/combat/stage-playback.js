@@ -4,6 +4,7 @@ import {lastGuidedCueEnd} from '../../src/core/stage-routes.js';
 import {sceneType} from '../../src/core/stage-scenes.js';
 import {defaultFlight,flightPath,separation} from '../../src/core/flight-pattern.js';
 import {pickVariant} from '../../src/core/skill-variants.js';
+import {deliverFlight} from './target-tracking.js';
 
 const storageKey='pixel-vfx-studio.combat-stage.v1';
 export function stageLink(storage,doc,cursor){
@@ -96,10 +97,33 @@ export function castEvents(stage,entityId,origin,aim,target,radius,{speed=260/1.
   return {events,contact,until:Math.max(end,lastGuidedCueEnd(stage.doc.cues,events))};
 }
 
+// Build events only from display samples. Keep the confirmed impact direction
+// independent of any final correction to the displayed projectile.
+function flightEvents(stage,entityId,index,trace,ground,outcome){
+  const {points,hit}=trace,end=points.at(-1),actions=[];
+  let angle=0;
+  const emit=(type,p,extra={})=>{
+    const sequence=actions.length+1;
+    const event={type,entityId,sequence,origin:'gameplay',generation:1,angle,
+      eventId:'practice-'+entityId+'-'+sequence,x:p.x,y:p.y,...extra};
+    actions.push({at:p.at,event,score:type==='contact',targetIndex:index});
+  };
+  for(let i=0;i<points.length;i++){
+    const p=points[i],a=points[Math.max(0,i-1)],b=i?p:points[1];
+    if(p.teleport)angle=p.angle;
+    else if(!trace.receipt||!i||a.x!==b.x||a.y!==b.y)angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+    if(i===0)emit('shot',p,{seed:stage.doc.seed,lifetime:Math.max(stage.recipe.bodyLifetime,end.at+.1)});
+    else emit('move',p,p.teleport?{teleport:true}:{});
+  }
+  if(hit)emit('contact',end,contactFields(ground));
+  emit('end',end,{reason:hit?'hit':outcome==='cancel'?'cancelled':'expired'});
+  return actions;
+}
+
 export function castSequence(stage,id,origin,aim,target,radius,options={}){
   const {speed=260/1.2,outcome='auto',targets=()=>[target]}=options;
   const pattern=stage.doc.flight??defaultFlight;
-  if(stage.doc.scene||(!options.targets&&!stage.doc.flight)){
+  if(stage.doc.scene||(!options.targets&&!stage.doc.flight&&!options.trial)){
     const run=castEvents(stage,id,origin,aim,target,radius,options);
     return run&&{...run,first:run};
   }
@@ -109,38 +133,31 @@ export function castSequence(stage,id,origin,aim,target,radius,options={}){
   const events=[];
   let first=null,until=0;
   for(let shot=0;shot<pattern.count;shot++){
-    let start=pattern.interval*shot,from=origin,index=selected;
+    let start=pattern.interval*shot,from=origin,index=selected,lag=0;
     const visited=new Set();
     for(let link=0;link<=pattern.links;link++){
       const positions=targets(start);
       const goal=positions[index]??aim;
       const destination=outcome==='miss'?{x:goal.x,y:Math.max(0,goal.y-65)}:goal;
       const path=pattern.path==='follow'&&(index<0||outcome==='miss')?'straight':pattern.path;
-      const trace=flightPath(from,destination,{path,speed,radius,outcome,locked:index,
-        targets:at=>targets(start+at)});
+      const launch=start;
+      const flight={path,speed,radius,outcome,locked:index,targets:at=>targets(launch+at)};
+      const trace=flightPath(from,destination,flight);
       if(!trace)break;
-      const {points,hit}=trace,end=points.at(-1);
+      // Chains inherit the initial packet delay. Never resample gameplay at
+      // the delayed display time or add that delay again at every link.
+      const shown=options.trial&&!link?deliverFlight(from,destination,flight,trace,options.trial):trace;
+      const {hit}=shown,end=trace.points.at(-1);
       if(hit)index=trace.hitIndex;
-      const entityId=id+shot*3+link,actions=[];
-      let angle=0;
-      const emit=(type,p,extra={})=>{
-        const sequence=actions.length+1;
-        const event={type,entityId,sequence,origin:'gameplay',generation:1,angle,
-          eventId:'practice-'+entityId+'-'+sequence,x:p.x,y:p.y,...extra};
-        actions.push({at:p.at,event,score:type==='contact',targetIndex:index});
-      };
-      for(let i=0;i<points.length;i++){
-        const p=points[i],a=points[Math.max(0,i-1)],b=i?p:points[1];
-        angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
-        if(i===0)emit('shot',p,{seed:stage.doc.seed,lifetime:Math.max(stage.recipe.bodyLifetime,end.at+.1)});
-        else emit('move',p);
-      }
-      if(hit)emit('contact',end,contactFields(targets(start+end.at)[index]));
-      emit('end',end,{reason:hit?'hit':outcome==='cancel'?'cancelled':'expired'});
+      const ground=hit?flight.targets(end.at)[index]:null;
+      const actions=flightEvents(stage,id+shot*3+link,index,shown,ground,shown.receipt?.lost?'miss':outcome);
+      if(!shot&&shown.receipt)actions.at(-1).receipt=shown.receipt;
       first??={events:actions,contact:hit};
-      until=Math.max(until,start+end.at,start+lastGuidedCueEnd(stage.doc.cues,actions));
-      for(const action of actions)events.push({...action,at:start+action.at});
+      const displayStart=start+lag;
+      until=Math.max(until,displayStart+shown.points.at(-1).at,displayStart+lastGuidedCueEnd(stage.doc.cues,actions));
+      for(const action of actions)events.push({...action,at:displayStart+action.at});
       if(!hit||link===pattern.links)break;
+      if(!link)lag=shown.points.at(-1).at-end.at;
       visited.add(index);
       from=end;start+=end.at;
       index=targets(start).map((p,i)=>({i,d:separation(p,from)}))
@@ -151,12 +168,12 @@ export function castSequence(stage,id,origin,aim,target,radius,options={}){
   return first?{first,contact:first.contact,events:events.sort((a,b)=>a.at-b.at),until}:null;
 }
 
-export function createStagePlayer(stage,{origin,target,radius,onHit=()=>{},onCast,speed,outcome,targets,previousVariant=0}){
+export function createStagePlayer(stage,{origin,target,radius,onHit=()=>{},onCast,onReceipt,speed,outcome,targets,trial,previousVariant=0}){
   const runtime=createSkillRuntime(stage.recipe,{allowedOrigins:['gameplay']});
-  let serial=0,clock=0,base=0,queue=[],cursor=0,active=[],last=null;
+  let serial=0,clock=0,base=0,queue=[],cursor=0,active=[],last=null,latestShot;
   function cast(aim,now,requested=0){
     if(active.length>=8)throw Error('조립 효과는 한 번에 8개까지 재생할 수 있어요.');
-    const run=castSequence(stage,serial*12+1,origin,aim,target,radius,{speed,outcome,
+    const run=castSequence(stage,serial*12+1,origin,aim,target,radius,{speed,outcome,trial,
       targets:targets?at=>targets(now+at*1000):undefined});
     if(!run)return false;
     if(stage.variantCount){
@@ -166,6 +183,7 @@ export function createStagePlayer(stage,{origin,target,radius,onHit=()=>{},onCas
       previousVariant=number;
     }
     onCast?.(run.first);
+    latestShot=run.events[0].event.entityId;
     serial++;
     if(!active.length){
       runtime.clear();base=now;clock=0;last=null;
@@ -181,11 +199,12 @@ export function createStagePlayer(stage,{origin,target,radius,onHit=()=>{},onCas
     const until=Math.max(clock,(now-base)/1000);
     // Process all crossed events in order, even on a slow or resumed frame.
     while(cursor<queue.length&&queue[cursor].at<=until+1e-9){
-      const {at,event,score,targetIndex}=queue[cursor++];
+      const {at,event,score,targetIndex,receipt}=queue[cursor++];
       runtime.advance(Math.max(0,at-clock));clock=at;
       const result=runtime.dispatch(event);
       if(!result.accepted)throw Error('조립 사건을 재생할 수 없습니다. '+result.reason);
       if(score)onHit(base+at*1000,targetIndex??0);
+      if(receipt&&event.entityId===latestShot)onReceipt?.(receipt,event.reason);
       last=event;
     }
     if(cursor===queue.length){queue.length=0;cursor=0;}

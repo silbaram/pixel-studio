@@ -2,7 +2,7 @@
 
 1차 재현 기록이다. 새 전투에는 [확정한 합성 순서](index.html#combat)를 따르고 [2·3차 비교](combat-third.html)의 실험은 별도로 검토한다.
 
-[여섯 장면 재생](combat-lab.html) · [1·2차 비교](combat-pair.html) · [2차 결과](COMBAT-2.md) · [기준작 35종](../design-system/catalog.html) · [불·연기 결합표](../design-system/catalog.html#combine) · [작화 원칙](../design-system/COMMON.md) · [전투 검증 양식](README.md#검증-기록-양식) · [후속 검증](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/pending/README.md)
+[여섯 장면 재생](combat-lab.html) · [1·2차 비교](combat-pair.html) · [2차 결과](COMBAT-2.md) · [기준작 35종](../design-system/catalog.html) · [불·연기 결합표](../design-system/catalog.html#combine) · [작화 원칙](../design-system/COMMON.md) · [전투 검증 양식](README.md#검증-기록-양식) · [후속 검증](COMBAT-3.md)
 
 먼저 [단발 70번](combat-lab.html?view=volley&rate=0&compare=smoke&seed=5&frame=70), [90° 지면 125번](combat-lab.html?view=zones&angle=90&compare=behind&mode=mono&seed=5&frame=125), [접촉 지연 33번](combat-lab.html?view=signal&compare=instant&delay=4&seed=5&frame=33)을 본다. 표적이 보여도 체력바가 가려질 수 있고, 지면을 그리는 순서만 바꿔도 결과가 달라진다. 입력 지연은 정상적인 파쇄·방전 위치와 화면에 마지막으로 보인 구체 사이를 벌린다.
 
@@ -89,7 +89,7 @@
 2. **필수 · 접촉과 수신**　반경과 위치 기준을 맞추고 접촉 시각·좌표와 수신 시각을 따로 기록한다. 지연된 경우 잔상의 끝과 충돌 지점을 어떻게 연결할지, 확정된 한 발의 판정을 한 번만 소비하는지 실제 입력으로 대조한다.
 3. **선택 · 표현과 제어**　교차 직전 발사 간격이나 경로를 나누는 안, 화면 가장자리의 분사, 조준 이력이 급격히 바뀔 때 불길이 만나는 부분, 취소 뒤 별도 이동 연기의 잔류를 실험한다. 이번 결과만으로 기준작의 밝기나 수명을 변경하지 않는다.
 
-시점은 지면 효과와 모닥불에만 적용한다. 배경·유닛·체력바까지 카메라를 회전시킨 장면은 확인하지 않았다. 연막 2종과 장벽은 선택 재생과 층 분리를 확인했으며 모든 효과 조합의 장시간 점유율은 측정하지 않았다. 실제 엔진의 충돌·통신·다수 클라이언트, 유닛별 판정과 플레이어 인식률, 외부 판별은 [후속 과제](https://github.com/silbaram/pixel-studio/blob/a0958397db373e60fbd059072675d5e7857bde86/plans/pending/README.md)다. 편집기·저장물·기존 판별 영상·기준작 선택은 유지한다.
+시점은 지면 효과와 모닥불에만 적용한다. 배경·유닛·체력바까지 카메라를 회전시킨 장면은 확인하지 않았다. 연막 2종과 장벽은 선택 재생과 층 분리를 확인했으며 모든 효과 조합의 장시간 점유율은 측정하지 않았다. 실제 엔진의 충돌·통신·다수 클라이언트, 유닛별 판정과 플레이어 인식률, 외부 판별은 [후속 과제](../README.md#전투-통합-검증)다. 편집기·저장물·기존 판별 영상·기준작 선택은 유지한다.
 
 ## 재현과 회귀 확인
 
