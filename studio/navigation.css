@@ -120,6 +120,8 @@ html:lang(en) :is(.graph-frame.no .graph-head,.graph-fold.no)::after {content:"â
     order:3; width:100%; display:grid; grid-template-columns:1fr .85fr 1fr .85fr 1.18fr; gap:2px;
   }
   .studio-bar .studio-nav a { padding:0 3px; font-size:13px }
+  /* On a row of its own. In the first column it would widen the first link. */
+  .studio-bar .studio-language { grid-column:1/-1; justify-self:start }
   .ws-easy .studio-bar .file-actions { font-size:12px }
 }
 @media(max-width:670px) {
